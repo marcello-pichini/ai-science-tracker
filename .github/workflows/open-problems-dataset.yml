@@ -56,7 +56,7 @@ jobs:
         run: |
           if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then echo "::warning::Kaggle secrets are not set; skipping."; exit 0; fi
           case "$KAGGLE_KEY" in KGAT_*) export KAGGLE_API_TOKEN=$KAGGLE_KEY; unset KAGGLE_KEY ;; esac
-          pip install --quiet kaggle
+          pip install --quiet kaggle six
           mkdir -p work/kaggle && cp work/open-problems/* work/kaggle/
           python3 - <<'EOF'
           import json, re
