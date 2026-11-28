@@ -54,10 +54,20 @@
 /* Math attack (open-problems.html) stands out in gold; the current-page pill keeps its usual colors. */
 .menu a[href$="open-problems.html"]:not([aria-current]) { color:var(--sole); }
 .menu a[href$="open-problems.html"][aria-current="page"] { color:var(--prussia); background:var(--sole); }
-/* Nine sections fit one row at 1280 px, in every language, only with tighter pills. */
+/* Open problems (research-problems.html) stands out in mint. The header is Prussian blue in both themes,
+   so one value serves light and dark. */
+:root { --menta:#8be3c1; }
+.menu a[href$="research-problems.html"]:not([aria-current]) { color:var(--menta); }
+.menu a[href$="research-problems.html"][aria-current="page"] { color:var(--prussia); background:var(--menta); }
+/* Tighter pills on desktop; between 981 and 1239 px the ten sections may take two rows. */
 @media (min-width:981px) {
   .menu { gap:2px; }
   .menu a { padding:8px 5px; }
+}
+/* From 1240 px the ten sections stay on one row in every language (Spanish is the widest). */
+@media (min-width:1240px) {
+  .menu { gap:0; flex-wrap:nowrap; }
+  .menu a { padding:8px 4px; font-size:.875rem; }
 }
 
 /* Homepage: copy on the left, a living-catalog card in the space beside it. */

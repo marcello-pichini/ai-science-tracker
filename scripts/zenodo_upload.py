@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Publish the global vulnerability dataset files as a new Zenodo version.
+"""Publish a dataset folder (the global vulnerability dataset, or the open problems dataset) as a new Zenodo version.
 
-Usage: ZENODO_TOKEN=... zenodo_upload.py DIR VERSION
+Usage: ZENODO_TOKEN=... zenodo_upload.py DIR VERSION [open-problems]
 The first run creates the record; later runs add a version to the record whose title matches TITLE.
 """
 import json
@@ -42,9 +42,34 @@ def metadata(version):
                                  'scheme': 'url', 'resource_type': 'other'}]}}
 
 
-def main(folder, version):
+OPEN_PROBLEMS = 'Open problems in science'
+
+
+def open_problems_metadata(version):
+    page = 'https://aisciencetracker.org/research-problems.html'
+    return {'metadata': {
+        'title': OPEN_PROBLEMS, 'upload_type': 'dataset', 'version': version, 'access_right': 'open', 'license': 'cc-by-4.0',
+        'creators': [{'name': 'Pichini, Marcello', 'orcid': '0009-0007-4958-371X'}],
+        'keywords': ['open problems', 'research questions', 'literature mining', 'science', 'dataset'],
+        'description': ('Open research questions that the authors of recent papers state in their abstracts, extracted by a '
+                        'language model, sorted by field and checked against the titles and abstracts of later citing papers '
+                        'in Europe PMC where citing papers exist; questions a citing paper answers are left out. The questions are model '
+                        'paraphrases and may misread a paper; many are next steps a single study leaves untested. Paper titles and '
+                        'DOIs stay with their publishers. Provided as is, without warranty. CC BY 4.0: credit AI Science Tracker '
+                        f'with a link to <a href="{page}">{page}</a>, link the license and say if you changed the data.'),
+        'related_identifiers': [{'identifier': page, 'relation': 'isDocumentedBy', 'scheme': 'url', 'resource_type': 'other'},
+                                {'identifier': 'https://europepmc.org/', 'relation': 'isDerivedFrom', 'scheme': 'url', 'resource_type': 'other'}]}}
+
+
+def main(folder, version, kind='vulnerabilities'):
+    global TITLE, metadata
+    if kind == 'open-problems':
+        TITLE, metadata = OPEN_PROBLEMS, open_problems_metadata
     found = call('GET', f'{API}/deposit/depositions?' + urllib.parse.urlencode({'q': f'title:"{TITLE}"', 'size': 50}))
     found = [d for d in found if d.get('title') == TITLE and d.get('submitted')]
+    if found and found[0].get('metadata', {}).get('version') == version:
+        print('version', version, 'already on Zenodo; nothing to do')
+        return
     if found:
         draft = call('POST', f'{API}/deposit/depositions/{found[0]["id"]}/actions/newversion')
         draft = call('GET', draft['links']['latest_draft'])
@@ -63,6 +88,6 @@ def main(folder, version):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3 or not os.environ.get('ZENODO_TOKEN'):
+    if len(sys.argv) not in (3, 4) or not os.environ.get('ZENODO_TOKEN'):
         sys.exit(__doc__)
     main(*sys.argv[1:])

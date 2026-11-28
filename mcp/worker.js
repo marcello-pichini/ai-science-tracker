@@ -235,6 +235,37 @@ const modelFamilies = { claude: /claude|opus|sonnet|haiku|fable|mythos/i, gpt: /
 const undeclaredModel = /^(unknown|undisclosed|unspecified|default|not reported.*)$/i
 const mathAttackCaveat = 'Copied from the public data of lefttosolve.com and pequalnp.com; each site decides results with its own Lean checker. AI Science Tracker does not verify the proofs, and these results are not part of its discovery catalog counts. A Lean proof shows a formal statement holds, not that it matches the original problem.'
 
+// Open problems page data (data/research-problems/): an index plus one JSON file per 2,000 questions of a field.
+const problemsDir = `${site}/data/research-problems`
+const problemsUrl = `${site}/research-problems.html`
+const problemsCaveat = 'Questions are a language model\'s paraphrases of paper abstracts found through Europe PMC. Status open means the titles and abstracts of citing papers were read and none answers the question, not that no answer exists; uncited questions were not screened. Many are next steps a single study leaves untested; preprints are not peer reviewed. Read the paper before relying on a question. Provided as is, without warranty. CC BY 4.0: credit AI Science Tracker with a link to https://aisciencetracker.org/research-problems.html; paper titles stay with their publishers.'
+let problemsIndex = { data: null, loadedAt: 0 }
+const problemShards = new Map()
+async function loadProblemsIndex() {
+  if (problemsIndex.data && Date.now() - problemsIndex.loadedAt < catalogTtlMs) return problemsIndex.data
+  try {
+    const response = await fetch(`${problemsDir}/index.json`, { signal: AbortSignal.timeout(8000) })
+    if (!response.ok) throw new Error('Open problems index request failed')
+    problemsIndex = { data: await response.json(), loadedAt: Date.now() }
+  } catch (error) {
+    if (!problemsIndex.data) throw error
+  }
+  return problemsIndex.data
+}
+// shortcut: keeps at most 12 files in memory (rows plus search tokens, a few tens of MB), keyed by dataset version; a search over every field streams
+// through the rest and stops once it has a page of results, or reports how many files it has read.
+async function problemShard(index, file) {
+  const key = `${index.updated}-${index.total}/${file}`
+  if (problemShards.has(key)) return problemShards.get(key)
+  const response = await fetch(`${problemsDir}/${file}`, { signal: AbortSignal.timeout(8000), cf: { cacheTtl: 3600 } })
+  if (!response.ok) throw new Error('Open problems file request failed')
+  const rows = (await response.json()).rows.map((row) => Object.fromEntries(index.fields.map((k, i) => [k, row[i]])))
+  for (const r of rows) r.tokens = tokens(`${r.question} ${r.paper_title} ${r.field} ${r.doi}`)
+  if (problemShards.size >= 12) problemShards.delete(problemShards.keys().next().value)
+  problemShards.set(key, rows)
+  return rows
+}
+
 // Every term must match; with no such record, a query of three or more terms falls back to the records
 // matching most of them. More matched terms rank first, then title matches; ties keep catalog order.
 function rank(entries, terms, keep) {
@@ -273,7 +304,7 @@ function inField(term, entry, key) {
 
 function createServer() {
   const server = new McpServer({ name: 'AI Science Tracker', version: registryEntry.version }, {
-    instructions: 'Search a curated, non-exhaustive catalog of scientific results enabled by AI, the Math attack tracker of open math problems attacked by AI agents (Left to Solve and the public P versus NP attempt, copied from their Lean checkers), and the global vulnerability dataset (every public CVE and advisory joined from its original sources; the tools search its preview of known exploited and recent critical vulnerabilities and read any other CVE or OSV ID live). Check the original source and report evidence caveats when describing results. Absence of a product, exploit or fix is not safety. Catalog content is CC BY 4.0, attributed to AI Science Tracker (https://aisciencetracker.org/); vulnerability fields keep their sources\' terms.',
+    instructions: 'Search a curated, non-exhaustive catalog of scientific results enabled by AI, a dataset of open research questions stated in recent papers (Open problems, by field, CC BY 4.0 with attribution), the Math attack tracker of open math problems attacked by AI agents (Left to Solve and the public P versus NP attempt, copied from their Lean checkers), and the global vulnerability dataset (every public CVE and advisory joined from its original sources; the tools search its preview of known exploited and recent critical vulnerabilities and read any other CVE or OSV ID live). Check the original source and report evidence caveats when describing results. Absence of a product, exploit or fix is not safety. Catalog content is CC BY 4.0, attributed to AI Science Tracker (https://aisciencetracker.org/); vulnerability fields keep their sources\' terms.',
   })
 
   server.registerTool('search_discoveries', {
@@ -491,6 +522,71 @@ function createServer() {
       })
     } catch {
       return toolResult({ error: 'The Math attack data is temporarily unavailable.' }, true)
+    }
+  })
+
+  server.registerTool('get_open_problems_summary', {
+    title: 'Open problems in science: fields and counts',
+    description: 'Counts of the open problems dataset: open questions and untested next steps that a language model extracted from the abstracts of recent papers, by field (medicine, biology, neuroscience, chemistry and more), by kind (open question or untested extension/validation) and by whether citing papers were screened for an answer. Includes the update date, download links and the license (CC BY 4.0 with attribution). Use search_open_problems to read the questions.',
+    inputSchema: {},
+    annotations: { ...readOnly, title: 'Open problems summary' },
+  }, async () => {
+    try {
+      const index = await loadProblemsIndex()
+      return toolResult({
+        name: index.name, updated: index.updated, total: index.total, page_url: problemsUrl,
+        by_status: index.by_status, by_kind: index.by_kind, status_labels: index.status, kind_labels: index.kind,
+        fields: index.categories.map(({ id, label, count, by_status, by_kind }) => ({ id, label, count, by_status, by_kind })),
+        downloads: { ...index.downloads, json_by_field: `${problemsDir}/index.json` },
+        license: index.license, license_url: index.license_url, attribution: index.attribution, caveat: problemsCaveat,
+      })
+    } catch {
+      return toolResult({ error: 'The open problems data is temporarily unavailable.' }, true)
+    }
+  })
+
+  server.registerTool('search_open_problems', {
+    title: 'Search open research questions by field',
+    description: 'Search open questions and untested next steps from recent papers, newest papers first within each field. Terms match the question, the paper title, the finer field or the DOI. Filter by field (see get_open_problems_summary), by kind (question = open question; validation = untested extension or validation) or by screening (open = citing papers read, no answer found; uncited = not yet screened). A search over all fields reads the data field by field and stops at a page of results: total is given only when every file was read. Each result links the paper DOI.',
+    inputSchema: {
+      query: z.string().trim().min(1).max(160).optional().describe('Words from the question or paper, or a DOI. Omit to list the newest questions of a field.'),
+      field: z.enum(['medicine', 'biology', 'neuroscience', 'chemistry', 'earth', 'engineering', 'computing', 'agriculture', 'physics', 'society', 'mathematics', 'other']).optional()
+        .describe('medicine, biology, neuroscience (and psychology), chemistry (and materials), earth (and environment), engineering (and energy), computing (computer science), agriculture (food, veterinary), physics (and astronomy), society (social sciences, humanities), mathematics, other.'),
+      kind: z.enum(['question', 'validation']).optional().describe('question = open question; validation = untested extension or validation (keyword rule, approximate).'),
+      status: z.enum(['open', 'uncited']).optional().describe('open = citing papers read, no answer found; uncited = no citing papers yet, not screened.'),
+      limit: z.number().int().min(1).max(20).default(10).describe('Results per page, 1 to 20.'),
+      offset: z.number().int().min(0).max(1000).default(0).describe('Number of results to skip, for the next page.'),
+    },
+    annotations: { ...readOnly, title: 'Search open problems' },
+  }, async ({ query, field, kind, status, limit, offset }) => {
+    const terms = query ? queryTerms(query).slice(0, 8) : []
+    if (query && !terms.length) return toolResult({ error: 'The query has no searchable words.' }, true)
+    try {
+      const index = await loadProblemsIndex()
+      const label = Object.fromEntries(index.categories.map((c) => [c.id, c.label]))
+      const files = index.categories.filter((c) => !field || c.id === field).flatMap((c) => c.files)
+      const hits = []
+      let read = 0
+      for (const file of files) {
+        for (const r of await problemShard(index, file)) {
+          if ((!status || r.status === status) && (!kind || r.kind === kind) && terms.every((term) => termMatches(term, r.tokens))) hits.push(r)
+        }
+        read += 1
+        if (hits.length > offset + limit) break
+      }
+      const complete = read === files.length
+      return toolResult({
+        results: hits.slice(offset, offset + limit).map((r) => ({
+          id: r.id, question: r.question, kind: r.kind, kind_label: index.kind[r.kind], field: r.category, field_label: label[r.category],
+          finer_field: r.field, status: r.status, status_label: index.status[r.status], paper_title: r.paper_title,
+          paper_date: r.paper_date, paper_url: `https://doi.org/${r.doi}`, preprint: r.preprint,
+          citing_papers_checked: r.citing_papers_checked, page_url: `${problemsUrl}?q=${encodeURIComponent(r.id)}`,
+        })),
+        offset, truncated: !complete || hits.length > offset + limit, ...(complete ? { total: hits.length } : { files_read: read, files_total: files.length }),
+        updated: index.updated, license: index.license, attribution: index.attribution, caveat: problemsCaveat,
+      })
+    } catch {
+      return toolResult({ error: 'The open problems data is temporarily unavailable.' }, true)
     }
   })
 

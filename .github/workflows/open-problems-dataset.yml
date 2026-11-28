@@ -1,0 +1,78 @@
+name: Open problems dataset
+# The open problems dataset lives in data/research-problems/ (scripts/research_problems.py --import adds a batch).
+# Whenever it changes on main, this workflow builds the full CSV, JSON and dataset card and publishes them as their own
+# dataset entries on Hugging Face (the page's download links), Kaggle and Zenodo. No GitHub release is involved, so the
+# catalog's v* releases, the site monitor and the Zenodo GitHub integration are untouched.
+on:
+  push:
+    branches: [main]
+    paths: ['data/research-problems/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: open-problems-dataset
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Build the full files
+        run: |
+          python3 scripts/research_problems.py --release work/open-problems
+          echo "VERSION=$(python3 -c "import json; d = json.load(open('data/research-problems/index.json')); print(f\"{d['updated']}-{d['total']}\")")" >> "$GITHUB_ENV"
+          ls -la work/open-problems
+      - name: Upload to Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then echo "::error::HF_TOKEN is not configured."; exit 1; fi
+          pip install -q huggingface_hub
+          python3 - <<'EOF'
+          import os
+          from huggingface_hub import create_repo, upload_folder
+          repo = 'marcello-pichini/open-research-problems'
+          create_repo(repo, repo_type='dataset', exist_ok=True)
+          upload_folder(repo_id=repo, repo_type='dataset', folder_path='work/open-problems',
+                        commit_message='Open problems dataset ' + os.environ['VERSION'])
+          EOF
+      - name: Upload to Zenodo
+        if: ${{ !cancelled() }}
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+        run: |
+          if [ -z "$ZENODO_TOKEN" ]; then echo "::warning::ZENODO_TOKEN is not set; skipping."; exit 0; fi
+          python3 scripts/zenodo_upload.py work/open-problems "$VERSION" open-problems
+      - name: Upload to Kaggle
+        if: ${{ !cancelled() }}
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then echo "::warning::Kaggle secrets are not set; skipping."; exit 0; fi
+          case "$KAGGLE_KEY" in KGAT_*) export KAGGLE_API_TOKEN=$KAGGLE_KEY; unset KAGGLE_KEY ;; esac
+          pip install --quiet kaggle
+          mkdir -p work/kaggle && cp work/open-problems/* work/kaggle/
+          python3 - <<'EOF'
+          import json, re
+          body = re.split(r'^---$', open('work/open-problems/README.md').read(), maxsplit=2, flags=re.M)[2]
+          json.dump({"title": "Open Problems in Science",
+                     "id": "marcellopichini/open-research-problems",
+                     "subtitle": "Open questions from recent papers, by field, CC BY 4.0",
+                     "description": body,
+                     "licenses": [{"name": "CC-BY-4.0"}],
+                     "keywords": ["science", "medicine", "biology", "nlp", "text"]},
+                    open("work/kaggle/dataset-metadata.json", "w"), indent=1)
+          EOF
+          status=$(kaggle datasets status marcellopichini/open-research-problems 2>&1 || true)
+          echo "$status"
+          if echo "$status" | grep -qi "not found\|404\|403\|does not exist"; then
+            kaggle datasets create -p work/kaggle --public
+          else
+            kaggle datasets version -p work/kaggle -m "Open problems dataset $VERSION"
+          fi
