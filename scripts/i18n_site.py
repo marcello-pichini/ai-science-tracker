@@ -331,12 +331,13 @@ def refresh_chrome(text: str, switcher: str) -> str:
         nav = match.group(0).replace('>Vuln discoveries</a>', '>Vulnerabilities</a>', 1)
         if 'href="insights.html"' not in nav:
             nav = re.sub(r'(<a href="dossiers\.html"[^>]*>Dossiers</a>)', r'\1<a href="insights.html">Insights</a>', nav, count=1)
-        # Open problems is the second section: move an existing link (keeping its label) or add one.
+        # Math attack (open-problems.html) is the second section: move an existing link (keeping its label) or add one.
         link = re.search(r'<a href="(?:\.\./)*open-problems\.html"[^>]*>[^<]*</a>', nav)
         prefix = re.search(r'<a href="((?:\.\./)*)insights\.html"', nav)
         if link or prefix:
-            anchor = link.group(0) if link else f'<a href="{prefix.group(1)}open-problems.html">Open problems</a>'
-            nav = nav.replace(anchor, '', 1) if link else nav
+            href = re.search(r'href="([^"]+)"', link.group(0)).group(1) if link else f'{prefix.group(1)}open-problems.html'
+            anchor = f'<a href="{href}">Math attack</a>'
+            nav = nav.replace(link.group(0), '', 1) if link else nav
             nav = re.sub(r'(<nav[^>]*>\s*<a [^>]*>[^<]*</a>)', lambda m: m.group(1) + anchor, nav, count=1)
         return nav.replace(
             '<nav class="menu" aria-label="Site sections">',

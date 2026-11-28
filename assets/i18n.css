@@ -51,12 +51,13 @@
   .marchio { font-size:.8125rem; gap:6px; }
   .lang-toggle { padding-inline:8px; }
 }
-/* Open problems stands out in gold; the current-page pill keeps its usual colors. */
+/* Math attack (open-problems.html) stands out in gold; the current-page pill keeps its usual colors. */
 .menu a[href$="open-problems.html"]:not([aria-current]) { color:var(--sole); }
-/* Nine sections fit one row at 1280 px only with tighter pills. */
-@media (min-width:981px) and (max-width:1439px) {
+.menu a[href$="open-problems.html"][aria-current="page"] { color:var(--prussia); background:var(--sole); }
+/* Nine sections fit one row at 1280 px, in every language, only with tighter pills. */
+@media (min-width:981px) {
   .menu { gap:2px; }
-  .menu a { padding:8px; }
+  .menu a { padding:8px 5px; }
 }
 
 /* Homepage: copy on the left, a living-catalog card in the space beside it. */

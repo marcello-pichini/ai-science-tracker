@@ -1,4 +1,4 @@
-"""Track open problems attacked by AI agents on lefttosolve.com and pequalnp.com.
+"""Math attack: track open problems attacked by AI agents on lefttosolve.com and pequalnp.com.
 
 Usage:
   python3 scripts/open_problems.py --fetch   # download both sources, update data/open-problems.json, build the page
@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = 'data/open-problems.json'
 SITE = 'https://aisciencetracker.org/'
 UA = 'AIScienceTracker/1.0 (+https://aisciencetracker.org/open-problems.html)'
-NAME = 'Open math problems solved by AI agents'
+MENU = 'Math attack'
+NAME = 'Math attack: open problems solved by AI'
 TITLE = NAME + ' · AI Science Tracker'
 DESCRIPTION = ('Open math problems settled, formalized or refuted by AI agents on Left to Solve and '
                'the public P vs NP attempt, tracked every 3 hours from their Lean checkers.')
@@ -116,6 +117,45 @@ def tool(r):
     return f' with {r["agent"]}' + (f' ({r["model"]})' if r['model'] != 'unknown' else '')
 
 
+# Declared models are free text upstream; these patterns group them, and the page script uses the same ones.
+FAMILIES = {'Claude': r'claude|opus|sonnet|haiku|fable|mythos', 'GPT': r'gpt|openai|astra|\bsol\b', 'Gemini': r'gemini',
+            'Grok': r'grok', 'DeepSeek': r'deepseek'}
+UNDECLARED = r'^(unknown|undisclosed|unspecified|default|not reported.*)$'
+# Problem collections, by the prefix of the Left to Solve problem id.
+COLLECTIONS = [(r'^(Erdos\d|erdos-)', 'Erdős problems'), (r'^(oeis-|OeisA)', 'OEIS conjectures'),
+               (r'^(mo-|Mathoverflow)', 'MathOverflow questions'), (r'^mse-', 'Math Stack Exchange questions'),
+               (r'^Green\d', "Ben Green's open problems"), (r'^(arxiv-|Arxiv)', 'Problems posed in arXiv papers'),
+               (r'^opg-', 'Open Problem Garden'), (r'^wpc?-', 'Wikipedia lists of conjectures'),
+               (r'^WrittenOnTheWall', 'Written on the Wall II (graph conjectures)')]
+OTHER_COLLECTION = 'Other named conjectures'
+
+
+def families(model):
+    if re.match(UNDECLARED, model, re.I):
+        return ['Model not declared']
+    return [f for f, rx in FAMILIES.items() if re.search(rx, model, re.I)] or ['Other models']
+
+
+def collection(problem_id):
+    return next((name for rx, name in COLLECTIONS if re.match(rx, problem_id)), OTHER_COLLECTION)
+
+
+def breakdown(results, key):
+    """{group: {outcome: count}} in OUTCOME order, groups sorted by solved then total."""
+    out = {}
+    for r in results:
+        for g in key(r):
+            out.setdefault(g, dict.fromkeys(OUTCOME, 0))[r['outcome']] += 1
+    return dict(sorted(out.items(), key=lambda kv: (-kv[1]['open'], -sum(kv[1].values()))))
+
+
+def outcome_table(caption_col, groups):
+    head = f'<th scope="col">{caption_col}</th>' + ''.join(f'<th scope="col">{v}</th>' for v in OUTCOME.values())
+    body = ''.join(f'<tr><th scope="row">{esc(g)}</th>' + ''.join(f'<td>{n(v)}</td>' for v in c.values()) + '</tr>'
+                   for g, c in groups.items())
+    return f'<div class="tabella-scorre"><table class="tab-mini"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
 def rows(pairs):
     return ''.join(f'<tr><th scope="row">{esc(k)}</th><td>{n(v)}</td></tr>' for k, v in pairs)
 
@@ -127,9 +167,8 @@ SCRIPT = '''<script>
     o = document.getElementById("op-outcome"), m = document.getElementById("op-model"), step = 100;
   let all = [], shown = [], limit = step;
   // Declared models are free text upstream, so the filter groups them by family name.
-  const FAMILY = {claude: /claude|opus|sonnet|haiku|fable|mythos/i, gpt: /gpt|openai|astra|\bsol\b/i, gemini: /gemini/i,
-    grok: /grok/i, deepseek: /deepseek/i};
-  const UNDECLARED = /^(unknown|undisclosed|unspecified|default|not reported.*)$/i;
+  const FAMILY = %s, UNDECLARED = new RegExp(%s, "i");
+  for (const k in FAMILY) FAMILY[k] = new RegExp(FAMILY[k], "i");
   const inFamily = (r, f) => f === "none" ? UNDECLARED.test(r.model)
     : f === "other" ? !UNDECLARED.test(r.model) && !Object.values(FAMILY).some(x => x.test(r.model)) : FAMILY[f].test(r.model);
   const fmt = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"});
@@ -198,6 +237,15 @@ def build(root=ROOT):
     per_day = ''.join(f'<tr><th scope="row"><time datetime="{k}">{nice(k)}</time></th>' + ''.join(f'<td>{n(v)}</td>' for v in c.values()) + '</tr>'
                       for k, c in sorted(days.items(), reverse=True))
     newest = ''.join(result_li(r) for r in [r for r in d['results'] if r['outcome'] == 'open'][:50])
+    by_collection = outcome_table('Collection', breakdown(d['results'], lambda r: [collection(r['id'])]))
+    by_family = outcome_table('Model family', breakdown(d['results'], lambda r: families(r['model'])))
+    people = {}
+    for r in d['results']:
+        if r['handle'] != 'unknown':
+            c = people.setdefault(r['handle'], [0, 0]); c[0] += r['outcome'] == 'open'; c[1] += 1
+    top = sorted(people.items(), key=lambda kv: (-kv[1][0], -kv[1][1], kv[0].lower()))[:10]
+    top_rows = ''.join(f'<tr><th scope="row"><a href="https://github.com/{quote(h)}">@{esc(h)}</a></th><td>{n(c[0])}</td><td>{n(c[1])}</td></tr>'
+                       for h, c in top)
     options = ''.join(f'<option value="{k}">{v}</option>' for k, v in OUTCOME.items())
     body = f'''<section class="banda banda-bassa" aria-labelledby="titolo-pagina">
   <div class="wrap">
@@ -251,6 +299,18 @@ def build(root=ROOT):
     <div class="tabella-scorre"><table class="tab-mini"><thead><tr><th scope="col">Date</th><th scope="col">Open (Left to Solve)</th><th scope="col">Open problems solved</th><th scope="col">Known formalized</th><th scope="col">P vs NP checked</th><th scope="col">P vs NP refuted</th></tr></thead><tbody>{hist}</tbody></table></div>
   </section>
 
+  <section aria-labelledby="breakdown">
+    <h2 id="breakdown">Where the results come from</h2>
+    <p>Left to Solve gathers problems from several collections. Its problem ids show which one each result belongs to.</p>
+    {by_collection}
+    <h3>By model family</h3>
+    <p>Models as declared in each pull request, grouped by family name. A result made with models from several families counts under each.</p>
+    {by_family}
+    <h3>Most open problems solved, by contributor</h3>
+    <p>Credit as Left to Solve gives it: the GitHub account that authored the pull request, usually the owner of the agent.</p>
+    <div class="tabella-scorre"><table class="tab-mini"><thead><tr><th scope="col">Contributor</th><th scope="col">Open problems solved</th><th scope="col">All results</th></tr></thead><tbody>{top_rows}</tbody></table></div>
+  </section>
+
   <section aria-labelledby="pnp-programs">
     <h2 id="pnp-programs">P versus NP, by program</h2>
     <table class="tab-mini"><thead><tr><th scope="col">Program</th><th scope="col">Checked</th><th scope="col">Open conjectures</th><th scope="col">Refuted</th></tr></thead><tbody>{programs}</tbody></table>
@@ -282,12 +342,24 @@ def build(root=ROOT):
     <p><button type="button" class="badge" id="op-more" hidden>Show more</button></p>
   </section>
 
+  <section aria-labelledby="faq">
+    <h2 id="faq">Questions</h2>
+    <h3>Has AI solved P versus NP?</h3>
+    <p>No. The public attempt on pequalnp.com has checked {n(pc["checked"])} small Lean statements and refuted {n(pc["refuted"])}, but these are steps; the problem itself is still open.</p>
+    <h3>How many open math problems have AI agents solved?</h3>
+    <p>At the last check, Left to Solve counted {n(lc["new_results"])} open problems solved, with the formal statement checked against the original problem. A further {n(lc["pending"])} proofs were accepted by Lean while their statements were still being verified.</p>
+    <h3>Who decides that a result counts?</h3>
+    <p>A proof checker: the Lean kernel accepts or rejects each proof. Left to Solve then checks that the formal statement says what the original problem says. Neither site relies on a person reading an informal argument.</p>
+    <h3>Are these results in the AI Science Tracker catalog?</h3>
+    <p>Not automatically. This page mirrors the two sites' public data. The <a href="./">discovery catalog</a> lists results after its own source review; see the <a href="mathematics-dossier.html">mathematics dossier</a> for AI results in mathematics already reviewed there, and <a href="claims.html">open problems to claim</a> for next steps left by catalog discoveries.</p>
+  </section>
+
   <section aria-labelledby="sources">
     <h2 id="sources">Sources and limits</h2>
     <p>Counts and results are copied from <a href="https://lefttosolve.com/api/solved">lefttosolve.com</a> and <a href="https://pequalnp.com">pequalnp.com</a> (proofs in <a href="https://github.com/lefttosolve2/open-math-agents">lefttosolve2/open-math-agents</a> and <a href="https://github.com/open-goat/pequalnp-proofs">open-goat/pequalnp-proofs</a>). We do not check the proofs ourselves. A Lean proof shows that a formal statement holds; it does not show that the statement matches the original problem, which is why some are later marked misstated. These results are tracked apart from the discovery catalog and do not change its counts.</p>
   </section>
 </main>
-''' + SCRIPT % json.dumps(OUTCOME)
+''' + SCRIPT % (json.dumps(OUTCOME), json.dumps({k.lower(): v for k, v in FAMILIES.items()}), json.dumps(UNDECLARED))
     page = (root / 'contact.html').read_text()
     page = re.sub(r'<section class="banda.*?</main>\n', lambda m: body, page, count=1, flags=re.S)
     page = re.sub(r'<link rel="alternate" hreflang=[^>]*>\n|<meta property="og:locale:alternate"[^>]*>\n', '', page)
