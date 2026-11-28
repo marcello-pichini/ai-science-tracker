@@ -112,8 +112,8 @@ test('MCP clients can search and retrieve public discoveries with provenance', a
   assert.equal(JSON.parse(readFileSync(new URL('../plugins/chatgpt-ai-science-tracker/plugin.json', import.meta.url))).version, registryVersion)
 
   const { tools } = await client.listTools()
-  assert.deepEqual(tools.map((tool) => tool.name).sort(), ['get_discovery', 'get_math_attack_summary', 'get_vulnerability', 'list_fields',
-    'search_discoveries', 'search_math_attack_results', 'search_vulnerabilities'])
+  assert.deepEqual(tools.map((tool) => tool.name).sort(), ['get_discovery', 'get_math_attack_summary', 'get_open_problems_summary', 'get_vulnerability', 'list_fields',
+    'search_discoveries', 'search_math_attack_results', 'search_open_problems', 'search_vulnerabilities'])
   assert.ok(tools.every((tool) => tool.annotations.readOnlyHint))
   assert.ok(tools.every((tool) => tool.title && Object.values(tool.inputSchema.properties ?? {}).every((p) => p.description)))
 
@@ -291,4 +291,55 @@ test('MCP clients can read the Math attack tracker', async (t) => {
   assert.equal(first.truncated, true)
   assert.equal(first.results[0].problem_url, 'https://lefttosolve.com/p/Erdos142.erdos_142.variants.three')
   assert.equal((await client.callTool({ name: 'search_math_attack_results', arguments: { query: '???' } })).isError, true)
+})
+
+const problemsIndex = {
+  name: 'Open problems in science', updated: '2026-11-28', total: 3, license: 'CC BY 4.0', attribution: 'AI Science Tracker',
+  by_status: { open: 2, uncited: 1 }, by_kind: { question: 2, validation: 1 },
+  status: { open: 'Citing papers read, no answer found', uncited: 'Not yet screened' }, kind: { question: 'Open question', validation: 'Untested extension or validation' },
+  downloads: { csv: 'https://example.org/open-problems.csv' },
+  fields: ['id', 'question', 'kind', 'category', 'field', 'paper_title', 'doi', 'preprint', 'paper_date', 'status', 'cited_by_count', 'citing_papers_checked', 'added'],
+  categories: [{ id: 'medicine', label: 'Medicine and health', count: 2, by_status: { open: 1, uncited: 1 }, by_kind: { question: 1, validation: 1 }, files: ['medicine-1.json'] },
+    { id: 'biology', label: 'Biology', count: 1, by_status: { open: 1, uncited: 0 }, by_kind: { question: 1, validation: 0 }, files: ['biology-1.json'] }],
+}
+const problemShards = {
+  'medicine-1.json': { rows: [
+    ['op-aaaaaaaaaaaa', 'Whether the tumour marker predicts relapse in other cohorts remains untested.', 'validation', 'medicine', 'oncology', 'A tumour marker study', '10.1000/abc.1', false, '2026-11-01', 'open', 3, 3, '2026-11-28'],
+    ['op-bbbbbbbbbbbb', 'How sleep loss alters insulin signalling is unclear.', 'question', 'medicine', 'medicine', 'Sleep and insulin', '10.1000/abc.2', true, '2026-10-01', 'uncited', 0, 0, '2026-11-28']] },
+  'biology-1.json': { rows: [
+    ['op-cccccccccccc', 'Which gene controls wing colour in moths is still open.', 'question', 'biology', 'genetics', 'Moth wings', '10.1000/abc.3', false, '2026-09-01', 'open', 1, 1, '2026-11-28']] },
+}
+
+test('MCP clients can search open research questions by field', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const u = String(url)
+    if (u === origin + '/data/research-problems/index.json') return Response.json(structuredClone(problemsIndex))
+    const file = u.replace(origin + '/data/research-problems/', '')
+    if (problemShards[file]) return Response.json(structuredClone(problemShards[file]))
+    throw new Error('Unexpected upstream URL')
+  })
+  const client = new Client({ name: 'open-problems-test', version: '1.0.0' })
+  t.after(() => client.close())
+  await client.connect(new StreamableHTTPClientTransport(endpoint, { fetch: (url, options) => worker.fetch(new Request(url, options)) }))
+  const call = async (name, args = {}) => (await client.callTool({ name, arguments: args })).structuredContent
+
+  const summary = await call('get_open_problems_summary')
+  assert.equal(summary.total, 3)
+  assert.deepEqual(summary.fields.map((f) => f.id), ['medicine', 'biology'])
+  assert.equal(summary.by_status.uncited, 1)
+  assert.match(summary.caveat, /CC BY 4.0/)
+
+  const ids = async (args) => (await call('search_open_problems', args)).results.map((r) => r.id)
+  assert.deepEqual(await ids({ query: 'tumor' }), ['op-aaaaaaaaaaaa'])
+  assert.deepEqual(await ids({ field: 'biology' }), ['op-cccccccccccc'])
+  assert.deepEqual(await ids({ status: 'uncited' }), ['op-bbbbbbbbbbbb'])
+  assert.deepEqual(await ids({ kind: 'validation' }), ['op-aaaaaaaaaaaa'])
+  assert.deepEqual(await ids({ query: 'moths wing' }), ['op-cccccccccccc'])
+  const all = await call('search_open_problems', { query: 'moths' })
+  assert.equal(all.total, 1)
+  const first = await call('search_open_problems', { limit: 1 })
+  assert.equal(first.truncated, true)
+  assert.equal(first.files_total, 2)
+  assert.equal(first.results[0].paper_url, 'https://doi.org/10.1000/abc.1')
+  assert.equal((await client.callTool({ name: 'search_open_problems', arguments: { query: '???' } })).isError, true)
 })

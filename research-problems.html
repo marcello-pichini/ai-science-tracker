@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action https://formspree.io">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>Open problems in science · AI Science Tracker</title>
+<meta name="description" content="Open research questions a language model extracted from recent papers, sorted by field and screened against citing papers. Free CSV and JSON under CC BY 4.0.">
+<link rel="canonical" href="https://aisciencetracker.org/research-problems.html">
+<meta property="og:title" content="Open problems in science · AI Science Tracker">
+<meta property="og:description" content="Open research questions a language model extracted from recent papers, sorted by field and screened against citing papers. Free CSV and JSON under CC BY 4.0.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://aisciencetracker.org/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open problems in science, AI Science Tracker">
+<meta name="twitter:image:alt" content="Open problems in science, AI Science Tracker">
+<meta name="twitter:title" content="Open problems in science · AI Science Tracker">
+<meta name="twitter:description" content="Open research questions a language model extracted from recent papers, sorted by field and screened against citing papers. Free CSV and JSON under CC BY 4.0.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/research-problems.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=bccf1265dee8"><link rel="stylesheet" href="assets/i18n.css?v=ff245d856ff8">
+<meta property="og:locale" content="en_GB">
+<link rel="alternate" type="application/json" href="https://aisciencetracker.org/data/research-problems/index.json">
+<script type="application/ld+json">
+{"@context":"https://schema.org/","@type":"Dataset","name":"Open problems in science","description":"Open research questions a language model extracted from recent papers, sorted by field and screened against citing papers. Free CSV and JSON under CC BY 4.0.","url":"https://aisciencetracker.org/research-problems.html","inLanguage":"en","dateModified":"2026-11-28","license":"https://creativecommons.org/licenses/by/4.0/","creditText":"AI Science Tracker, Open problems in science, https://aisciencetracker.org/research-problems.html","creator":{"@type":"Person","name":"Marcello Pichini","url":"https://github.com/marcello-pichini","sameAs":["https://orcid.org/0009-0007-4958-371X"]},"publisher":{"@type":"Organization","@id":"https://aisciencetracker.org/#organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/","logo":"https://aisciencetracker.org/assets/logo.png","publishingPrinciples":"https://aisciencetracker.org/methodology.html","sameAs":["https://github.com/marcello-pichini/ai-science-tracker","https://doi.org/10.5281/zenodo.24217686","https://huggingface.co/datasets/marcello-pichini/ai-science-tracker","https://www.linkedin.com/company/aisciencetracker/"]},"isAccessibleForFree":true,"isBasedOn":"https://europepmc.org/","keywords":["open problems","research questions","unanswered questions in science"],"distribution":[{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://huggingface.co/datasets/marcello-pichini/open-research-problems/resolve/main/open-problems.csv"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://huggingface.co/datasets/marcello-pichini/open-research-problems/resolve/main/open-problems.json"}]}
+</script>
+</head>
+<body>
+<header class="header">
+  <div class="wrap">
+    <a class="marchio" href="/" aria-label="AI Science Tracker, home page">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Close menu</p><nav class="menu" id="site-nav" aria-label="Site sections"><a href="/">Discoveries</a><a href="research-problems.html" aria-current="page">Open problems</a><a href="open-problems.html">Math attack</a><a href="models.html">Models</a><a href="security.html">Vulnerabilities</a><a href="dossiers.html">Dossiers</a><a href="insights.html">Insights</a><a href="methodology.html">Methodology</a><a href="guide.html">Guide</a><a href="search.html">Search</a></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Choose language"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">EN</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Language"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English" aria-current="true">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="titolo-pagina">
+  <div class="wrap">
+    <h1 id="titolo-pagina">Open problems in science</h1>
+    <p class="lead">67,122 open questions and untested next steps from recent papers, sorted into 12 fields; 12,770 were screened against the papers that cite them. Free to reuse under CC BY 4.0 with credit and a link.</p>
+  </div>
+</section>
+
+<main class="wrap prosa">
+  <section aria-labelledby="rp-what">
+    <h2 id="rp-what">What this is</h2>
+    <p>Papers often end with what they could not settle: a mechanism that remains unclear, an effect nobody has tested yet. A language model read the abstracts of recent papers found through <a href="https://europepmc.org/">Europe PMC</a>, wrote down the open question each one leaves, and assigned a field. The questions are the model's paraphrases, not the authors' words.</p>
+    <p>Where a paper already had citing papers, the model read their titles and abstracts, and questions they answer, fully or in part, were removed: 12,770 questions passed that screen with no answer found. The other 54,352 come from papers with no citing papers yet, so they have not been screened. Open here means no answer was found, not that none exists. A keyword rule separates 32,746 open questions from 34,376 untested extensions or validations, such as whether a result holds in other cohorts; it is approximate. Updated <time datetime="2026-11-28">28 Nov 2026</time>.</p>
+  </section>
+
+  <section id="charts" aria-labelledby="rp-fields">
+    <h2 id="rp-fields">Questions by field</h2>
+    <p>Select a field to list its questions; select it again to clear.</p>
+    <div class="righe" id="rp-chart" role="group" aria-label="Filter the questions by field"><button type="button" class="riga" data-cat="medicine" aria-pressed="false" title="Medicine and health"><span class="et">Medicine and health</span><span class="bin"><span class="bar" style="width:100.0%"></span></span><span class="val">37,015</span></button><button type="button" class="riga" data-cat="biology" aria-pressed="false" title="Biology"><span class="et">Biology</span><span class="bin"><span class="bar" style="width:46.4%"></span></span><span class="val">17,173</span></button><button type="button" class="riga" data-cat="neuroscience" aria-pressed="false" title="Neuroscience and psychology"><span class="et">Neuroscience and psychology</span><span class="bin"><span class="bar" style="width:10.0%"></span></span><span class="val">3,695</span></button><button type="button" class="riga" data-cat="earth" aria-pressed="false" title="Earth and environment"><span class="et">Earth and environment</span><span class="bin"><span class="bar" style="width:7.6%"></span></span><span class="val">2,829</span></button><button type="button" class="riga" data-cat="chemistry" aria-pressed="false" title="Chemistry and materials"><span class="et">Chemistry and materials</span><span class="bin"><span class="bar" style="width:7.4%"></span></span><span class="val">2,748</span></button><button type="button" class="riga" data-cat="agriculture" aria-pressed="false" title="Agriculture, food and veterinary"><span class="et">Agriculture, food and veterinary</span><span class="bin"><span class="bar" style="width:2.8%"></span></span><span class="val">1,046</span></button><button type="button" class="riga" data-cat="computing" aria-pressed="false" title="Computer science"><span class="et">Computer science</span><span class="bin"><span class="bar" style="width:2.1%"></span></span><span class="val">786</span></button><button type="button" class="riga" data-cat="society" aria-pressed="false" title="Social sciences and humanities"><span class="et">Social sciences and humanities</span><span class="bin"><span class="bar" style="width:1.8%"></span></span><span class="val">671</span></button><button type="button" class="riga" data-cat="physics" aria-pressed="false" title="Physics and astronomy"><span class="et">Physics and astronomy</span><span class="bin"><span class="bar" style="width:1.8%"></span></span><span class="val">662</span></button><button type="button" class="riga" data-cat="engineering" aria-pressed="false" title="Engineering and energy"><span class="et">Engineering and energy</span><span class="bin"><span class="bar" style="width:1.2%"></span></span><span class="val">439</span></button><button type="button" class="riga" data-cat="mathematics" aria-pressed="false" title="Mathematics and statistics"><span class="et">Mathematics and statistics</span><span class="bin"><span class="bar" style="width:0.1%"></span></span><span class="val">52</span></button><button type="button" class="riga" data-cat="other" aria-pressed="false" title="Multidisciplinary and other"><span class="et">Multidisciplinary and other</span><span class="bin"><span class="bar" style="width:0.0%"></span></span><span class="val">6</span></button></div>
+  </section>
+
+  <section aria-labelledby="rp-browse">
+    <h2 id="rp-browse">Browse the questions</h2>
+    <div class="filtri" id="rp-filters" hidden>
+      <div class="campi">
+        <input type="search" id="rp-q" aria-label="Search questions" placeholder="Search questions, papers or DOIs">
+        <select id="rp-category" aria-label="Field"><option value="">All fields</option><option value="medicine">Medicine and health</option><option value="biology">Biology</option><option value="neuroscience">Neuroscience and psychology</option><option value="earth">Earth and environment</option><option value="chemistry">Chemistry and materials</option><option value="agriculture">Agriculture, food and veterinary</option><option value="computing">Computer science</option><option value="society">Social sciences and humanities</option><option value="physics">Physics and astronomy</option><option value="engineering">Engineering and energy</option><option value="mathematics">Mathematics and statistics</option><option value="other">Multidisciplinary and other</option></select>
+        <select id="rp-kind" aria-label="Kind of question"><option value="">Any kind</option><option value="question">Open question</option><option value="validation">Untested extension or validation</option></select>
+        <select id="rp-status" aria-label="Screening against citing papers"><option value="">Any screening</option><option value="open">Citing papers read, no answer found</option><option value="uncited">Not yet screened: no citing papers available</option></select>
+        <button type="button" id="rp-reset">Reset</button>
+      </div>
+    </div>
+    <noscript><p>Search and filters need JavaScript. The 20 most recent questions are below; the full dataset is under Download and reuse.</p></noscript>
+    <p id="rp-count" aria-live="polite">The 20 most recent of 67,122 questions.</p>
+    <div id="rp-list"><article class="voce" id="op-f751668fb867"><h3>Does NEK2 knockdown enhance oxaliplatin responsiveness in gastric cancer in vivo, beyond the AGS and HGC-27 cell-line experiments reported here?</h3><p class="voce-meta"><span class="etich">Medicine and health</span> <span class="etich">Untested extension or validation</span> <span class="etich">Not yet screened: no citing papers available</span></p><p class="tech">Source: <a href="https://doi.org/10.3892/or.2026.9228">NEK2 knockdown enhances oxaliplatin responsiveness by weakening HIF‑1α/SLC7A11‑dependent GSH/GPX4 antioxidant defense against ferroptosis in gastric cancer cells.</a>, 27 Nov 2026.</p></article><article class="voce" id="op-f4b4cee7aaa6"><h3>Do ASP/RON1/SUSD homologues outside Plasmodium perform the same host-cell invasion function as ASP, a question this sequence-based evolutionary analysis did not test?</h3><p class="voce-meta"><span class="etich">Biology</span> <span class="etich">Open question</span> <span class="etich">Not yet screened: no citing papers available</span> <span class="etich">Preprint</span></p><p class="tech">Source: <a href="https://doi.org/10.21203/rs.3.rs-11885739/v1">Molecular evolution of the ASP/RON1/SUSD protein family across Apicomplexa</a>, 27 Nov 2026.</p></article><article class="voce" id="op-f4a2ae6513e1"><h3>Do the four flight-related wing metrics also capture planform variation in other populations of Lobesia botrana, given that only two seasonal generations from one population were sampled?</h3><p class="voce-meta"><span class="etich">Biology</span> <span class="etich">Untested extension or validation</span> <span class="etich">Not yet screened: no citing papers available</span> <span class="etich">Preprint</span></p><p class="tech">Source: <a href="https://doi.org/10.64898/2026.11.26.765887">A small set of morphological metrics describes wing-planform plasticity: a correlational analysis in a population of the European grapevine moth Lobesia botrana (Lepidoptera: Tortricidae)</a>, 27 Nov 2026.</p></article><article class="voce" id="op-e9787ae25197"><h3>Does the DANIC tool classify language disorders accurately in multilingual Cantonese-speaking children from Hong Kong and other Cantonese-speaking regions?</h3><p class="voce-meta"><span class="etich">Social sciences and humanities</span> <span class="etich">Open question</span> <span class="etich">Not yet screened: no citing papers available</span> <span class="etich">Preprint</span></p><p class="tech">Source: <a href="https://doi.org/10.31234/osf.io/nceh2_v1">Dynamic Assessment of Narrative in Cantonese: A Study of Classification Accuracy</a>, 27 Nov 2026.</p></article><article class="voce" id="op-e86bb79b0405"><h3>Does the NSUN2/GOLPH3 axis work as a therapeutic target for papillary thyroid carcinoma in clinical settings?</h3><p class="voce-meta"><span class="etich">Medicine and health</span> <span class="etich">Untested extension or validation</span> <span class="etich">Not yet screened: no citing papers available</span></p><p class="tech">Source: <a href="https://doi.org/10.1530/jme-26-0086">NSUN2 functions as an oncogene in papillary thyroid carcinoma by enhancing GOLPH3 mRNA stability via m5C methylation.</a>, 27 Nov 2026.</p></article><article class="voce" id="op-e69d7e2bd1c0"><h3>Whether altered RNA processing contributes to the link between proteostatic stress and mitochondrial quality control in Parkinson-derived enteric neural cells, a link the authors only suggest.</h3><p class="voce-meta"><span class="etich">Biology</span> <span class="etich">Open question</span> <span class="etich">Not yet screened: no citing papers available</span> <span class="etich">Preprint</span></p><p class="tech">Source: <a href="https://doi.org/10.21203/rs.3.rs-11470151/v1">Acute trifluralin exposure reveals bioenergetic and transcriptomic differences in iPSC-derived enteric neural lineages from sporadic Parkinson’s disease donors</a>, 27 Nov 2026.</p></article><article class="voce" id="op-e612b2aefd59"><h3>Whether the resveratrol-loaded PLGA microparticle system is an effective therapeutic approach for hepatocellular carcinoma beyond the 3D microtissue model remains to be investigated.</h3><p class="voce-meta"><span class="etich">Medicine and health</span> <span class="etich">Untested extension or validation</span> <span class="etich">Not yet screened: no citing papers available</span></p><p class="tech">Source: <a href="https://doi.org/10.17998/jlc.2026.11.26">Resveratrol-loaded PLGA-microparticles induced apoptosis and inhibited migration capacity of 3D model of hepatocellular carcinoma.</a>, 27 Nov 2026.</p></article><article class="voce" id="op-e1fa59e59ee3"><h3>Can the myrcene and pheromone-constituent combinations be turned into species-specific lures that work reliably in field monitoring?</h3><p class="voce-meta"><span class="etich">Biology</span> <span class="etich">Open question</span> <span class="etich">Not yet screened: no citing papers available</span></p><p class="tech">Source: <a href="https://doi.org/10.1007/s10886-026-01783-7">The Attraction of Anastrepha ludens to Myrcene, a Volatile Compound Derived from Host Fruits, is Enhanced by its Pheromone Constituents.</a>, 27 Nov 2026.</p></article><article class="voce" id="op-d830c66e13b6"><h3>Why the experimental manipulations of motivation and cognitive capacity did not alter argument quality sensitivity, and which mechanisms link intellectual humility to argument evaluation, need stronger tests.</h3><p class="voce-meta"><span class="etich">Neuroscience and psychology</span> <span class="etich">Open question</span> <span class="etich">Not yet screened: no citing papers available</span></p><p class="tech">Source: <a href="https://doi.org/10.1177/01461672261504139">Registered Report: Does the Relationship Between Intellectual Humility and Argument Quality Sensitivity Depend on Motivation and Cognitive Capacity?</a>, 27 Nov 2026.</p></article><article class="voce" id="op-c6d60ea339f9"><h3>Does Sts1 drive proteasome nuclear import in living cells, given that this study relies only on an in vitro DNA origami NPC mimic?</h3><p class="voce-meta"><span class="etich">Biology</span> <span class="etich">Open question</span> <span class="etich">Not yet screened: no citing papers available</span> <span class="etich">Preprint</span></p><p class="tech">Source: <a href="https://doi.org/10.64898/2026.11.25.768562">Requirement for the Sts1 Adaptor in Proteasome Nuclear Import Elucidated in a DNA Origami NPC Mimic</a>, 27 Nov 2026.</p></article><article class="voce" id="op-c08868255fa1"><h3>Would longer, interactive nutrition education combined with traffic-light labeling improve overall nutrient adequacy among food-insecure college students?</h3><p class="voce-meta"><span class="etich">Medicine and health</span> <span class="etich">Open question</span> <span class="etich">Not yet screened: no citing papers available</span> <span class="etich">Preprint</span></p><p class="tech">Source: <a href="https://doi.org/10.20944/preprints202611.2877.v1">Labeling for Health: Impact of a Percent Daily Value Traffic Light System on Food Choices in a University Food Pantry</a>, 27 Nov 2026.</p></article><article class="voce" id="op-ba2742911978"><h3>Whether a reproducible systemic immune signature of endometriosis exists under conditions other than the stimulation and assay setups tested here.</h3><p class="voce-meta"><span class="etich">Medicine and health</span> <span class="etich">Open question</span> <span class="etich">Not yet screened: no citing papers available</span> <span class="etich">Preprint</span></p><p class="tech">Source: <a href="https://doi.org/10.21203/rs.3.rs-11256263/v1">Integrated peripheral immune profiling does not reveal a systemic immunophenotype in endometriosis</a>, 27 Nov 2026.</p></article><article class="voce" id="op-b78a2d347bea"><h3>What drives the ongoing oxidative DNA damage in diffuse cutaneous systemic sclerosis skin, and does this mutagenesis contribute to fibrosis rather than only recording injury?</h3><p class="voce-meta"><span class="etich">Medicine and health</span> <span class="etich">Open question</span> <span class="etich">Not yet screened: no citing papers available</span> <span class="etich">Preprint</span></p><p class="tech">Source: <a href="https://doi.org/10.64898/2026.11.26.769567">Genotoxic stress and clonal expansion shape the somatic genome of systemic sclerosis skin</a>, 27 Nov 2026.</p></article><article class="voce" id="op-b35112774f41"><h3>Whether gut-derived endogenous ethanol causally drives MASLD in humans, and whether validated diagnostics or interventions can reduce it, remain to be established.</h3><p class="voce-meta"><span class="etich">Medicine and health</span> <span class="etich">Untested extension or validation</span> <span class="etich">Not yet screened: no citing papers available</span></p><p class="tech">Source: <a href="https://doi.org/10.1080/19490976.2026.2769712">Targeting gut microbiota-derived endogenous ethanol production: a novel therapeutic strategy for chronic liver disease.</a>, 27 Nov 2026.</p></article><article class="voce" id="op-aa0c53b27edf"><h3>Which trans-acting factors beyond dynein, BicD and Egalitarian act on the 270-nt magu-2 element remain to be dissected.</h3><p class="voce-meta"><span class="etich">Biology</span> <span class="etich">Open question</span> <span class="etich">Not yet screened: no citing papers available</span></p><p class="tech">Source: <a href="https://doi.org/10.1242/bio.062904">A Cis-element in magu-2 mediates apical mRNA localization via active transport in C. elegans.</a>, 27 Nov 2026.</p></article><article class="voce" id="op-a9e72990c4fb"><h3>Does ASXL1 expression predict BET inhibitor sensitivity in NSCLC patients and in vivo models, beyond the in vitro cell-line data reported here?</h3><p class="voce-meta"><span class="etich">Medicine and health</span> <span class="etich">Untested extension or validation</span> <span class="etich">Not yet screened: no citing papers available</span></p><p class="tech">Source: <a href="https://doi.org/10.3892/or.2026.9225">ASXL1 modulates sensitivity to BET inhibitors in non‑small cell lung cancer, at least in part, through interaction with BRD2 and repression of E2F1.</a>, 27 Nov 2026.</p></article><article class="voce" id="op-a0347509723b"><h3>How do prenatal semi-volatile organic compound-associated differences in early infant sleep duration relate to broader measures of sleep health?</h3><p class="voce-meta"><span class="etich">Medicine and health</span> <span class="etich">Open question</span> <span class="etich">Not yet screened: no citing papers available</span> <span class="etich">Preprint</span></p><p class="tech">Source: <a href="https://doi.org/10.64898/2026.11.25.26368881">Prenatal exposure to semi-volatile organic compounds and early childhood sleep duration</a>, 27 Nov 2026.</p></article><article class="voce" id="op-9c97912562bb"><h3>Are CDKN1A and CTGF validated as risk-stratification biomarkers for aggressive non-functioning pituitary tumours in independent cohorts?</h3><p class="voce-meta"><span class="etich">Medicine and health</span> <span class="etich">Untested extension or validation</span> <span class="etich">Not yet screened: no citing papers available</span> <span class="etich">Preprint</span></p><p class="tech">Source: <a href="https://doi.org/10.21203/rs.3.rs-11802625/v1">A senescence-associated programme marks aggressive non-functioning pituitary neuroendocrine tumours</a>, 27 Nov 2026.</p></article><article class="voce" id="op-9c2db883a0ee"><h3>Do canonical PTC-containing NMD substrates reflect the broader regulatory effects of reduced NMD on hepatic inflammation in alcohol-associated hepatitis?</h3><p class="voce-meta"><span class="etich">Biology</span> <span class="etich">Open question</span> <span class="etich">Not yet screened: no citing papers available</span> <span class="etich">Preprint</span></p><p class="tech">Source: <a href="https://doi.org/10.64898/2026.11.25.769153">Hepatocyte NMD restrains inflammation and is impaired in alcohol-associated hepatitis</a>, 27 Nov 2026.</p></article><article class="voce" id="op-98296248b2ce"><h3>Do supervised fine-tuning gains for genetic variant extraction hold on literature sources beyond the training distribution without losing general language-modeling ability?</h3><p class="voce-meta"><span class="etich">Medicine and health</span> <span class="etich">Untested extension or validation</span> <span class="etich">Not yet screened: no citing papers available</span> <span class="etich">Preprint</span></p><p class="tech">Source: <a href="https://doi.org/10.21203/rs.3.rs-11609968/v1">How Can We Adapt Small Language Models for Genetic Variant Extraction?</a>, 27 Nov 2026.</p></article></div>
+    <p><button type="button" class="badge" id="rp-more" hidden>Show more</button></p>
+  </section>
+
+  <section aria-labelledby="rp-download">
+    <h2 id="rp-download">Download and reuse</h2>
+    <ul>
+      <li>Full dataset: <a href="https://huggingface.co/datasets/marcello-pichini/open-research-problems/resolve/main/open-problems.csv">open-problems.csv</a> and <a href="https://huggingface.co/datasets/marcello-pichini/open-research-problems/resolve/main/open-problems.json">open-problems.json</a>, with a dataset card, on <a href="https://huggingface.co/datasets/marcello-pichini/open-research-problems">Hugging Face</a>; also on <a href="https://www.kaggle.com/datasets/marcellopichini/open-research-problems">Kaggle</a>. Updated with every new batch.</li>
+      <li>By field, as JSON: <a href="data/research-problems/index.json">index.json</a> lists every file and the counts.</li>
+      <li>For AI assistants: the <a href="dataset.html#mcp">MCP server</a> at <code>https://mcp.aisciencetracker.org/mcp</code> has <code>search_open_problems</code> and <code>get_open_problems_summary</code>.</li>
+    </ul>
+    <p><strong>License: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</strong> You may copy, share and adapt the data for any purpose, including commercial use, if you credit AI Science Tracker with a link to this page, link the license and say if you changed the data. For example: <q>AI Science Tracker, Open problems in science, https://aisciencetracker.org/research-problems.html</q>.</p>
+    <p>Paper titles and DOIs identify each source and stay with their publishers; they are not covered by CC BY 4.0. Question texts are short model-written paraphrases, not copies of abstracts. Sources were found through Europe PMC (https://europepmc.org/). Provided as is, without warranty of accuracy or completeness; not medical, scientific or legal advice.</p>
+  </section>
+
+  <section aria-labelledby="rp-limits">
+    <h2 id="rp-limits">Limits</h2>
+    <p>The model can simplify or misread an abstract: read the paper before relying on a question. The screen reads only titles and abstracts of citing papers in Europe PMC, so an answer published elsewhere, or in a paper that does not cite the source, is missed. Many questions are next steps a single study leaves untested rather than long-standing problems, and papers marked Preprint are not peer reviewed. These questions are not discoveries and do not change the catalog counts. For open math problems attacked by AI agents, see <a href="open-problems.html">Math attack</a>.</p>
+  </section>
+</main>
+<script>
+(() => {
+  const DIR = "data/research-problems", STATUS = {"open": "Citing papers read, no answer found", "uncited": "Not yet screened: no citing papers available"}, KIND = {"question": "Open question", "validation": "Untested extension or validation"}, step = 20;
+  const $ = id => document.getElementById(id);
+  const list = $("rp-list"), more = $("rp-more"), count = $("rp-count"), q = $("rp-q"), st = $("rp-status"),
+    kd = $("rp-kind"), cat = $("rp-category"), bars = [...document.querySelectorAll("#rp-chart .riga")];
+  let idx, label = {}, shown = [], limit = step, token = 0;
+  const cache = {};
+  const n = x => x.toLocaleString("en-GB");
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+  const fmt = d => d ? new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"}) : "";
+  function item(r) {
+    const card = el("article", null, "voce"); card.id = r.id;
+    card.append(el("h3", r.question));
+    const meta = el("p", null, "voce-meta");
+    meta.append(el("span", label[r.category], "etich"), " ", el("span", KIND[r.kind], "etich"), " ",
+      el("span", STATUS[r.status], r.status === "open" ? "etich ok" : "etich"));
+    if (r.preprint) meta.append(" ", el("span", "Preprint", "etich"));
+    const src = el("p", null, "tech"), a = el("a", r.paper_title || r.doi);
+    a.href = "https://doi.org/" + r.doi.split("/").map(encodeURIComponent).join("/");
+    src.append("Source: ", a, r.paper_date ? ", " + fmt(r.paper_date) : "", ".");
+    card.append(meta, src);
+    return card;
+  }
+  // Each file is fetched once; rows keep a lowercase copy of their searchable text.
+  const part = f => cache[f] ??= fetch(DIR + "/" + f).then(r => { if (!r.ok) throw r; return r.json(); })
+    .then(d => d.rows.map(x => { const r = Object.fromEntries(idx.fields.map((k, i) => [k, x[i]]));
+      r.text = (r.question + " " + r.paper_title + " " + r.field + " " + r.doi + " " + r.id).toLowerCase(); return r; }))
+    .catch(e => { delete cache[f]; throw e; });
+  async function load(c, all, me) {
+    if (!c && !all) return part(idx.recent);
+    const files = idx.categories.filter(x => !c || x.id === c).flatMap(x => all ? x.files : x.files.slice(0, 1));
+    const out = [];
+    for (let i = 0; i < files.length; i += 4) {  // a few files at a time, so a new search can stop an old one
+      if (me !== token) return null;
+      if (files.length > 4) count.textContent = "Searching " + n(Math.min(i + 4, files.length)) + " of " + n(files.length) + " files (about 0.6 MB each)…";
+      out.push(...(await Promise.all(files.slice(i, i + 4).map(part))).flat());
+    }
+    return out;
+  }
+  function draw(reset) {
+    const from = reset ? 0 : list.children.length;
+    if (reset) list.replaceChildren();
+    list.append(...shown.slice(from, limit).map(item));
+    more.hidden = shown.length <= limit;
+  }
+  async function filter() {
+    const me = ++token, text = q.value.trim().toLowerCase(), c = cat.value;
+    bars.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.cat === c)));
+    const p = new URLSearchParams();
+    [["category", c], ["kind", kd.value], ["status", st.value], ["q", q.value.trim()]].forEach(([k, v]) => v && p.set(k, v));
+    history.replaceState(null, "", (p.toString() ? "?" + p : location.pathname) + location.hash);
+    count.setAttribute("aria-busy", "true");
+    let rows;
+    try { rows = await load(c, !!text, me); } catch { if (me === token) { count.removeAttribute("aria-busy"); count.textContent = "The questions could not be loaded. Download the full dataset below."; } return; }
+    if (rows === null || me !== token) return;
+    const words = text.split(/\s+/).filter(Boolean);
+    shown = rows.filter(r => (!st.value || r.status === st.value) && (!kd.value || r.kind === kd.value) && words.every(w => r.text.includes(w)));
+    if (!c && !text) shown.sort((a, b) => b.paper_date.localeCompare(a.paper_date));
+    const scope = c ? label[c] : "all fields", total = c ? idx.categories.find(x => x.id === c).count : idx.total;
+    count.textContent = !shown.length ? "No questions match."
+      : text ? n(shown.length) + " questions match in " + scope + "."
+      : (st.value || kd.value) ? n(shown.length) + " of the " + n(rows.length) + " most recent questions in " + scope + " match; search to look through all " + n(total) + "."
+      : "The most recent of " + n(total) + " questions in " + scope + "; search to look through all of them.";
+    count.removeAttribute("aria-busy");
+    limit = step; draw(true);
+  }
+  fetch(DIR + "/index.json").then(r => r.json()).then(d => {
+    idx = d; idx.categories.forEach(c => label[c.id] = c.label);
+    const p = new URLSearchParams(location.search);
+    cat.value = p.get("category") || ""; st.value = p.get("status") || ""; kd.value = p.get("kind") || ""; q.value = p.get("q") || "";
+    if (cat.value && !label[cat.value]) cat.value = "";
+    $("rp-filters").hidden = false; more.hidden = false;
+    if (location.search) filter();
+  }).catch(() => { count.textContent = "The questions could not be loaded. Download the full dataset below."; });
+  let wait;
+  q.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(filter, 300); });
+  [st, kd, cat].forEach(e => e.addEventListener("input", filter));
+  bars.forEach(b => b.addEventListener("click", () => { cat.value = cat.value === b.dataset.cat ? "" : b.dataset.cat; filter(); }));
+  $("rp-reset").addEventListener("click", () => { q.value = st.value = kd.value = cat.value = ""; filter(); });
+  more.addEventListener("click", async () => {
+    // The prerendered cards have no data behind them until the first filter runs.
+    if (!shown.length) { await filter(); }
+    limit += step; draw(false);
+  });
+})();
+</script>
+
+<footer class="footer">
+  <div class="wrap">
+    <p><a href="contact.html">Contact</a></p>
+    <p><a href="search.html">Search all collections</a> · <a href="model-progress.html">Model progress and release rhythm</a> · <a href="insights.html">Insights</a> · <a href="antibiotic-dossier.html">Antibiotic evidence dossier</a></p>
+    <p>Each entry links to the original announcement. Figures are reported by sources and have not been independently verified.</p>
+    <p><a href="/">Back to discoveries</a> · <a href="profiles/index.html">All organizations and model families</a></p>
+    <p><a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a></p>
+        <p>Privacy: this site sets no cookies. A language choice is stored only in this browser and is not sent to a server. The site uses Cloudflare Web Analytics for aggregate visit statistics (page, referrer, browser, IP address) under legitimate interest (GDPR Art. 6(1)(f)). Cloudflare acts as our processor and may process data in the United States under the EU-US Data Privacy Framework. To object or exercise your rights, <a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">open an issue</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

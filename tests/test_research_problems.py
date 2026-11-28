@@ -1,0 +1,78 @@
+"""Open problems dataset (scripts/research_problems.py): import, categories, page and published files."""
+import csv
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+import research_problems as rp  # noqa: E402
+
+HEAD = ['doi', 'paper_title', 'date', 'field', 'open_question', 'on_lefttosolve', 'verification_status',
+        'citing_papers_checked', 'cited_by_count', 'verification_note', 'possibly_answered_by']
+
+
+def batch(path, rows):
+    with open(path, 'w', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(HEAD)
+        w.writerows(rows)
+
+
+class ResearchProblems(unittest.TestCase):
+    def test_fields_fold_into_categories(self):
+        for field, cat in [('medicine', 'medicine'), ('sports', 'medicine'), ('transport', 'engineering'), ('mathematics', 'mathematics'),
+                           ('engineering', 'engineering'), ('ecotoxicology', 'earth'), ('computer-science', 'computing'), ('esports', 'society'),
+                           ('plant pathology', 'agriculture'), ('veterinary medicine', 'agriculture'), ('psychology', 'neuroscience'),
+                           ('astronomy', 'physics'), ('ecology', 'earth'), ('cs', 'computing'), ('education', 'society'), ('x', 'other')]:
+            self.assertEqual(rp.category(field), cat, field)
+
+    def test_import_keeps_open_rows_once_with_stable_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, src = Path(tmp), Path(tmp) / 'b.csv'
+            batch(src, [['10.1000/a', 'Paper A', '2026-01-02', 'biology', 'Whether X causes Y remains unknown.', 'absent', 'open', '2', '5', '', ''],
+                        ['10.1000/b', 'Paper B', '2026-01-03', 'medicine', 'How Z works is unclear.', 'absent', 'possibly_resolved', '1', '1', '', 'C'],
+                        ['10.1101/c', 'Paper &lt;i&gt;C&lt;/i&gt;', '2026-01-04', 'medicine', 'Is W safe in children of all ages?', 'absent', 'open', '0', '0', '', ''],
+                        ['10.1000/d', 'placeholder', '2026-01-05', 'x', 'x', 'absent', 'open', '1', '1', '', '']])
+            rp.import_csvs([src], root)
+            rows = rp.load(root)
+            self.assertEqual(sorted(r['status'] for r in rows), ['open', 'uncited'])
+            c = next(r for r in rows if r['doi'] == '10.1101/c')
+            self.assertEqual((c['paper_title'], c['preprint']), ('Paper C', True))
+            ids = {r['id'] for r in rows}
+            rp.import_csvs([src], root)
+            self.assertEqual({r['id'] for r in rp.load(root)}, ids)
+            idx = json.loads((root / rp.DIR / 'index.json').read_text())
+            self.assertEqual(idx['total'], 2)
+            self.assertEqual(idx['license'], 'CC BY 4.0')
+            self.assertIn('aisciencetracker.org', idx['attribution'])
+            out = root / 'rel'
+            rp.release(out, root)
+            self.assertEqual(len(list(csv.DictReader(open(out / 'open-problems.csv')))), 2)
+            self.assertIn('license: cc-by-4.0', (out / 'README.md').read_text())
+
+    def test_published_data_matches_its_index(self):
+        idx = json.loads((ROOT / rp.DIR / 'index.json').read_text())
+        rows = rp.load(ROOT)
+        self.assertEqual(len(rows), idx['total'])
+        self.assertEqual(len({r['id'] for r in rows}), len(rows))
+        self.assertEqual(sum(c['count'] for c in idx['categories']), idx['total'])
+        self.assertTrue(all(r['status'] in rp.STATUS and r['kind'] in rp.KIND and len(r['question']) >= 30 and r['doi'] for r in rows))
+        self.assertEqual(sum(idx['by_status'].values()), idx['total'])
+        self.assertFalse(any('&lt;' in r['paper_title'] for r in rows))
+        for f in (ROOT / rp.DIR).glob('*.json'):
+            self.assertLess(f.stat().st_size, 2_000_000, f.name)
+
+    def test_page_credits_the_site_and_links_downloads(self):
+        page = (ROOT / rp.PAGE).read_text()
+        self.assertIn('CC BY 4.0', page)
+        self.assertIn('https://aisciencetracker.org/research-problems.html', page)
+        self.assertIn('open-problems.csv', page)
+        self.assertIn('without warranty', page)
+        self.assertIn('aria-current="page">Open problems</a>', page)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -8,7 +8,7 @@ The configured production endpoint is `https://mcp.aisciencetracker.org/mcp`. An
 codex mcp add ai-science-tracker --url https://mcp.aisciencetracker.org/mcp
 ```
 
-Tools: `search_discoveries`, `get_discovery`, `list_fields`, `search_vulnerabilities`, `get_vulnerability`, `get_math_attack_summary` and `search_math_attack_results`.
+Tools: `search_discoveries`, `get_discovery`, `list_fields`, `search_vulnerabilities`, `get_vulnerability`, `get_math_attack_summary`, `search_math_attack_results`, `get_open_problems_summary` and `search_open_problems`.
 
 The two Math attack tools read `data/open-problems.json` (the page `open-problems.html`): the summary gives Left to Solve and P versus NP counts, programs, papers and results per day; the search filters Left to Solve results by words in the title, problem id or GitHub handle, outcome, model family and date.
 

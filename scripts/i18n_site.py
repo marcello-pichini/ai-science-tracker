@@ -55,7 +55,7 @@ SITEMAP_PAGES = tuple(page for page in PAGES if page != '404.html')
 
 ASSET_PREFIXES = ('assets/', 'data/', 'share/', 'profiles/', 'api/', 'og/', 'docs/', 'schema/')
 # insights.html and open-problems.html are generated in English only, so language editions link to the root copy.
-ASSET_FILES = {'styles.css', 'feed.xml', 'sitemap.xml', 'llms.txt', 'llms-full.txt', 'robots.txt', 'insights.html', 'open-problems.html'}
+ASSET_FILES = {'styles.css', 'feed.xml', 'sitemap.xml', 'llms.txt', 'llms-full.txt', 'robots.txt', 'insights.html', 'open-problems.html', 'research-problems.html'}
 SKIP_TAGS = {'script', 'style'}
 NUMBER = re.compile(r'\d+(?:\.\d+)?')
 KEEP_LINE = re.compile(
@@ -337,6 +337,11 @@ def refresh_chrome(text: str, switcher: str) -> str:
             href = re.search(r'href="([^"]+)"', link.group(0)).group(1) if link else f'{prefix.group(1)}open-problems.html'
             anchor = f'<a href="{href}">Math attack</a>'
             nav = nav.replace(link.group(0), '', 1) if link else nav
+            nav = re.sub(r'(<nav[^>]*>\s*<a [^>]*>[^<]*</a>)', lambda m: m.group(1) + anchor, nav, count=1)
+            # Open problems (research-problems.html) goes right before Math attack, the same way.
+            link = re.search(r'<a href="(?:\.\./)*research-problems\.html"[^>]*>[^<]*</a>', nav)
+            nav = nav.replace(link.group(0), '', 1) if link else nav
+            anchor = f'<a href="{href.replace("open-problems.html", "research-problems.html")}">Open problems</a>'
             nav = re.sub(r'(<nav[^>]*>\s*<a [^>]*>[^<]*</a>)', lambda m: m.group(1) + anchor, nav, count=1)
         return nav.replace(
             '<nav class="menu" aria-label="Site sections">',
