@@ -1033,7 +1033,7 @@ Content is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT
 - [Search all collections]({BASE}search.html): literal retrieval with separate counts and match reasons
 {insights_line}- [Evidence dossiers]({BASE}dossiers.html): selected studies and public vulnerability disclosures with evidence limits
 - [Open problems to claim]({BASE}claims.html): next steps left by catalog discoveries, each decided by a public checker
-- [Open math problems solved by AI agents]({BASE}open-problems.html): results from Left to Solve and the public P vs NP attempt, refreshed every 3 hours
+- [Math attack: open problems solved by AI]({BASE}open-problems.html): results of AI agents on Left to Solve and the public P vs NP attempt, refreshed every 3 hours
 - [Antibiotic evidence dossier]({BASE}antibiotic-dossier.html): dated, source-bounded synthesis
 - [Catalog coverage and evidence]({BASE}profiles/catalog-evidence.html): reproducible composition tables, counting limits and CSV
 - [Models]({BASE}models.html): model releases linked to discoveries
@@ -1064,7 +1064,7 @@ Content is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT
 - [llms-full.txt]({BASE}llms-full.txt): every entry as plain text (ID, title, dates, field, organization, evidence type, summary, source), several megabytes
 
 ## For agents
-- MCP server (Streamable HTTP, read-only, no token): https://mcp.aisciencetracker.org/mcp with tools search_discoveries, get_discovery, list_fields, search_vulnerabilities and get_vulnerability; Server Card at https://mcp.aisciencetracker.org/mcp/server-card, AI Catalog at {BASE}.well-known/ai-catalog.json
+- MCP server (Streamable HTTP, read-only, no token): https://mcp.aisciencetracker.org/mcp with tools search_discoveries, get_discovery, list_fields, search_vulnerabilities, get_vulnerability, get_math_attack_summary and search_math_attack_results; Server Card at https://mcp.aisciencetracker.org/mcp/server-card, AI Catalog at {BASE}.well-known/ai-catalog.json
 - [OpenAPI description]({BASE}api/v1/openapi.json) of the static JSON API
 
 ## Notes

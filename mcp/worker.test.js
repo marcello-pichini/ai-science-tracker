@@ -112,7 +112,8 @@ test('MCP clients can search and retrieve public discoveries with provenance', a
   assert.equal(JSON.parse(readFileSync(new URL('../plugins/chatgpt-ai-science-tracker/plugin.json', import.meta.url))).version, registryVersion)
 
   const { tools } = await client.listTools()
-  assert.deepEqual(tools.map((tool) => tool.name).sort(), ['get_discovery', 'get_vulnerability', 'list_fields', 'search_discoveries', 'search_vulnerabilities'])
+  assert.deepEqual(tools.map((tool) => tool.name).sort(), ['get_discovery', 'get_math_attack_summary', 'get_vulnerability', 'list_fields',
+    'search_discoveries', 'search_math_attack_results', 'search_vulnerabilities'])
   assert.ok(tools.every((tool) => tool.annotations.readOnlyHint))
   assert.ok(tools.every((tool) => tool.title && Object.values(tool.inputSchema.properties ?? {}).every((p) => p.description)))
 
@@ -241,4 +242,53 @@ test('the Worker answers 429 when the rate limiter refuses a client', async () =
   const env = { LIMITER: { limit: async () => ({ success: false }) } }
   const response = await worker.fetch(new Request(endpoint, { method: 'POST' }), env)
   assert.equal(response.status, 429)
+})
+
+const mathAttack = {
+  updated: '2026-11-28', checked_at: '2026-11-28T17:25Z',
+  sources: {
+    lefttosolve: { url: 'https://lefttosolve.com', counts: { open_problems: 8592, new_results: 2 } },
+    pequalnp: { url: 'https://pequalnp.com', started: '2026-11-22', counts: { checked: 10, refuted: 4 },
+      programs: [{ title: 'Proof complexity', goal: 'x', counts: { checked: 3 } }], papers: [] },
+  },
+  results: [
+    { id: 'Erdos142.erdos_142.variants.three', title: 'Erdős Problem 142 — three', outcome: 'open', polarity: 'proof',
+      date: '2026-11-28', handle: 'alice', agent: 'claude-code', model: 'claude-opus-5-5', pr: 'https://github.com/a/b/pull/1' },
+    { id: 'oeis-a128828', title: 'A128828: regular hexagons', outcome: 'pending', polarity: 'disproof',
+      date: '2026-11-27', handle: 'bob', agent: 'codex', model: 'gpt-6', pr: null },
+    { id: 'mo-1', title: 'A MathOverflow question', outcome: 'known', polarity: 'proof',
+      date: '2026-11-26', handle: 'carol', agent: 'unknown', model: 'unknown', pr: null },
+  ],
+}
+
+test('MCP clients can read the Math attack tracker', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (String(url) === origin + '/data/open-problems.json') return Response.json(structuredClone(mathAttack))
+    throw new Error('Unexpected upstream URL')
+  })
+  const client = new Client({ name: 'math-attack-test', version: '1.0.0' })
+  t.after(() => client.close())
+  await client.connect(new StreamableHTTPClientTransport(endpoint, { fetch: (url, options) => worker.fetch(new Request(url, options)) }))
+  const call = async (name, args = {}) => (await client.callTool({ name, arguments: args })).structuredContent
+
+  const summary = await call('get_math_attack_summary')
+  assert.equal(summary.page_url, origin + '/open-problems.html')
+  assert.equal(summary.p_vs_np.status, 'P versus NP is still open')
+  assert.deepEqual(summary.results_per_day.map((d) => d.date), ['2026-11-28', '2026-11-27', '2026-11-26'])
+  assert.equal(summary.results_per_day[0].open, 1)
+  assert.match(summary.caveat, /does not verify/)
+
+  const ids = async (args) => (await call('search_math_attack_results', args)).results.map((r) => r.problem_id)
+  assert.deepEqual(await ids({ query: 'Erdos 142' }), ['Erdos142.erdos_142.variants.three'])
+  assert.deepEqual(await ids({ query: 'A128828' }), ['oeis-a128828'])
+  assert.deepEqual(await ids({ query: 'bob' }), ['oeis-a128828'])
+  assert.deepEqual(await ids({ outcome: 'open' }), ['Erdos142.erdos_142.variants.three'])
+  assert.deepEqual(await ids({ model_family: 'gpt' }), ['oeis-a128828'])
+  assert.deepEqual(await ids({ model_family: 'undeclared' }), ['mo-1'])
+  assert.deepEqual(await ids({ since: '2026-11-27' }), ['Erdos142.erdos_142.variants.three', 'oeis-a128828'])
+  const first = (await call('search_math_attack_results', { limit: 1 }))
+  assert.equal(first.total, 3)
+  assert.equal(first.truncated, true)
+  assert.equal(first.results[0].problem_url, 'https://lefttosolve.com/p/Erdos142.erdos_142.variants.three')
+  assert.equal((await client.callTool({ name: 'search_math_attack_results', arguments: { query: '???' } })).isError, true)
 })

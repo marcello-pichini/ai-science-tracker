@@ -211,6 +211,30 @@ const loadVulnerabilities = cachedCatalog('/data/vulnerabilities-preview.json', 
   cves: record.id.toLowerCase(),
 }))
 
+// Math attack page data (open-problems.json): one object with source counts and every Left to Solve result.
+let mathAttack = { data: null, loadedAt: 0 }
+async function loadMathAttack() {
+  if (mathAttack.data && Date.now() - mathAttack.loadedAt < catalogTtlMs) return mathAttack.data
+  try {
+    const response = await fetch(`${site}/data/open-problems.json`, { signal: AbortSignal.timeout(8000) })
+    if (!response.ok) throw new Error('Math attack request failed')
+    const data = await response.json()
+    for (const r of data.results) r.tokens = tokens(`${r.title} ${r.id.replace(/[._-]/g, ' ')} ${r.handle}`)
+    mathAttack = { data, loadedAt: Date.now() }
+  } catch (error) {
+    if (!mathAttack.data) throw error
+  }
+  return mathAttack.data
+}
+
+const mathAttackUrl = `${site}/open-problems.html`
+const outcomeLabels = { open: 'open problem solved', pending: 'proof accepted, statement being verified',
+  known: 'known result formalized', misstated: 'proof of a misstated version', warmup: 'exercise' }
+const modelFamilies = { claude: /claude|opus|sonnet|haiku|fable|mythos/i, gpt: /gpt|openai|astra|\bsol\b/i,
+  gemini: /gemini/i, grok: /grok/i, deepseek: /deepseek/i }
+const undeclaredModel = /^(unknown|undisclosed|unspecified|default|not reported.*)$/i
+const mathAttackCaveat = 'Copied from the public data of lefttosolve.com and pequalnp.com; each site decides results with its own Lean checker. AI Science Tracker does not verify the proofs, and these results are not part of its discovery catalog counts. A Lean proof shows a formal statement holds, not that it matches the original problem.'
+
 // Every term must match; with no such record, a query of three or more terms falls back to the records
 // matching most of them. More matched terms rank first, then title matches; ties keep catalog order.
 function rank(entries, terms, keep) {
@@ -249,7 +273,7 @@ function inField(term, entry, key) {
 
 function createServer() {
   const server = new McpServer({ name: 'AI Science Tracker', version: registryEntry.version }, {
-    instructions: 'Search a curated, non-exhaustive catalog of scientific results enabled by AI, and the global vulnerability dataset (public CVE and advisory records joined from their original sources; the tools search its preview of known exploited and recent critical vulnerabilities and read any other CVE or OSV ID live). Check the original source and report evidence caveats when describing results. Absence of a product, exploit or fix is not safety. Catalog content is CC BY 4.0, attributed to AI Science Tracker (https://aisciencetracker.org/); vulnerability fields keep their sources\' terms.',
+    instructions: 'Search a curated, non-exhaustive catalog of scientific results enabled by AI, the Math attack tracker of open math problems attacked by AI agents (Left to Solve and the public P versus NP attempt, copied from their Lean checkers), and the global vulnerability dataset (public CVE and advisory records joined from their original sources; the tools search its preview of known exploited and recent critical vulnerabilities and read any other CVE or OSV ID live). Check the original source and report evidence caveats when describing results. Absence of a product, exploit or fix is not safety. Catalog content is CC BY 4.0, attributed to AI Science Tracker (https://aisciencetracker.org/); vulnerability fields keep their sources\' terms.',
   })
 
   server.registerTool('search_discoveries', {
@@ -402,6 +426,71 @@ function createServer() {
       return toolResult({ ...live, in_preview: false })
     } catch {
       return toolResult({ error: 'The public vulnerability record is temporarily unavailable.' }, true)
+    }
+  })
+
+  server.registerTool('get_math_attack_summary', {
+    title: 'Math attack: status of open problems attacked by AI agents',
+    description: 'Current counts from the Math attack page: open math problems on Left to Solve (Erdős problems, OEIS conjectures, Millennium Prize problems and more) solved, formalized or refuted by AI agents, and the public P versus NP attempt on pequalnp.com (Lean statements checked, refuted and open, by research program). Includes results per day, the last check time and caveats. Use search_math_attack_results for individual results.',
+    inputSchema: {},
+    annotations: { ...readOnly, title: 'Math attack summary' },
+  }, async () => {
+    try {
+      const data = await loadMathAttack()
+      const perDay = {}
+      for (const r of data.results) {
+        perDay[r.date] ??= Object.fromEntries(Object.keys(outcomeLabels).map((k) => [k, 0]))
+        perDay[r.date][r.outcome] += 1
+      }
+      const { lefttosolve, pequalnp } = data.sources
+      return toolResult({
+        checked_at: data.checked_at ?? data.updated, page_url: mathAttackUrl,
+        left_to_solve: { url: lefttosolve.url, counts: lefttosolve.counts, outcomes: outcomeLabels },
+        p_vs_np: { url: pequalnp.url, status: 'P versus NP is still open', started: pequalnp.started, counts: pequalnp.counts,
+          programs: pequalnp.programs.map(({ title, counts }) => ({ title, counts })), papers: pequalnp.papers },
+        results_per_day: Object.entries(perDay).sort(([a], [b]) => b.localeCompare(a)).map(([date, counts]) => ({ date, ...counts })),
+        caveat: mathAttackCaveat,
+      })
+    } catch {
+      return toolResult({ error: 'The Math attack data is temporarily unavailable.' }, true)
+    }
+  })
+
+  server.registerTool('search_math_attack_results', {
+    title: 'Search open problems solved by AI agents',
+    description: 'Search the results AI agents reached on Left to Solve, newest first: open problems solved (proof or disproof), proofs whose statement is still being verified, known results formalized in Lean, proofs of misstated versions and exercises. Terms match the problem title, problem id (for example "Erdos 142" or "A128828") or the contributor\'s GitHub handle. Filter by outcome, model family or date. Each result links the problem page and the merged pull request.',
+    inputSchema: {
+      query: z.string().trim().min(1).max(160).optional().describe('Words from the problem title or id, or a GitHub handle. Omit to list by filters only.'),
+      outcome: z.enum(['open', 'pending', 'known', 'misstated', 'warmup']).optional()
+        .describe('open = open problem solved; pending = statement being verified; known = known result formalized; misstated = misstated version; warmup = exercise.'),
+      model_family: z.enum(['claude', 'gpt', 'gemini', 'grok', 'deepseek', 'other', 'undeclared']).optional()
+        .describe('Family of the model declared in the pull request.'),
+      since: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Only results accepted on or after this date (YYYY-MM-DD).'),
+      limit: z.number().int().min(1).max(20).default(10).describe('Results per page, 1 to 20.'),
+      offset: z.number().int().min(0).max(100000).default(0).describe('Number of results to skip, for the next page.'),
+    },
+    annotations: { ...readOnly, title: 'Search Math attack results' },
+  }, async ({ query, outcome, model_family, since, limit, offset }) => {
+    const terms = query ? queryTerms(query, { dropStopwords: false }) : []
+    if (query && !terms.length) return toolResult({ error: 'The query has no searchable words.' }, true)
+    try {
+      const data = await loadMathAttack()
+      const inFamily = (model) => model_family === 'undeclared' ? undeclaredModel.test(model)
+        : model_family === 'other' ? !undeclaredModel.test(model) && !Object.values(modelFamilies).some((rx) => rx.test(model))
+          : modelFamilies[model_family].test(model)
+      const hits = data.results.filter((r) => (!outcome || r.outcome === outcome) && (!model_family || inFamily(r.model))
+        && (!since || r.date >= since) && terms.every((term) => termMatches(term, r.tokens)))
+      return toolResult({
+        results: hits.slice(offset, offset + limit).map((r) => ({
+          problem_id: r.id, title: r.title, outcome: r.outcome, outcome_label: outcomeLabels[r.outcome], polarity: r.polarity,
+          date: r.date, contributor: r.handle, agent: r.agent, model: r.model, note: r.note,
+          problem_url: `https://lefttosolve.com/p/${encodeURIComponent(r.id)}`, pull_request: r.pr,
+        })),
+        total: hits.length, offset, truncated: hits.length > offset + limit,
+        checked_at: data.checked_at ?? data.updated, page_url: mathAttackUrl, caveat: mathAttackCaveat,
+      })
+    } catch {
+      return toolResult({ error: 'The Math attack data is temporarily unavailable.' }, true)
     }
   })
 
