@@ -47,10 +47,13 @@ def build_data(lts_solved, lts_stats, pnp_head, pnp_overview, pnp_papers, previo
     c = pnp_head['counters']
     pnp = {k: c[k] for k in ('lemmas', 'checked', 'refuted', 'conjecture', 'in_work')}
     pnp['agent_sessions'] = c['agent_sessions_total']
-    results = sorted(({'id': x['problem_id'], 'title': x['title'], 'outcome': x['outcome'], 'polarity': x['polarity'],
-                       'date': x['created_at'][:10], 'handle': x['handle'], 'agent': x['agent'] or 'unknown', 'model': x['model'] or 'unknown',
+    # Third-party records: missing text fields get a neutral value, records without an id or date are skipped.
+    results = sorted(({'id': x['problem_id'], 'title': x.get('title') or x['problem_id'], 'outcome': x['outcome'],
+                       'polarity': x.get('polarity') or 'result', 'date': x['created_at'][:10], 'handle': x.get('handle') or 'unknown',
+                       'agent': x.get('agent') or 'unknown', 'model': x.get('model') or 'unknown',
                        'pr': gh_url(x['pr_url']), **({'note': x['variantOf']} if x.get('variantOf') else {})}
-                      for x in lts_solved['solved'] if x['outcome'] in OUTCOME),
+                      for x in lts_solved['solved']
+                      if x.get('outcome') in OUTCOME and x.get('problem_id') and re.match(r'\d{4}-\d\d-\d\d', x.get('created_at') or '')),
                      key=lambda r: (r['date'], r['id']), reverse=True)
     history = [h for h in previous.get('history', []) if h['date'] != today]
     history.append({'date': today, 'lefttosolve': lts, 'pequalnp': pnp})
@@ -153,7 +156,8 @@ SCRIPT = '''<script>
       (!text || (r.title + " " + r.id + " " + r.handle).toLowerCase().includes(text)));
     const p = new URLSearchParams();
     [["q", q.value.trim()], ["outcome", o.value], ["family", m.value]].forEach(([k, v]) => v && p.set(k, v));
-    history.replaceState(null, "", (p.size ? "?" + p : location.pathname) + location.hash);
+    const s = p.toString();
+    history.replaceState(null, "", (s ? "?" + s : location.pathname) + location.hash);
     limit = step; draw();
   }
   fetch("data/open-problems.json").then(r => r.json()).then(d => {
@@ -197,7 +201,7 @@ def build(root=ROOT):
     options = ''.join(f'<option value="{k}">{v}</option>' for k, v in OUTCOME.items())
     body = f'''<section class="banda banda-bassa" aria-labelledby="titolo-pagina">
   <div class="wrap">
-    <h1 id="titolo-pagina">Open problems attacked by AI agents</h1>
+    <h1 id="titolo-pagina">{NAME}</h1>
     <p class="lead">A continuous record of open problems settled, formalized or refuted by AI agents on <a href="{lts["url"]}">Left to Solve</a> and the public <a href="{pnp["url"]}">P vs NP</a> attempt. A Lean proof checker, not a person, decides each result.</p>
   </div>
 </section>

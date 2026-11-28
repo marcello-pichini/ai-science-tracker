@@ -28,6 +28,13 @@ class OpenProblemsTest(unittest.TestCase):
         self.assertIn('<title>' + op.TITLE + '</title>', page)
         self.assertIn('href="https://aisciencetracker.org/open-problems.html"', page)
 
+    def test_refresh_workflow_stages_what_the_daily_refresh_stages(self):
+        # Check regenerates the site and fails on any diff, so both workflows must commit the same outputs.
+        stage = lambda name: next(l.strip() for l in (op.ROOT / '.github/workflows' / name).read_text().splitlines()
+                                  if l.strip().startswith('git add -- '))
+        self.assertEqual(stage('open-problems.yml'), stage('daily-refresh.yml'))
+        self.assertIn('generate_share.py', (op.ROOT / '.github/workflows/open-problems.yml').read_text())
+
 
 if __name__ == '__main__':
     unittest.main()

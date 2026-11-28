@@ -1033,7 +1033,7 @@ Content is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT
 - [Search all collections]({BASE}search.html): literal retrieval with separate counts and match reasons
 {insights_line}- [Evidence dossiers]({BASE}dossiers.html): selected studies and public vulnerability disclosures with evidence limits
 - [Open problems to claim]({BASE}claims.html): next steps left by catalog discoveries, each decided by a public checker
-- [Open problems attacked by AI agents]({BASE}open-problems.html): daily record of results from Left to Solve and the public P vs NP attempt
+- [Open math problems solved by AI agents]({BASE}open-problems.html): results from Left to Solve and the public P vs NP attempt, refreshed every 3 hours
 - [Antibiotic evidence dossier]({BASE}antibiotic-dossier.html): dated, source-bounded synthesis
 - [Catalog coverage and evidence]({BASE}profiles/catalog-evidence.html): reproducible composition tables, counting limits and CSV
 - [Models]({BASE}models.html): model releases linked to discoveries
