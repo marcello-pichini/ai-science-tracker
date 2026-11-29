@@ -1,6 +1,311 @@
 [
   {
     "added_date": "2026-11-29",
+    "ai_technology": "XGBoost; support vector machine",
+    "evidence": {
+      "ai_role": "XGBoost (bovine, rabbit) and SVM (morphology-orthogonalized bovine) classifiers trained on micro-MRS spectral biomarkers produced the competence predictions, and SHAP attribution on those models identified the water-peak features that the paper reports as the informative signature.",
+      "evidence_urls": [
+        "https://www.nature.com/articles/s41598-026-82215-0",
+        "https://www.nature.com/articles/s41598-026-82215-0_reference.pdf"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "retrospective or benchmark",
+      "tested": "Micro-MRS spectra were acquired from 120 bovine blastocysts and 276 rabbit blastocysts and each embryo's development was assessed after acquisition; classifiers were evaluated on a held-out bovine test set (XGBoost balanced accuracy 0.72, AUC 0.84; SVM on morphology-orthogonalized features 0.70, AUC 0.81) and by nested cross-validation in rabbits (balanced accuracy 0.70, mean AUC 0.75), each against a majority-class baseline.",
+      "unknown": "Whether these spectral predictions improve transfer outcomes, and whether they hold in human embryos, is not assessed in the paper; no pregnancy or live-birth endpoint and no external cohort are reported, and the reviewed version is the accepted manuscript, not the final version of record."
+    },
+    "field": "biology",
+    "id": "2026-11-micro-mrs-embryo-competence",
+    "organization": "Annaida Technologies SA; University of Milan; Universitat Politecnica de Valencia; Everleap Fertility, IVI Institute; University of Melbourne",
+    "paper_url": "",
+    "publication_date": "2026-11-27",
+    "relevance": {
+      "impact": 3,
+      "novelty": 3,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-11-29",
+      "scope": "Accepted-manuscript PDF at nature.com (abstract, results, figure captions, classification methods) plus the article landing page for dates and affiliations"
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.1038/s41598-026-82215-0",
+    "summary": "A noninvasive nanoliter-scale magnetic resonance spectroscopy (micro-MRS) platform measured intracellular spectra of intact preimplantation blastocysts, and gradient-boosting and support-vector classifiers trained on the resulting spectral biomarkers predicted which embryos would go on to expand or hatch. On the bovine dataset (120 embryos) an XGBoost classifier reached balanced accuracy 0.72 and AUC 0.84 on the held-out test set against a majority-class baseline, and SHAP attribution ranked the left flank of the water peak, not a specific lipid metabolite, as the most influential feature. After a rank-one orthogonalization that removed the morphology-aligned direction (about 36% of biomarker variance), an SVM still reached balanced accuracy 0.70 and AUC 0.81, indicating information complementary to conventional morphological grading, for which reliable grades existed for only 78 of the 120 bovine embryos. In 276 rabbit embryos, whose lipid signals are an order of magnitude weaker, nested cross-validation gave balanced accuracy 0.70 and mean AUC 0.75. The study reports association and prediction within its own cohorts, not transfer outcomes: the models were evaluated on held-out splits and cross-validation folds of the data collected here, class imbalance was handled with SMOTE, confidence intervals on class-specific recall are wide (for example 0.36-0.92 for compromised bovine embryos), the species studied are cattle and rabbits rather than humans, and no pregnancy or live-birth endpoint was assessed. The version read is the accepted manuscript published early by Scientific Reports on 27 November 2026, subject to further edits before the final version of record.",
+    "title": "Microscale MRS with machine learning predicts embryo developmental competence in cattle and rabbits",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-11-29",
+    "ai_technology": "Partial least squares regression lesion-symptom models (Iowa Brain-Behavior Modeling Toolkit); logistic ridge regression",
+    "evidence": {
+      "ai_role": "Machine-learning regression models learned lesion-location to impairment mappings in adults and generated outcome predictions for children.",
+      "evidence_urls": [
+        "https://www.medrxiv.org/content/10.64898/2026.11.25.26368989v1.full.pdf",
+        "https://api.biorxiv.org/details/medrxiv/10.64898/2026.11.25.26368989"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "Adult-trained models were applied to 469 childhood stroke lesion maps and compared with chronic PSOM/RRQ outcomes (rho 0.43 and 0.42, AUC 0.76, adjusted OR 3.6 and 3.0); pediatric-trained models compared by cross-validation showed no advantage.",
+      "unknown": "No prospective evaluation of the frozen models or separate pediatric validation cohort; neonatal stroke excluded; outcome scores lack granularity and assessment intervals varied; clinical utility not shown."
+    },
+    "field": "medicine",
+    "id": "2026-11-pediatric-stroke-adult-lesion-models",
+    "organization": "University of Iowa Carver College of Medicine; University of California San Francisco",
+    "paper_url": "",
+    "publication_date": "2026-11-27",
+    "relevance": {
+      "impact": 3,
+      "novelty": 3,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-11-29",
+      "scope": "Full medRxiv v1 PDF text (abstract, Methods on cohorts, lesion tracing and PLSR modeling, Discussion and Limitations) and medRxiv API version date."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.64898/2026.11.25.26368989",
+    "summary": "Researchers trained partial least squares regression lesion-symptom models on brain-lesion maps from adults with brain lesions (N=463 for a motor test, N=379 for a language test) and applied them to manually traced lesions from 469 childhood arterial ischemic stroke survivors in the SCOUTS study. Predictions correlated with chronic sensorimotor and language impairment (rho 0.43 and 0.42), classified impairment status (AUC 0.76 for both) and added predictive value in multivariable models (adjusted OR 3.6 and 3.0). Models trained directly on the children gave no advantage over the adult models in cross-validation. The preprint analyses existing cohort data, excludes neonatal stroke, relies on coarse PSOM/RRQ domain scores with variable assessment intervals, is not peer reviewed and does not establish clinical utility.",
+    "title": "Adult lesion-symptom models predict chronic outcomes after childhood stroke",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-11-29",
+    "ai_technology": "Custom deep-learning segmentation models trained and fine-tuned with Empanada in napari",
+    "evidence": {
+      "ai_role": "Custom-trained deep-learning models segmented organelles across volumes too large for manual annotation, enabling per-daughter-cell organelle counts.",
+      "evidence_urls": [
+        "https://www.biorxiv.org/content/10.64898/2026.11.24.768957v1.full.pdf",
+        "https://api.biorxiv.org/details/biorxiv/10.64898/2026.11.24.768957"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "direct test",
+      "tested": "Whole-oocyst FIB-SEM volumes at two stages were segmented by deep-learning models for six structure classes, yielding 6,707 and 8,788 daughter cells whose organelle contents were scored (about 99% complete for key organelles; 94% nuclei at late segmentation).",
+      "unknown": "Only two oocysts were imaged. Model quality was accepted at IoU of 0.7 or more judged visually plus manual proofreading, and mid-segmentation mitochondria could not be fully proofread. The sporoblast and droplet findings do not rest on the deep-learning models. Not peer reviewed."
+    },
+    "field": "biology",
+    "id": "2026-11-malaria-sporozoite-fib-sem-deep-learning",
+    "organization": "Harvard T. H. Chan School of Public Health; Howard Hughes Medical Institute; Advanced Imaging Center, Janelia Research Campus, Howard Hughes Medical Institute; Boston Children's Hospital",
+    "paper_url": "",
+    "publication_date": "2026-11-26",
+    "relevance": {
+      "impact": 3,
+      "novelty": 3,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-11-29",
+      "scope": "Full bioRxiv v1 PDF text (abstract, Results on reconstruction and segmentation fidelity, Methods on machine-learning segmentation, sporoblast segmentation and proofreading) and bioRxiv API version date."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.64898/2026.11.24.768957",
+    "summary": "Researchers imaged two Plasmodium falciparum oocysts in mosquito midguts, at mid and late sporozoite formation, by focused ion beam-scanning electron microscopy and segmented nuclei, mitochondria, apicoplasts, microtubule organizing centers, rhoptries and inner membrane complexes with custom-trained deep-learning models, because manual annotation of volumes over 7,000 slices per axis was infeasible. This allowed counting 6,707 and 8,788 daughter cells and scoring each one's organelle content: about 99% received rhoptries, a nucleus and its MTOC at mid-segmentation, and 99% received rhoptries, apicoplasts and mitochondria and 94% a nucleus at late segmentation, indicating highly accurate, synchronous segregation. The preprint also reports a single interconnected sporoblast and cytoplasmic droplet release, but those features were segmented by intensity thresholding and manual labeling rather than by the deep-learning models. Only two oocysts were imaged and the work is not peer reviewed.",
+    "title": "Deep-learning FIB-SEM reconstruction maps organelle inheritance across thousands of malaria sporozoites",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-11-29",
+    "ai_technology": "GTTimer neural network (MLP with patient-specific embeddings) with layer-wise relevance propagation",
+    "evidence": {
+      "ai_role": "A neural network trained on diffusion pseudotime separates a shared progression score from patient-specific effects using 5,000 genes; layer-wise relevance propagation plus matrix factorization of relevance scores defined early and late gene programs.",
+      "evidence_urls": [
+        "https://www.biorxiv.org/content/10.64898/2026.11.25.769087v1.full.pdf",
+        "https://api.biorxiv.org/details/biorxiv/10.64898/2026.11.25.769087"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "Patient-level split of 192 training and 35 validation patients from 227 (422,727 tumor cells). Mean per-patient GTT correlated with grade (rho 0.48), stage (rho 0.21) and lymph-node status (rho 0.17), and gave overall-survival C-index 0.60 internally, 0.66 in an external single-nucleus cohort and 0.61 in TCGA-LUAD bulk RNA-seq (501 patients). Monocle3 with batch correction gave C-index 0.45 and 0.61 on the internal and external single-nucleus cohorts; GTTimer also needed far less runtime and memory.",
+      "unknown": "Retrospective analysis of existing datasets with modest discrimination; the external single-nucleus cohort is stated as 59 patients in the Results and 50 in the Methods. The authors note that relevance-derived programs do not establish causality and need experimental validation, and that branched trajectories may not be captured. Not peer reviewed; supplement not assessed."
+    },
+    "field": "medicine",
+    "id": "2026-11-gttimer-lung-adenocarcinoma-progression",
+    "organization": "Ludwig-Maximilians-Universität München; Technical University of Berlin; University Hospital Essen; Charité – Universitätsmedizin Berlin",
+    "paper_url": "",
+    "publication_date": "2026-11-26",
+    "relevance": {
+      "impact": 2,
+      "novelty": 3,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-11-29",
+      "scope": "Full v1 preprint PDF text (abstract, Results, Discussion, Methods) and bioRxiv API version history (single version, 2026-11-26); supplement not read."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.64898/2026.11.25.769087",
+    "summary": "A November 26, 2026 bioRxiv preprint reports GTTimer, a neural network trained with per-patient diffusion pseudotime as supervision to place single-nucleus RNA profiles of lung adenocarcinoma tumor cells on a shared Global Tumor Time (GTT) axis across patients. Trained on 192 and tuned on 35 of 227 patients (422,727 tumor cells), mean GTT per patient correlated with grade, stage and nodal status and gave survival C-indices of 0.60 internally, 0.66 in an external single-nucleus cohort and 0.61 in TCGA-LUAD bulk RNA-seq, above Monocle3 (0.45 and 0.61). In 152 matched spatial transcriptomics cases, higher GTT accompanied larger cells and nuclei and fewer nearby immune cells, and layer-wise relevance propagation of the network yielded early (surfactant/airway) and late gene programs. These are retrospective associations on existing data: discrimination is modest, the external single-nucleus cohort is described as 59 patients in the Results and 50 in the Methods, and the gene programs are neither experimentally validated nor causal.",
+    "title": "GTTimer neural network scores lung adenocarcinoma cell progression and survival risk",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-11-29",
+    "ai_technology": "SleepFM-Clinical multimodal foundation model (frozen); NIS+ neural information-bottleneck causal-emergence analysis",
+    "evidence": {
+      "ai_role": "Frozen SleepFM-Clinical embeddings are compressed by NIS+, a neural causal-emergence method, into the order parameter on which all dynamical findings depend.",
+      "evidence_urls": [
+        "https://www.medrxiv.org/content/10.64898/2026.11.25.26368940v1.full.pdf",
+        "https://api.biorxiv.org/details/medrxiv/10.64898/2026.11.25.26368940"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "Retrospective analyses of existing polysomnography and sedation-endoscopy recordings in four main cohorts, with cross-subject leave-one-out likelihood comparisons of stochastic models and paired CPAP (14 pairs) and temazepam crossover (22 pairs) comparisons.",
+      "unknown": "Whether the order parameter reflects subcortical neuromodulatory dynamics (authors: plausible but not proven); the effect of zero-padding missing channels in the Sleep-EDFx temazepam subset; independent or prospective confirmation; the preprint is not peer reviewed."
+    },
+    "field": "medicine",
+    "id": "2026-11-sleepfm-causal-emergence-sleep-order-parameter",
+    "organization": "Beijing Tsinghua Changgung Hospital; Tsinghua University; Beijing Normal University",
+    "paper_url": "",
+    "publication_date": "2026-11-27",
+    "relevance": {
+      "impact": 2,
+      "novelty": 3,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-11-29",
+      "scope": "medRxiv v1 full PDF text (abstract, results, discussion, limitations and methods) and medRxiv API metadata."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.64898/2026.11.25.26368940",
+    "summary": "A medRxiv preprint from Beijing Tsinghua Changgung Hospital and collaborators passed polysomnography (EEG, respiratory, ECG and EMG signals) through the pretrained, frozen SleepFM-Clinical foundation model and applied the Neural Information Squeezer Plus (NIS+) causal-emergence method to the embeddings. In four main cohorts (a German diagnostic cohort of 113 recordings, 14 paired diagnostic and CPAP nights, 197 Sleep-EDFx recordings and 115 dexmedetomidine sleep-endoscopy recordings), causal emergence peaked at a single continuous order parameter. Its night-level variability followed the order Wake > N1 > N2 > N3 > REM, and the authors described its dynamics with a Landau-Ginzburg jump-diffusion equation; in cross-subject leave-one-out tests, adding discrete jumps improved out-of-sample likelihood over continuous-noise models in every analysed night. CPAP lowered baseline diffusion, temazepam (22 crossover pairs) reduced the jump rate, and dexmedetomidine sedation produced a deeper well with fewer jumps than length-matched natural sleep. These are retrospective analyses of existing recordings, some subgroups are small, missing channels in Sleep-EDFx were zero-padded, and the authors state that a subcortical origin of the dynamics is plausible but not proven. Not peer reviewed.",
+    "title": "SleepFM embeddings and causal-emergence analysis reduce human sleep to a one-dimensional order parameter",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-11-29",
+    "ai_technology": "LSTM encoder with SyncTwin-style synthetic digital twins; physiology-driven autoencoder for cardiac output",
+    "evidence": {
+      "ai_role": "LSTM-encoder patient representations define the synthetic control twins whose simulated trajectories give the counterfactual effect estimates; an autoencoder estimates cardiac output.",
+      "evidence_urls": [
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13815079/fullTextXML",
+        "https://api.crossref.org/works/10.1186/s40635-026-01004-1"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "retrospective or benchmark",
+      "tested": "Retrospective counterfactual estimation for 469 proned patients against 4,466 controls from one ICU database, with placebo-twin fidelity tests on held-out control patients against persistence, linear and LSTM-forecaster baselines.",
+      "unknown": "External generalisability (single-centre data; derived measures depend on ventilation practice), effects beyond six hours and individual-level accuracy; the authors call for external and prospective validation."
+    },
+    "field": "medicine",
+    "id": "2026-11-digital-twin-prone-positioning-icu",
+    "organization": "Amsterdam UMC; Vrije Universiteit Amsterdam",
+    "paper_url": "",
+    "publication_date": "2026-11-27",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-11-29",
+      "scope": "Europe PMC full text (PMC13815079): abstract, methods, results, discussion and limitations; Crossref metadata."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.1186/s40635-026-01004-1",
+    "summary": "A retrospective study from Amsterdam UMC and Vrije Universiteit Amsterdam used AmsterdamUMCdb (admissions 2003-2016) to estimate short-term effects of first prone positioning in 4,935 mechanically ventilated patients (469 proned, 4,466 never proned). An LSTM-based encoder learned patient representations from pre-intervention trajectories, and each proned patient received a synthetic twin built as a sparse weighted mixture of control patients (SyncTwin approach); cardiac output was estimated with a physiology-driven autoencoder using a Windkessel model. Over six hours, the estimated average effect on the treated was +51.2 mmHg in PaO2/FiO2 (95% CI 41.6-60.9), largest at baseline ratios below 200 and not significant at 200 or above (35 patients); mechanical power rose by 12.6 J/min, dynamic compliance fell by 26.4 mL/cmH2O, ventilatory ratio rose by 0.11 and estimated cardiac output showed no significant overall change. The authors note that the oxygenation result aligns with established trial evidence and that the compliance and mechanical-power changes, contrary to usual expectations, likely reflect ventilator management after proning. In placebo tests on control patients, twins clearly beat linear extrapolation but were only comparable to carrying the last value forward or a patient-specific LSTM forecaster. The study is observational, single-centre and limited to six hours, without external or prospective validation.",
+    "title": "LSTM-based digital twins estimate multi-outcome effects of prone positioning in ventilated ICU patients",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-11-29",
+    "ai_technology": "CLIP-ResNet-derived SPoSE features; AlexNet layer features; Glimpse Prediction Network (ResNet50 and LSTM)",
+    "evidence": {
+      "ai_role": "CLIP-ResNet embeddings supplied the feature values of every fixation crop, AlexNet layers provided a control feature space, and the Glimpse Prediction Network supplied the predictability estimates tested against MEG responses.",
+      "evidence_urls": [
+        "https://www.biorxiv.org/content/10.64898/2026.11.27.769638v1.full.pdf",
+        "https://api.biorxiv.org/details/biorxiv/10.64898/2026.11.27.769638"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "Reanalysis of an existing MEG and eye-tracking dataset (5 participants, 10 sessions each, about 200,000 fixations) with linear deconvolution, FDR-corrected linear mixed models across 50 sessions, and AlexNet and low-level-feature control analyses.",
+      "unknown": "Generalisation beyond five participants; whether the effects hold under direct experimental manipulation of predictability; the exact cortical source of the pre-fixation signal (authors: MEG limits localisation in medial temporal regions); predictability estimates rely on one model."
+    },
+    "field": "biology",
+    "id": "2026-11-meg-high-level-prediction-before-fixation",
+    "organization": "Max Planck Institute for Human Cognitive and Brain Sciences; University of Osnabrück",
+    "paper_url": "",
+    "publication_date": "2026-11-28",
+    "relevance": {
+      "impact": 2,
+      "novelty": 3,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-11-29",
+      "scope": "bioRxiv v1 full PDF text (abstract, results, discussion, limitations, methods and references) and bioRxiv API metadata; AVS dataset arXiv abstract checked for prior reporting."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.64898/2026.11.27.769638",
+    "summary": "A bioRxiv preprint from the Max Planck Institute for Human Cognitive and Brain Sciences and the University of Osnabrück reanalysed the Active Visual Semantics dataset, in which five participants freely explored 4,080 natural scenes over ten MEG sessions each with concurrent eye tracking (about 200,000 fixations). Each fixation crop was described with 49 interpretable similarity-judgement (SPoSE) dimensions predicted from CLIP-ResNet embeddings, and linear deconvolution separated overlapping fixation responses. High-level conceptual dimensions modulated MEG activity from about 50-100 ms before fixation onset, whereas low-level dimensions did so only after the eyes landed; early and late AlexNet layer features gave the same pattern, and luminance and edge density showed no pre-fixation modulation. Source analysis placed the earliest high-level signal in medial temporal cortex, about 80 ms before fixation. Fixation targets that a self-supervised ResNet50-LSTM Glimpse Prediction Network found harder to predict from earlier fixations were associated with modulated occipital responses from about 400 ms after fixation onset. The sample has five participants, predictability is purely model-based, the authors argue against a peripheral-preview explanation but call for direct manipulations, MEG cannot localise the deep source unequivocally, and the preprint is not peer reviewed.",
+    "title": "Neural-network features reveal MEG signals of high-level content before each fixation in free viewing",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-11-29",
+    "ai_technology": "Cross-cohort elastic net, support vector machine, random forest, gradient boosting and XGBoost pipelines with Shapley (SHAP) interpretation of a random-forest model",
+    "evidence": {
+      "ai_role": "The machine-learning pipelines and the Shapley analysis selected ABCG2 out of 25 octocrylene-target candidates for the single-cell, spatial and mouse work that followed; the mouse experiment itself tested octocrylene exposure rather than a model prediction.",
+      "evidence_urls": [
+        "https://www.frontiersin.org/journals/cell-and-developmental-biology/articles/10.3389/fcell.2026.2000824/full"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "retrospective or benchmark",
+      "tested": "Modelling pipelines were ranked by mean area under the ROC curve over the 149-sample training cohort and the GSE47908 and GSE87466 cohorts, with ABCG2 alone reaching 0.985 (area under the precision-recall curve 0.980) in training; single-cell (GSE214695) and seven spatial sections (GSE189184) were examined for epithelial ABCG2; and a four-group mouse experiment (vehicle, octocrylene, dextran sulfate sodium, both; six mice per group) measured disease activity, histology, permeability, myeloperoxidase, cytokine transcripts, junction protein staining and colonic Abcg2 messenger RNA.",
+      "unknown": "Candidate screening and feature selection were not nested within internal resampling and both assessment cohorts also informed pipeline selection, so the discrimination figures are exploratory; the Shapley attribution belongs to a separate random-forest model rather than the best-ranked elastic net; ABCG2 was never experimentally manipulated, so its relation to injury is correlative and the inverse correlation pools treatment groups; spatial association with the composite inflammation signature was inconsistent; and no human octocrylene exposure was measured."
+    },
+    "field": "biology",
+    "id": "2026-11-ml-abcg2-octocrylene-colitis",
+    "organization": "Longhua Hospital, Shanghai University of Traditional Chinese Medicine; Shanxi Provincial People's Hospital Affiliated to Shanxi Medical University",
+    "paper_url": "",
+    "publication_date": "2026-11-27",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-11-29",
+      "scope": "Full text read on the Frontiers article page: abstract, modelling and SHAP methods, animal methods, results for the cross-cohort models and the mouse experiment, and the stated limitations; publication dates taken from the article page."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.3389/fcell.2026.2000824",
+    "summary": "Chemoinformatic target nomination for the ultraviolet filter octocrylene and differential expression in integrated ulcerative colitis transcriptomes (GSE107499 and GSE16879) left 25 candidate genes. Across a 149-sample training cohort (99 ulcerative colitis or lesional samples, 50 cohort-specific reference samples) and two assessment cohorts (GSE47908, 39 versus 15; GSE87466, 87 versus 21), twelve selector-classifier pipelines including elastic net, lasso, ridge, support vector machines, random forests, gradient boosting and XGBoost were ranked by mean area under the ROC curve; elastic net scored highest (mean 0.9708) and Shapley values from a separate eight-gene random-forest model put ABCG2 first, which alone separated colitis from reference samples with an area under the curve of 0.985 in the training cohort. In male C57BL/6 mice (six per group), oral octocrylene at 5 mg/kg/day caused no detectable colitis on its own but worsened dextran sulfate sodium injury, raising disease activity, histological injury, intestinal permeability, myeloperoxidase activity and colonic cytokine transcripts while lowering epithelial ZO-1 and occludin staining and colonic Abcg2 messenger RNA, which was inversely correlated with histological injury across the four groups (rho -0.895). Limits stated by the authors: candidate screening and feature selection were not nested inside the resampling and both assessment cohorts also contributed to pipeline ranking, so the areas under the curve are exploratory rather than unbiased post-selection validation; the Shapley ranking describes the separate random-forest model, not the elastic net; the mouse work never manipulated ABCG2, so its link to injury is correlative; and no octocrylene-exposed human population was studied.",
+    "title": "Machine learning prioritized ABCG2 in a study of oral octocrylene and experimental colitis",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-11-29",
+    "ai_technology": "OmiCoreSeg haematoxylin-and-eosin cell segmentation, the open-source OmiCoreTumorDetector convolutional tile-classifier ensemble trained on NCT-CRC-HE-100K, and OmiCoreCloud RNA decontamination",
+    "evidence": {
+      "ai_role": "Learned histology models produced the measurement frame for the finding: OmiCoreSeg segmented the cells analysed, the convolutional OmiCoreTumorDetector ensemble defined the expression-blind tumour border against which the fibroblast switch is measured, and OmiCoreCloud reassigned RNA between neighbouring cells.",
+      "evidence_urls": [
+        "https://www.biorxiv.org/content/10.64898/2026.11.25.769142v1.full.pdf",
+        "https://api.biorxiv.org/details/biorxiv/10.64898/2026.11.25.769142"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "Pre-specified contrasts were re-tested against 400-micrometre block-permutation nulls on a second platform, on held-out patients and on public sections: the fibroblast BMP balance switch was positive in 6/6 validation sections (pooled +2.76, 95% confidence interval 1.30-4.23), the tumour ID1 loss beside GREM1-type fibroblasts replicated on a held-out patient (odds ratio 0.47), the histology tumour map reached area under the ROC curve 0.911 against a pathologist annotation, and the GREM1-fibroblast survival association (hazard ratio 1.23 per standard deviation) was measured in 1,319 patients across four bulk cohorts. Pre-registered tests that failed, including the cell-contact ligand-receptor test and a macrophage SPI1 zone claim, are reported as failures.",
+      "unknown": "Whether the switch is causal or therapeutically actionable was not tested; GREM1 neutralisation and interleukin-1 blockade remain untested hypotheses. Between-section heterogeneity was very high (I-squared 0.98), the external replications used RNA-based tumour masks, pathway-activity analyses had no spatial null, the analysis plan sits in an internal time-stamped record rather than a public registry, OmiCoreSeg and OmiCoreCloud are proprietary and unavailable for independent reimplementation, and the preprint has not been peer reviewed."
+    },
+    "field": "biology",
+    "id": "2026-11-grem1-caf-switch-colorectal-invasive-front",
+    "organization": "OmiCore Inc.; Kyushu University; Tohoku University",
+    "paper_url": "",
+    "publication_date": "2026-11-27",
+    "relevance": {
+      "impact": 3,
+      "novelty": 3,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-11-29",
+      "scope": "Full preprint text extracted from the bioRxiv v1 PDF and read for abstract, results, discussion, limitations and the Methods sections on segmentation, the tumour map and OmiCoreCloud; versions and posted date checked against the bioRxiv API and Crossref."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.64898/2026.11.25.769142",
+    "summary": "Three untreated colorectal adenocarcinomas were profiled by Visium HD, Xenium and single-cell RNA-seq and analysed with three OmiCore tools: OmiCoreSeg segmented 3,565,452 cells from haematoxylin-and-eosin images (panoptic quality 0.538 on 23,550 annotated PanNuke colon nuclei, above InstanSeg 0.502 and Cellpose-SAM 0.484), the open-source OmiCoreTumorDetector, an ensemble of three convolutional tile classifiers trained only on public NCT-CRC-HE-100K histology, mapped the tumour from histology alone (area under the ROC curve 0.911 against an independent pathologist annotation of one section), and the proprietary OmiCoreCloud separated each cell's own RNA from its neighbours'. Against that expression-blind border, fibroblasts switch from a BMP4/BMP5-producing, telocyte-like state in the tumour bed to a GREM1-producing palisade with TGF-beta/SMAD3 and epithelial-mesenchymal-transition activity at the invasive front: the pre-specified bed-minus-front BMP balance was +3.42, +3.44 and +4.04 log2 units in discovery and pooled +2.76 (95% confidence interval 1.30-4.23) across six validation sections, positive in all six. Tumour cells next to GREM1-type fibroblasts lose the BMP target ID1 (held-out odds ratio 0.47) and SMAD5 activity, RNA spill reached only adjacent cells (8-12 micrometres) while stromal programmes varied over about 400 micrometres, expression-defined tumour regions overstated immune exclusion three- to fivefold, no ligand-receptor pair of 1,233 was enriched at cell contact, and a GREM1-fibroblast score was associated with shorter survival (hazard ratio 1.23 per standard deviation) in 1,319 patients across four bulk cohorts, where it lost significance after adjustment for molecular subtype in one cohort. Limits: this is a preprint that has not been peer reviewed; discovery rests on three stroma-low, mismatch-repair-proficient-like tumours with very high between-section heterogeneity (I-squared 0.98); the external replications of the switch used RNA-based tumour masks rather than the histology detector; pathway-activity analyses had no spatial null; the analysis plan was kept in an internal time-stamped record, not a public registry; the findings are spatial associations without functional or causal tests; and OmiCoreSeg and OmiCoreCloud are proprietary tools of OmiCore Inc., which employs several authors.",
+    "title": "Histology-anchored spatial maps show a BMP-to-GREM1 fibroblast switch at the colorectal cancer front",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-11-29",
     "ai_technology": "Syzygy conditional Dirichlet-flow transformer",
     "evidence": {
       "ai_role": "A learned conditional generative model created fluorescent-protein-family candidates; experimental spectroscopy tested a selected subset.",
