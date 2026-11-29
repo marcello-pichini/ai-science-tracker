@@ -26,7 +26,7 @@ jobs:
         working-directory: mcp
         run: |
           version=$(python3 -c "import json; print(json.load(open('server.json'))['version'])")
-          listed=$(curl -fsS "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.marcello-pichini/ai-science-tracker" | python3 -c "import json,sys; print(' '.join(s['server']['version'] for s in json.load(sys.stdin).get('servers', [])))")
-          if echo " $listed " | grep -q " $version "; then echo "Version $version is already in the registry."; exit 0; fi
+          code=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.marcello-pichini%2Fai-science-tracker/versions/$version")
+          if [ "$code" = 200 ]; then echo "Version $version is already in the registry; bump it to publish."; exit 0; fi
           ../mcp-publisher login github-oidc
           ../mcp-publisher publish
