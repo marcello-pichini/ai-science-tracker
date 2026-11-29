@@ -1,0 +1,34 @@
+{
+  "added_date": "2026-11-29",
+  "ai_technology": "GTTimer neural network (MLP with patient-specific embeddings) with layer-wise relevance propagation",
+  "evidence": {
+    "ai_role": "A neural network trained on diffusion pseudotime separates a shared progression score from patient-specific effects using 5,000 genes; layer-wise relevance propagation plus matrix factorization of relevance scores defined early and late gene programs.",
+    "evidence_urls": [
+      "https://www.biorxiv.org/content/10.64898/2026.11.25.769087v1.full.pdf",
+      "https://api.biorxiv.org/details/biorxiv/10.64898/2026.11.25.769087"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "retrospective or benchmark",
+    "tested": "Patient-level split of 192 training and 35 validation patients from 227 (422,727 tumor cells). Mean per-patient GTT correlated with grade (rho 0.48), stage (rho 0.21) and lymph-node status (rho 0.17), and gave overall-survival C-index 0.60 internally, 0.66 in an external single-nucleus cohort and 0.61 in TCGA-LUAD bulk RNA-seq (501 patients). Monocle3 with batch correction gave C-index 0.45 and 0.61 on the internal and external single-nucleus cohorts; GTTimer also needed far less runtime and memory.",
+    "unknown": "Retrospective analysis of existing datasets with modest discrimination; the external single-nucleus cohort is stated as 59 patients in the Results and 50 in the Methods. The authors note that relevance-derived programs do not establish causality and need experimental validation, and that branched trajectories may not be captured. Not peer reviewed; supplement not assessed."
+  },
+  "field": "medicine",
+  "id": "2026-11-gttimer-lung-adenocarcinoma-progression",
+  "organization": "Ludwig-Maximilians-Universität München; Technical University of Berlin; University Hospital Essen; Charité – Universitätsmedizin Berlin",
+  "paper_url": "",
+  "publication_date": "2026-11-26",
+  "relevance": {
+    "impact": 2,
+    "novelty": 3,
+    "validation": 2
+  },
+  "source_review": {
+    "date": "2026-11-29",
+    "scope": "Full v1 preprint PDF text (abstract, Results, Discussion, Methods) and bioRxiv API version history (single version, 2026-11-26); supplement not read."
+  },
+  "source_type": "paper",
+  "source_url": "https://doi.org/10.64898/2026.11.25.769087",
+  "summary": "A November 26, 2026 bioRxiv preprint reports GTTimer, a neural network trained with per-patient diffusion pseudotime as supervision to place single-nucleus RNA profiles of lung adenocarcinoma tumor cells on a shared Global Tumor Time (GTT) axis across patients. Trained on 192 and tuned on 35 of 227 patients (422,727 tumor cells), mean GTT per patient correlated with grade, stage and nodal status and gave survival C-indices of 0.60 internally, 0.66 in an external single-nucleus cohort and 0.61 in TCGA-LUAD bulk RNA-seq, above Monocle3 (0.45 and 0.61). In 152 matched spatial transcriptomics cases, higher GTT accompanied larger cells and nuclei and fewer nearby immune cells, and layer-wise relevance propagation of the network yielded early (surfactant/airway) and late gene programs. These are retrospective associations on existing data: discrimination is modest, the external single-nucleus cohort is described as 59 patients in the Results and 50 in the Methods, and the gene programs are neither experimentally validated nor causal.",
+  "title": "GTTimer neural network scores lung adenocarcinoma cell progression and survival risk",
+  "verification_status": "verified"
+}

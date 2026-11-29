@@ -1,0 +1,34 @@
+{
+  "added_date": "2026-11-29",
+  "ai_technology": "OmiCoreSeg haematoxylin-and-eosin cell segmentation, the open-source OmiCoreTumorDetector convolutional tile-classifier ensemble trained on NCT-CRC-HE-100K, and OmiCoreCloud RNA decontamination",
+  "evidence": {
+    "ai_role": "Learned histology models produced the measurement frame for the finding: OmiCoreSeg segmented the cells analysed, the convolutional OmiCoreTumorDetector ensemble defined the expression-blind tumour border against which the fibroblast switch is measured, and OmiCoreCloud reassigned RNA between neighbouring cells.",
+    "evidence_urls": [
+      "https://www.biorxiv.org/content/10.64898/2026.11.25.769142v1.full.pdf",
+      "https://api.biorxiv.org/details/biorxiv/10.64898/2026.11.25.769142"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "retrospective or benchmark",
+    "tested": "Pre-specified contrasts were re-tested against 400-micrometre block-permutation nulls on a second platform, on held-out patients and on public sections: the fibroblast BMP balance switch was positive in 6/6 validation sections (pooled +2.76, 95% confidence interval 1.30-4.23), the tumour ID1 loss beside GREM1-type fibroblasts replicated on a held-out patient (odds ratio 0.47), the histology tumour map reached area under the ROC curve 0.911 against a pathologist annotation, and the GREM1-fibroblast survival association (hazard ratio 1.23 per standard deviation) was measured in 1,319 patients across four bulk cohorts. Pre-registered tests that failed, including the cell-contact ligand-receptor test and a macrophage SPI1 zone claim, are reported as failures.",
+    "unknown": "Whether the switch is causal or therapeutically actionable was not tested; GREM1 neutralisation and interleukin-1 blockade remain untested hypotheses. Between-section heterogeneity was very high (I-squared 0.98), the external replications used RNA-based tumour masks, pathway-activity analyses had no spatial null, the analysis plan sits in an internal time-stamped record rather than a public registry, OmiCoreSeg and OmiCoreCloud are proprietary and unavailable for independent reimplementation, and the preprint has not been peer reviewed."
+  },
+  "field": "biology",
+  "id": "2026-11-grem1-caf-switch-colorectal-invasive-front",
+  "organization": "OmiCore Inc.; Kyushu University; Tohoku University",
+  "paper_url": "",
+  "publication_date": "2026-11-27",
+  "relevance": {
+    "impact": 3,
+    "novelty": 3,
+    "validation": 2
+  },
+  "source_review": {
+    "date": "2026-11-29",
+    "scope": "Full preprint text extracted from the bioRxiv v1 PDF and read for abstract, results, discussion, limitations and the Methods sections on segmentation, the tumour map and OmiCoreCloud; versions and posted date checked against the bioRxiv API and Crossref."
+  },
+  "source_type": "paper",
+  "source_url": "https://doi.org/10.64898/2026.11.25.769142",
+  "summary": "Three untreated colorectal adenocarcinomas were profiled by Visium HD, Xenium and single-cell RNA-seq and analysed with three OmiCore tools: OmiCoreSeg segmented 3,565,452 cells from haematoxylin-and-eosin images (panoptic quality 0.538 on 23,550 annotated PanNuke colon nuclei, above InstanSeg 0.502 and Cellpose-SAM 0.484), the open-source OmiCoreTumorDetector, an ensemble of three convolutional tile classifiers trained only on public NCT-CRC-HE-100K histology, mapped the tumour from histology alone (area under the ROC curve 0.911 against an independent pathologist annotation of one section), and the proprietary OmiCoreCloud separated each cell's own RNA from its neighbours'. Against that expression-blind border, fibroblasts switch from a BMP4/BMP5-producing, telocyte-like state in the tumour bed to a GREM1-producing palisade with TGF-beta/SMAD3 and epithelial-mesenchymal-transition activity at the invasive front: the pre-specified bed-minus-front BMP balance was +3.42, +3.44 and +4.04 log2 units in discovery and pooled +2.76 (95% confidence interval 1.30-4.23) across six validation sections, positive in all six. Tumour cells next to GREM1-type fibroblasts lose the BMP target ID1 (held-out odds ratio 0.47) and SMAD5 activity, RNA spill reached only adjacent cells (8-12 micrometres) while stromal programmes varied over about 400 micrometres, expression-defined tumour regions overstated immune exclusion three- to fivefold, no ligand-receptor pair of 1,233 was enriched at cell contact, and a GREM1-fibroblast score was associated with shorter survival (hazard ratio 1.23 per standard deviation) in 1,319 patients across four bulk cohorts, where it lost significance after adjustment for molecular subtype in one cohort. Limits: this is a preprint that has not been peer reviewed; discovery rests on three stroma-low, mismatch-repair-proficient-like tumours with very high between-section heterogeneity (I-squared 0.98); the external replications of the switch used RNA-based tumour masks rather than the histology detector; pathway-activity analyses had no spatial null; the analysis plan was kept in an internal time-stamped record, not a public registry; the findings are spatial associations without functional or causal tests; and OmiCoreSeg and OmiCoreCloud are proprietary tools of OmiCore Inc., which employs several authors.",
+  "title": "Histology-anchored spatial maps show a BMP-to-GREM1 fibroblast switch at the colorectal cancer front",
+  "verification_status": "verified"
+}
