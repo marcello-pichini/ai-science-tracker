@@ -39,7 +39,8 @@ jobs:
           test -z "$(git status --porcelain)"
       - name: MCP worker tests
         working-directory: mcp
-        run: npm ci --omit=dev --no-audit --no-fund && npm test
+        # The tests import the MCP client SDK, a dev dependency.
+        run: npm ci --no-audit --no-fund && npm test
       # A newer main is an expected race: end green and leave deployment to the newer run.
       # Gated at job level so no github-pages deployment record is created for this SHA.
       - name: Skip deployment if main has moved
