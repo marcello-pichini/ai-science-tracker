@@ -1,6 +1,6 @@
 # AI Science Tracker MCP
 
-This read-only Streamable HTTP Worker exposes `search_discoveries` and `get_discovery`. It uses the public discovery catalog and per-record API at `aisciencetracker.org`. The catalog remains maintained and hosted by the existing GitHub Pages workflow.
+This read-only Streamable HTTP Worker serves the stateless 2026-07-28 MCP revision and, for 2025-era clients, the same tools without sessions (`@modelcontextprotocol/server` `createMcpHandler`). It reads the public catalog files and per-record API at `aisciencetracker.org`; `get_vulnerability` also reads the CVE Program and OSV.dev live for IDs outside the preview (flagged `openWorldHint`). 2026 clients may cache the tool list for an hour. The catalog remains maintained and hosted by the existing GitHub Pages workflow.
 
 The configured production endpoint is `https://mcp.aisciencetracker.org/mcp`. An MCP client connects directly to that URL. It does not need a token.
 
@@ -28,7 +28,7 @@ With a Cloudflare account authorized for the project's zone and using Workers Fr
 
 ## MCP Registry listing
 
-`server.json` describes this remote server for the official MCP Registry (namespace `io.github.marcello-pichini`, verified through GitHub sign-in). Bump `version` when the Worker changes, then publish from this directory:
+`server.json` describes this remote server for the official MCP Registry (namespace `io.github.marcello-pichini`, verified through GitHub sign-in). Bump `version` (also in `gemini-extension.json` and `plugins/chatgpt-ai-science-tracker/plugin.json`) when the Worker changes. On `main`, `.github/workflows/mcp-registry.yml` publishes a changed `server.json` with GitHub OIDC; to publish by hand from this directory:
 
 ```sh
 mcp-publisher login github
@@ -37,4 +37,4 @@ mcp-publisher publish
 
 ## Privacy
 
-The server is read-only and has no accounts, cookies or storage. It runs on Cloudflare Workers, which receives each request; the client IP address is used only by Cloudflare's rate limiter, to cap requests per client per minute. The project does not log or keep tool calls, queries or IP addresses (Workers logging is not enabled), and nothing is sent to third parties other than Cloudflare as hosting processor. Tool calls read only the public catalog files on aisciencetracker.org. The website's own privacy note is in the footer of every page. Questions or objections: [open an issue](https://github.com/marcello-pichini/ai-science-tracker/issues).
+The server is read-only and has no accounts, cookies or storage. It runs on Cloudflare Workers, which receives each request; the client IP address is used only by Cloudflare's rate limiter, to cap requests per client per minute. The project does not log tool arguments or keep IP addresses itself. Workers Logs (`[observability]` in `wrangler.toml`) keeps Cloudflare's invocation records (time, status, errors, request metadata) for Cloudflare's short retention period, used only to diagnose failures; nothing is sent to third parties other than Cloudflare as hosting processor. Tool calls read only the public catalog files on aisciencetracker.org. The website's own privacy note is in the footer of every page. Questions or objections: [open an issue](https://github.com/marcello-pichini/ai-science-tracker/issues).

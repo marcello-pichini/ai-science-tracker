@@ -1,0 +1,32 @@
+name: MCP registry
+# Publishes mcp/server.json to the official MCP Registry whenever its version changes on main.
+# GitHub OIDC proves ownership of the io.github.marcello-pichini namespace; no secret is needed.
+on:
+  push:
+    branches: [main]
+    paths: ['mcp/server.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: mcp-registry
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.21/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+          ./mcp-publisher --version || true
+      - name: Publish unless this version is already listed
+        working-directory: mcp
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('server.json'))['version'])")
+          listed=$(curl -fsS "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.marcello-pichini/ai-science-tracker" | python3 -c "import json,sys; print(' '.join(s['server']['version'] for s in json.load(sys.stdin).get('servers', [])))")
+          if echo " $listed " | grep -q " $version "; then echo "Version $version is already in the registry."; exit 0; fi
+          ../mcp-publisher login github-oidc
+          ../mcp-publisher publish

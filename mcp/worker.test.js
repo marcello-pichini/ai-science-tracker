@@ -3,6 +3,7 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+import { Client as ModernClient, StreamableHTTPClientTransport as ModernTransport } from '@modelcontextprotocol/client'
 import worker, { fold, queryTerms, tokens, termMatches, loadCatalog } from './worker.js'
 
 test('search terms fold spelling, accents, abbreviations and synonyms', () => {
@@ -342,4 +343,24 @@ test('MCP clients can search open research questions by field', async (t) => {
   assert.equal(first.files_total, 2)
   assert.equal(first.results[0].paper_url, 'https://doi.org/10.1000/abc.1')
   assert.equal((await client.callTool({ name: 'search_open_problems', arguments: { query: '???' } })).isError, true)
+})
+
+test('2026-07-28 clients use the stateless revision with cacheable tool lists', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const u = String(url)
+    if (u === origin + '/data/research-problems/index.json') return Response.json(structuredClone(problemsIndex))
+    const file = u.replace(origin + '/data/research-problems/', '')
+    if (problemShards[file]) return Response.json(structuredClone(problemShards[file]))
+    throw new Error('Unexpected upstream URL')
+  })
+  const client = new ModernClient({ name: 'modern-test', version: '1.0.0' }, { versionNegotiation: { mode: { pin: '2026-07-28' } } })
+  t.after(() => client.close())
+  await client.connect(new ModernTransport(endpoint, { fetch: (url, options) => worker.fetch(new Request(url, options)) }))
+  assert.equal(client.getProtocolEra(), 'modern')
+  const listed = await client.listTools()
+  assert.equal(listed.tools.length, 9)
+  assert.equal(listed.ttlMs, 3600_000)
+  assert.equal(listed.tools.find((tool) => tool.name === 'get_vulnerability').annotations.openWorldHint, true)
+  const result = await client.callTool({ name: 'search_open_problems', arguments: { query: 'tumor' } })
+  assert.deepEqual(result.structuredContent.results.map((r) => r.id), ['op-aaaaaaaaaaaa'])
 })
