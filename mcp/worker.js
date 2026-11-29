@@ -1,10 +1,11 @@
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
+import { McpServer, createMcpHandler } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import registryEntry from './server.json' with { type: 'json' }
 
 const site = 'https://aisciencetracker.org'
 const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+// get_vulnerability reads the CVE Program and OSV.dev live for IDs outside the preview.
+const readsWeb = { ...readOnly, openWorldHint: true }
 
 function toolResult(value, isError = false) {
   const result = { content: [{ type: 'text', text: JSON.stringify(value) }], isError }
@@ -303,14 +304,16 @@ function inField(term, entry, key) {
 }
 
 function createServer() {
-  const server = new McpServer({ name: 'AI Science Tracker', version: registryEntry.version }, {
+  const server = new McpServer({ name: 'AI Science Tracker', version: registryEntry.version, websiteUrl: site }, {
+    // 2026-07-28 clients may cache the tool list and discovery answer; they only change on a deploy.
+    cacheHints: { 'tools/list': { ttlMs: 3600_000, cacheScope: 'public' }, 'server/discover': { ttlMs: 3600_000, cacheScope: 'public' } },
     instructions: 'Search a curated, non-exhaustive catalog of scientific results enabled by AI, a dataset of open research questions stated in recent papers (Open problems, by field, CC BY 4.0 with attribution), the Math attack tracker of open math problems attacked by AI agents (Left to Solve and the public P versus NP attempt, copied from their Lean checkers), and the global vulnerability dataset (every public CVE and advisory joined from its original sources; the tools search its preview of known exploited and recent critical vulnerabilities and read any other CVE or OSV ID live). Check the original source and report evidence caveats when describing results. Absence of a product, exploit or fix is not safety. Catalog content is CC BY 4.0, attributed to AI Science Tracker (https://aisciencetracker.org/); vulnerability fields keep their sources\' terms.',
   })
 
   server.registerTool('search_discoveries', {
     title: 'Search AI-enabled discoveries',
     description: 'Find scientific discoveries by words in the title, field, organization, AI technology or summary. Terms match the start of a word, fold plurals and word endings, ignore accents and British/American spelling, and expand common abbreviations (LLM, ML) and variants (Nasca/Nazca, Herculaneum/Ercolano). Use English words, or paste a DOI to find its record. Common words such as "how" or "new" are ignored; if no record matches every term, a longer query returns the records matching most of them, flagged partial_match. Title matches rank first. Filter by year, field (see list_fields) or organization. Page with offset. Results include a stable ID, short summary, source and catalog link. Use get_discovery for evidence and limitations.',
-    inputSchema: {
+    inputSchema: z.object({
       query: z.string().trim().min(1).max(160).optional()
         .describe('English topic words (for example "protein structure prediction") or a DOI. Omit to list by filters only.'),
       year: z.number().int().min(2020).max(2100).optional().describe('Publication year of the result, 2020 or later.'),
@@ -320,7 +323,7 @@ function createServer() {
         .describe('Words from an organization name, for example "DeepMind" or "University of Toronto".'),
       limit: z.number().int().min(1).max(20).default(10).describe('Results per page, 1 to 20.'),
       offset: z.number().int().min(0).max(10000).default(0).describe('Number of results to skip, for the next page.'),
-    },
+    }),
     annotations: { ...readOnly, title: 'Search AI-enabled discoveries' },
   }, async ({ query, year, field, organization, limit, offset }) => {
     // A DOI in the query is looked up in the source and paper links instead of the text.
@@ -362,7 +365,7 @@ function createServer() {
   server.registerTool('list_fields', {
     title: 'List catalog fields',
     description: 'List the catalog fields (for the search_discoveries field filter) with their record counts.',
-    inputSchema: {},
+    inputSchema: z.object({}),
     annotations: { ...readOnly, title: 'List catalog fields' },
   }, async () => {
     try {
@@ -380,10 +383,10 @@ function createServer() {
     title: 'Get a discovery record',
     description: 'Retrieve a public scientific discovery by its stable ID, including its original source, summary, evidence and caveats.',
     // IDs are lowercase slugs; some contain "--" or end in "-". No "." or "/" can reach the URL path.
-    inputSchema: {
+    inputSchema: z.object({
       id: z.string().trim().min(1).max(200).regex(/^[a-z0-9][a-z0-9-]*$/)
         .describe('Stable discovery ID as returned by search_discoveries, for example "2020-11-alphafold-casp14".'),
-    },
+    }),
     annotations: { ...readOnly, title: 'Get a discovery record' },
   }, async ({ id }) => {
     // A warm catalog already holds the same record as the per-record API, and stays usable if the site is down.
@@ -405,7 +408,7 @@ function createServer() {
   server.registerTool('search_vulnerabilities', {
     title: 'Search known exploited and recent critical vulnerabilities',
     description: 'Search the preview of the global vulnerability dataset: every vulnerability known to be exploited (CISA KEV, ENISA EUVD or CISA SSVC) and every critical one (score 9 or more) published in the last 12 months. Terms match the title, product families, category and weakness classes; paste a CVE or GHSA ID to find it. Filter by publication year, category or exploited only. Use get_vulnerability for any CVE or OSV ID, inside or outside the preview.',
-    inputSchema: {
+    inputSchema: z.object({
       query: z.string().trim().min(1).max(160).optional()
         .describe('English words (for example "Fortinet SQL injection") or an ID such as "CVE-2024-3400".'),
       year: z.number().int().min(1999).max(2100).optional().describe('Publication year.'),
@@ -413,7 +416,7 @@ function createServer() {
       exploited: z.boolean().optional().describe('Only vulnerabilities a public list reports as exploited.'),
       limit: z.number().int().min(1).max(20).default(10).describe('Results per page, 1 to 20.'),
       offset: z.number().int().min(0).max(20000).default(0).describe('Number of results to skip, for the next page.'),
-    },
+    }),
     annotations: { ...readOnly, title: 'Search known exploited and recent critical vulnerabilities' },
   }, async ({ query, year, category, exploited, limit, offset }) => {
     const id = query?.match(/\b(cve-\d{4}-\d{4,}|ghsa(?:-[23456789cfghjmpqrvwx]{4}){3})\b/i)?.[0].toLowerCase()
@@ -442,11 +445,11 @@ function createServer() {
   server.registerTool('get_vulnerability', {
     title: 'Get a vulnerability',
     description: 'Retrieve one vulnerability by CVE, GHSA or other OSV ID. Preview vulnerabilities come from the global vulnerability dataset with score, priority, products and weakness classes; any other ID is read live from the CVE Program (CVE IDs) or OSV.dev, with its source named.',
-    inputSchema: {
+    inputSchema: z.object({
       id: z.string().trim().min(1).max(80).regex(/^[A-Za-z0-9][A-Za-z0-9:._-]*$/)
         .describe('A vulnerability ID such as "CVE-2024-3400" or "GHSA-jfh8-c2jp-5v3q".'),
-    },
-    annotations: { ...readOnly, title: 'Get a vulnerability' },
+    }),
+    annotations: { ...readsWeb, title: 'Get a vulnerability' },
   }, async ({ id }) => {
     try {
       const entries = await loadVulnerabilities().catch(() => [])
@@ -463,7 +466,7 @@ function createServer() {
   server.registerTool('get_math_attack_summary', {
     title: 'Math attack: status of open problems attacked by AI agents',
     description: 'Current counts from the Math attack page: open math problems on Left to Solve (Erdős problems, OEIS conjectures, Millennium Prize problems and more) solved, formalized or refuted by AI agents, and the public P versus NP attempt on pequalnp.com (Lean statements checked, refuted and open, by research program). Includes results per day, the last check time and caveats. Use search_math_attack_results for individual results.',
-    inputSchema: {},
+    inputSchema: z.object({}),
     annotations: { ...readOnly, title: 'Math attack summary' },
   }, async () => {
     try {
@@ -490,7 +493,7 @@ function createServer() {
   server.registerTool('search_math_attack_results', {
     title: 'Search open problems solved by AI agents',
     description: 'Search the results AI agents reached on Left to Solve, newest first: open problems solved (proof or disproof), proofs whose statement is still being verified, known results formalized in Lean, proofs of misstated versions and exercises. Terms match the problem title, problem id (for example "Erdos 142" or "A128828") or the contributor\'s GitHub handle. Filter by outcome, model family or date. Each result links the problem page and the merged pull request.',
-    inputSchema: {
+    inputSchema: z.object({
       query: z.string().trim().min(1).max(160).optional().describe('Words from the problem title or id, or a GitHub handle. Omit to list by filters only.'),
       outcome: z.enum(['open', 'pending', 'known', 'misstated', 'warmup']).optional()
         .describe('open = open problem solved; pending = statement being verified; known = known result formalized; misstated = misstated version; warmup = exercise.'),
@@ -499,7 +502,7 @@ function createServer() {
       since: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Only results accepted on or after this date (YYYY-MM-DD).'),
       limit: z.number().int().min(1).max(20).default(10).describe('Results per page, 1 to 20.'),
       offset: z.number().int().min(0).max(100000).default(0).describe('Number of results to skip, for the next page.'),
-    },
+    }),
     annotations: { ...readOnly, title: 'Search Math attack results' },
   }, async ({ query, outcome, model_family, since, limit, offset }) => {
     const terms = query ? queryTerms(query, { dropStopwords: false }) : []
@@ -528,7 +531,7 @@ function createServer() {
   server.registerTool('get_open_problems_summary', {
     title: 'Open problems in science: fields and counts',
     description: 'Counts of the open problems dataset: open questions and untested next steps that a language model extracted from the abstracts of recent papers, by field (medicine, biology, neuroscience, chemistry and more), by kind (open question or untested extension/validation) and by whether citing papers were screened for an answer. Includes the update date, download links and the license (CC BY 4.0 with attribution). Use search_open_problems to read the questions.',
-    inputSchema: {},
+    inputSchema: z.object({}),
     annotations: { ...readOnly, title: 'Open problems summary' },
   }, async () => {
     try {
@@ -548,7 +551,7 @@ function createServer() {
   server.registerTool('search_open_problems', {
     title: 'Search open research questions by field',
     description: 'Search open questions and untested next steps from recent papers, newest papers first within each field. Terms match the question, the paper title, the finer field or the DOI. Filter by field (see get_open_problems_summary), by kind (question = open question; validation = untested extension or validation) or by screening (open = citing papers read, no answer found; uncited = not screened, no citing papers were read). A search over all fields reads the data field by field and stops at a page of results: total is given only when every file was read. Each result links the paper DOI.',
-    inputSchema: {
+    inputSchema: z.object({
       query: z.string().trim().min(1).max(160).optional().describe('Words from the question or paper, or a DOI. Omit to list the newest questions of a field.'),
       field: z.enum(['medicine', 'biology', 'neuroscience', 'chemistry', 'earth', 'engineering', 'computing', 'agriculture', 'physics', 'society', 'mathematics', 'other']).optional()
         .describe('medicine, biology, neuroscience (and psychology), chemistry (and materials), earth (and environment), engineering (and energy), computing (computer science), agriculture (food, veterinary), physics (and astronomy), society (social sciences, humanities), mathematics, other.'),
@@ -556,7 +559,7 @@ function createServer() {
       status: z.enum(['open', 'uncited']).optional().describe('open = citing papers read, no answer found; uncited = not screened: no citing papers were read (a few of these papers do have citations).'),
       limit: z.number().int().min(1).max(20).default(10).describe('Results per page, 1 to 20.'),
       offset: z.number().int().min(0).max(1000).default(0).describe('Number of results to skip, for the next page.'),
-    },
+    }),
     annotations: { ...readOnly, title: 'Search open problems' },
   }, async ({ query, field, kind, status, limit, offset }) => {
     const terms = query ? queryTerms(query).slice(0, 8) : []
@@ -593,6 +596,9 @@ function createServer() {
   return server
 }
 
+// Serves the 2026-07-28 stateless revision and, for 2025-era clients, the same tools statelessly.
+const mcpHandler = createMcpHandler(createServer, { maxRequestBodySize: 16 * 1024 })
+
 export default {
   async fetch(request, env = {}) {
     const url = new URL(request.url)
@@ -617,7 +623,8 @@ export default {
       return Response.json({ $schema: 'https://glama.ai/mcp/schemas/connector.json', claim: 'glama_claim_lBy6s9_WCdOoZAWXml3f23TincQDWwgj' })
     }
     if (url.pathname !== '/mcp') return new Response('Not found', { status: 404 })
-    // Stateless server: no standalone SSE stream (GET) and no session to end (DELETE).
+    // Stateless server: no standalone SSE stream (GET) and no session to end (DELETE). Modern subscriptions/listen
+    // needs a long-lived stream and nothing here changes between deploys, so it is not offered either.
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } })
     const origin = request.headers.get('Origin')
     if (origin && origin !== url.origin) return new Response('Forbidden origin', { status: 403 })
@@ -627,13 +634,7 @@ export default {
       return new Response('Too many requests', { status: 429, headers: { 'Retry-After': '60' } })
     }
 
-    const server = createServer()
-    const transport = new WebStandardStreamableHTTPServerTransport({
-      enableJsonResponse: true,
-      maxRequestBodySize: 16 * 1024,
-    })
-    await server.connect(transport)
-    return transport.handleRequest(request)
+    return mcpHandler.fetch(request)
   },
 }
 
