@@ -16,7 +16,7 @@ globalThis.AST_t ||= (en, vars) => {
   function validateManifest(value) {
     if (value?.schema_version !== 1 || !/^[a-f0-9]{64}$/.test(value.snapshot_sha256) || !value.components || typeof value.components !== 'object') throw Error('Invalid component manifest');
     for (const c of Object.values(value.components)) {
-      if (!/^data\/(?:benchmarks\/)?[a-z0-9-]+\.(json|csv)$/.test(c.path) || !/^[a-f0-9]{64}$/.test(c.sha256) || !Number.isSafeInteger(c.bytes) || c.bytes < 0) throw Error('Invalid component descriptor');
+      if (!/^data\/(?:benchmarks\/|research-problems\/)?[a-z0-9-]+\.(json|csv)$/.test(c.path) || !/^[a-f0-9]{64}$/.test(c.sha256) || !Number.isSafeInteger(c.bytes) || c.bytes < 0) throw Error('Invalid component descriptor');
     }
     return value;
   }

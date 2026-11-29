@@ -354,6 +354,12 @@ def track_record_changes(records, plain):
     path.write_text(json.dumps(out, indent=0, sort_keys=True) + '\n')
 
 
+def cite_inside(article, cite):
+    """Put the citation inside the entry, whose wrapping rule breaks long source URLs on narrow screens."""
+    head, tag, tail = article.rpartition('</article>')
+    return head + cite + tag + tail if tag else article + cite
+
+
 def record_modified(d):
     """Last catalog change we can date: addition, a recorded source/follow-up review or a tracked content edit."""
     dates = [d.get('added_date') or d['publication_date'], RECORD_CHANGED.get(d['id'], '')] + [(d.get(k) or {}).get('date') or '' for k in ('source_review', 'follow_up_review')]
@@ -579,7 +585,7 @@ def write_discovery_pages(items, models, images, archived=False, related_items=N
                            imgalt=esc(f'Preview card: {d["title"]}') if has_image else DEFAULT_ALT, jsonld=('' if archived else json_alternate('discoveries', d['id'])) + discovery_jsonld(d, d['id'] if has_image else 'default'),
                            h2=short + specialists, more=more, extra=related_section(d, candidates, families_by_discovery),
                            header=header, footer=footer, lead=lead,
-                           article=article if archived else article + f'<p><b>Cite this entry:</b> {esc(ui[d["id"]]["reference"])}</p>')
+                           article=article if archived else cite_inside(article, f'<p><b>Cite this entry:</b> {esc(ui[d["id"]]["reference"])}</p>'))
         page = page.replace(f'<title>{esc(d["title"])} · {SITE}</title>',
                             f'<title>{"Archived: " if archived else ""}{esc(titles[d["id"]])}</title>', 1)
         (out / f'{d["id"]}.html').write_text('\n'.join(line.rstrip() for line in relocate(page).splitlines()) + '\n')
