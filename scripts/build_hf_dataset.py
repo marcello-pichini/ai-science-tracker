@@ -33,6 +33,8 @@ def build(out, snapshot_date=None):
         "{vulnerabilities}": f'{counts["vulnerabilities"]:,}',
         "{vulnerability_sources}": overview["totals"]["sources"],
         "{vulnerability_built}": overview["built"],
+        "{vulnerability_cutoff}": (overview.get("source_cutoff") or overview["built"])[:10],
+        "{vulnerability_kev_catalog}": overview.get("kev_catalog") or "not recorded",
         "{vulnerability_source_table}": "\n".join(f'| {s["name"]} | {s["licence"]} | {s["notice"]} |' for s in overview["sources"]),
         "{size}": size_category(max(counts.values())),
         "{date}": snapshot_date.isoformat(),

@@ -4,7 +4,7 @@
 
 Writes data/vulnerabilities-preview.json (the vulnerabilities the site lists: every one marked "act now", plus every
 critical one published in the last 365 days) and data/vulnerabilities-overview.json (totals, charts, categories,
-sources and notices). The full dataset is published elsewhere (Hugging Face, Kaggle, Zenodo), never on the site.
+sources and notices). The full dataset is published elsewhere (GitHub release, Hugging Face, Kaggle), never on the site.
 """
 import argparse
 import collections
@@ -20,6 +20,8 @@ CRITICAL = 9.0
 TOP = 15
 LEAD_MAX = 80  # characters of description kept for untitled rows; keeps the preview well under 5 MB
 CATEGORY_MIN = 20  # categories below this get no page of their own (no thin pages)
+# Real, public vulnerabilities: a CISA KEV CVE missing from the CVE List snapshot counts like a published one.
+LIVE = ('PUBLISHED', 'NOT_IN_CVE_LIST_SNAPSHOT')
 
 # One line per source: name, licence or terms, the notice shown wherever the data is published.
 # Mirrors docs/vulnerability-sources.md; reference-only sources contribute IDs and links, never text.
@@ -62,9 +64,9 @@ def links(row_id):
 
 
 def in_preview(row, since):
-    if row['state'] != 'PUBLISHED':
+    if row['state'] not in LIVE:
         return False
-    if (row['priority'] or {}).get('level') == 'act now':
+    if row['kev'] or (row['priority'] or {}).get('level') == 'act now':
         return True
     score = (row['severity'] or {}).get('score')
     return score is not None and score >= CRITICAL and (row['published'] or '')[:10] >= since
@@ -77,8 +79,11 @@ def slim(row):
     products = ranked[:3]
     # No summary or ID-derived links: they would double the file (under 5 MB keeps the page light).
     # No title: the description's first sentence, short, so the entry still says what it is.
-    lead = None if row['title'] else re.split(r'(?<=[.;])\s', (row['description'] or '').strip(), 1)[0][:LEAD_MAX] or None
-    out = {'id': row['id'], 'title': row['title'] or None, 'description': lead, 'published': (row['published'] or '')[:10] or None,
+    # A KEV CVE missing from the CVE List snapshot has no CVE text yet: CISA's short description stands in.
+    text = row['description'] or (row['kev'] or {}).get('description') or ''
+    lead = None if row['title'] else re.split(r'(?<=[.;])\s', text.strip(), 1)[0][:LEAD_MAX] or None
+    out = {'id': row['id'], 'state': None if row['state'] == 'PUBLISHED' else row['state'],
+           'title': row['title'] or None, 'description': lead, 'published': (row['published'] or '')[:10] or None,
             'score': sev.get('score'), 'band': sev.get('band') or 'unscored', 'score_source': sev.get('source'),
             'priority': (row['priority'] or {}).get('level'), 'kev_added': (row['kev'] or {}).get('date_added'),
             'epss': (row['epss'] or {}).get('score'), 'products': [p['product_key'] for p in products],
@@ -99,7 +104,7 @@ def export(build, out, today):
     with gzip.open(build / 'vulnerabilities_global.jsonl.gz', 'rt') as f:
         for line in f:
             row = json.loads(line)
-            if row['state'] != 'PUBLISHED':
+            if row['state'] not in LIVE:
                 continue
             year = (row['published'] or '')[:4] or 'unknown'
             c['by_year'][year] += 1
@@ -116,14 +121,17 @@ def export(build, out, today):
                 k['classes'].update(row['vuln_class'])
             if in_preview(row, since):
                 preview.append(slim(row))
-    preview.sort(key=lambda r: (r['published'] or '', r['id']), reverse=True)
+    preview.sort(key=lambda r: (r.get('published') or r.get('kev_added') or '', r['id']), reverse=True)
     categories = json.loads(gzip.open(build / 'categories.json.gz', 'rt').read())
     states = report.get('cve_states', {})
+    snapshot = report.get('snapshot') or {}
     overview = {
-        'built': today, 'preview_since': since, 'preview_rule': 'act now (CISA KEV, ENISA exploited or CISA SSVC active), '
+        'built': today, 'source_cutoff': snapshot.get('cve_list_baseline'), 'kev_catalog': snapshot.get('kev_catalog'),
+        'sources_downloaded': snapshot.get('downloaded_until'), 'preview_since': since, 'preview_rule': 'act now (CISA KEV, ENISA exploited or CISA SSVC active), '
         f'plus score >= {CRITICAL:g} published since {since}',
         'totals': {'rows': report['rows'], 'cve': sum(states.values()) + report.get('not_in_cve_list', 0),
                    'published_cve': states.get('PUBLISHED', 0), 'rejected_cve': states.get('REJECTED', 0),
+                   'not_in_cve_list': report.get('not_in_cve_list', 0),
                    'non_cve': report['non_cve_rows'], 'products': report['products'], 'kev': report['with_kev'],
                    'public_exploit': report['with_public_exploit'], 'malicious_packages': report['malicious_packages'],
                    'preview': len(preview), 'sources': len(SOURCES)},

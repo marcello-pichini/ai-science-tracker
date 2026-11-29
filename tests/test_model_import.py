@@ -1,4 +1,5 @@
 import csv
+import datetime
 import hashlib
 import json
 import subprocess
@@ -27,7 +28,7 @@ class ModelImportTests(unittest.TestCase):
             subprocess.run(['python3', str(ROOT / 'scripts/generate_models.py')], cwd=root, check=True, capture_output=True)
             data = json.loads((root / 'data/models.json').read_text())
             self.assertEqual(data['source']['csv_sha256'], hashlib.sha256(csv_path.read_bytes()).hexdigest())
-            self.assertNotIn('downloaded', data['source'])
+            self.assertEqual(data['source']['downloaded'], datetime.date.fromtimestamp(csv_path.stat().st_mtime).isoformat())
             links = {model['name']: model['link'] for model in data['models']}
             self.assertEqual(links['Example'], 'https://arxiv.org/abs/2501.14818')
             self.assertEqual(links['Other'], 'example.com/paper')

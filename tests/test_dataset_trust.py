@@ -215,7 +215,7 @@ const html=fs.readFileSync('model-progress.html','utf8');assert.match(html,/<det
             write_discovery_list(root)
             first = build_manifest(root)
             self.assertEqual(first, build_manifest(root))
-            self.assertEqual(set(first['components']), {'discoveries','discoveries-list','archived-discoveries','vulnerabilities-preview','vulnerabilities-overview','models','model-progress','swe-bench','citations','entity-aliases','discoveries-csv','catalog-summary','benchmark-registry'} | {'benchmark-' + source['id'] for source in json.loads((root / 'data/benchmarks/index.json').read_text())['sources']})
+            self.assertEqual(set(first['components']), {'discoveries','discoveries-list','archived-discoveries','vulnerabilities-preview','vulnerabilities-overview','models','model-progress','swe-bench','citations','entity-aliases','discoveries-csv','catalog-summary','research-problems','open-problems','benchmark-registry'} | {'benchmark-' + source['id'] for source in json.loads((root / 'data/benchmarks/index.json').read_text())['sources']})
             for key, component in first['components'].items():
                 raw = (root / component['path']).read_bytes()
                 self.assertEqual(component['sha256'], hashlib.sha256(raw).hexdigest())

@@ -42,7 +42,9 @@ jobs:
           python3 scripts/deployment_state.py select --output monitoring-reports/deployment.json
           sha=$(python3 -c 'import json; print(json.load(open("monitoring-reports/deployment.json"))["deployed_sha"])')
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          release=$(gh release view --json tagName,publishedAt,url,targetCommitish)
+          # vuln-dataset-* releases also exist; the archive check needs the newest catalog release (v*), not the newest release.
+          tag=$(gh release list --exclude-drafts --exclude-pre-releases --limit 50 --json tagName,publishedAt --jq '[.[] | select(.tagName | test("^v[0-9]"))] | sort_by(.publishedAt) | last | .tagName')
+          release=$(gh release view "$tag" --json tagName,publishedAt,url,targetCommitish)
           tag=$(jq -r '.tagName' <<< "$release")
           [[ "$tag" =~ ^v[0-9][0-9A-Za-z._-]*$ ]] || { echo "::error::Invalid archive release tag"; exit 1; }
           release_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)

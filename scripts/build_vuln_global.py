@@ -49,6 +49,8 @@ SKIP = {'CGA', 'MINI', 'CVE'}
 # GSD automated kernel IDs state that impact was never assessed; without a CVE they are not counted.
 UNVERIFIED = {'GSD', 'CAN'}
 CVE_RE = re.compile(r'^CVE-\d{4}-\d{4,}$')
+# States of real, public vulnerabilities: a CISA KEV CVE missing from the CVE List snapshot counts like a published one.
+LIVE = ('PUBLISHED', 'NOT_IN_CVE_LIST_SNAPSHOT')
 # Every row has exactly these keys, whatever its origin.
 BLANK = {'id': None, 'state': None, 'aliases': [], 'published': None, 'updated': None, 'assigner': None, 'title': None,
          'description': '', 'cwe': [], 'cvss': [], 'severity_label': None, 'affected': [], 'packages': [],
@@ -958,7 +960,7 @@ COMMITS_MAX = 50
 
 def summary_line(row):
     """**derived** one-sentence digest of the row's own fields, for search results and assistants. No new facts."""
-    if row['state'] != 'PUBLISHED':
+    if row['state'] not in LIVE:
         return None
     what = ' and '.join(row['vuln_class'][:2]) or 'Vulnerability'
     names = [p['product_key'].split(':', 1) for p in sorted(
@@ -1076,7 +1078,7 @@ def priority(row):
     act now: listed as exploited (CISA KEV, ENISA, or CISA SSVC 'active'); high: public exploit or PoC, exploitation
     reports, EPSS >= 0.1, or critical and reachable remotely without authentication; medium: score >= 7, or >= 4 and
     remote without authentication; low: other scored rows; unknown: no score and no signal."""
-    if row['state'] != 'PUBLISHED':
+    if row['state'] not in LIVE:
         return None
     s, sev, exp = row['exploit_summary'], row['severity'] or {}, row['exposure'] or {}
     ssvc = (row['ssvc'] or {}).get('exploitation')
@@ -1168,7 +1170,7 @@ class Products:
         self.data, self.vendors, self.weaknesses = {}, {}, {}
 
     def add(self, row, cwes=None):
-        if row['state'] != 'PUBLISHED':
+        if row['state'] not in LIVE:
             return
         # The row's own product families, so the aggregates count exactly what the rows list.
         keys = {p['product_key']: set(p['names']) for p in row['products']}
@@ -1649,8 +1651,8 @@ def write_jsonl(path, rows):
     return n
 
 
-def build(cve_records, osv_records, extra, out):
-    """Stream rows to out/; extra has nvd, kev, epss, euvd. Returns the build report."""
+def build(cve_records, osv_records, extra, out, snapshot=None):
+    """Stream rows to out/; extra has nvd, kev, epss, euvd; snapshot (source cutoff) goes into the report."""
     osv = OsvIndex()
     for rec in osv_records:
         osv.add(rec)
@@ -1660,6 +1662,7 @@ def build(cve_records, osv_records, extra, out):
     states = collections.Counter()
     seen = set()
     stats = collections.Counter()
+    kev_missing = []
 
     def count_links(row):
         index_row(row)
@@ -1674,7 +1677,7 @@ def build(cve_records, osv_records, extra, out):
 
     def index_row(row):
         """One line per (product, vulnerability) with its ranges: what a version check needs, without the full row."""
-        if row['state'] != 'PUBLISHED':
+        if row['state'] not in LIVE:
             return
         for p in row['products']:
             if p['ranges'] or p['fixed']:
@@ -1699,15 +1702,21 @@ def build(cve_records, osv_records, extra, out):
             count_links(row)
             products.add(row)
             yield row
-        for cid in sorted(set(extra['kev']) - seen):
-            # Reserved in the CVE List or published after the snapshot; keep them findable.
+        kev_missing.extend(sorted(set(extra['kev']) - seen))
+        for cid in kev_missing:
+            # Reserved in the CVE List or published after the snapshot: still a known exploited vulnerability.
             seen.add(cid)
             stats['not_in_cve_list'] += 1
-            yield enrich({**BLANK, 'id': cid, 'state': 'NOT_IN_CVE_LIST_SNAPSHOT',
+            row = enrich({**BLANK, 'id': cid, 'state': 'NOT_IN_CVE_LIST_SNAPSHOT',
                    'packages': list((osv.by_cve.get(cid) or {}).get('packages', [])),
                    'kev': extra['kev'].get(cid), 'euvd': extra['euvd'].get(cid), 'epss': extra['epss'].get(cid),
                    'sources': [s for s, d in (('CISA KEV (CC0-1.0)', extra['kev']), (EUVD_SOURCE, extra['euvd']),
                                               (EPSS_SOURCE, extra['epss'])) if cid in d]}, extra)
+            for k in ('kev', 'euvd', 'epss'):
+                stats[f'with_{k}'] += row[k] is not None
+            count_links(row)
+            products.add(row)
+            yield row
         other_rows = list(osv.non_cve_rows()) + list((extra.get('other') or {}).get('rows') or [])
         for row in other_rows:
             if row['id'] in seen:
@@ -1748,10 +1757,23 @@ def build(cve_records, osv_records, extra, out):
         'cves_with_osv_content': sum(1 for c in osv.by_cve if c in seen),
         'osv_cves_missing_from_cvelist_count': sum(1 for c in osv.by_cve if c not in seen),
         'osv_cves_missing_from_cvelist': sorted(c for c in osv.by_cve if c not in seen)[:50],
-        'kev_missing_from_cvelist': sorted(set(extra['kev']) - seen),
+        'kev_missing_from_cvelist': kev_missing,
     }
+    if snapshot:
+        report['snapshot'] = snapshot
     (out / 'build_report.json').write_text(json.dumps(report, indent=1))
     return report
+
+
+def source_snapshot(src):
+    """Source cutoff from MANIFEST.tsv: the CVE List baseline (YYYY-MM-DD_all_CVEs_at_midnight, 00:00 UTC), the KEV
+    catalog version and the last download time."""
+    with open(src / 'MANIFEST.tsv', newline='') as f:
+        rows = list(csv.DictReader(f, delimiter='\t'))
+    base = next(m[1] for r in rows if (m := re.search(r'cvelistv5/(\d{4}-\d{2}-\d{2})_all_CVEs_at_midnight', r['path'])))
+    kev = json.loads((src / 'kev/known_exploited_vulnerabilities.json').read_text())
+    return {'cve_list_baseline': f'{base}T00:00:00Z', 'kev_catalog': kev.get('catalogVersion'),
+            'downloaded_until': max(r['download_utc'] for r in rows if r['download_utc'][:2] == '20')}
 
 
 def main():
@@ -1770,7 +1792,8 @@ def main():
     for cve, ids in load_ghsa_unreviewed(a.src / 'ghsa/advisory-database/advisories/unreviewed').items():
         extra['other']['aliases'][cve] |= ids
     extra['sightings'] = extra['other']['sightings']
-    report = build(iter_cvelist(a.src / 'cvelistv5/cves.zip'), iter_osv(a.src / 'osv/all.zip'), extra, a.out)
+    report = build(iter_cvelist(a.src / 'cvelistv5/cves.zip'), iter_osv(a.src / 'osv/all.zip'), extra, a.out,
+                   source_snapshot(a.src))
     print(json.dumps({k: v for k, v in report.items() if not isinstance(v, list)}, indent=1))
 
 

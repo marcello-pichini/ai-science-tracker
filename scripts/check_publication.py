@@ -208,6 +208,11 @@ def check_zenodo(release, expected_manifest, deployed_snapshot, fetcher, now=Non
     try:
         report = json.loads(fetcher(ZENODO_LATEST))
         actual = report['metadata'].get('version')
+        if str(actual).startswith('vuln-dataset-'):
+            # Dataset releases share the catalog DOI, so one can be Zenodo's latest version: pick the newest catalog version instead.
+            hits = json.loads(fetcher(f"https://zenodo.org/api/records/{report['id']}/versions?size=25&sort=newest"))['hits']['hits']
+            report = next((h for h in hits if not str(h['metadata'].get('version')).startswith('vuln-dataset-')), report)
+            actual = report['metadata'].get('version')
         if actual != tag:
             record('archive-integrity', 'pending' if within_grace else 'fail',
                    f"Expected {tag}; Zenodo currently reports {actual or 'no version'}")
