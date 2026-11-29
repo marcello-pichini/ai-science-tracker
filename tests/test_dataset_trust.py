@@ -63,6 +63,8 @@ const manifest=id=>({schema_version:1,snapshot_sha256:id.repeat(64),components:{
  let attempts=0;await assert.rejects(loader.load(['discoveries'],{crypto:crypto.webcrypto,fetch:async()=>{attempts++;return {ok:false};}}),/manifest unavailable/);assert.equal(attempts,2);
  await assert.rejects(loader.load(['discoveries'],{crypto:{},fetch:()=>assert.fail('No request without SHA256')}),/Secure SHA-256/);
  assert.throws(()=>loader.validateManifest({...manifest('a'),components:{x:{path:'../private.json',sha256:sha,bytes:2}}}),/descriptor/);
+ // Every component the generated manifest publishes must pass the browser loader, or every catalog page fails.
+ loader.validateManifest(JSON.parse(require('node:fs').readFileSync('api/v1/manifest.json','utf8')));
 })().catch(e=>{console.error(e);process.exitCode=1;});
 ''')
 
