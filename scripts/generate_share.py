@@ -46,7 +46,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://aisciencetracker.org/'
 CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 SITE = 'AI Science Tracker'
-DEFAULT_ALT = 'Preview card: AI Science Tracker, scientific discoveries enabled by AI, tracked from official announcements since 2020.'
+DEFAULT_ALT = 'Preview card: AI Science Tracker, scientific discoveries enabled by AI, tracked from papers, preprints and institutional announcements since 2020.'
 NOT_ROOT_RELATIVE = re.compile(r'^(https?:|data:|mailto:|#|\.\./|/)')
 DOSSIERS = {
     'materials': {
@@ -227,7 +227,7 @@ def render_cards(items, force, reuse_images=False):
         p.read_bytes() for p in sorted((ROOT / 'assets/fonts').glob('*.woff2')))
     css = (ROOT / 'styles.css').as_uri()
     cards = [('default', card_html(css, 'Scientific discoveries enabled by AI',
-                                   'Tracked from official announcements since 2020'))]
+                                   'Tracked from papers, preprints and announcements since 2020'))]
     for d in items:
         row = (f'<p class="og-score"><span class="metro"><i style="width:{score(d)}%"></i></span> '
                f'Relevance {score(d)} · {esc(d["field"])}</p>')
@@ -1035,7 +1035,7 @@ Content is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT
 - [Search all collections]({BASE}search.html): literal retrieval with separate counts and match reasons
 {insights_line}- [Evidence dossiers]({BASE}dossiers.html): selected studies and public vulnerability disclosures with evidence limits
 - [Open problems to claim]({BASE}claims.html): next steps left by catalog discoveries, each decided by a public checker
-- [Open problems in science]({BASE}research-problems.html): open research questions stated in recent papers, by field, checked against citing papers; CSV/JSON under CC BY 4.0 with attribution
+- [Open problems in science]({BASE}research-problems.html): open research questions stated in recent papers, by field, a minority screened against citing papers; CSV/JSON under CC BY 4.0 with attribution
 - [Math attack: open problems solved by AI]({BASE}open-problems.html): results of AI agents on Left to Solve and the public P vs NP attempt, refreshed every 3 hours
 - [Antibiotic evidence dossier]({BASE}antibiotic-dossier.html): dated, source-bounded synthesis
 - [Catalog coverage and evidence]({BASE}profiles/catalog-evidence.html): reproducible composition tables, counting limits and CSV
@@ -1067,7 +1067,7 @@ Content is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT
 - [llms-full.txt]({BASE}llms-full.txt): every entry as plain text (ID, title, dates, field, organization, evidence type, summary, source), several megabytes
 
 ## For agents
-- MCP server (Streamable HTTP, read-only, no token): https://mcp.aisciencetracker.org/mcp with tools search_discoveries, get_discovery, list_fields, search_vulnerabilities, get_vulnerability, get_math_attack_summary and search_math_attack_results; Server Card at https://mcp.aisciencetracker.org/mcp/server-card, AI Catalog at {BASE}.well-known/ai-catalog.json
+- MCP server (Streamable HTTP, read-only, no token): https://mcp.aisciencetracker.org/mcp with tools search_discoveries, get_discovery, list_fields, search_vulnerabilities, get_vulnerability, get_math_attack_summary, search_math_attack_results, get_open_problems_summary and search_open_problems; Server Card at https://mcp.aisciencetracker.org/mcp/server-card, AI Catalog at {BASE}.well-known/ai-catalog.json
 - [OpenAPI description]({BASE}api/v1/openapi.json) of the static JSON API
 
 ## Notes
@@ -1224,7 +1224,7 @@ def stamp_dataset_jsonld(items):
 
 def write_api(items, preview, overview, models=None, archived=(), manifest=None):
     """Read-only static API: api/v1/index.json plus one JSON file per record (vulnerabilities: the site preview only;
-    the full global dataset is on Hugging Face, Kaggle and Zenodo). The full lists stay in data/*.json."""
+    the full global dataset is on Hugging Face, Kaggle and in GitHub releases). The full lists stay in data/*.json."""
     for kind, rows in (('discoveries', items), ('vulnerabilities', preview)):
         out = ROOT / 'api/v1' / kind
         out.mkdir(parents=True, exist_ok=True)

@@ -16,12 +16,14 @@ tags:
 - security
 - vulnerabilities
 - tabular
+# One loader serves every config: `datasets` picks it from the first config's file extension, so both configs are
+# JSON (a CSV first config made the viewer parse the JSON Lines file as CSV). discoveries.csv stays in the repo.
 configs:
 - config_name: discoveries
   default: true
   data_files:
   - split: train
-    path: discoveries.csv
+    path: discoveries.json
 - config_name: vulnerabilities
   data_files:
   - split: train
@@ -43,8 +45,8 @@ Built to be the gold-standard open, source-linked reference record for researche
 
 | Config | File | Records | Description |
 |---|---|---|---|
-| `discoveries` (default) | `discoveries.csv`, `.json` | {discoveries} | Scientific results enabled by AI: title, summary, field, AI technology, organization, original source URL, publication date, verification status, paper link and editorial scores (impact, validation, novelty). |
-| `vulnerabilities` | `vulnerabilities/vulnerabilities_global.jsonl.gz` | {vulnerabilities} | Every public CVE (published and rejected) and every advisory without a CVE from allowlisted OSV sources, GCVE and national databases, one record each: scores from every scorer, affected products and version ranges, fixes and fixing commits, CWE, CAPEC and ATT&CK, public exploits, CISA KEV, ENISA EUVD, EPSS, sightings and links to every advisory. Built {vulnerability_built}. Field reference: https://github.com/marcello-pichini/ai-science-tracker/blob/main/docs/vulnerability-global-schema.md |
+| `discoveries` (default) | `discoveries.json` (also `discoveries.csv`) | {discoveries} | Scientific results enabled by AI: title, summary, field, AI technology, organization, original source URL, publication date, verification status, paper link and editorial scores (impact, validation, novelty). |
+| `vulnerabilities` | `vulnerabilities/vulnerabilities_global.jsonl.gz` | {vulnerabilities} | Every public CVE (published and rejected) and every advisory without a CVE from allowlisted OSV sources, GCVE and national databases, one record each: scores from every scorer, affected products and version ranges, fixes and fixing commits, CWE, CAPEC and ATT&CK, public exploits, CISA KEV, ENISA EUVD, EPSS, sightings and links to every advisory. Data as of {vulnerability_cutoff} (CVE List at 00:00 UTC that day; CISA KEV catalog {vulnerability_kev_catalog}), built {vulnerability_built}. Field reference: https://github.com/marcello-pichini/ai-science-tracker/blob/main/docs/vulnerability-global-schema.md |
 
 The `vulnerabilities/` folder also holds the aggregates: `products.json.gz`, `vendors.json.gz`, `weaknesses.json.gz`, `categories.json.gz`, `product_lifecycle.json.gz`, `product_versions.jsonl.gz` (one line per product and vulnerability with version ranges) and `malicious_packages.jsonl.gz` (OpenSSF malicious packages, kept apart), plus `build_report.json`.
 

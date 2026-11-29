@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "scope": "Current public collection files; snapshot identity is not a review or publication timestamp.",
-  "snapshot_sha256": "f966e17d011e4e10913d6a566790716e22f8d2e91c0703b61234ab3c26282135",
+  "snapshot_sha256": "6f3c47f9a19fd5bbce63bcd9f6a69c7a71c484c26d9b87d95c3047b88b161584",
   "components": {
     "discoveries": {
       "path": "data/discoveries.json",
       "label": "Scientific discoveries",
-      "sha256": "9960552196af3abe32ab1187aa0505e76af8869d3da88d0d0b2b4711d227c8b6",
-      "bytes": 11713312,
+      "sha256": "98d912608b1250b4e4f79b1e2b0a99c804b75ae5c1fae048d8b85a87d939aecc",
+      "bytes": 11714467,
       "count": 5356,
       "unit": "active scientific catalog entries",
       "dates": {
@@ -58,21 +58,21 @@
     "vulnerabilities-preview": {
       "path": "data/vulnerabilities-preview.json",
       "label": "Global vulnerability dataset, site preview",
-      "sha256": "f9d1a3d937176bbb086f26086e2785457ee51a2d4ab951d50116cb9d8ac7fbf8",
-      "bytes": 4915001,
-      "count": 13450,
+      "sha256": "d54c1c0cc19bf8e78ea2a2527a844aab11f3d9f6dd64ccad488c79abc2a9c80e",
+      "bytes": 4936724,
+      "count": 13511,
       "unit": "vulnerabilities (known exploited, or critical and published in the last 12 months)",
       "dates": {
         "publication_dates": {
           "first": "2003-04-02",
-          "last": "2026-11-25"
+          "last": "2026-11-28"
         }
       },
       "source_urls": [
         "https://aisciencetracker.org/security.html#t-sources"
       ],
       "license": "Per source, see docs/vulnerability-sources.md; derived fields CC BY 4.0",
-      "coverage": "Preview of the full dataset published on Hugging Face, Kaggle and Zenodo; absence is not safety.",
+      "coverage": "Preview of the full dataset published on Hugging Face, Kaggle and in GitHub releases; absence is not safety.",
       "release_url": "https://github.com/marcello-pichini/ai-science-tracker/releases",
       "catalog_doi": null,
       "doi_note": "Catalog archive DOI; upstream sources retain their own identity and license."
@@ -80,12 +80,12 @@
     "vulnerabilities-overview": {
       "path": "data/vulnerabilities-overview.json",
       "label": "Global vulnerability dataset, overview",
-      "sha256": "e20ec0624e21806b1c05321d2853a54623b859760b235b2b1bfb18d7273ae00e",
-      "bytes": 48148,
+      "sha256": "f6d7d73514341c652e5aa7efaa3c80a54fa26a7e848095aac8a497c1ac0f3906",
+      "bytes": 48280,
       "count": 1,
       "unit": "aggregate document",
       "dates": {
-        "built_on": "2026-11-28"
+        "built_on": "2026-11-29"
       },
       "source_urls": [
         "https://www.cve.org/Legal/TermsOfUse",
@@ -119,13 +119,13 @@
     "models": {
       "path": "data/models.json",
       "label": "Notable model releases",
-      "sha256": "5079de9bcfb562973faa6a7f0363d6ee3e913fee8c406a874c5ec66d7b9e5919",
-      "bytes": 201288,
+      "sha256": "897bdcc45549d63460c7db16be9d57eb0f43dca36330b90223d5e4d1c81035c5",
+      "bytes": 201318,
       "count": 440,
       "unit": "selected Epoch model releases",
       "dates": {
-        "generated_on": "2026-11-27",
-        "source_downloaded_on": null,
+        "generated_on": "2026-11-29",
+        "source_downloaded_on": "2026-11-26",
         "release_dates": {
           "first": "2019-08-22",
           "last": "2026-11-10"
@@ -199,12 +199,12 @@
     "citations": {
       "path": "data/citations.json",
       "label": "Citation metadata",
-      "sha256": "58c0f5bbbf19a365ac7cedd0b93b1e8fc151d22cc1f8d3c0da9f6a5db0c70f68",
-      "bytes": 104238,
-      "count": 504,
+      "sha256": "28b9977c7a947f37788d5664a512c4b9b5653b23fc0afeb1815b45cdee895f75",
+      "bytes": 457701,
+      "count": 2360,
       "unit": "OpenAlex records matched to catalog IDs",
       "dates": {
-        "metadata_checked_on": "2026-11-15"
+        "metadata_checked_on": "2026-11-29"
       },
       "source_urls": [
         "https://openalex.org"
@@ -242,11 +242,52 @@
       "catalog_doi": null,
       "doi_note": "Catalog archive DOI; upstream sources retain their own identity and license."
     },
+    "research-problems": {
+      "path": "data/research-problems/index.json",
+      "label": "Open problems in science (index)",
+      "sha256": "0c08541fe37486caeebde492a2d853da55afbb86b19cf2588d4e12b26be90b17",
+      "bytes": 5883,
+      "count": 67122,
+      "unit": "open research questions (this file is the index; question shards sit beside it in data/research-problems/)",
+      "dates": {
+        "updated_on": "2026-11-28"
+      },
+      "source_urls": [
+        "https://aisciencetracker.org/research-problems.html",
+        "https://europepmc.org/"
+      ],
+      "license": "CC BY 4.0",
+      "coverage": "Model-written paraphrases of questions in recent papers; only part were screened against citing papers, and open means no answer was found there.",
+      "catalog_doi": null,
+      "doi_note": "No DOI of its own; the files are inside the catalog repository archive, and the full CSV and JSON are on Hugging Face and Kaggle.",
+      "release_url": "https://github.com/marcello-pichini/ai-science-tracker/releases"
+    },
+    "open-problems": {
+      "path": "data/open-problems.json",
+      "label": "Math attack: open problems attacked by AI agents",
+      "sha256": "7e6ca7dfea2776f08d906c2f883eff5c87250e01622ae914661c0a3f09b5519c",
+      "bytes": 4283413,
+      "count": 13193,
+      "unit": "agent results copied from two public sites",
+      "dates": {
+        "updated_on": "2026-11-29",
+        "checked_at": "2026-11-29T07:22Z"
+      },
+      "source_urls": [
+        "https://lefttosolve.com",
+        "https://pequalnp.com"
+      ],
+      "license": "Copied from the public data of lefttosolve.com and pequalnp.com; each source keeps its own terms",
+      "coverage": "Results are decided by each source site's own Lean checker, not independently verified here; not counted as catalog discoveries.",
+      "catalog_doi": null,
+      "doi_note": "No DOI of its own; the file is inside the catalog repository archive.",
+      "release_url": "https://github.com/marcello-pichini/ai-science-tracker/releases"
+    },
     "discoveries-list": {
       "path": "data/discoveries-list.json",
       "label": "Scientific discoveries, list view",
-      "sha256": "d5624ee1b49d928f16f25ff474a85ea03b15d1fdeb5ae947b5fdb90a5bc8f521",
-      "bytes": 7342146,
+      "sha256": "b35833a4de54a6bcfb723b5da58b593c335d9a6d97b85a4a19f820b2932173e9",
+      "bytes": 7342242,
       "count": 5356,
       "unit": "active scientific catalog entries",
       "dates": {
@@ -271,8 +312,8 @@
     "discoveries-csv": {
       "path": "data/discoveries.csv",
       "label": "Scientific discoveries",
-      "sha256": "50bd925ec66b4ed0ca1e3d395dccfa0a1bfe0eb6909c78444d04c87da0a9e09f",
-      "bytes": 9497045,
+      "sha256": "be88d5e0ce42babc78523fe9566a9310c097090f14860a2f0c299cebfcd44ac0",
+      "bytes": 9498024,
       "count": 5356,
       "unit": "active scientific catalog entries",
       "dates": {
@@ -297,7 +338,7 @@
     "catalog-summary": {
       "path": "data/catalog-summary.csv",
       "label": "Catalog coverage summary",
-      "sha256": "5832feef3d56095a8aa4d33ed40e8c600fad6b82daad64e23a8e151bdd76ecfb",
+      "sha256": "daaa793d133eb6390fbbecdc7c720cc5cc1b5c619a3da42626ff13ddea14bcee",
       "bytes": 576,
       "count": 19,
       "unit": "overlapping year/field aggregate rows",

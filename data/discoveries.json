@@ -11001,6 +11001,16 @@
     "summary": "Knuth's note reports that Claude Opus 4.6 found an explicit decomposition of the arcs of the m^3-vertex digraph into three directed Hamiltonian cycles for odd m, an open problem Knuth posed. Knuth's proof of the construction was reportedly formally verified in Lean by Kim Morrison. Caveat: sources disagree on the even case, which an independent arXiv paper (2603.24708) and a GPT-5.4 Pro proof treat differently.",
     "field": "computer science",
     "ai_technology": "Claude Opus 4.6",
+    "evidence": {
+      "ai_role": "Claude Opus 4.6, prompted by Filip Stappers with Knuth's problem statement, ran about 31 exploration programs and produced a Python construction that gave valid decompositions for odd m; Knuth wrote the proof.",
+      "evidence_urls": [
+        "https://cs.stanford.edu/~knuth/papers/claude-cycles.pdf"
+      ],
+      "publication_status": "Not reported",
+      "test_type": "prospective or independent check",
+      "tested": "Stappers ran Claude's program for every odd m from 3 to 101 and found a perfect decomposition each time (Knuth's note). Knuth then proved the odd case by hand for the first cycle and says similar proofs hold for the other two. A later postscript reports that Kim Morrison formalized the proof in Lean.",
+      "unknown": "The note is an author-hosted PDF, not a peer-reviewed paper. The Lean formalization is reported by Knuth, and the Lean repository was not checked here. Claude did not solve the even case; Knuth's revised note reports it was later settled with GPT-5.4 Pro and with combined GPT and Claude work, while other sources treat the even case differently (see summary)."
+    },
     "organization": "Stanford University; Anthropic",
     "source_url": "https://cs.stanford.edu/~knuth/papers/claude-cycles.pdf",
     "source_type": "other",

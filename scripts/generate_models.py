@@ -87,6 +87,8 @@ out = {
    'url': 'https://epoch.ai/data/ai-models',
    'license': 'CC BY 4.0',
    'license_url': 'https://creativecommons.org/licenses/by/4.0/',
+   # File mtime: the refresh step saves the CSV when it downloads it, so this is the download date.
+   'downloaded': datetime.date.fromtimestamp(Path(CSV).stat().st_mtime).isoformat(),
    'csv_sha256': hashlib.sha256(Path(CSV).read_bytes()).hexdigest(),
    'original_records': len(rows),
  },

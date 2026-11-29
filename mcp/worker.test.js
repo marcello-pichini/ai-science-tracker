@@ -296,7 +296,7 @@ test('MCP clients can read the Math attack tracker', async (t) => {
 const problemsIndex = {
   name: 'Open problems in science', updated: '2026-11-28', total: 3, license: 'CC BY 4.0', attribution: 'AI Science Tracker',
   by_status: { open: 2, uncited: 1 }, by_kind: { question: 2, validation: 1 },
-  status: { open: 'Citing papers read, no answer found', uncited: 'Not yet screened' }, kind: { question: 'Open question', validation: 'Untested extension or validation' },
+  status: { open: 'Citing papers read, no answer found', uncited: 'Not screened: no citing papers were read' }, kind: { question: 'Open question', validation: 'Untested extension or validation' },
   downloads: { csv: 'https://example.org/open-problems.csv' },
   fields: ['id', 'question', 'kind', 'category', 'field', 'paper_title', 'doi', 'preprint', 'paper_date', 'status', 'cited_by_count', 'citing_papers_checked', 'added'],
   categories: [{ id: 'medicine', label: 'Medicine and health', count: 2, by_status: { open: 1, uncited: 1 }, by_kind: { question: 1, validation: 1 }, files: ['medicine-1.json'] },

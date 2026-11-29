@@ -119,6 +119,9 @@ class GlobalVulnerabilityBuildTests(unittest.TestCase):
     def test_kev_cve_missing_from_snapshot_stays_findable(self):
         r = self.rows['CVE-2025-0099']
         self.assertEqual((r['state'], r['kev']['date_added']), ('NOT_IN_CVE_LIST_SNAPSHOT', '2025-05-01'))
+        self.assertEqual(r['priority']['level'], 'act now')  # a known exploited vulnerability, whatever the CVE List says
+        self.assertEqual((self.report['with_kev'], self.report['not_in_cve_list']), (2, 1))
+        self.assertEqual(self.report['kev_missing_from_cvelist'], ['CVE-2025-0099'])
 
     def test_product_family_collapses_editions_only(self):
         self.assertEqual(vg.family('microsoft:windows server 2019 (server core installation)'), 'microsoft:windows server')

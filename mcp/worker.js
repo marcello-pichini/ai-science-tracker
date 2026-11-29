@@ -238,7 +238,7 @@ const mathAttackCaveat = 'Copied from the public data of lefttosolve.com and peq
 // Open problems page data (data/research-problems/): an index plus one JSON file per 2,000 questions of a field.
 const problemsDir = `${site}/data/research-problems`
 const problemsUrl = `${site}/research-problems.html`
-const problemsCaveat = 'Questions are a language model\'s paraphrases of paper abstracts found through Europe PMC. Status open means the titles and abstracts of citing papers were read and none answers the question, not that no answer exists; uncited questions were not screened. Many are next steps a single study leaves untested; preprints are not peer reviewed. Read the paper before relying on a question. Provided as is, without warranty. CC BY 4.0: credit AI Science Tracker with a link to https://aisciencetracker.org/research-problems.html; paper titles stay with their publishers.'
+const problemsCaveat = 'Questions are a language model\'s paraphrases of paper abstracts found through Europe PMC. Status open means the titles and abstracts of citing papers were read and none answers the question, not that no answer exists; uncited questions were not screened because no citing papers were read for them. Many are next steps a single study leaves untested; preprints are not peer reviewed. Read the paper before relying on a question. Provided as is, without warranty. CC BY 4.0: credit AI Science Tracker with a link to https://aisciencetracker.org/research-problems.html; paper titles stay with their publishers.'
 let problemsIndex = { data: null, loadedAt: 0 }
 const problemShards = new Map()
 async function loadProblemsIndex() {
@@ -547,13 +547,13 @@ function createServer() {
 
   server.registerTool('search_open_problems', {
     title: 'Search open research questions by field',
-    description: 'Search open questions and untested next steps from recent papers, newest papers first within each field. Terms match the question, the paper title, the finer field or the DOI. Filter by field (see get_open_problems_summary), by kind (question = open question; validation = untested extension or validation) or by screening (open = citing papers read, no answer found; uncited = not yet screened). A search over all fields reads the data field by field and stops at a page of results: total is given only when every file was read. Each result links the paper DOI.',
+    description: 'Search open questions and untested next steps from recent papers, newest papers first within each field. Terms match the question, the paper title, the finer field or the DOI. Filter by field (see get_open_problems_summary), by kind (question = open question; validation = untested extension or validation) or by screening (open = citing papers read, no answer found; uncited = not screened, no citing papers were read). A search over all fields reads the data field by field and stops at a page of results: total is given only when every file was read. Each result links the paper DOI.',
     inputSchema: {
       query: z.string().trim().min(1).max(160).optional().describe('Words from the question or paper, or a DOI. Omit to list the newest questions of a field.'),
       field: z.enum(['medicine', 'biology', 'neuroscience', 'chemistry', 'earth', 'engineering', 'computing', 'agriculture', 'physics', 'society', 'mathematics', 'other']).optional()
         .describe('medicine, biology, neuroscience (and psychology), chemistry (and materials), earth (and environment), engineering (and energy), computing (computer science), agriculture (food, veterinary), physics (and astronomy), society (social sciences, humanities), mathematics, other.'),
       kind: z.enum(['question', 'validation']).optional().describe('question = open question; validation = untested extension or validation (keyword rule, approximate).'),
-      status: z.enum(['open', 'uncited']).optional().describe('open = citing papers read, no answer found; uncited = no citing papers yet, not screened.'),
+      status: z.enum(['open', 'uncited']).optional().describe('open = citing papers read, no answer found; uncited = not screened: no citing papers were read (a few of these papers do have citations).'),
       limit: z.number().int().min(1).max(20).default(10).describe('Results per page, 1 to 20.'),
       offset: z.number().int().min(0).max(1000).default(0).describe('Number of results to skip, for the next page.'),
     },

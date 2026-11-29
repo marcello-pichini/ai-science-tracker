@@ -10,7 +10,7 @@ RELEASES = 'https://github.com/marcello-pichini/ai-science-tracker/releases'
 COMPONENTS = {
     'discoveries': ('Scientific discoveries', 'active scientific catalog entries', 'CC BY 4.0', 'Manual and incomplete; entries can overlap or bundle findings.'),
     'archived-discoveries': ('Archived discoveries', 'historical catalog entries', 'CC BY 4.0', 'Retained historical records; excluded from active science totals.'),
-    'vulnerabilities-preview': ('Global vulnerability dataset, site preview', 'vulnerabilities (known exploited, or critical and published in the last 12 months)', 'Per source, see docs/vulnerability-sources.md; derived fields CC BY 4.0', 'Preview of the full dataset published on Hugging Face, Kaggle and Zenodo; absence is not safety.'),
+    'vulnerabilities-preview': ('Global vulnerability dataset, site preview', 'vulnerabilities (known exploited, or critical and published in the last 12 months)', 'Per source, see docs/vulnerability-sources.md; derived fields CC BY 4.0', 'Preview of the full dataset published on Hugging Face, Kaggle and in GitHub releases; absence is not safety.'),
     'vulnerabilities-overview': ('Global vulnerability dataset, overview', 'aggregate document', 'Per source, see docs/vulnerability-sources.md; derived counts CC BY 4.0', 'Counts reflect disclosure and research attention, not product safety.'),
     'models': ('Notable model releases', 'selected Epoch model releases', 'CC BY 4.0; attribute Epoch AI', 'Selected notable releases; overlaps model-progress inventory.'),
     'model-progress': ('Model progress', 'Epoch source entries', 'CC BY 4.0; attribute Epoch AI', 'Selected source entries; missing ECI and benchmark values are not zero.'),
@@ -144,6 +144,23 @@ def build_manifest(root):
         if key == 'model-progress':
             components[key]['coverage_counts'] = {'eci': sum(m.get('eci') is not None for m in rows),
                 'any_displayed_benchmark': sum(any(m.get('benchmarks', {}).get(b['id'], {}).get('score') is not None for b in data['benchmarks']) for m in rows), 'total': len(rows)}
+    # shortcut: minimal test roots lack the problem collections; tests/test_dataset_trust.py requires both in the real tree.
+    path = 'data/research-problems/index.json'
+    raw = (root / path).read_bytes() if (root / path).exists() else None
+    data = json.loads(raw) if raw else None
+    if raw: components['research-problems'] = {'path': path, 'label': data['name'] + ' (index)', 'sha256': hashlib.sha256(raw).hexdigest(), 'bytes': len(raw),
+        'count': data['total'], 'unit': 'open research questions (this file is the index; question shards sit beside it in data/research-problems/)',
+        'dates': {'updated_on': data.get('updated')}, 'source_urls': ['https://aisciencetracker.org/research-problems.html', 'https://europepmc.org/'],
+        'license': data['license'], 'coverage': 'Model-written paraphrases of questions in recent papers; only part were screened against citing papers, and open means no answer was found there.',
+        'catalog_doi': None, 'doi_note': 'No DOI of its own; the files are inside the catalog repository archive, and the full CSV and JSON are on Hugging Face and Kaggle.', 'release_url': RELEASES}
+    path = 'data/open-problems.json'
+    raw = (root / path).read_bytes() if (root / path).exists() else None
+    data = json.loads(raw) if raw else None
+    if raw: components['open-problems'] = {'path': path, 'label': 'Math attack: open problems attacked by AI agents', 'sha256': hashlib.sha256(raw).hexdigest(), 'bytes': len(raw),
+        'count': len(data['results']), 'unit': 'agent results copied from two public sites', 'dates': {'updated_on': data.get('updated'), 'checked_at': data.get('checked_at')},
+        'source_urls': [s['url'] for s in data['sources'].values()], 'license': 'Copied from the public data of lefttosolve.com and pequalnp.com; each source keeps its own terms',
+        'coverage': 'Results are decided by each source site\'s own Lean checker, not independently verified here; not counted as catalog discoveries.',
+        'catalog_doi': None, 'doi_note': 'No DOI of its own; the file is inside the catalog repository archive.', 'release_url': RELEASES}
     raw = discovery_list_bytes(json.loads((root / 'data/discoveries.json').read_bytes()))
     components['discoveries-list'] = dict(components['discoveries'], path=LIST_PATH, label='Scientific discoveries, list view',
         sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw),

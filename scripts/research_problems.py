@@ -21,8 +21,8 @@ SITE = 'https://aisciencetracker.org/'
 MENU = 'Open problems'
 NAME = 'Open problems in science'
 TITLE = NAME + ' · AI Science Tracker'
-DESCRIPTION = ('Open research questions a language model extracted from recent papers, sorted by field and screened '
-               'against citing papers. Free CSV and JSON under CC BY 4.0.')
+DESCRIPTION = ('Open research questions a language model extracted from recent papers, sorted by field; only some '
+               'were screened against citing papers. Free CSV and JSON under CC BY 4.0.')
 LICENSE = 'CC BY 4.0'
 LICENSE_ID = 'CC-BY-4.0'
 LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/'
@@ -35,7 +35,7 @@ RECENT = 200  # newest questions across fields, the page's first load
 FIELDS = ['id', 'question', 'kind', 'category', 'field', 'paper_title', 'doi', 'preprint', 'paper_date', 'status',
           'cited_by_count', 'citing_papers_checked', 'added']
 STATUS = {'open': 'Citing papers read, no answer found',
-          'uncited': 'Not yet screened: no citing papers available'}
+          'uncited': 'Not screened: no citing papers were read'}
 KIND = {'question': 'Open question',
         'validation': 'Untested extension or validation'}
 NO_WARRANTY = ('Provided as is, without warranty of accuracy or completeness; not medical, scientific or legal advice.')
@@ -184,8 +184,8 @@ def save(rows, root=ROOT, today=None):
 ABOUT = ('Open questions that a language model extracted from the abstracts of recent papers found through Europe PMC, '
          'sorted by field. Where a paper already had citing papers, the model read their titles and abstracts and '
          'questions they answer, fully or in part, were left out; "open" then means no answer was found there, not '
-         'that none exists. Questions whose papers had no citing papers yet are marked "uncited" and were not '
-         'screened. "kind" separates open questions from untested extensions or validations with a keyword rule.')
+         'that none exists. Questions for which no citing papers were read are marked "uncited" (the value name is historical: '
+         'a few of those papers, 386 at import, do have citations) and were not screened. "kind" separates open questions from untested extensions or validations with a keyword rule.')
 
 
 def import_csvs(paths, root=ROOT):
@@ -235,7 +235,7 @@ updated {idx["updated"]}.
 
 {ABOUT}
 
-- Screened against citing papers, no answer found (`open`): {st["open"]:,}. Not yet screened (`uncited`): {st["uncited"]:,}.
+- Screened against citing papers, no answer found (`open`): {st["open"]:,}. Not screened (`uncited`: no citing papers were read; a few of these papers, 386 at import, do have citations): {st["uncited"]:,}.
 - Open questions (`question`): {kd["question"]:,}. Untested extensions or validations (`validation`): {kd["validation"]:,}.
 
 ## Files
@@ -251,7 +251,7 @@ updated {idx["updated"]}.
 | field | The finer field the model assigned |
 | paper_title, doi, paper_date | The paper the question comes from |
 | preprint | True when the DOI belongs to a preprint server |
-| status | `open`: citing papers were read and none answers it; `uncited`: no citing papers yet, not screened |
+| status | `open`: citing papers were read and none answers it; `uncited`: no citing papers were read, so not screened; `cited_by_count` can still be above zero, and the value name is historical |
 | cited_by_count, citing_papers_checked | Citations in Europe PMC, and how many citing abstracts were read |
 | added | Date the row entered the dataset |
 
@@ -398,7 +398,7 @@ def build(root=ROOT):
     body = f'''<section class="banda banda-bassa" aria-labelledby="titolo-pagina">
   <div class="wrap">
     <h1 id="titolo-pagina">{NAME}</h1>
-    <p class="lead">{n(idx["total"])} open questions and untested next steps from recent papers, sorted into {len(idx["categories"])} fields; {n(st["open"])} were screened against the papers that cite them. Free to reuse under {LICENSE} with credit and a link. Each question links to the paper it comes from, so a researcher or an AI agent can check it against the source before relying on it.</p>
+    <p class="lead">{n(idx["total"])} open questions and untested next steps from recent papers, sorted into {len(idx["categories"])} fields; only {n(st["open"])} were screened against the papers that cite them. Free to reuse under {LICENSE} with credit and a link. Each question links to the paper it comes from, so a researcher or an AI agent can check it against the source before relying on it.</p>
   </div>
 </section>
 
@@ -406,7 +406,7 @@ def build(root=ROOT):
   <section aria-labelledby="rp-what">
     <h2 id="rp-what">What this is</h2>
     <p>Papers often end with what they could not settle: a mechanism that remains unclear, an effect nobody has tested yet. A language model read the abstracts of recent papers found through <a href="https://europepmc.org/">Europe PMC</a>, wrote down the open question each one leaves, and assigned a field. The questions are the model's paraphrases, not the authors' words.</p>
-    <p>Where a paper already had citing papers, the model read their titles and abstracts, and questions they answer, fully or in part, were removed: {n(st["open"])} questions passed that screen with no answer found. The other {n(st["uncited"])} come from papers with no citing papers yet, so they have not been screened. Open here means no answer was found, not that none exists. A keyword rule separates {n(kd["question"])} open questions from {n(kd["validation"])} untested extensions or validations, such as whether a result holds in other cohorts; it is approximate. Updated {updated}.</p>
+    <p>Where a paper already had citing papers, the model read their titles and abstracts, and questions they answer, fully or in part, were removed: {n(st["open"])} questions passed that screen with no answer found. The other {n(st["uncited"])} were not screened: no citing papers were read for them, although a few of their papers (386 at import) do have citations (the status value is still called uncited). Open here means no answer was found, not that none exists. A keyword rule separates {n(kd["question"])} open questions from {n(kd["validation"])} untested extensions or validations, such as whether a result holds in other cohorts; it is approximate. Updated {updated}.</p>
     <p>The <a href="open-problems-dossier.html">Open problems dossier</a> explains how the questions were extracted and screened, and what the counts do and do not show.</p>
   </section>
 

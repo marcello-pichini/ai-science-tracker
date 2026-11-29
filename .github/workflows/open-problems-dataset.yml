@@ -1,7 +1,7 @@
 name: Open problems dataset
 # The open problems dataset lives in data/research-problems/ (scripts/research_problems.py --import adds a batch).
 # Whenever it changes on main, this workflow builds the full CSV, JSON and dataset card and publishes them as their own
-# dataset entries on Hugging Face (the page's download links), Kaggle and Zenodo. No GitHub release is involved, so the
+# dataset entries on Hugging Face (the page's download links) and Kaggle, and on Zenodo when ZENODO_TOKEN is configured. No GitHub release is involved, so the
 # catalog's v* releases, the site monitor and the Zenodo GitHub integration are untouched.
 on:
   push:
@@ -46,7 +46,7 @@ jobs:
         env:
           ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
         run: |
-          if [ -z "$ZENODO_TOKEN" ]; then echo "::warning::ZENODO_TOKEN is not set; skipping."; exit 0; fi
+          if [ -z "$ZENODO_TOKEN" ]; then echo "::warning::ZENODO_TOKEN is not set: the Zenodo copy of the open problems dataset was NOT made."; exit 0; fi
           python3 scripts/zenodo_upload.py work/open-problems "$VERSION" open-problems
       - name: Upload to Kaggle
         if: ${{ !cancelled() }}
@@ -69,10 +69,10 @@ jobs:
                      "keywords": ["science", "medicine", "biology", "nlp", "text"]},
                     open("work/kaggle/dataset-metadata.json", "w"), indent=1)
           EOF
-          status=$(kaggle datasets status marcellopichini/open-research-problems 2>&1 || true)
-          echo "$status"
-          if echo "$status" | grep -qi "not found\|404\|403\|does not exist"; then
-            kaggle datasets create -p work/kaggle --public
-          else
-            kaggle datasets version -p work/kaggle -m "Open problems dataset $VERSION"
+          # Version first; create only on a genuine 404/not found. Judge the CLI text as well as the exit code: older CLIs print errors and exit 0.
+          rc=0; out=$(kaggle datasets version -p work/kaggle -m "Open problems dataset $VERSION" 2>&1) || rc=$?
+          echo "$out"
+          if [ "$rc" -ne 0 ] || echo "$out" | grep -qiE "403|forbidden|unauthori|error"; then
+            if echo "$out" | grep -qiE "403|forbidden|unauthori"; then echo "::error::Kaggle refused access; not creating the dataset."; exit 1; fi
+            if echo "$out" | grep -qiE "404|not found|does not exist"; then kaggle datasets create -p work/kaggle --public; else echo "::error::Kaggle version failed."; exit 1; fi
           fi

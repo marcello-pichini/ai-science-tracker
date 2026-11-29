@@ -15,26 +15,35 @@ jobs:
       KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          # Enough history for the 25-hour change window without cloning the whole repository.
-          fetch-depth: 100
-      - name: Upload a new version when the catalog changed
+      - name: Upload a new version when the catalog differs from Kaggle's
         run: |
           if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
             echo "::warning::KAGGLE_USERNAME/KAGGLE_KEY secrets are not set; skipping."
             exit 0
           fi
-          # shortcut: a 25-hour git window detects changes; a skipped day needs a manual dispatch
-          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && \
-             [ -z "$(git log --since='25 hours ago' --format=%H -- data/discoveries.csv data/discoveries.json)" ]; then
-            echo "Catalog unchanged; nothing to upload."
-            exit 0
-          fi
           # New-style API tokens (KGAT_...) are read from KAGGLE_API_TOKEN; legacy keys from KAGGLE_KEY
           case "$KAGGLE_KEY" in KGAT_*) export KAGGLE_API_TOKEN=$KAGGLE_KEY; unset KAGGLE_KEY ;; esac
           pip install --quiet kaggle
-          mkdir -p work/kaggle
+          ID=marcellopichini/ai-science-tracker-ai-enabled-discoveries
+          mkdir -p work/kaggle work/kaggle-state
           cp data/discoveries.csv data/discoveries.json work/kaggle/
-          # keywords must be repeated on every version, or Kaggle drops the dataset tags
-          echo '{"id": "marcellopichini/ai-science-tracker-ai-enabled-discoveries", "keywords": ["artificial intelligence", "science and technology", "biology", "chemistry", "research"]}' > work/kaggle/dataset-metadata.json
+          # Compare content, not commit dates: Kaggle keeps a content.sha256 file of what it last received,
+          # so a skipped or late run catches up. A missing or unreadable state file counts as "different".
+          (cd work/kaggle && sha256sum discoveries.csv discoveries.json > content.sha256)
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+            kaggle datasets download -d "$ID" -f content.sha256 -p work/kaggle-state --unzip >/dev/null 2>&1 || true
+            if cmp -s work/kaggle/content.sha256 work/kaggle-state/content.sha256; then
+              echo "Kaggle already has this catalog; nothing to upload."
+              exit 0
+            fi
+          fi
+          # keywords must be repeated on every version, or Kaggle drops the dataset tags; the subtitle count follows the data
+          python3 - <<'EOF'
+          import json
+          n = len(json.load(open('data/discoveries.json')))
+          json.dump({"id": "marcellopichini/ai-science-tracker-ai-enabled-discoveries",
+                     "subtitle": f"Over {n // 1000 * 1000:,} documented AI-enabled scientific discoveries, with sources",
+                     "keywords": ["artificial intelligence", "science and technology", "biology", "chemistry", "research"]},
+                    open("work/kaggle/dataset-metadata.json", "w"))
+          EOF
           kaggle datasets version -p work/kaggle -m "Catalog update $(git log -1 --format=%cs) ($(git rev-parse --short HEAD))"

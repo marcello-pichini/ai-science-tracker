@@ -174,6 +174,21 @@ class PublicationMonitorTest(unittest.TestCase):
             result, = monitor.check_zenodo(release, b'', None, lambda _: old, now)
             self.assertEqual(result['status'], status)
 
+    def test_zenodo_skips_vuln_dataset_latest_version(self):
+        release = {'tagName': 'v2026.11.18', 'publishedAt': '2026-11-18T10:00:00Z'}
+        latest = json.dumps({'id': 7, 'metadata': {'version': 'vuln-dataset-2026-11-18'}}).encode()
+        versions = json.dumps({'hits': {'hits': [{'id': 7, 'metadata': {'version': 'vuln-dataset-2026-11-18'}},
+                                                 {'id': 6, 'metadata': {'version': 'v2026.11.17'}}]}}).encode()
+        urls = []
+
+        def fetcher(url):
+            urls.append(url)
+            return versions if 'size=25' in url else latest
+        now = dt.datetime(2026, 11, 18, 13, tzinfo=dt.timezone.utc)
+        result, = monitor.check_zenodo(release, b'', None, fetcher, now)
+        self.assertEqual(urls[1], 'https://zenodo.org/api/records/7/versions?size=25&sort=newest')
+        self.assertIn('v2026.11.17', result['detail'])
+
     def test_zenodo_checks_release_bytes_separately_from_deployed_parity(self):
         component = b'archived data'
         components = {'sample': {'path': 'data/sample.json',
