@@ -634,6 +634,16 @@ export default {
       return new Response('Too many requests', { status: 429, headers: { 'Retry-After': '60' } })
     }
 
+    // One log line per JSON-RPC message, counted in Workers Observability to tell real tool use from registry pings (no IP).
+    if (Number(request.headers.get('Content-Length')) <= 16 * 1024) {
+      try {
+        for (const m of [await request.clone().json()].flat()) {
+          const p = m?.params ?? {}
+          console.log(JSON.stringify({ rpc: m?.method, tool: p.name, client: p.clientInfo?.name ?? p._meta?.clientInfo?.name, ua: request.headers.get('User-Agent') }))
+        }
+      } catch {}
+    }
+
     return mcpHandler.fetch(request)
   },
 }
