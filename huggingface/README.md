@@ -32,6 +32,8 @@ configs:
 
 A sourced catalog of scientific discoveries enabled by AI since 2020, plus the global vulnerability dataset: an open vulnerability dataset, with {vulnerabilities} vulnerabilities joined from {vulnerability_sources} public sources into one record each.
 
+An open, source-linked reference record for researchers and for AI agents: every record keeps its original source link and a stable ID. Figures are reported by the sources and have not been independently verified.
+
 - **Website:** https://aisciencetracker.org/
 - **Methodology:** https://aisciencetracker.org/methodology.html
 - **Source code and full data:** https://github.com/marcello-pichini/ai-science-tracker

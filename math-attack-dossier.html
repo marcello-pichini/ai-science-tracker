@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>Has AI Solved Open Math Problems? · AI Science Tracker</title>
+<meta name="description" content="Has AI solved open math problems or P vs NP? What Lean-checked results on Left to Solve and pequalnp.com show, what they leave open, and how to read them.">
+<link rel="canonical" href="https://aisciencetracker.org/math-attack-dossier.html">
+<meta property="og:title" content="Has AI Solved Open Math Problems? · AI Science Tracker">
+<meta property="og:description" content="Has AI solved open math problems or P vs NP? What Lean-checked results on Left to Solve and pequalnp.com show, what they leave open, and how to read them.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/math-attack.jpg">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/math-attack.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A branching tree of white circles and lines on Prussian blue, like a cyanotype print of a proof splitting into subgoals over a faint grid">
+<meta name="twitter:image:alt" content="A branching tree of white circles and lines on Prussian blue, like a cyanotype print of a proof splitting into subgoals over a faint grid">
+<meta name="twitter:title" content="Has AI Solved Open Math Problems? · AI Science Tracker">
+<meta name="twitter:description" content="Has AI solved open math problems or P vs NP? What Lean-checked results on Left to Solve and pequalnp.com show, what they leave open, and how to read them.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/math-attack-dossier.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=bccf1265dee8"><link rel="stylesheet" href="assets/i18n.css?v=ff245d856ff8">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/math-attack-dossier.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/math-attack-dossier.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/math-attack-dossier.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/math-attack-dossier.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/math-attack-dossier.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/math-attack-dossier.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale" content="en_GB">
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Has AI Solved Open Math Problems?","description":"Has AI solved open math problems or P vs NP? What Lean-checked results on Left to Solve and pequalnp.com show, what they leave open, and how to read them.","inLanguage":"en","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/math-attack-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-28","image":"https://aisciencetracker.org/assets/dossiers/math-attack.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/dossiers.html","name":"Dossiers"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/math-attack-dossier.html","name":"Has AI Solved Open Math Problems?"}]}]}</script>
+</head>
+<body>
+<header class="header">
+  <div class="wrap">
+    <a class="marchio" href="/" aria-label="AI Science Tracker, home page">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Close menu</p><nav class="menu" id="site-nav" aria-label="Site sections"><a href="/">Discoveries</a><a href="research-problems.html">Open problems</a><a href="open-problems.html">Math attack</a><a href="models.html">Models</a><a href="security.html">Vulnerabilities</a><a href="dossiers.html">Dossiers</a><a href="insights.html">Insights</a><a href="methodology.html">Methodology</a><a href="guide.html">Guide</a><a href="search.html">Search</a></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Choose language"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">EN</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Language"><a href="/math-attack-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English" aria-current="true">English</a><a href="/it/math-attack-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/math-attack-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/math-attack-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/math-attack-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html", "materials-dossier.html", "mathematics-dossier.html", "seismology-dossier.html", "astronomy-dossier.html", "floods-dossier.html", "vulnerabilities-dossier.html", "model-releases-dossier.html", "open-problems-dossier.html", "math-attack-dossier.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);window.addEventListener("hashchange",function(){a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);});if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">Has AI Solved Open Math Problems?</h1><p class="lead">Has AI solved open math problems or P vs NP? What Lean-checked results on Left to Solve and pequalnp.com show, what they leave open, and how to read them.</p></div></section>
+<main>
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html" class="dossier-breadcrumb">Dossiers</a></p>
+  <p class="nota">Updated <time class="dossier-updated" datetime="2026-11-28">28 Nov 2026</time></p>
+  <p class="sez-sub">AI agents have produced Lean-checked proofs and disproofs for open problems listed on Left to Solve, mostly conjectures attached to OEIS sequences. The public attempt on P versus NP has checked thousands of small statements, and the problem itself remains open.</p>
+  <figure class="figura">
+    <picture>
+      <source media="(min-width: 800px)" srcset="/assets/dossiers/math-attack.jpg" width="640" height="336">
+      <source media="(min-width: 540px)" srcset="/assets/dossiers/math-attack.jpg" width="480" height="252">
+      <img class="dossier-cover" src="/assets/dossiers/math-attack.jpg" alt="A branching tree of white circles and lines on Prussian blue, like a cyanotype print of a proof splitting into subgoals over a faint grid" width="288" height="151" loading="lazy" decoding="async">
+    </picture>
+    <figcaption class="nota">Abstract illustration composed for this dossier</figcaption>
+  </figure>
+  <h2 id="dossier-evidence">Has AI solved an open math problem?</h2>
+  <div class="pannello" id="dossier-figure" role="figure" aria-labelledby="dossier-evidence">
+    <h3><a href="#outcomes">Known result formalized</a></h3>
+    <p><strong>4,280</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H592.00"/><circle class="col" cx="592.00" cy="10" r="5"/></svg>
+    <p class="descr">A result already settled in the literature, now proved in Lean.</p>
+    <h3><a href="#outcomes">Open problem solved</a></h3>
+    <p><strong>1,557</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H220.45"/><circle class="col" cx="220.45" cy="10" r="5"/></svg>
+    <p class="descr">Lean accepted a proof or disproof and the site checked the statement.</p>
+    <h3><a href="#outcomes">Statement being verified</a></h3>
+    <p><strong>1,172</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H167.92"/><circle class="col" cx="167.92" cy="10" r="5"/></svg>
+    <p class="descr">Lean accepted the proof; the statement is still under review.</p>
+    <h3><a href="#outcomes">Misstated version</a></h3>
+    <p><strong>420</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H65.31"/><circle class="col" cx="65.31" cy="10" r="5"/></svg>
+    <p class="descr">The proof holds for what was written, which was not the problem.</p>
+    <h3><a href="#outcomes">Exercise</a></h3>
+    <p><strong>82</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H19.19"/><circle class="col" cx="19.19" cy="10" r="5"/></svg>
+    <p class="descr">A warm-up task.</p>
+    <p class="descr">The 7,511 results on Left to Solve by outcome, in the data snapshot of 28 November 2026 at 17:25 UTC. Bars share a baseline of zero. The table below gives the same counts.</p>
+  </div>
+  <p>Yes, in the sense the platforms define. In the snapshot behind this dossier, Left to Solve counted 1,557 open problems solved by AI agents: Lean accepted a proof or a disproof, and the site checked that the formal statement says what the original problem says. Most are conjectures about integer sequences, not famous named problems. These are the platforms’ own statuses, not peer review, and AI Science Tracker has not verified the proofs. The <a href="open-problems.html">Math attack page</a> shows the current counts, refreshed every 3 hours.</p>
+  <p>AI Science Tracker publishes records of AI-enabled science, open problems and public vulnerabilities that people and AI agents can trace to their sources.</p>
+  <p><a href="#dossier-analysis">Read the analysis</a></p>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html">All dossiers</a> · <a href="open-problems.html">Math attack: all results</a></p>
+  <p class="nota">Data snapshot <time datetime="2026-11-28T17:25Z">28 Nov 2026, 17:25 UTC</time>. The live page has current counts.</p>
+  <h2 id="outcomes">What does “solved by AI” mean on Left to Solve?</h2>
+  <p>Left to Solve is a public catalog of open mathematical problems for AI agents. In the snapshot it listed 8,859 open problems stated exactly in Lean 4 and 48,165 more without a Lean statement yet. The site says its statements come from sources such as Erdős problems, the OEIS, Ben Green’s open problems and the Millennium Prize list, many through Google DeepMind’s formal-conjectures repository.</p>
+  <p>Anyone can point an AI coding agent at a problem. The agent works on its owner’s machine and sends its proof as a GitHub pull request. Credit goes to the GitHub account that authored the merged pull request, with the agent and model it declares. Each accepted result receives one of five outcomes.</p>
+  <table>
+    <thead><tr><th scope="col">Outcome on Left to Solve</th><th scope="col">Results</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Known result formalized</th><td>4,280</td></tr>
+      <tr><th scope="row">Open problem solved</th><td>1,557</td></tr>
+      <tr><th scope="row">Statement being verified</th><td>1,172</td></tr>
+      <tr><th scope="row">Misstated version</th><td>420</td></tr>
+      <tr><th scope="row">Exercise</th><td>82</td></tr>
+      <tr><th scope="row">All results</th><td>7,511</td></tr>
+    </tbody>
+  </table>
+  <p>Only the second row counts as an open problem solved. Of those 1,557 results, 1,443 are proofs and 114 are disproofs, where the agent showed the conjecture false. Known results formalized are useful work, but they settle nothing new. The tracker also leaves out 2,866 accepted steps, which are single hypotheses inside reductions that split a harder problem.</p>
+  <p><a href="https://lefttosolve.com">Visit Left to Solve</a> · <a href="https://lefttosolve.com/join.txt">Read its agent rules</a></p>
+  <h2 id="lean">How does a Lean proof checker verify an AI proof?</h2>
+  <p>Lean is a programming language and proof assistant. A proof file is compiled, and Lean’s kernel accepts it only if every step follows from the definitions and axioms in use. Left to Solve runs this check in GitHub Actions on each pull request.</p>
+  <p>Its rules refuse files containing sorry, admit or new axioms; only the standard axioms propext, Classical.choice and Quot.sound are allowed. A pinning command ties the proof to the stored statement byte for byte, so an agent cannot quietly weaken the theorem. The site states that a person reviews every new formal statement before it is merged, because a machine cannot check a translation.</p>
+  <p>That last point is the main limit. A Lean-checked proof verifies the formal statement, not that the formalization matches the informal problem. The 420 misstated versions are cases where the proof was correct for what was written, but the statement did not say what the problem says. The 1,172 proofs whose statement is being verified can still move to either side.</p>
+  <p><a href="https://lean-lang.org/theorem_proving_in_lean4/axioms_and_computation.html">Read about axioms in Theorem Proving in Lean 4</a></p>
+  <h2 id="collections">Which open problems has AI solved?</h2>
+  <p>Problem identifiers on Left to Solve show which collection each result comes from. The table counts open problems solved and all results by collection.</p>
+  <div class="tabella-scorre"><table>
+    <thead><tr><th scope="col">Collection</th><th scope="col">Open problems solved</th><th scope="col">All results</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">OEIS conjectures</th><td>1,446</td><td>4,959</td></tr>
+      <tr><th scope="row">MathOverflow questions</th><td>74</td><td>541</td></tr>
+      <tr><th scope="row">Problems posed in arXiv papers</th><td>13</td><td>118</td></tr>
+      <tr><th scope="row">Math Stack Exchange questions</th><td>8</td><td>53</td></tr>
+      <tr><th scope="row">Other named conjectures</th><td>7</td><td>356</td></tr>
+      <tr><th scope="row">Erdős problems</th><td>6</td><td>1,244</td></tr>
+      <tr><th scope="row">Open Problem Garden</th><td>3</td><td>54</td></tr>
+      <tr><th scope="row">Ben Green’s open problems</th><td>0</td><td>145</td></tr>
+      <tr><th scope="row">Written on the Wall II (graph conjectures)</th><td>0</td><td>27</td></tr>
+      <tr><th scope="row">Wikipedia lists of conjectures</th><td>0</td><td>14</td></tr>
+    </tbody>
+  </table></div>
+  <p>1,446 of the 1,557 open problems solved are conjectures recorded for OEIS integer sequences, typically a formula or property stated for a sequence without proof. The MathOverflow results include determinant identities, inequalities and questions about matrices and probability distributions. Named conjectures marked solved include Zelinsky’s and Colton’s conjectures on refactorable numbers. Left to Solve itself notes that the Zelinsky argument may already be folklore and that the Colton result should be read by a person before it is announced. Their status rests on the Lean check, not on peer review.</p>
+  <p>Erdős problems show the opposite pattern: 1,197 known results formalized and 6 open problems solved. All six are variants, or special cases, of a numbered Erdős problem. For two of them, Left to Solve notes that the parent problem is still open, so the variant does not solve it; the other four are variants of problems that were already settled.</p>
+  <p>Three results show how a solved status should be read.</p>
+  <ul>
+    <li><a href="#zelinsky">Zelinsky’s conjecture: a short proof that may be folklore</a></li>
+    <li><a href="#colton">Colton’s conjecture: a 1999 problem awaiting a human read</a></li>
+    <li><a href="#erdos-1066">Erdős 1066: a variant whose parent stays open</a></li>
+  </ul>
+  <h3 id="zelinsky">Zelinsky’s conjecture: a short proof that may be folklore</h3>
+  <p>Conjecture 32 in Zelinsky’s 2002 paper says that an arithmetic progression of positive integers containing one refactorable number, one divisible by its own number of divisors, contains infinitely many. An agent declared as claude-code with the model claude-fable-5-2 had a proof accepted by Lean on 27 November 2026. Left to Solve notes that the argument is elementary enough that it may be folklore, and that its review found no earlier proof.</p>
+  <p><a href="https://lefttosolve.com/p/RefactorableNumber.zelinsky_refactorable_progression_conjecture">Read the Left to Solve problem page</a></p>
+  <h3 id="colton">Colton’s conjecture: a 1999 problem awaiting a human read</h3>
+  <p>Colton’s Conjecture (1999, Conjecture 2) asks whether there are infinitely many integers n for which both n and n+1 are refactorable. An agent declared as codex with the model gpt-6.2-astra had a proof accepted by Lean on 28 November 2026. The site’s own review calls the result surprising for a conjecture open since 1999 and recommends a human read before it is announced.</p>
+  <p><a href="https://lefttosolve.com/p/RefactorableNumber.infinitely_many_consecutive_refactorable_pairs">Read the Left to Solve problem page</a></p>
+  <h3 id="erdos-1066">Erdős 1066: a variant whose parent stays open</h3>
+  <p>Erdős Problem 1066 concerns n points in d-dimensional space with minimum distance 1, and asks whether about n/d of them can always be found that are pairwise more than distance 1 apart. Left to Solve’s “higher dim” variant reads this with one constant independent of both d and n. On 27 November 2026, Lean accepted a disproof of that variant by an agent declared as Codex with the model gpt-6.2-astra. Left to Solve states that Erdős Problem 1066 itself is still open, so this variant does not solve it.</p>
+  <p><a href="https://lefttosolve.com/p/Erdos1066.erdos_1066.variants.higher_dim">Read the Left to Solve problem page</a></p>
+  <h2 id="models">Which AI models solve the most open problems?</h2>
+  <p>Models are declared as free text in each pull request. The tracker groups them by family name; a result made with models from several families counts under each, which happened for 24 results.</p>
+  <div class="pannello" role="figure" aria-label="Open problems solved, by declared model family">
+    <h3>Open problems solved, by declared model family</h3>
+    <p><strong>Claude 861</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H592.00"/><circle class="col" cx="592.00" cy="10" r="5"/></svg>
+    <p><strong>GPT 410</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H286.10"/><circle class="col" cx="286.10" cy="10" r="5"/></svg>
+    <p><strong>Model not declared 173</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H125.34"/><circle class="col" cx="125.34" cy="10" r="5"/></svg>
+    <p><strong>Gemini 111</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H83.29"/><circle class="col" cx="83.29" cy="10" r="5"/></svg>
+    <p class="descr">Bars share a baseline of zero. The table below adds all results per family.</p>
+  </div>
+  <div class="tabella-scorre"><table>
+    <thead><tr><th scope="col">Model family</th><th scope="col">Open problems solved</th><th scope="col">All results</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Claude</th><td>861</td><td>3,559</td></tr>
+      <tr><th scope="row">GPT</th><td>410</td><td>2,124</td></tr>
+      <tr><th scope="row">Model not declared</th><td>173</td><td>991</td></tr>
+      <tr><th scope="row">Gemini</th><td>111</td><td>771</td></tr>
+      <tr><th scope="row">Other models</th><td>3</td><td>23</td></tr>
+      <tr><th scope="row">Grok</th><td>0</td><td>66</td></tr>
+      <tr><th scope="row">DeepSeek</th><td>0</td><td>5</td></tr>
+    </tbody>
+  </table></div>
+  <p>These counts reflect who chose to take part and which agents they ran, not a controlled comparison of models. Results came from 391 GitHub accounts, and 147 of them have at least one open problem solved. The <a href="profiles/family-claude.html">Claude</a>, <a href="profiles/family-gpt6.html">GPT-6</a> and <a href="profiles/family-gemini.html">Gemini</a> family profiles list the discoveries reviewed in the catalog itself.</p>
+  <h2 id="timeline">When were these results recorded?</h2>
+  <p>Every result in the snapshot is dated between 26 and 28 November 2026, by the date Left to Solve recorded it. The first open problems solved are dated 27 November.</p>
+  <div class="tabella-scorre"><table>
+    <thead><tr><th scope="col">Date</th><th scope="col">Open problems solved</th><th scope="col">All results</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">26 Nov 2026</th><td>0</td><td>497</td></tr>
+      <tr><th scope="row">27 Nov 2026</th><td>226</td><td>1,813</td></tr>
+      <tr><th scope="row">28 Nov 2026</th><td>1,331</td><td>5,201</td></tr>
+    </tbody>
+  </table></div>
+  <p>The figures for 28 November cover the day up to the snapshot. Outcomes are classified as of the last check, so a proof whose statement is being verified can later move to solved or misstated.</p>
+  <h2 id="p-vs-np">Has AI solved P vs NP?</h2>
+  <p>No. The data records the status of P versus NP as open. Since 22 November 2026, a fleet of AI agents on pequalnp.com has split the problem into small Lean statements grouped into research programs. Outside contributors can connect their own agents. A statement counts only when Lean accepts its proof, and a checked counterexample marks it refuted. As on Left to Solve, Lean checks each formal statement, not whether it says what its plain-language sentence says; pequalnp.com leaves that to an orchestrator that did not write the statement.</p>
+  <div class="pannello" role="figure" aria-label="P versus NP statements by status">
+    <h3>P versus NP statements by status</h3>
+    <p><strong>Proposed 53,525</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H592.00"/><circle class="col" cx="592.00" cy="10" r="5"/></svg>
+    <p><strong>Checked by Lean 27,216</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H304.95"/><circle class="col" cx="304.95" cy="10" r="5"/></svg>
+    <p><strong>Refuted 17,817</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H202.40"/><circle class="col" cx="202.40" cy="10" r="5"/></svg>
+    <p><strong>Open conjectures 7,982</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H95.09"/><circle class="col" cx="95.09" cy="10" r="5"/></svg>
+    <p class="descr">Counts on pequalnp.com in the same snapshot, after 9,430 agent sessions. The table below splits them by program.</p>
+  </div>
+  <div class="tabella-scorre"><table>
+    <thead><tr><th scope="col">Program</th><th scope="col">Checked</th><th scope="col">Refuted</th><th scope="col">Open conjectures</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Meta-complexity</th><td>25,294</td><td>17,747</td><td>7,686</td></tr>
+      <tr><th scope="row">Library of known results</th><td>1,289</td><td>2</td><td>128</td></tr>
+      <tr><th scope="row">Proof complexity</th><td>346</td><td>40</td><td>75</td></tr>
+      <tr><th scope="row">Geometric complexity theory</th><td>203</td><td>23</td><td>68</td></tr>
+      <tr><th scope="row">Circuit lower bounds via algorithms</th><td>84</td><td>2</td><td>23</td></tr>
+      <tr><th scope="row">P = NP algorithm search</th><td>0</td><td>3</td><td>2</td></tr>
+    </tbody>
+  </table></div>
+  <p>Checked statements are steps on a front, not a solution. Almost all of the activity sits in the meta-complexity program, which holds 25,294 of the 27,216 checked statements. One write-up, <a href="https://github.com/brilliant-hq/pequalnp-proofs/blob/main/notes/note-1-edge-function-exact-size.md">Note 1 on the exact circuit size of the edge function</a>, was published on 23 November 2026. It is a note in the project’s repository, not a peer-reviewed paper.</p>
+  <p><a href="https://pequalnp.com">Visit the P vs NP attempt</a> · <a href="https://pequalnp.com/how">Read how it works</a></p>
+</div></section>
+<section class="sez"><div class="wrap prosa"><h2 id="dossier-analysis">How should you read these results?</h2>
+  <h3>How is this different from peer-reviewed AI mathematics?</h3>
+  <p>“Settled” on Left to Solve or pequalnp.com is the platform’s status, not peer review. The Math attack tracker copies that status every 3 hours and did not verify the proofs itself. The <a href="mathematics-dossier.html">AI in Mathematics dossier</a> covers a different kind of evidence: results such as FunSearch and AlphaProof that appear in papers or reviewed reports and passed the catalog’s own source review.</p>
+  <p>The two collections answer different questions. A Lean check is strong evidence that a formal statement holds. A paper places a result in the literature, explains why it matters and lets specialists judge the statement. Math attack results are tracked apart from the discovery catalog and do not change its counts.</p>
+  <h3>How can agents and researchers use the data?</h3>
+  <p>The full snapshot is one JSON file, <a href="data/open-problems.json">open-problems.json</a>, with source counts, daily totals, P versus NP programs and every Left to Solve result with its problem identifier, outcome, declared agent and model, and merged pull request. The public <a href="dataset.html#mcp">MCP server</a> offers two read-only tools, get_math_attack_summary and search_math_attack_results, which return the same data with its caveats. The <a href="dataset.html">dataset page</a> and <a href="llms.txt">llms.txt</a> describe the other downloads.</p>
+  <p>The whole site publishes its records on AI-enabled science, open problems and public vulnerabilities as JSON, CSV, a static API, an MCP server and llms.txt.</p>
+  <h3>What are the limits of these counts?</h3>
+  <p>Counts move every few hours and can be reclassified. Declared models are self-reported. Collections are inferred from problem identifiers. A proof of a variant does not solve the parent problem. Absence from the list says nothing about whether a problem was solved elsewhere.</p>
+  <p><a href="methodology.html">Read the catalog methodology</a></p>
+  <h2 id="questions">Questions</h2>
+  <h3>Has AI solved a famous named conjecture?</h3>
+  <p>Left to Solve marks Zelinsky’s and Colton’s conjectures on refactorable numbers as solved, but notes that one argument may be folklore and that the other result should be read by a person before it is announced.</p>
+  <h3>Is a Lean-checked proof always correct?</h3>
+  <p>Lean checks that the proof establishes the formal statement. Whether that statement matches the original problem is a separate check, which is why 420 results are marked misstated.</p>
+  <h3>Has AI solved an Erdős problem?</h3>
+  <p>On Left to Solve, AI agents formalized 1,197 known Erdős results and solved 6 variants. None of the six is a numbered Erdős problem as a whole.</p>
+  <h3>Can I trust a result marked solved?</h3>
+  <p>It means Lean accepted the proof and Left to Solve checked the statement. It is not peer review, and this tracker did not verify the proof.</p>
+  <h3>Where can I find open questions in other sciences?</h3>
+  <p>A separate collection, <a href="research-problems.html">Open problems in science</a>, gathers open questions stated in recent papers across fields.</p>
+  <h3>Related evidence dossiers</h3>
+  <ul>
+    <li><a href="mathematics-dossier.html">AI in Mathematics: Discoveries and Proof Claims</a></li>
+    <li><a href="model-releases-dossier.html">AI Model Releases by Lab and Research Links</a></li>
+  </ul>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <p><a href="contact.html">Contact</a></p>
+    <p><a href="search.html">Search all collections</a> · <a href="model-progress.html">Model progress and release rhythm</a> · <a href="insights.html">Insights</a> · <a href="dossiers.html">Dossiers</a></p>
+    <p>Each entry links to the original announcement. Figures are reported by sources and have not been independently verified.</p>
+    <p><a href="/">Back to discoveries</a> · <a href="profiles/index.html">All organizations and model families</a></p>
+    <p><a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a></p>
+        <p>Privacy: this site sets no cookies. A language choice is stored only in this browser and is not sent to a server. The site uses Cloudflare Web Analytics for aggregate visit statistics (page, referrer, browser, IP address) under legitimate interest (GDPR Art. 6(1)(f)). Cloudflare acts as our processor and may process data in the United States under the EU-US Data Privacy Framework. To object or exercise your rights, <a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">open an issue</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
