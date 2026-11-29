@@ -4,6 +4,8 @@ Scientific discoveries and artificial intelligence models.
 
 An English-language catalog of scientific results enabled by AI since 2020, with original sources, dates, evidence caveats and editorial relevance scores. A separate model catalog uses Epoch AI data and connects model families to discoveries by name. A family match does not establish which model version was used.
 
+The project is built to be the gold-standard open, source-linked record of AI-enabled science, open research questions and the world's public software vulnerabilities. Every record keeps its original source link and a stable ID, and all three collections are open data that an MCP server can query (discoveries and research questions as JSON and CSV, vulnerabilities as JSON Lines; discoveries and a vulnerability preview also through a static API), so researchers and AI agents can check a claim against its source. The discovery catalog is curated by hand and not exhaustive, and figures are reported by the sources, not independently verified. Corrections and suggestions from researchers anywhere are welcome; accepted ones are credited.
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24217686.svg)](https://doi.org/10.5281/zenodo.24217686)
 
 [Browse the site](https://aisciencetracker.org/) · [Methodology](https://aisciencetracker.org/methodology.html)

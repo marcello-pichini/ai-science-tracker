@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>Hat KI offene Mathematikprobleme gelöst? · AI Science Tracker</title>
+<meta name="description" content="Hat KI offene Mathematikprobleme oder P versus NP gelöst? Was Lean-geprüfte Ergebnisse auf Left to Solve und pequalnp.com zeigen und was offen bleibt.">
+<link rel="canonical" href="https://aisciencetracker.org/de/math-attack-dossier.html">
+<meta property="og:title" content="Hat KI offene Mathematikprobleme gelöst? · AI Science Tracker">
+<meta property="og:description" content="Hat KI offene Mathematikprobleme oder P versus NP gelöst? Was Lean-geprüfte Ergebnisse auf Left to Solve und pequalnp.com zeigen und was offen bleibt.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/math-attack.jpg">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/math-attack.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ein verzweigter Baum aus weißen Kreisen und Linien auf Preußischblau, wie eine Cyanotypie eines Beweises, der sich über einem feinen Raster in Teilziele aufspaltet">
+<meta name="twitter:image:alt" content="Ein verzweigter Baum aus weißen Kreisen und Linien auf Preußischblau, wie eine Cyanotypie eines Beweises, der sich über einem feinen Raster in Teilziele aufspaltet">
+<meta name="twitter:title" content="Hat KI offene Mathematikprobleme gelöst? · AI Science Tracker">
+<meta name="twitter:description" content="Hat KI offene Mathematikprobleme oder P versus NP gelöst? Was Lean-geprüfte Ergebnisse auf Left to Solve und pequalnp.com zeigen und was offen bleibt.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/de/math-attack-dossier.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=bccf1265dee8"><link rel="stylesheet" href="../assets/i18n.css?v=ff245d856ff8">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/math-attack-dossier.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/math-attack-dossier.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/math-attack-dossier.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/math-attack-dossier.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/math-attack-dossier.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/math-attack-dossier.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Hat KI offene Mathematikprobleme gelöst?","description":"Hat KI offene Mathematikprobleme oder P versus NP gelöst? Was Lean-geprüfte Ergebnisse auf Left to Solve und pequalnp.com zeigen und was offen bleibt.","inLanguage":"de","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/de/math-attack-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-28","image":"https://aisciencetracker.org/assets/dossiers/math-attack.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/de/dossiers.html","name":"Dossiers"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/de/math-attack-dossier.html","name":"Hat KI offene Mathematikprobleme gelöst?"}]}]}</script>
+</head>
+<body>
+<header class="header">
+  <div class="wrap">
+    <a class="marchio" href="/de/" aria-label="AI Science Tracker, Startseite">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menü öffnen"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Menü schließen</p><nav class="menu" id="site-nav" aria-label="Bereiche der Website"><a href="/de/">Entdeckungen</a><a href="../research-problems.html">Offene Probleme</a><a href="../open-problems.html">Math attack</a><a href="models.html">Modelle</a><a href="security.html">Schwachstellen</a><a href="dossiers.html">Dossiers</a><a href="../insights.html">Einblicke</a><a href="methodology.html">Methodik</a><a href="guide.html">Leitfaden</a><a href="search.html">Suche</a></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Sprache wählen"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">DE</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Language"><a href="/math-attack-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/math-attack-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/math-attack-dossier.html" hreflang="de" lang="de" data-lang="de" aria-current="true" aria-label="Deutsch">Deutsch</a><a href="/fr/math-attack-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/math-attack-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html", "materials-dossier.html", "mathematics-dossier.html", "seismology-dossier.html", "astronomy-dossier.html", "floods-dossier.html", "vulnerabilities-dossier.html", "model-releases-dossier.html", "open-problems-dossier.html", "math-attack-dossier.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);window.addEventListener("hashchange",function(){a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);});if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">Hat KI offene Mathematikprobleme gelöst?</h1><p class="lead">Hat KI offene Mathematikprobleme oder P versus NP gelöst? Was Lean-geprüfte Ergebnisse auf Left to Solve und pequalnp.com zeigen und was offen bleibt.</p></div></section>
+<main>
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html" class="dossier-breadcrumb">Dossiers</a></p>
+  <p class="nota">Aktualisiert am <time class="dossier-updated" datetime="2026-11-28">28. Nov. 2026</time></p>
+  <p class="sez-sub">KI-Agenten haben in Lean geprüfte Beweise und Widerlegungen für offene Probleme auf Left to Solve geliefert, meist Vermutungen zu OEIS-Folgen. Der öffentliche Versuch zu P versus NP hat Tausende kleiner Aussagen geprüft; das Problem selbst bleibt offen.</p>
+  <figure class="figura">
+    <picture>
+      <source media="(min-width: 800px)" srcset="/assets/dossiers/math-attack.jpg" width="640" height="336">
+      <source media="(min-width: 540px)" srcset="/assets/dossiers/math-attack.jpg" width="480" height="252">
+      <img class="dossier-cover" src="/assets/dossiers/math-attack.jpg" alt="Ein verzweigter Baum aus weißen Kreisen und Linien auf Preußischblau, wie eine Cyanotypie eines Beweises, der sich über einem feinen Raster in Teilziele aufspaltet" width="288" height="151" loading="lazy" decoding="async">
+    </picture>
+    <figcaption class="nota">Abstrakte Illustration für dieses Dossier</figcaption>
+  </figure>
+  <h2 id="dossier-evidence">Hat KI ein offenes Mathematikproblem gelöst?</h2>
+  <div class="pannello" id="dossier-figure" role="figure" aria-labelledby="dossier-evidence">
+    <h3><a href="#outcomes">Bekanntes Ergebnis formalisiert</a></h3>
+    <p><strong>4.280</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H592.00"/><circle class="col" cx="592.00" cy="10" r="5"/></svg>
+    <p class="descr">Ein in der Literatur bereits geklärtes Ergebnis, jetzt in Lean bewiesen.</p>
+    <h3><a href="#outcomes">Offenes Problem gelöst</a></h3>
+    <p><strong>1.557</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H220.45"/><circle class="col" cx="220.45" cy="10" r="5"/></svg>
+    <p class="descr">Lean hat einen Beweis oder eine Widerlegung akzeptiert, und die Website hat die Aussage geprüft.</p>
+    <h3><a href="#outcomes">Aussage wird geprüft</a></h3>
+    <p><strong>1.172</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H167.92"/><circle class="col" cx="167.92" cy="10" r="5"/></svg>
+    <p class="descr">Lean hat den Beweis akzeptiert; die Aussage wird noch geprüft.</p>
+    <h3><a href="#outcomes">Falsch formulierte Fassung</a></h3>
+    <p><strong>420</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H65.31"/><circle class="col" cx="65.31" cy="10" r="5"/></svg>
+    <p class="descr">Der Beweis gilt für das Geschriebene, das nicht dem Problem entsprach.</p>
+    <h3><a href="#outcomes">Übung</a></h3>
+    <p><strong>82</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H19.19"/><circle class="col" cx="19.19" cy="10" r="5"/></svg>
+    <p class="descr">Eine Aufwärmaufgabe.</p>
+    <p class="descr">Die 7.511 Ergebnisse auf Left to Solve nach Ergebnisart, im Datenstand vom 28. November 2026, 17:25 UTC. Alle Balken beginnen bei null. Die Tabelle unten nennt dieselben Zahlen.</p>
+  </div>
+  <p>Ja, in dem Sinn, den die Plattformen festlegen. Im Datenstand dieses Dossiers zählte Left to Solve 1.557 von KI-Agenten gelöste offene Probleme: Lean akzeptierte einen Beweis oder eine Widerlegung, und die Website prüfte, dass die formale Aussage dem ursprünglichen Problem entspricht. Meist handelt es sich um Vermutungen zu Ganzzahlfolgen, nicht um berühmte benannte Probleme. Das sind die Status der Plattformen selbst, keine Begutachtung, und AI Science Tracker hat die Beweise nicht überprüft. Die <a href="../open-problems.html">Seite Math attack</a> zeigt die aktuellen Zahlen, alle 3 Stunden aktualisiert.</p>
+  <p>AI Science Tracker will die maßgebliche offene Referenz für KI-gestützte Wissenschaft, offene Probleme und die öffentlichen Schwachstellen der Welt sein, mit Daten, die Menschen und KI-Agenten bis zu ihren Quellen zurückverfolgen können.</p>
+  <p><a href="#dossier-analysis">Zur Analyse</a></p>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html">Alle Dossiers</a> · <a href="../open-problems.html">Math attack: alle Ergebnisse</a></p>
+  <p class="nota">Datenstand <time datetime="2026-11-28T17:25Z">28. Nov. 2026, 17:25 UTC</time>. Die Live-Seite zeigt die aktuellen Zahlen.</p>
+  <h2 id="outcomes">Was bedeutet „von KI gelöst“ bei Left to Solve?</h2>
+  <p>Left to Solve ist ein öffentlicher Katalog offener mathematischer Probleme für KI-Agenten. Im Datenstand führte er 8.859 offene Probleme, die exakt in Lean 4 formuliert sind, und weitere 48.165 noch ohne Lean-Aussage. Laut der Website stammen die Aussagen aus Quellen wie den Erdős-Problemen, der OEIS, Ben Greens offenen Problemen und der Liste der Millennium-Preisprobleme, viele über das Repository formal-conjectures von Google DeepMind.</p>
+  <p>Jeder kann einen KI-Programmieragenten auf ein Problem ansetzen. Der Agent arbeitet auf dem Rechner seiner Besitzerin oder seines Besitzers und reicht den Beweis als GitHub-Pull-Request ein. Die Anerkennung geht an das GitHub-Konto, das den übernommenen Pull Request verfasst hat, mit dem angegebenen Agenten und Modell. Jedes akzeptierte Ergebnis erhält eine von fünf Einstufungen.</p>
+  <table>
+    <thead><tr><th scope="col">Ergebnisart bei Left to Solve</th><th scope="col">Ergebnisse</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Bekanntes Ergebnis formalisiert</th><td>4.280</td></tr>
+      <tr><th scope="row">Offenes Problem gelöst</th><td>1.557</td></tr>
+      <tr><th scope="row">Aussage wird geprüft</th><td>1.172</td></tr>
+      <tr><th scope="row">Falsch formulierte Fassung</th><td>420</td></tr>
+      <tr><th scope="row">Übung</th><td>82</td></tr>
+      <tr><th scope="row">Alle Ergebnisse</th><td>7.511</td></tr>
+    </tbody>
+  </table>
+  <p>Nur die zweite Zeile zählt als gelöstes offenes Problem. Von diesen 1.557 Ergebnissen sind 1.443 Beweise und 114 Widerlegungen, bei denen der Agent die Vermutung als falsch nachwies. Formalisierte bekannte Ergebnisse sind nützliche Arbeit, klären aber nichts Neues. Der Tracker lässt außerdem 2.866 akzeptierte Schritte weg, also einzelne Hypothesen innerhalb von Reduktionen, die ein schwierigeres Problem zerlegen.</p>
+  <p><a href="https://lefttosolve.com">Left to Solve besuchen</a> · <a href="https://lefttosolve.com/join.txt">Regeln für Agenten lesen</a></p>
+  <h2 id="lean">Wie prüft der Lean-Beweisprüfer einen KI-Beweis?</h2>
+  <p>Lean ist eine Programmiersprache und ein Beweisassistent. Eine Beweisdatei wird kompiliert, und der Lean-Kernel akzeptiert sie nur, wenn jeder Schritt aus den verwendeten Definitionen und Axiomen folgt. Left to Solve führt diese Prüfung für jeden Pull Request in GitHub Actions aus.</p>
+  <p>Seine Regeln lehnen Dateien mit sorry, admit oder neuen Axiomen ab; erlaubt sind nur die Standardaxiome propext, Classical.choice und Quot.sound. Ein Fixierungsbefehl bindet den Beweis Byte für Byte an die gespeicherte Aussage, sodass ein Agent den Satz nicht unbemerkt abschwächen kann. Laut der Website prüft ein Mensch jede neue formale Aussage vor der Übernahme, weil eine Maschine eine Übersetzung nicht prüfen kann.</p>
+  <p>Dieser letzte Punkt ist die wichtigste Grenze. Ein in Lean geprüfter Beweis bestätigt die formale Aussage, nicht, dass die Formalisierung dem informellen Problem entspricht. Die 420 falsch formulierten Fassungen sind Fälle, in denen der Beweis für das Geschriebene stimmte, die Aussage aber nicht das Problem wiedergab. Die 1.172 Beweise, deren Aussage noch geprüft wird, können noch in beide Richtungen fallen.</p>
+  <p><a href="https://lean-lang.org/theorem_proving_in_lean4/axioms_and_computation.html">Über Axiome in Theorem Proving in Lean 4 lesen</a></p>
+  <h2 id="collections">Welche offenen Probleme hat KI gelöst?</h2>
+  <p>Die Problemkennungen bei Left to Solve zeigen, aus welcher Sammlung jedes Ergebnis stammt. Die Tabelle zählt gelöste offene Probleme und alle Ergebnisse nach Sammlung.</p>
+  <div class="tabella-scorre"><table>
+    <thead><tr><th scope="col">Sammlung</th><th scope="col">Gelöste offene Probleme</th><th scope="col">Alle Ergebnisse</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">OEIS-Vermutungen</th><td>1.446</td><td>4.959</td></tr>
+      <tr><th scope="row">Fragen auf MathOverflow</th><td>74</td><td>541</td></tr>
+      <tr><th scope="row">In arXiv-Artikeln gestellte Probleme</th><td>13</td><td>118</td></tr>
+      <tr><th scope="row">Fragen auf Math Stack Exchange</th><td>8</td><td>53</td></tr>
+      <tr><th scope="row">Andere benannte Vermutungen</th><td>7</td><td>356</td></tr>
+      <tr><th scope="row">Erdős-Probleme</th><td>6</td><td>1.244</td></tr>
+      <tr><th scope="row">Open Problem Garden</th><td>3</td><td>54</td></tr>
+      <tr><th scope="row">Ben Greens offene Probleme</th><td>0</td><td>145</td></tr>
+      <tr><th scope="row">Written on the Wall II (Graphenvermutungen)</th><td>0</td><td>27</td></tr>
+      <tr><th scope="row">Wikipedia-Listen von Vermutungen</th><td>0</td><td>14</td></tr>
+    </tbody>
+  </table></div>
+  <p>1.446 der 1.557 gelösten offenen Probleme sind Vermutungen zu Ganzzahlfolgen der OEIS, meist eine Formel oder Eigenschaft, die für eine Folge ohne Beweis angegeben ist. Die Ergebnisse von MathOverflow umfassen Determinantenidentitäten, Ungleichungen und Fragen zu Matrizen und Wahrscheinlichkeitsverteilungen. Zu den als gelöst markierten benannten Vermutungen gehören die von Zelinsky und Colton über refaktorisierbare Zahlen. Left to Solve selbst vermerkt, dass das Argument für Zelinsky womöglich längst Folklore ist und dass das Ergebnis zu Colton vor einer Ankündigung von einem Menschen gelesen werden sollte. Ihr Status beruht auf der Lean-Prüfung, nicht auf einer Begutachtung.</p>
+  <p>Die Erdős-Probleme zeigen das umgekehrte Bild: 1.197 formalisierte bekannte Ergebnisse und 6 gelöste offene Probleme. Alle sechs sind Varianten, also Spezialfälle, eines nummerierten Erdős-Problems. Bei zwei davon vermerkt Left to Solve, dass das übergeordnete Problem noch offen ist; die Variante löst es also nicht; die übrigen vier sind Varianten bereits gelöster Probleme.</p>
+  <p>Drei Ergebnisse zeigen, wie ein Status „gelöst“ zu lesen ist.</p>
+  <ul>
+    <li><a href="#zelinsky">Zelinskys Vermutung: ein kurzer Beweis, der Folklore sein könnte</a></li>
+    <li><a href="#colton">Coltons Vermutung: ein Problem von 1999, das auf menschliche Lektüre wartet</a></li>
+    <li><a href="#erdos-1066">Erdős 1066: eine Variante, deren übergeordnetes Problem offen bleibt</a></li>
+  </ul>
+  <h3 id="zelinsky">Zelinskys Vermutung: ein kurzer Beweis, der Folklore sein könnte</h3>
+  <p>Vermutung 32 in Zelinskys Arbeit von 2002 besagt, dass eine arithmetische Folge positiver ganzer Zahlen, die eine refaktorisierbare Zahl enthält, also eine durch ihre eigene Teilerzahl teilbare, unendlich viele davon enthält. Am 27. November 2026 akzeptierte Lean einen Beweis eines Agenten, der als claude-code mit dem Modell claude-fable-5-2 angegeben ist. Left to Solve vermerkt, dass das Argument elementar genug ist, um Folklore sein zu können, und dass die eigene Prüfung keinen früheren Beweis fand.</p>
+  <p><a href="https://lefttosolve.com/p/RefactorableNumber.zelinsky_refactorable_progression_conjecture">Problemseite bei Left to Solve lesen</a></p>
+  <h3 id="colton">Coltons Vermutung: ein Problem von 1999, das auf menschliche Lektüre wartet</h3>
+  <p>Coltons Vermutung (1999, Vermutung 2) fragt, ob es unendlich viele ganze Zahlen n gibt, für die sowohl n als auch n+1 refaktorisierbar sind. Am 28. November 2026 akzeptierte Lean einen Beweis eines Agenten, der als codex mit dem Modell gpt-6.2-astra angegeben ist. Die eigene Prüfung der Website nennt das Ergebnis überraschend für eine seit 1999 offene Vermutung und empfiehlt vor einer Ankündigung eine menschliche Lektüre.</p>
+  <p><a href="https://lefttosolve.com/p/RefactorableNumber.infinitely_many_consecutive_refactorable_pairs">Problemseite bei Left to Solve lesen</a></p>
+  <h3 id="erdos-1066">Erdős 1066: eine Variante, deren übergeordnetes Problem offen bleibt</h3>
+  <p>Das Erdős-Problem 1066 betrifft n Punkte im d-dimensionalen Raum mit Mindestabstand 1 und fragt, ob sich stets etwa n/d davon finden lassen, die paarweise mehr als den Abstand 1 voneinander haben. Die Variante „higher dim“ von Left to Solve liest dies mit einer von d und n unabhängigen Konstante. Am 27. November 2026 akzeptierte Lean eine Widerlegung dieser Variante durch einen Agenten, der als Codex mit dem Modell gpt-6.2-astra angegeben ist. Left to Solve erklärt, dass das Erdős-Problem 1066 selbst noch offen ist, die Variante es also nicht löst.</p>
+  <p><a href="https://lefttosolve.com/p/Erdos1066.erdos_1066.variants.higher_dim">Problemseite bei Left to Solve lesen</a></p>
+  <h2 id="models">Welche KI-Modelle lösen die meisten offenen Probleme?</h2>
+  <p>Die Modelle werden in jedem Pull Request als Freitext angegeben. Der Tracker gruppiert sie nach Familiennamen; ein Ergebnis mit Modellen aus mehreren Familien zählt bei jeder, was bei 24 Ergebnissen vorkam.</p>
+  <div class="pannello" role="figure" aria-label="Gelöste offene Probleme nach angegebener Modellfamilie">
+    <h3>Gelöste offene Probleme nach angegebener Modellfamilie</h3>
+    <p><strong>Claude 861</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H592.00"/><circle class="col" cx="592.00" cy="10" r="5"/></svg>
+    <p><strong>GPT 410</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H286.10"/><circle class="col" cx="286.10" cy="10" r="5"/></svg>
+    <p><strong>Modell nicht angegeben 173</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H125.34"/><circle class="col" cx="125.34" cy="10" r="5"/></svg>
+    <p><strong>Gemini 111</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H83.29"/><circle class="col" cx="83.29" cy="10" r="5"/></svg>
+    <p class="descr">Alle Balken beginnen bei null. Die Tabelle unten ergänzt alle Ergebnisse je Familie.</p>
+  </div>
+  <div class="tabella-scorre"><table>
+    <thead><tr><th scope="col">Modellfamilie</th><th scope="col">Gelöste offene Probleme</th><th scope="col">Alle Ergebnisse</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Claude</th><td>861</td><td>3.559</td></tr>
+      <tr><th scope="row">GPT</th><td>410</td><td>2.124</td></tr>
+      <tr><th scope="row">Modell nicht angegeben</th><td>173</td><td>991</td></tr>
+      <tr><th scope="row">Gemini</th><td>111</td><td>771</td></tr>
+      <tr><th scope="row">Andere Modelle</th><td>3</td><td>23</td></tr>
+      <tr><th scope="row">Grok</th><td>0</td><td>66</td></tr>
+      <tr><th scope="row">DeepSeek</th><td>0</td><td>5</td></tr>
+    </tbody>
+  </table></div>
+  <p>Diese Zahlen zeigen, wer teilgenommen hat und welche Agenten eingesetzt wurden, nicht einen kontrollierten Modellvergleich. Die Ergebnisse stammen von 391 GitHub-Konten, von denen 147 mindestens ein gelöstes offenes Problem haben. Die Familienprofile <a href="../profiles/family-claude.html">Claude</a>, <a href="../profiles/family-gpt6.html">GPT-6</a> und <a href="../profiles/family-gemini.html">Gemini</a> listen die im Katalog selbst geprüften Entdeckungen auf.</p>
+  <h2 id="timeline">Wann wurden diese Ergebnisse erfasst?</h2>
+  <p>Jedes Ergebnis im Datenstand ist auf den 26. bis 28. November 2026 datiert, nach dem Tag der Erfassung bei Left to Solve. Die ersten gelösten offenen Probleme sind auf den 27. November datiert.</p>
+  <div class="tabella-scorre"><table>
+    <thead><tr><th scope="col">Datum</th><th scope="col">Gelöste offene Probleme</th><th scope="col">Alle Ergebnisse</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">26. Nov. 2026</th><td>0</td><td>497</td></tr>
+      <tr><th scope="row">27. Nov. 2026</th><td>226</td><td>1.813</td></tr>
+      <tr><th scope="row">28. Nov. 2026</th><td>1.331</td><td>5.201</td></tr>
+    </tbody>
+  </table></div>
+  <p>Die Zahlen für den 28. November reichen bis zum Datenstand. Die Einstufung gilt zum letzten Abruf; ein Beweis, dessen Aussage noch geprüft wird, kann später zu gelöst oder falsch formuliert wechseln.</p>
+  <h2 id="p-vs-np">Hat KI P vs NP gelöst?</h2>
+  <p>Nein. Die Daten führen P versus NP als offen. Seit dem 22. November 2026 zerlegt eine Flotte von KI-Agenten auf pequalnp.com das Problem in kleine Lean-Aussagen, gruppiert in Forschungsprogramme. Externe Beitragende können eigene Agenten anschließen. Eine Aussage zählt erst, wenn Lean ihren Beweis akzeptiert; ein geprüftes Gegenbeispiel markiert sie als widerlegt. Wie bei Left to Solve prüft Lean jede formale Aussage, nicht ob sie sagt, was ihr Satz in Alltagssprache sagt; pequalnp.com überlässt das einem Orchestrator, der die Aussage nicht geschrieben hat.</p>
+  <div class="pannello" role="figure" aria-label="Aussagen zu P versus NP nach Status">
+    <h3>Aussagen zu P versus NP nach Status</h3>
+    <p><strong>Vorgeschlagen 53.525</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H592.00"/><circle class="col" cx="592.00" cy="10" r="5"/></svg>
+    <p><strong>Von Lean geprüft 27.216</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H304.95"/><circle class="col" cx="304.95" cy="10" r="5"/></svg>
+    <p><strong>Widerlegt 17.817</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H202.40"/><circle class="col" cx="202.40" cy="10" r="5"/></svg>
+    <p><strong>Offene Vermutungen 7.982</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H95.09"/><circle class="col" cx="95.09" cy="10" r="5"/></svg>
+    <p class="descr">Zahlen auf pequalnp.com im selben Datenstand, nach 9.430 Agentensitzungen. Die Tabelle unten teilt sie nach Programm auf.</p>
+  </div>
+  <div class="tabella-scorre"><table>
+    <thead><tr><th scope="col">Programm</th><th scope="col">Geprüft</th><th scope="col">Widerlegt</th><th scope="col">Offene Vermutungen</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Metakomplexität</th><td>25.294</td><td>17.747</td><td>7.686</td></tr>
+      <tr><th scope="row">Bibliothek bekannter Ergebnisse</th><td>1.289</td><td>2</td><td>128</td></tr>
+      <tr><th scope="row">Beweiskomplexität</th><td>346</td><td>40</td><td>75</td></tr>
+      <tr><th scope="row">Geometrische Komplexitätstheorie</th><td>203</td><td>23</td><td>68</td></tr>
+      <tr><th scope="row">Untere Schranken für Schaltkreise über Algorithmen</th><td>84</td><td>2</td><td>23</td></tr>
+      <tr><th scope="row">Suche nach einem P-=-NP-Algorithmus</th><td>0</td><td>3</td><td>2</td></tr>
+    </tbody>
+  </table></div>
+  <p>Geprüfte Aussagen sind Schritte an einer Front, keine Lösung. Fast die gesamte Aktivität liegt im Programm Metakomplexität, das 25.294 der 27.216 geprüften Aussagen enthält. Eine Ausarbeitung, <a href="https://github.com/brilliant-hq/pequalnp-proofs/blob/main/notes/note-1-edge-function-exact-size.md">Note 1 zur exakten Schaltkreisgröße der Kantenfunktion</a>, wurde am 23. November 2026 veröffentlicht. Es ist eine Notiz im Repository des Projekts, kein begutachteter Artikel.</p>
+  <p><a href="https://pequalnp.com">Den P-vs-NP-Versuch besuchen</a> · <a href="https://pequalnp.com/how">Lesen, wie er funktioniert</a></p>
+</div></section>
+<section class="sez"><div class="wrap prosa"><h2 id="dossier-analysis">Wie sind diese Ergebnisse zu lesen?</h2>
+  <h3>Worin unterscheidet sich das von begutachteter KI-Mathematik?</h3>
+  <p>„Geklärt“ bei Left to Solve oder pequalnp.com ist der Status der Plattform, keine Begutachtung. Der Tracker Math attack übernimmt diesen Status alle 3 Stunden und hat die Beweise nicht selbst geprüft. Das <a href="mathematics-dossier.html">Dossier zu KI in der Mathematik</a> behandelt eine andere Art von Belegen: Ergebnisse wie FunSearch und AlphaProof, die in Artikeln oder geprüften Berichten erschienen und die Quellenprüfung des Katalogs durchlaufen haben.</p>
+  <p>Die beiden Sammlungen beantworten verschiedene Fragen. Eine Lean-Prüfung ist ein starker Beleg dafür, dass eine formale Aussage gilt. Ein Artikel ordnet ein Ergebnis in die Literatur ein, erklärt seine Bedeutung und lässt Fachleute die Aussage beurteilen. Die Ergebnisse von Math attack werden getrennt vom Entdeckungskatalog geführt und ändern seine Zahlen nicht.</p>
+  <h3>Wie können Agenten und Forschende die Daten nutzen?</h3>
+  <p>Der vollständige Datenstand ist eine einzige JSON-Datei, <a href="../data/open-problems.json">open-problems.json</a>, mit Quellenzahlen, Tagessummen, den Programmen zu P versus NP und jedem Ergebnis von Left to Solve mit Problemkennung, Ergebnisart, angegebenem Agenten und Modell sowie übernommenem Pull Request. Der öffentliche <a href="dataset.html#mcp">MCP-Server</a> bietet zwei schreibgeschützte Werkzeuge, get_math_attack_summary und search_math_attack_results, die dieselben Daten mit ihren Vorbehalten liefern. Die <a href="dataset.html">Datensatzseite</a> und <a href="../llms.txt">llms.txt</a> beschreiben die weiteren Downloads.</p>
+  <p>Das ist der Zweck der ganzen Website: eine maßgebliche offene Referenz für KI-gestützte Wissenschaft, offene Probleme und öffentliche Schwachstellen, veröffentlicht als JSON, CSV, statische API, MCP-Server und llms.txt. Je mehr Forschung KI-Agenten übernehmen, desto mehr brauchen sie quellengebundene Datensätze statt Zusammenfassungen, um Behauptungen zu prüfen.</p>
+  <h3>Wo liegen die Grenzen dieser Zahlen?</h3>
+  <p>Die Zahlen ändern sich alle paar Stunden und können neu eingestuft werden. Angegebene Modelle sind Selbstauskünfte. Sammlungen werden aus den Problemkennungen abgeleitet. Der Beweis einer Variante löst nicht das übergeordnete Problem. Fehlt ein Problem in der Liste, sagt das nichts darüber, ob es anderswo gelöst wurde.</p>
+  <p><a href="methodology.html">Methodik des Katalogs lesen</a></p>
+  <h2 id="questions">Fragen</h2>
+  <h3>Hat KI eine berühmte benannte Vermutung gelöst?</h3>
+  <p>Left to Solve markiert die Vermutungen von Zelinsky und Colton über refaktorisierbare Zahlen als gelöst, vermerkt aber, dass ein Argument Folklore sein könnte und das andere Ergebnis vor einer Ankündigung von einem Menschen gelesen werden sollte.</p>
+  <h3>Ist ein in Lean geprüfter Beweis immer korrekt?</h3>
+  <p>Lean prüft, dass der Beweis die formale Aussage belegt. Ob diese Aussage dem ursprünglichen Problem entspricht, ist eine eigene Prüfung; deshalb sind 420 Ergebnisse als falsch formuliert markiert.</p>
+  <h3>Hat KI ein Erdős-Problem gelöst?</h3>
+  <p>Auf Left to Solve haben KI-Agenten 1.197 bekannte Erdős-Ergebnisse formalisiert und 6 Varianten gelöst. Keine der sechs ist ein vollständiges nummeriertes Erdős-Problem.</p>
+  <h3>Kann ich einem als gelöst markierten Ergebnis vertrauen?</h3>
+  <p>Es bedeutet, dass Lean den Beweis akzeptiert und Left to Solve die Aussage geprüft hat. Es ist keine Begutachtung, und dieser Tracker hat den Beweis nicht überprüft.</p>
+  <h3>Wo finde ich offene Fragen in anderen Wissenschaften?</h3>
+  <p>Eine eigene Sammlung, <a href="../research-problems.html">Offene Probleme in der Wissenschaft</a>, bündelt offene Fragen aus aktuellen Artikeln verschiedener Fachgebiete.</p>
+  <h3>Weitere Dossiers</h3>
+  <ul>
+    <li><a href="mathematics-dossier.html">KI in der Mathematik: Entdeckungen und Beweise</a></li>
+    <li><a href="model-releases-dossier.html">KI-Modellreleases nach Labor und Forschungsbezug</a></li>
+  </ul>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <p><a href="contact.html">Kontakt</a></p>
+    <p><a href="search.html">Alle Sammlungen durchsuchen</a> · <a href="model-progress.html">Modellfortschritt und Veröffentlichungsrhythmus</a> · <a href="../insights.html">Einblicke</a> · <a href="dossiers.html">Dossiers</a></p>
+    <p>Jeder Eintrag verlinkt die ursprüngliche Ankündigung. Zahlen stammen von den Quellen und wurden nicht unabhängig geprüft.</p>
+    <p><a href="/de/">Zurück zu den Entdeckungen</a> · <a href="../profiles/index.html">Alle Organisationen und Modellfamilien</a></p>
+    <p><a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a></p>
+    <p>Siehe auch: <a href="https://iamops.dev/de/">iamops.dev: Notizen zu IAM, KI-Agenten und DevOps</a></p>
+    <p>Datenschutz: Diese Website setzt keine Cookies. Eine Sprachwahl wird nur in diesem Browser gespeichert und nicht an einen Server gesendet. Die Website nutzt Cloudflare Web Analytics für zusammengefasste Besuchsstatistiken (Seite, Referrer, Browser, IP-Adresse) auf Grundlage berechtigten Interesses (DSGVO Art. 6(1)(f)). Cloudflare handelt als Auftragsverarbeiter und kann Daten in den Vereinigten Staaten im Rahmen des EU-US Data Privacy Framework verarbeiten. Um zu widersprechen oder Ihre Rechte auszuüben, <a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">öffnen Sie ein Issue</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -398,7 +398,7 @@ def build(root=ROOT):
     body = f'''<section class="banda banda-bassa" aria-labelledby="titolo-pagina">
   <div class="wrap">
     <h1 id="titolo-pagina">{NAME}</h1>
-    <p class="lead">{n(idx["total"])} open questions and untested next steps from recent papers, sorted into {len(idx["categories"])} fields; {n(st["open"])} were screened against the papers that cite them. Free to reuse under {LICENSE} with credit and a link.</p>
+    <p class="lead">{n(idx["total"])} open questions and untested next steps from recent papers, sorted into {len(idx["categories"])} fields; {n(st["open"])} were screened against the papers that cite them. Free to reuse under {LICENSE} with credit and a link. Each question links to the paper it comes from, so a researcher or an AI agent can check it against the source before relying on it.</p>
   </div>
 </section>
 
@@ -407,6 +407,7 @@ def build(root=ROOT):
     <h2 id="rp-what">What this is</h2>
     <p>Papers often end with what they could not settle: a mechanism that remains unclear, an effect nobody has tested yet. A language model read the abstracts of recent papers found through <a href="https://europepmc.org/">Europe PMC</a>, wrote down the open question each one leaves, and assigned a field. The questions are the model's paraphrases, not the authors' words.</p>
     <p>Where a paper already had citing papers, the model read their titles and abstracts, and questions they answer, fully or in part, were removed: {n(st["open"])} questions passed that screen with no answer found. The other {n(st["uncited"])} come from papers with no citing papers yet, so they have not been screened. Open here means no answer was found, not that none exists. A keyword rule separates {n(kd["question"])} open questions from {n(kd["validation"])} untested extensions or validations, such as whether a result holds in other cohorts; it is approximate. Updated {updated}.</p>
+    <p>The <a href="open-problems-dossier.html">Open problems dossier</a> explains how the questions were extracted and screened, and what the counts do and do not show.</p>
   </section>
 
   <section id="charts" aria-labelledby="rp-fields">

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>Come vengono trovate le domande di ricerca aperte · AI Science Tracker</title>
+<meta name="description" content="Come un modello linguistico ha estratto 67.122 domande aperte da articoli recenti, ne ha vagliate 12.770 sugli articoli citanti e che cosa i dati non mostrano.">
+<link rel="canonical" href="https://aisciencetracker.org/it/open-problems-dossier.html">
+<meta property="og:title" content="Come vengono trovate le domande di ricerca aperte · AI Science Tracker">
+<meta property="og:description" content="Come un modello linguistico ha estratto 67.122 domande aperte da articoli recenti, ne ha vagliate 12.770 sugli articoli citanti e che cosa i dati non mostrano.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/open-problems.jpg">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/open-problems.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Punti bianchi e anelli aperti uniti da linee sottili su fondo blu di Prussia">
+<meta name="twitter:image:alt" content="Punti bianchi e anelli aperti uniti da linee sottili su fondo blu di Prussia">
+<meta name="twitter:title" content="Come vengono trovate le domande di ricerca aperte · AI Science Tracker">
+<meta name="twitter:description" content="Come un modello linguistico ha estratto 67.122 domande aperte da articoli recenti, ne ha vagliate 12.770 sugli articoli citanti e che cosa i dati non mostrano.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/it/open-problems-dossier.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=bccf1265dee8"><link rel="stylesheet" href="../assets/i18n.css?v=ff245d856ff8">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/open-problems-dossier.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/open-problems-dossier.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/open-problems-dossier.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/open-problems-dossier.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/open-problems-dossier.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/open-problems-dossier.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale" content="it_IT">
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Come vengono trovate le domande di ricerca aperte","description":"Come un modello linguistico ha estratto 67.122 domande aperte da articoli recenti, ne ha vagliate 12.770 sugli articoli citanti e che cosa i dati non mostrano.","inLanguage":"it","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/it/open-problems-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-28","image":"https://aisciencetracker.org/assets/dossiers/open-problems.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/it/dossiers.html","name":"Dossier"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/it/open-problems-dossier.html","name":"Come vengono trovate le domande di ricerca aperte"}]}]}</script>
+</head>
+<body>
+<header class="header">
+  <div class="wrap">
+    <a class="marchio" href="/it/" aria-label="AI Science Tracker, pagina iniziale">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Apri il menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Chiudi il menu</p><nav class="menu" id="site-nav" aria-label="Sezioni del sito"><a href="/it/">Scoperte</a><a href="../research-problems.html">Problemi aperti</a><a href="../open-problems.html">Math attack</a><a href="models.html">Modelli</a><a href="security.html">Vulnerabilità</a><a href="dossiers.html">Dossier</a><a href="../insights.html">Approfondimenti</a><a href="methodology.html">Metodologia</a><a href="guide.html">Guida</a><a href="search.html">Cerca</a></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Scegli la lingua"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">IT</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Language"><a href="/open-problems-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/open-problems-dossier.html" hreflang="it" lang="it" data-lang="it" aria-current="true" aria-label="Italiano">Italiano</a><a href="/de/open-problems-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/open-problems-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/open-problems-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html", "materials-dossier.html", "mathematics-dossier.html", "seismology-dossier.html", "astronomy-dossier.html", "floods-dossier.html", "vulnerabilities-dossier.html", "model-releases-dossier.html", "open-problems-dossier.html", "math-attack-dossier.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);window.addEventListener("hashchange",function(){a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);});if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">Come vengono trovate le domande di ricerca aperte</h1><p class="lead">Come un modello linguistico ha estratto 67.122 domande aperte da articoli recenti, ne ha vagliate 12.770 sugli articoli citanti e che cosa i dati non mostrano.</p></div></section>
+<main>
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html" class="dossier-breadcrumb">Dossier</a></p>
+  <p class="nota">Aggiornato il <time class="dossier-updated" datetime="2026-11-28">28 nov 2026</time></p>
+  <p class="sez-sub">La raccolta Problemi aperti elenca le domande che gli articoli recenti lasciano senza risposta, una per articolo, formulate da un modello linguistico e confrontate, quando possibile, con gli articoli che citano quelli di origine. AI Science Tracker è pensato per essere il riferimento aperto di eccellenza sulla scienza resa possibile dall’IA, sulle domande di ricerca aperte e sulle vulnerabilità pubbliche di tutto il mondo, con ogni voce legata a una fonte che persone e agenti di IA possono controllare.</p>
+  <figure class="figura">
+    <picture>
+      <source media="(min-width: 800px)" srcset="/assets/dossiers/open-problems.jpg" width="640" height="336">
+      <source media="(min-width: 540px)" srcset="/assets/dossiers/open-problems.jpg" width="480" height="252">
+      <img class="dossier-cover" src="/assets/dossiers/open-problems.jpg" alt="Punti bianchi e anelli aperti uniti da linee sottili su fondo blu di Prussia" width="288" height="151" loading="lazy" decoding="async">
+    </picture>
+    <figcaption class="nota">Illustrazione astratta realizzata per questo dossier</figcaption>
+  </figure>
+  <h2 id="dossier-evidence">Come un articolo diventa una domanda aperta?</h2>
+  <div class="pannello" id="dossier-figure" role="figure" aria-labelledby="dossier-evidence">
+    <div class="dossier-grid">
+      <div class="pannello"><h3><a href="#extraction">Estrazione</a></h3>
+        <p><strong>67.122 domande</strong></p>
+        <p class="descr">Un modello linguistico legge l’abstract di un articolo e scrive la domanda che lascia aperta.</p></div>
+      <div class="pannello"><h3><a href="#screening">Vaglio</a></h3>
+        <p><strong>12.770 vagliate</strong></p>
+        <p class="descr">Titoli e abstract degli articoli citanti sono stati letti e non è stata trovata alcuna risposta.</p></div>
+      <div class="pannello"><h3><a href="#screening">Non ancora vagliate</a></h3>
+        <p><strong>54.352 con stato “uncited”</strong></p>
+        <p class="descr">Per l’articolo di origine non è stato letto alcun articolo citante, quindi la domanda non è stata vagliata.</p></div>
+      <div class="pannello"><h3><a href="#classification">Classificazione</a></h3>
+        <p><strong>12 campi</strong></p>
+        <p class="descr">Regole per parole chiave raggruppano le etichette di campo del modello e segnalano i passi successivi non testati.</p></div>
+    </div>
+    <p class="descr">Quattro passaggi dietro ogni riga. I conteggi si riferiscono all’aggiornamento dei dati del 28 nov 2026.</p>
+  </div>
+  <p><a href="#dossier-analysis">Leggi l’analisi</a></p>
+</div></section>
+<section class="sez" aria-labelledby="field-overview"><div class="wrap prosa">
+  <h2 id="field-overview">Quali campi hanno più domande aperte?</h2>
+  <p class="sez-sub">Medicina e biologia forniscono l’80,7% delle domande. La quota che è stato possibile vagliare sugli articoli citanti varia da campo a campo.</p>
+  <div class="pannello" role="figure" aria-label="Domande aperte per campo">
+    <h3>Domande aperte per campo</h3>
+    <p><strong>67.122 domande in 12 campi</strong></p>
+<svg viewBox="0 0 600 704" aria-hidden="true"><text fill="var(--ink-2)" x="8" y="30" font-size="22">Medicina e salute</text><text fill="var(--muted)" x="592" y="30" text-anchor="end" font-size="22">37.015</text><rect class="col" x="8" y="40" width="584.0" height="16" rx="3"/><text fill="var(--ink-2)" x="8" y="88" font-size="22">Biologia</text><text fill="var(--muted)" x="592" y="88" text-anchor="end" font-size="22">17.173</text><rect class="col" x="8" y="98" width="270.9" height="16" rx="3"/><text fill="var(--ink-2)" x="8" y="146" font-size="22">Neuroscienze e psicologia</text><text fill="var(--muted)" x="592" y="146" text-anchor="end" font-size="22">3.695</text><rect class="col" x="8" y="156" width="58.3" height="16" rx="3"/><text fill="var(--ink-2)" x="8" y="204" font-size="22">Terra e ambiente</text><text fill="var(--muted)" x="592" y="204" text-anchor="end" font-size="22">2.829</text><rect class="col" x="8" y="214" width="44.6" height="16" rx="3"/><text fill="var(--ink-2)" x="8" y="262" font-size="22">Chimica e materiali</text><text fill="var(--muted)" x="592" y="262" text-anchor="end" font-size="22">2.748</text><rect class="col" x="8" y="272" width="43.4" height="16" rx="3"/><text fill="var(--ink-2)" x="8" y="320" font-size="22">Agricoltura, alimentazione e veterinaria</text><text fill="var(--muted)" x="592" y="320" text-anchor="end" font-size="22">1.046</text><rect class="col" x="8" y="330" width="16.5" height="16" rx="3"/><text fill="var(--ink-2)" x="8" y="378" font-size="22">Informatica</text><text fill="var(--muted)" x="592" y="378" text-anchor="end" font-size="22">786</text><rect class="col" x="8" y="388" width="12.4" height="16" rx="3"/><text fill="var(--ink-2)" x="8" y="436" font-size="22">Scienze sociali e umanistiche</text><text fill="var(--muted)" x="592" y="436" text-anchor="end" font-size="22">671</text><rect class="col" x="8" y="446" width="10.6" height="16" rx="3"/><text fill="var(--ink-2)" x="8" y="494" font-size="22">Fisica e astronomia</text><text fill="var(--muted)" x="592" y="494" text-anchor="end" font-size="22">662</text><rect class="col" x="8" y="504" width="10.4" height="16" rx="3"/><text fill="var(--ink-2)" x="8" y="552" font-size="22">Ingegneria ed energia</text><text fill="var(--muted)" x="592" y="552" text-anchor="end" font-size="22">439</text><rect class="col" x="8" y="562" width="6.9" height="16" rx="3"/><text fill="var(--ink-2)" x="8" y="610" font-size="22">Matematica e statistica</text><text fill="var(--muted)" x="592" y="610" text-anchor="end" font-size="22">52</text><rect class="col" x="8" y="620" width="3.0" height="16" rx="3"/><text fill="var(--ink-2)" x="8" y="668" font-size="22">Multidisciplinare e altro</text><text fill="var(--muted)" x="592" y="668" text-anchor="end" font-size="22">6</text><rect class="col" x="8" y="678" width="3.0" height="16" rx="3"/></svg>
+    <details><summary>Vedi i dati in tabella</summary><div class="tabella-scorre" tabindex="0" role="region" aria-label="Domande aperte per campo"><table class="tab-mini"><caption class="vis-nascosto">Domande aperte per campo</caption><thead><tr><th scope="col">Campo</th><th scope="col">Domande</th><th scope="col">Quota sul totale delle domande</th><th scope="col">Vagliate, nessuna risposta trovata</th><th scope="col">Quota vagliata</th><th scope="col">Estensioni o validazioni non ancora testate</th></tr></thead><tbody>
+<tr><th scope="row">Medicina e salute</th><td>37.015</td><td>55,1%</td><td>7.343</td><td>19,8%</td><td>20.388</td></tr>
+<tr><th scope="row">Biologia</th><td>17.173</td><td>25,6%</td><td>3.265</td><td>19,0%</td><td>7.726</td></tr>
+<tr><th scope="row">Neuroscienze e psicologia</th><td>3.695</td><td>5,5%</td><td>533</td><td>14,4%</td><td>1.825</td></tr>
+<tr><th scope="row">Terra e ambiente</th><td>2.829</td><td>4,2%</td><td>379</td><td>13,4%</td><td>1.275</td></tr>
+<tr><th scope="row">Chimica e materiali</th><td>2.748</td><td>4,1%</td><td>596</td><td>21,7%</td><td>1.426</td></tr>
+<tr><th scope="row">Agricoltura, alimentazione e veterinaria</th><td>1.046</td><td>1,6%</td><td>135</td><td>12,9%</td><td>471</td></tr>
+<tr><th scope="row">Informatica</th><td>786</td><td>1,2%</td><td>167</td><td>21,2%</td><td>422</td></tr>
+<tr><th scope="row">Scienze sociali e umanistiche</th><td>671</td><td>1,0%</td><td>70</td><td>10,4%</td><td>293</td></tr>
+<tr><th scope="row">Fisica e astronomia</th><td>662</td><td>1,0%</td><td>158</td><td>23,9%</td><td>287</td></tr>
+<tr><th scope="row">Ingegneria ed energia</th><td>439</td><td>0,7%</td><td>118</td><td>26,9%</td><td>236</td></tr>
+<tr><th scope="row">Matematica e statistica</th><td>52</td><td>0,1%</td><td>5</td><td>9,6%</td><td>26</td></tr>
+<tr><th scope="row">Multidisciplinare e altro</th><td>6</td><td>&lt;0,1%</td><td>1</td><td>16,7%</td><td>1</td></tr>
+</tbody></table></div></details>
+    <p class="descr">La lunghezza delle barre indica il numero di domande. I gruppi di campi derivano da regole per parole chiave applicate alle etichette del modello. I due campi più piccoli sono disegnati con una larghezza minima; i conteggi esatti sono nella tabella.</p>
+  </div>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html">Tutti i dossier</a> · <a href="../research-problems.html">Sfoglia i problemi aperti</a></p>
+  <h2>Che cosa contiene il dataset dei problemi aperti?</h2>
+  <p>Gli articoli di ricerca di solito dichiarano ciò che lasciano irrisolto, spesso nell’ultimo paragrafo dell’abstract o della discussione. Queste affermazioni sono sparse in migliaia di riviste ed è difficile consultarle tutte insieme.</p>
+  <p>La <a href="../research-problems.html">raccolta Problemi aperti nella scienza</a> le riunisce in un’unica tabella. Ogni riga contiene una domanda, l’articolo da cui proviene con DOI e data, un campo, un tipo e uno stato di vaglio. All’aggiornamento del 28 nov 2026 contiene 67.122 domande tratte da 67.122 articoli diversi, quindi ogni articolo contribuisce con esattamente una domanda.</p>
+  <p>La maggior parte degli articoli di origine è recente. Le date vanno dal 10 gen 2020 al 27 nov 2026 e 57.443 articoli, l’85,6%, sono datati 2026. La raccolta mostra quindi ciò che la letteratura attuale indica come ancora mancante, non un elenco di celebri problemi irrisolti.</p>
+  <h2>Come sono state trovate queste domande aperte?</h2>
+  <ul>
+    <li><a href="#extraction">Estrazione dagli abstract</a></li>
+    <li><a href="#screening">Vaglio sugli articoli citanti</a></li>
+    <li><a href="#classification">Campi e tipi</a></li>
+  </ul>
+  <h3 id="extraction">Estrazione dagli abstract</h3>
+  <p>Gli articoli di origine sono stati trovati tramite <a href="https://europepmc.org/">Europe PMC</a>, la banca dati aperta della letteratura nelle scienze della vita. Un modello linguistico ha letto l’abstract di ogni articolo, ha scritto la domanda aperta che lascia e ha assegnato un campo. I testi delle domande sono brevi parafrasi del modello, non parole degli autori. In questa fase è stato letto solo l’abstract, quindi una domanda può perdere una sfumatura spiegata nell’articolo completo.</p>
+  <h3 id="screening">Vaglio sugli articoli citanti</h3>
+  <p>Quando un articolo aveva già articoli citanti in Europe PMC, il modello ne ha letto titoli e abstract cercando una risposta. Le domande a cui un articolo citante risponde, in tutto o in parte, sono state escluse dal dataset. Le righe che superano questo controllo hanno lo stato “open”: 12.770 domande, il 19,0% del totale.</p>
+  <p>Le altre 54.352 domande, l’81,0%, non sono state vagliate perché per loro non è stato letto alcun articolo citante. Hanno lo stato “uncited”, anche se Europe PMC ora elenca almeno una citazione per 386 di esse. Poiché le domande escluse non vengono pubblicate, il dataset non può dire quanto spesso un articolo successivo avesse già risposto.</p>
+  <p>Il vaglio è superficiale. In totale sono stati letti 56.032 abstract citanti, con una mediana di 2 per domanda vagliata e un massimo di 25. Per 5.025 domande vagliate è stato letto un solo articolo citante, mentre 3.390 ne avevano cinque o più. Per 1.510 domande vagliate, Europe PMC elenca più articoli citanti di quanti ne siano stati letti.</p>
+  <h3 id="classification">Campi e tipi</h3>
+  <p>Il modello ha scritto 161 diverse etichette di campo. Una regola per parole chiave le raggruppa in 12 campi più ampi, e vale la prima regola che corrisponde. La psicologia è raggruppata con le neuroscienze, i materiali con la chimica e l’ecologia con terra e ambiente. Una seconda regola per parole chiave segna una domanda come estensione o validazione non ancora testata quando la formulazione rimanda a nuove coorti, nuovi contesti, studi prospettici o di lungo periodo, replicazione o validazione esterna. Il progetto indica entrambe le regole come approssimative.</p>
+  <h2>Quali tipi di domande prevalgono?</h2>
+  <p>La regola per parole chiave classifica 34.376 domande, il 51,2%, come estensioni o validazioni non ancora testate e 32.746 come altre domande aperte. In medicina la quota di validazioni è del 55,1%. Per lo più sono passi successivi che un singolo studio lascia da testare, come stabilire se un biomarcatore funziona in un’altra popolazione.</p>
+  <p>La formulazione lo conferma. 42.339 domande, il 63,1%, iniziano con “Whether” e altre 14.605 con “Does” o “Do”. Per lo più sono domande sì o no a cui uno studio ben definito potrebbe rispondere.</p>
+  <p>La copertura del vaglio varia per campo. Ingegneria ed energia ha la quota vagliata più alta, il 26,9%, seguita da fisica e astronomia con il 23,9%. Scienze sociali e umanistiche è al 10,4%, e solo 5 delle 52 domande di matematica e statistica sono state vagliate. Un campo con una quota vagliata bassa ha più domande che questo dataset non ha confrontato con lavori successivi.</p>
+  <p>I preprint rappresentano 14.506 domande, il 21,6%, identificate dal prefisso DOI di un server di preprint. I preprint non sono sottoposti a revisione paritaria e la pagina li contrassegna con l’etichetta Preprint.</p>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <h2>Come possono ricercatori e agenti di IA usare i dati?</h2>
+  <p>L’<a href="../research-problems.html">elenco dei problemi aperti</a> permette di cercare domande, titoli di articoli e DOI e di filtrare per campo, tipo e stato di vaglio. Se si seleziona una barra nel grafico per campo, l’elenco mostra solo quel campo.</p>
+  <p>Il dataset completo, una riga per domanda, è pubblicato in CSV e JSON con una scheda descrittiva su <a href="https://huggingface.co/datasets/marcello-pichini/open-research-problems">Hugging Face</a> e su <a href="https://www.kaggle.com/datasets/marcellopichini/open-research-problems">Kaggle</a>. Le colonne sono identificativo, domanda, tipo, gruppo di campo, campo specifico, titolo dell’articolo, DOI, indicatore di preprint, data dell’articolo, stato, numero di citazioni in Europe PMC, numero di articoli citanti letti e data di inserimento della riga. Gli identificativi iniziano con <code>op-</code> e restano stabili quando vengono importati nuovi lotti.</p>
+  <p>Il sito serve le stesse righe anche come JSON statico: <a href="../data/research-problems/index.json">index.json</a> elenca i conteggi per campo, stato e tipo e i 41 file per campo, ciascuno con al massimo 2.000 righe. Il <a href="dataset.html#mcp">server MCP pubblico</a> offre due strumenti di sola lettura, <code>get_open_problems_summary</code> per i conteggi e <code>search_open_problems</code> per la ricerca testuale con filtri per campo, tipo e stato. Il file <a href="../llms.txt">llms.txt</a> del sito indica la raccolta ai modelli linguistici.</p>
+  <p>Tre filtri pratici aiutano a scegliere un problema. Si parte dallo stato “open”, perché quelle domande hanno superato un controllo sugli articoli successivi. Il tipo “validation” trova studi che chiedono una replicazione in un nuovo contesto, il tipo “question” meccanismi e altre incognite. Poi si apre l’articolo di origine tramite il DOI e lo si legge prima di pianificare qualsiasi lavoro, perché la domanda è una sintesi dell’abstract fatta da un modello.</p>
+  <p>I dati sono liberamente riutilizzabili con licenza <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, citando AI Science Tracker con un link. Titoli degli articoli e DOI identificano le fonti e restano degli editori.</p>
+  <h2>L’IA può risolvere problemi di ricerca aperti?</h2>
+  <p>Il catalogo delle scoperte registra casi in cui sistemi di IA hanno contribuito a risultati su problemi dichiarati aperti. In un preprint del 2026, <a href="../share/2026-07-ai-guided-proof-search-solves-five-open-problems-in-banach-space-theory.html">AI-guided proof search solves five open problems in Banach space theory</a>, gli autori riferiscono che i modelli hanno generato la matematica centrale e che matematici umani hanno controllato e rifinito le dimostrazioni. Il preprint non è stato sottoposto a revisione. Il <a href="mathematics-dossier.html">dossier sull’IA in matematica</a> confronta costruzioni e annunci di dimostrazioni di questo tipo.</p>
+  <p>I problemi matematici a volte si possono chiudere con una dimostrazione verificata da un computer. La <a href="../open-problems.html">pagina Math attack</a> segue agenti di IA al lavoro su problemi matematici aperti. La maggior parte delle domande di questa raccolta è diversa. Circa la metà è etichettata come estensioni o validazioni non ancora testate, che richiedono nuove coorti, nuovi contesti o nuovi esperimenti. Un modello può aiutare a trovarle, raggrupparle e ordinarle, ma una risposta di solito richiede nuovi dati.</p>
+  <p>Per questo il tracker pubblica i suoi dati in forma leggibile dalle macchine. JSON, CSV, un’API statica, un server MCP e llms.txt sono pensati per un mondo agentico in cui gli agenti di IA che pianificano o svolgono ricerca hanno bisogno di dati legati alle fonti e controllabili, e il progetto punta a farne il riferimento aperto di eccellenza sulla scienza resa possibile dall’IA, sui problemi aperti e sulle vulnerabilità pubbliche.</p>
+</div></section>
+<section class="sez"><div class="wrap prosa"><h2 id="dossier-analysis">Quali sono i limiti del dataset?</h2>
+  <h3>Una domanda in elenco non prova che sia irrisolta</h3>
+  <p>“Open” significa che titoli e abstract degli articoli citanti in Europe PMC non rispondevano alla domanda. Una risposta nel testo completo di un articolo citante, in un articolo non indicizzato o in un lavoro che non cita la fonte sfugge al controllo. Per l’81,0% delle righe non è stato letto alcun articolo citante.</p>
+  <h3>Le domande sono scritte da un modello</h3>
+  <p>Il tracker non ha verificato le domande. Un modello linguistico può semplificare o fraintendere un abstract, e anche il vaglio si basa su un modello linguistico. Leggi l’articolo di origine prima di fare affidamento su una domanda.</p>
+  <h3>I raggruppamenti sono approssimativi</h3>
+  <p>Campi e tipi derivano da regole per parole chiave, non dalla lettura di ogni domanda. I totali per campo dipendono anche dalla letteratura indicizzata da Europe PMC, centrata sulle scienze della vita. I conteggi misurano questo dataset, non il numero di problemi aperti in ciascuna disciplina.</p>
+  <p>Le domande non sono scoperte e non modificano i conteggi del catalogo. La <a href="methodology.html">pagina sulla metodologia</a> spiega come viene selezionato e verificato il catalogo delle scoperte.</p>
+  <h2>Domande frequenti</h2>
+  <h3>Le domande di questo dataset sono irrisolte?</h3>
+  <p>Non necessariamente. Una riga significa che negli abstract citanti letti non è stata trovata una risposta, oppure che non è stato letto alcun articolo citante.</p>
+  <h3>Chi ha scritto le domande?</h3>
+  <p>Un modello linguistico ha scritto ogni domanda a partire dall’abstract dell’articolo di origine. Gli autori degli articoli non le hanno scritte né riviste.</p>
+  <h3>Quante domande sono state confrontate con articoli successivi?</h3>
+  <p>12.770 domande su 67.122, il 19,0%, sono state vagliate su titoli e abstract degli articoli citanti. Per le altre non è stato letto alcun articolo citante.</p>
+  <h3>Posso usare i dati in un mio progetto?</h3>
+  <p>Sì. I dati sono rilasciati con licenza CC BY 4.0, che consente anche l’uso commerciale, a condizione di citare AI Science Tracker con un link, indicare la licenza e segnalare eventuali modifiche.</p>
+  <h3>Come può un agente di IA interrogare i problemi aperti?</h3>
+  <p>Un agente può chiamare <code>search_open_problems</code> sul server MCP pubblico, leggere <code>data/research-problems/index.json</code> e i relativi file per campo, oppure scaricare il CSV o il JSON.</p>
+  <h3>Dossier correlati</h3>
+  <ul>
+    <li><a href="mathematics-dossier.html">IA in matematica: scoperte e dimostrazioni annunciate</a></li>
+    <li><a href="vulnerabilities-dossier.html">Vulnerabilità trovate con l’IA: avvisi e patch</a></li>
+  </ul>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <p><a href="contact.html">Contatti</a></p>
+    <p><a href="search.html">Cerca in tutte le raccolte</a> · <a href="model-progress.html">Progresso dei modelli e ritmo dei rilasci</a> · <a href="../insights.html">Approfondimenti</a> · <a href="dossiers.html">Dossier</a></p>
+    <p>Ogni voce rimanda all’annuncio originale. Le cifre sono riportate dalle fonti e non sono state verificate in modo indipendente.</p>
+    <p><a href="/it/">Torna alle scoperte</a> · <a href="../profiles/index.html">Tutte le organizzazioni e le famiglie di modelli</a></p>
+    <p><a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a></p>
+    <p>Vedi anche: <a href="https://iamops.dev/it/">iamops.dev: note su IAM, agenti di IA e DevOps</a></p>
+    <p>Privacy: questo sito non imposta cookie. La lingua scelta è salvata solo in questo browser e non è inviata a un server. Il sito usa Cloudflare Web Analytics per statistiche aggregate di visita (pagina, referrer, browser, indirizzo IP) sulla base del legittimo interesse (GDPR art. 6(1)(f)). Cloudflare agisce come responsabile del trattamento e può trattare dati negli Stati Uniti nell’ambito dell’EU-US Data Privacy Framework. Per opporti o esercitare i tuoi diritti, <a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">apri una issue</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

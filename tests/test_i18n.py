@@ -85,7 +85,7 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_dossier_order_and_localized_routes(self):
-        pages = ('vulnerabilities', 'model-releases', 'mathematics', 'materials',
+        pages = ('open-problems', 'math-attack', 'vulnerabilities', 'model-releases', 'mathematics', 'materials',
                  'alphafold', 'antibiotic', 'seismology', 'astronomy', 'floods')
         existing = {'mathematics', 'materials', 'alphafold', 'antibiotic'}
         sitemap = ET.parse(ROOT / 'sitemap.xml')
@@ -118,7 +118,7 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
 
     def test_dossier_analysis_is_visible_and_schema_matches_each_edition(self):
         dossier_pages = [p for p in PAGES if p.endswith('-dossier.html')]
-        self.assertEqual(len(dossier_pages), 9)
+        self.assertEqual(len(dossier_pages), 11)
         for page in dossier_pages:
             for lang in ('en', *LOCALES):
                 with self.subTest(page=page, language=lang):
@@ -183,7 +183,7 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
                     if lang != 'en':
                         english = (ROOT / page).read_text()
                         self.assertNotIn(f'alt="{cover[2]}"', english)
-        self.assertEqual(len(set(cover_by_page.values())), 9)
+        self.assertEqual(len(set(cover_by_page.values())), 11)
 
     def test_translation_keeps_titles_and_uses_locale_copy(self):
         page = """<!doctype html><html lang="en"><head><title>Hello</title>

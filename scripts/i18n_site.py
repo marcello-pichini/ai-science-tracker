@@ -48,7 +48,7 @@ SHARED_PAGES = (
 NEW_DOSSIER_PAGES = (
     'materials-dossier.html', 'mathematics-dossier.html', 'seismology-dossier.html',
     'astronomy-dossier.html', 'floods-dossier.html', 'vulnerabilities-dossier.html',
-    'model-releases-dossier.html',
+    'model-releases-dossier.html', 'open-problems-dossier.html', 'math-attack-dossier.html',
 )
 PAGES = SHARED_PAGES + NEW_DOSSIER_PAGES
 SITEMAP_PAGES = tuple(page for page in PAGES if page != '404.html')
