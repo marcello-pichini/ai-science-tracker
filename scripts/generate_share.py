@@ -1332,6 +1332,8 @@ def write_openapi(discoveries, preview, dataset):
                                 'No authentication. Figures are reported by the linked sources; cite the original source of a claim.',
                  'license': {'name': 'CC BY 4.0', 'url': 'https://creativecommons.org/licenses/by/4.0/'}},
         'servers': [{'url': BASE.rstrip('/')}],
+        # Public, no auth: an explicit empty requirement lets API importers (e.g. Jentic) accept the spec.
+        'security': [],
         'externalDocs': {'url': BASE + 'dataset.html'},
         'paths': {
             '/api/v1/index.json': get('API index with counts, endpoints and checksums', {'type': 'object'}),
