@@ -199,13 +199,14 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <div class="wrap">
     <h1 id="titolo-pagina">Wie wir Einträge auswählen und prüfen</h1>
     <p class="lead">Diese Website katalogisiert wissenschaftliche Ergebnisse mit KI seit 2020, anhand von Originalartikeln, Preprints und institutionellen Ankündigungen.</p>
+    <p class="security-tasks"><a href="#selection">Was wir aufnehmen</a> · <a href="#source-checked">Was „Quelle geprüft“ bedeutet</a> · <a href="#relevance-score">Relevanzbewertung</a> · <a href="#evidence-coverage">Evidenz und Abdeckung</a></p>
   </div>
 </section>
 
 <main>
   <div class="wrap">
     <article class="prosa">
-      <h2>Was wir aufnehmen</h2>
+      <h2 id="selection">Was wir aufnehmen</h2>
   <ul>
     <li>Ein konkretes Ergebnis in einem Wissenschaftsfeld (Biologie, Medizin, Mathematik, Klima und andere), mit einem dokumentierten KI-Beitrag.</li>
     <li>Ein datiertes Originalpaper oder ein Preprint oder eine Ankündigung des Labors, Unternehmens, der Universität oder des Instituts, das die Arbeit verantwortet. Die Quelle muss das Ergebnis und die Zahlen in der Zusammenfassung tragen. Eine Paper-Quelle ist nicht automatisch begutachtet; eine institutionelle Seite ist keine unabhängige Bestätigung.</li>
@@ -239,12 +240,12 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p>Wir erheben Modellnamen, Labore, Datumsangaben, Domänen, Parameterzahlen oder Zugangsinformationen nicht selbst. Sie stammen aus der Datenbank <a href="https://epoch.ai/data/ai-models" rel="noopener">Data on AI models</a> von Epoch AI, erneut veröffentlicht unter <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Deren genannte Grenzen gelten: die Liste ist nicht vollständig, und Rechen- sowie Parameterangaben sind Schätzungen.</p>
   <p>Für die Verknüpfung von Modellen und Entdeckungen werden das Technologiefeld und der Titel jedes Eintrags mit den Namen von Modellen und Familien abgeglichen. Geprüfte Ausnahmen betreffen Namen, die als Vergleich oder für Hilfswerkzeuge verwendet werden. Eine Namensübereinstimmung weist auf eine mögliche Familie hin. Welche Version gegebenenfalls verwendet wurde, geht aus der Quelle hervor. Familien können auch ohne eine bei Epoch AI erfasste Veröffentlichung mit Entdeckungen verknüpft sein.</p>
 
-  <h2>Mit KI entdeckte Schwachstellen</h2>
-  <p>Die getrennte Seite <a href="security.html">Gefundene Schwachstellen</a> nimmt öffentlich offengelegte einzelne Schwachstellen nur auf, wenn Originalquellen einen KI-Beitrag belegen. Sie enthält nicht jede Sicherheitsmeldung und macht aus aggregierten Fehlerzahlen keine einzelnen Befunde. Diese Datensätze sind von der Zählung wissenschaftlicher Entdeckungen ausgeschlossen.</p>
-  <p>Entdeckungskontext, öffentliche Offenlegung, KI-Zuschreibung und dokumentierte Behebung sind verschieden. Ein zuvor unbekannter Fehler vor der Veröffentlichung ist nicht automatisch ein ausgenutzter Zero-Day. Der Zero-Day-Kontext bleibt dem zitierten Bericht zugeordnet, und dokumentierte Behebungen belegen weder Ausrollung noch aktuelle Sicherheit. Aus einer Schwachstellenmeldung wird kein Angriff geschlossen.</p>
+  <h2>Schwachstellen</h2>
+  <p>Der <a href="security.html">globale Schwachstellendatensatz</a> führt öffentliche Schwachstelleneinträge und Sicherheitshinweise zusammen. Er erfasst Schwachstellen unabhängig davon, wie sie entdeckt wurden. Die <a href="../docs/vulnerability-sources.md">Quellenübersicht</a> nennt alle verwendeten Quellen. Diese Einträge zählen nicht zu den wissenschaftlichen Entdeckungen.</p>
 
-  <h2>Was „Quelle geprüft“ bedeutet</h2>
-  <p>Der gespeicherte Prüfstatus „verified“ wird als „Quelle geprüft“ angezeigt. Wir haben das zitierte originale Quellenmaterial gelesen und geprüft, dass es Titel, Datum, Organisation und die in der Zusammenfassung berichteten Zahlen trägt. Ein Abstract und seine Publikationsmetadaten können eine begrenzte Zusammenfassung tragen; das bedeutet nicht, dass wir den Volltext geprüft haben. Wo die Prüfung auf ein Abstract oder eine institutionelle Ankündigung beschränkt ist, nennt die Zusammenfassung diesen Umfang und behandelt fehlende Details nicht als belegte Tatsachen. Das bedeutet nicht, dass andere das Ergebnis unabhängig bestätigt haben: Zahlen stammen von der Quelle und können kontrollierte Bedingungen beschreiben. Die Zusammenfassung bewahrt genannte Grenzen wie nur Labor, nur Mäuse, nicht klinisch validiert oder Preprint.</p>
+  <h2 id="source-checked">Was „Quelle geprüft“ bedeutet</h2>
+  <p>„Quelle geprüft“ bedeutet, dass der Katalog Titel, Datum, Organisation und Zahlen mit dem zitierten Originalmaterial abgeglichen hat. Die Zahlen stammen aus der Quelle. Eine unabhängige Bestätigung erfordert gesonderte Belege.</p>
+  <p>Auf der Entdeckungsseite gibt „Review scope“ an, welches Material geprüft wurde. Beim Eintrag <a href="../share/2025-06-csf-proteomics-ad-subtype-classifiers.html">Alzheimer’s biomarker study</a> waren es die Zusammenfassung und die Angaben zu den Institutionen der Autoren. Eine Prüfung der Zusammenfassung belegt nur die dort genannten Einzelheiten. Fehlt die Angabe zum Prüfumfang oder bezeichnet sie das Material nicht genauer, bleibt offen, ob der Volltext eingesehen wurde.</p>
   <p>Ein Eintrag mit „Prüfung ausstehend“ hat eine ungelöste Quellenprüfung, etwa ein unbestätigtes Datum oder eine unbestätigte Organisation, eine nicht belegte Zahl oder widersprüchliche Angaben. Ein Vorbehalt macht aus einer ungeklärten Tatsachenbehauptung keine geprüfte; Behauptungen müssen belegt, korrigiert oder entfernt werden, bevor der Status „Quelle geprüft“ wird.</p>
 
   <h2>Evidenzkontext</h2>
@@ -261,6 +262,8 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p>Das sind Lücken der Sammlungsabdeckung und Erfassung, keine fehlende Forschung. Jahre folgen der unten stehenden Publikations- oder Ankündigungsregel, nicht dem Erfassungsjahr; <code>added_date</code> hält die Aufnahme in den Katalog getrennt fest. Strukturierte Prüfung bedeutet einen erfassten Prüftag und begrenzten Umfang, nicht zwingend Volltextzugang. Fehlende Prüfmetadaten beweisen nicht, dass eine Quelle nie geprüft wurde.</p>
   <p id="coverage-status" role="status">Die Abdeckungstabellen brauchen JavaScript. Die Rohdaten der Entdeckungen sind unten verlinkt.</p>
   <div id="coverage-tables" hidden>
+    <p>Ausstehende Quellenprüfungen: <strong id="coverage-pending"></strong> · Einträge ohne Prüfdatum oder Angabe zum Prüfumfang: <strong id="coverage-missing-review"></strong></p>
+    <details><summary>Tabellen zur Abdeckung nach Fachgebiet und Jahr anzeigen</summary>
     <div class="tabella-scorre" tabindex="0" role="region" aria-label="Erfassungsabdeckung nach Fachgebiet und Publikationsjahr"><table class="tab-mini"><caption>Lücken bei Erfassung und Prüfung nach Fachgebiet / Publikationsjahr; jeder Bruch verwendet die Summe dieser Zeile</caption><thead><tr><th scope="col">Fachgebiet / Jahr</th><th scope="col">Alle Einträge</th><th scope="col">Artikel / alle</th><th scope="col">Blog / alle</th><th scope="col">Pressemitteilung / alle</th><th scope="col">Sonstiges / alle</th><th scope="col">Quellenprüfung ausstehend / alle</th><th scope="col">Prüftag und Umfang / alle</th><th scope="col">Prüfmetadaten fehlen / alle</th></tr></thead><tbody id="coverage-field-years"></tbody></table></div>
     <p>Keine Zeile bedeutet keinen aktiven Eintrag in dieser Katalogzelle; das belegt nicht, dass ein Fachgebiet oder Jahr keine KI-gestützte Forschung hat. Die Quellenzusammensetzung nutzt den gespeicherten primären Quellentyp einmal je Eintrag. Dünne Zellen und Lücken bei Quellenprüfung oder Review leiten künftige Erfassung und Lektüre.</p>
     <div class="tabella-scorre"><table class="tab-mini">
@@ -273,11 +276,12 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
       <thead><tr><th scope="col">Jahr</th><th scope="col">Artikel</th><th scope="col">Blog</th><th scope="col">Pressemitteilung</th><th scope="col">Sonstiges</th></tr></thead>
       <tbody id="coverage-sources"></tbody>
     </table></div>
+    </details>
   </div>
   <p><a href="../data/discoveries.json">Die Rohdaten der Entdeckungen lesen (JSON)</a>. Summen schließen archivierte Einträge und den getrennten Schwachstellen-Tracker aus. Das laufende Jahr ist unvollständig; fehlende Annotationen spiegeln Katalogarbeit, nicht fehlende wissenschaftliche Evidenz.</p>
   <noscript><p>JavaScript ist deaktiviert. Die Abdeckungstabellen brauchen JavaScript; nutzen Sie den Rohdatenlink oben, um die Datensätze zu prüfen.</p></noscript>
 
-  <h2>Relevanzwert</h2>
+  <h2 id="relevance-score">Relevanzwert</h2>
   <p>Jeder Eintrag erhält drei ganzzahlige redaktionelle Teilwerte von 1 bis 5: Wirkung, Validierung und Neuheit. Ihr Durchschnitt wird mit 20 multipliziert und auf eine ganze Zahl gerundet. Angezeigt wird der kleinere Wert aus diesem Ergebnis und <code>(Validierung + 1) × 20</code>. Der Bereich reicht von 20 bis 100 mit dreizehn möglichen Werten (20, 27, 33, 40, 47, 53, 60, 67, 73, 80, 87, 93, 100). Ein Punkt mehr bei Wirkung oder Neuheit erhöht den Wert um sechs oder sieben Punkte, sofern die Obergrenze ihn nicht unverändert lässt. Ein Punkt mehr bei der Validierung kann die Obergrenze anheben, sodass der Wert um bis zu 20 Punkte steigen kann.</p>
   <p>Die Obergrenze begrenzt, wie weit Wirkung und Neuheit eine schwach gestützte Behauptung heben können; sie garantiert nicht, dass jeder besser geprüfte Eintrag über jedem weniger geprüften steht. Das sind grobe redaktionelle Urteile zum Blättern, keine wissenschaftliche Evidenznote und kein zuverlässiger Vergleich über Felder. Die Quelldetails zeigen die drei Teilwerte.</p>
   <h3>Wie wir eine Testkategorie wählen</h3>
@@ -396,7 +400,10 @@ const loadCoverage = () => CatalogData.run(['discoveries'], loaded => {
       document.getElementById(id).appendChild(tr);
     };
     ['coverage-years','coverage-sources','coverage-field-years'].forEach(id => document.getElementById(id).replaceChildren());
-    coverageByFieldYear(entries).forEach(row => appendRow('coverage-field-years', [tr(row.field) + ' / ' + row.year, row.total, ...['paper','blog','press release','other'].map(type => `${row.sources[type]} / ${row.total}`), `${row.pending} / ${row.total}`, `${row.reviewed} / ${row.total}`, `${row.total - row.reviewed} / ${row.total}`]));
+    const fieldYears = coverageByFieldYear(entries);
+    document.getElementById('coverage-pending').textContent = fieldYears.reduce((sum, row) => sum + row.pending, 0);
+    document.getElementById('coverage-missing-review').textContent = fieldYears.reduce((sum, row) => sum + row.total - row.reviewed, 0);
+    fieldYears.forEach(row => appendRow('coverage-field-years', [tr(row.field) + ' / ' + row.year, row.total, ...['paper','blog','press release','other'].map(type => `${row.sources[type]} / ${row.total}`), `${row.pending} / ${row.total}`, `${row.reviewed} / ${row.total}`, `${row.total - row.reviewed} / ${row.total}`]));
     rows.forEach(row => {
       appendRow('coverage-years', [row.year, row.total, `${row.annotated} / ${row.total}`, `${row.missing} / ${row.total}`]);
       appendRow('coverage-sources', [row.year, ...['paper', 'blog', 'press release', 'other'].map(type => `${row.sources[type]} / ${row.total}`)]);
