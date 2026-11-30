@@ -22,6 +22,17 @@ def batch(path, rows):
 
 
 class ResearchProblems(unittest.TestCase):
+    def test_arpha_preprint_is_labeled_on_import(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, src = Path(tmp), Path(tmp) / 'batch.csv'
+            batch(src, [['10.3897/arphapreprints.e225328', 'Preprint', '2026-11-30', 'ecology',
+                         'Does soil conditioning change the observed plant response?', 'absent', 'open',
+                         '0', '0', '', '']])
+            rp.import_csvs([src], root)
+            row, = rp.load(root)
+            self.assertTrue(row['preprint'])
+            self.assertEqual(row['status'], 'uncited')
+
     def test_fields_fold_into_categories(self):
         for field, cat in [('medicine', 'medicine'), ('sports', 'medicine'), ('transport', 'engineering'), ('mathematics', 'mathematics'),
                            ('engineering', 'engineering'), ('ecotoxicology', 'earth'), ('computer-science', 'computing'), ('esports', 'society'),
