@@ -374,7 +374,17 @@ def build(root=ROOT):
                     'url': SITE + 'open-problems.html', 'inLanguage': 'en', 'dateModified': d['updated'],
                     'creator': gs.CREATOR, 'publisher': gs.PUBLISHER, 'breadcrumb': gs.breadcrumb(NAME, 'open-problems.html'),
                     'isBasedOn': [lts['url'], pnp['url']], 'about': [{'@type': 'Thing', 'name': 'Open problems in mathematics'},
-                                                                      {'@type': 'Thing', 'name': 'P versus NP problem'}]})
+                                                                      {'@type': 'Thing', 'name': 'P versus NP problem'}],
+                    # Dataset markup so Google Dataset Search can index the downloadable snapshot series.
+                    'mainEntity': {'@type': 'Dataset', 'name': 'Open math problems attacked by AI agents (snapshots)',
+                                   'description': 'Snapshots, every 3 hours, of open math problems settled, formalized or refuted by AI agents '
+                                                  'on Left to Solve and the public P vs NP attempt, as reported by their Lean checkers, with counts by result type.',
+                                   'url': SITE + 'open-problems.html', 'dateModified': d['updated'],
+                                   'license': 'https://creativecommons.org/licenses/by/4.0/', 'isAccessibleForFree': True,
+                                   'creator': gs.CREATOR, 'publisher': gs.PUBLISHER, 'isBasedOn': [lts['url'], pnp['url']],
+                                   'keywords': ['AI for mathematics', 'open problems', 'Lean', 'formal verification', 'P versus NP'],
+                                   'distribution': [{'@type': 'DataDownload', 'encodingFormat': 'application/json',
+                                                     'contentUrl': SITE + DATA}]}})
     page = page.replace('</head>', f'<link rel="alternate" type="application/json" href="{SITE}{DATA}">\n{ld}\n</head>', 1)
     assert 'Contact · AI' not in page and 'contact-privacy' not in page, 'frame substitution failed'
     (root / 'open-problems.html').write_text(page)
