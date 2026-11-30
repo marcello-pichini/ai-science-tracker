@@ -76,6 +76,9 @@ def build_data(lts_solved, lts_stats, pnp_head, pnp_overview, pnp_papers, previo
                                      'url': p['url']} for p in pnp_papers['papers']]},
         },
         'history': history[-HISTORY_DAYS:],
+        # The MCP server reads these rules, so its model_family filter and this page count the same way.
+        'model_families': {k.lower(): v for k, v in FAMILIES.items()},
+        'undeclared_model': UNDECLARED,
         'results': results,
     }
 

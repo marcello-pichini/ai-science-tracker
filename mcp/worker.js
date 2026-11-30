@@ -166,31 +166,31 @@ function termMatches(term, text) {
 // the previous copy.
 const catalogTtlMs = 10 * 60 * 1000
 
-function cachedCatalog(path, index) {
-  let state = { entries: null, loadedAt: 0 }
+function cachedCatalog(path, prepare) {
+  let state = { value: null, loadedAt: 0 }
   let pending = null
   async function refresh() {
     const response = await fetch(`${site}${path}`, { signal: AbortSignal.timeout(8000) })
-    if (!response.ok) throw new Error('Catalog request failed')
-    const entries = (await response.json()).map(index)
-    state = { entries, loadedAt: Date.now() }
-    return entries
+    if (!response.ok) throw new Error(`Request for ${path} failed`)
+    const value = prepare(await response.json())
+    state = { value, loadedAt: Date.now() }
+    return value
   }
   async function load() {
-    if (state.entries && Date.now() - state.loadedAt < catalogTtlMs) return state.entries
+    if (state.value && Date.now() - state.loadedAt < catalogTtlMs) return state.value
     pending ??= refresh().finally(() => { pending = null })
     try {
       return await pending
     } catch (error) {
-      if (state.entries) return state.entries
+      if (state.value) return state.value
       throw error
     }
   }
-  load.find = (id) => state.entries?.find((entry) => entry.record.id === id)?.record
+  load.cached = () => state.value
   return load
 }
 
-const loadCatalog = cachedCatalog('/data/discoveries.json', (record) => ({
+const loadCatalog = cachedCatalog('/data/discoveries.json', (records) => records.map((record) => ({
   record,
   fields: {
     title: tokens(record.title ?? ''),
@@ -199,9 +199,10 @@ const loadCatalog = cachedCatalog('/data/discoveries.json', (record) => ({
     summary: tokens(record.summary ?? ''),
   },
   links: `${record.source_url ?? ''} ${record.paper_url ?? ''}`.toLowerCase(),
-}))
+})))
+loadCatalog.find = (id) => loadCatalog.cached()?.find((entry) => entry.record.id === id)?.record
 
-const loadVulnerabilities = cachedCatalog('/data/vulnerabilities-preview.json', (record) => ({
+const loadVulnerabilities = cachedCatalog('/data/vulnerabilities-preview.json', (records) => records.map((record) => ({
   record,
   fields: {
     title: tokens(record.title ?? ''),
@@ -210,51 +211,31 @@ const loadVulnerabilities = cachedCatalog('/data/vulnerabilities-preview.json', 
     summary: tokens((record.classes ?? []).join(' ')),
   },
   cves: record.id.toLowerCase(),
-}))
+})))
 
-// Math attack page data (open-problems.json): one object with source counts and every Left to Solve result.
-let mathAttack = { data: null, loadedAt: 0 }
-async function loadMathAttack() {
-  if (mathAttack.data && Date.now() - mathAttack.loadedAt < catalogTtlMs) return mathAttack.data
-  try {
-    const response = await fetch(`${site}/data/open-problems.json`, { signal: AbortSignal.timeout(8000) })
-    if (!response.ok) throw new Error('Math attack request failed')
-    const data = await response.json()
-    for (const r of data.results) r.tokens = tokens(`${r.title} ${r.id.replace(/[._-]/g, ' ')} ${r.handle}`)
-    mathAttack = { data, loadedAt: Date.now() }
-  } catch (error) {
-    if (!mathAttack.data) throw error
-  }
-  return mathAttack.data
-}
+// Math attack page data (open-problems.json): one object with source counts, every Left to Solve result and the
+// model family rules the page uses (written by scripts/open_problems.py, so both count families the same way).
+const loadMathAttack = cachedCatalog('/data/open-problems.json', (data) => {
+  for (const r of data.results) r.tokens = tokens(`${r.title} ${r.id.replace(/[._-]/g, ' ')} ${r.handle}`)
+  data.families = Object.fromEntries(Object.entries(data.model_families).map(([name, rule]) => [name, new RegExp(rule, 'i')]))
+  data.undeclared = new RegExp(data.undeclared_model, 'i')
+  return data
+})
 
 const mathAttackUrl = `${site}/open-problems.html`
 const outcomeLabels = { open: 'open problem solved', pending: 'proof accepted, statement being verified',
   known: 'known result formalized', misstated: 'proof of a misstated version', warmup: 'exercise' }
-const modelFamilies = { claude: /claude|opus|sonnet|haiku|fable|mythos/i, gpt: /gpt|openai|astra|\bsol\b/i,
-  gemini: /gemini/i, grok: /grok/i, deepseek: /deepseek/i }
-const undeclaredModel = /^(unknown|undisclosed|unspecified|default|not reported.*)$/i
 const mathAttackCaveat = 'Copied from the public data of lefttosolve.com and pequalnp.com; each site decides results with its own Lean checker. AI Science Tracker does not verify the proofs, and these results are not part of its discovery catalog counts. A Lean proof shows a formal statement holds, not that it matches the original problem.'
 
 // Open problems page data (data/research-problems/): an index plus one JSON file per 2,000 questions of a field.
 const problemsDir = `${site}/data/research-problems`
 const problemsUrl = `${site}/research-problems.html`
 const problemsCaveat = 'Questions paraphrase recent paper abstracts or full texts. Status open means no answer was found in the later literature checked. The historical status uncited indicates unscreened questions. Preprints are not peer reviewed. Read the source paper before relying on a question. Provided as is, without warranty. CC BY 4.0: credit AI Science Tracker with a link to https://aisciencetracker.org/research-problems.html. Paper titles stay with their publishers.'
-let problemsIndex = { data: null, loadedAt: 0 }
+const loadProblemsIndex = cachedCatalog('/data/research-problems/index.json', (index) => index)
 const problemShards = new Map()
-async function loadProblemsIndex() {
-  if (problemsIndex.data && Date.now() - problemsIndex.loadedAt < catalogTtlMs) return problemsIndex.data
-  try {
-    const response = await fetch(`${problemsDir}/index.json`, { signal: AbortSignal.timeout(8000) })
-    if (!response.ok) throw new Error('Open problems index request failed')
-    problemsIndex = { data: await response.json(), loadedAt: Date.now() }
-  } catch (error) {
-    if (!problemsIndex.data) throw error
-  }
-  return problemsIndex.data
-}
-// shortcut: keeps at most 12 files in memory (rows plus search tokens, a few tens of MB), keyed by dataset version; a search over every field streams
-// through the rest and stops once it has a page of results, or reports how many files it has read.
+// shortcut: keeps at most 12 files in memory (rows plus search tokens, a few tens of MB), keyed by dataset version; a search reads
+// at most as many files as the cache holds and stops at a page of results, so a rare word cannot reread the whole dataset per call.
+const maxProblemShards = 12
 async function problemShard(index, file) {
   const key = `${index.updated}-${index.total}/${file}`
   if (problemShards.has(key)) return problemShards.get(key)
@@ -262,7 +243,7 @@ async function problemShard(index, file) {
   if (!response.ok) throw new Error('Open problems file request failed')
   const rows = (await response.json()).rows.map((row) => Object.fromEntries(index.fields.map((k, i) => [k, row[i]])))
   for (const r of rows) r.tokens = tokens(`${r.question} ${r.paper_title} ${r.field} ${r.doi}`)
-  if (problemShards.size >= 12) problemShards.delete(problemShards.keys().next().value)
+  if (problemShards.size >= maxProblemShards) problemShards.delete(problemShards.keys().next().value)
   problemShards.set(key, rows)
   return rows
 }
@@ -509,9 +490,9 @@ function createServer() {
     if (query && !terms.length) return toolResult({ error: 'The query has no searchable words.' }, true)
     try {
       const data = await loadMathAttack()
-      const inFamily = (model) => model_family === 'undeclared' ? undeclaredModel.test(model)
-        : model_family === 'other' ? !undeclaredModel.test(model) && !Object.values(modelFamilies).some((rx) => rx.test(model))
-          : modelFamilies[model_family].test(model)
+      const inFamily = (model) => model_family === 'undeclared' ? data.undeclared.test(model)
+        : model_family === 'other' ? !data.undeclared.test(model) && !Object.values(data.families).some((rx) => rx.test(model))
+          : data.families[model_family]?.test(model) ?? false
       const hits = data.results.filter((r) => (!outcome || r.outcome === outcome) && (!model_family || inFamily(r.model))
         && (!since || r.date >= since) && terms.every((term) => termMatches(term, r.tokens)))
       return toolResult({
@@ -550,7 +531,7 @@ function createServer() {
 
   server.registerTool('search_open_problems', {
     title: 'Search open research questions by field',
-    description: 'Search open questions and untested next steps from recent papers, newest papers first within each field. Terms match the question, the paper title, the finer field or the DOI. Filter by field (see get_open_problems_summary), by kind (question = open question; validation = untested extension or validation) or by screening (open = screened, no answer found; uncited = unscreened). A search over all fields reads the data field by field and stops at a page of results: total is given only when every file was read. Each result links the source paper.',
+    description: 'Search open questions and untested next steps from recent papers, newest papers first within each field. Terms match the question, the paper title, the finer field or the DOI. Filter by field (see get_open_problems_summary), by kind (question = open question; validation = untested extension or validation) or by screening (open = screened, no answer found; uncited = unscreened). A search reads the data file by file and stops at a page of results or after 12 files: total is given only when every file was read; otherwise narrow it with field. Each result links the source paper.',
     inputSchema: z.object({
       query: z.string().trim().min(1).max(160).optional().describe('Words from the question or paper, or a DOI. Omit to list the newest questions of a field.'),
       field: z.enum(['medicine', 'biology', 'neuroscience', 'chemistry', 'earth', 'engineering', 'computing', 'agriculture', 'physics', 'society', 'mathematics', 'other']).optional()
@@ -575,7 +556,7 @@ function createServer() {
           if ((!status || r.status === status) && (!kind || r.kind === kind) && terms.every((term) => termMatches(term, r.tokens))) hits.push(r)
         }
         read += 1
-        if (hits.length > offset + limit) break
+        if (hits.length > offset + limit || read >= maxProblemShards) break
       }
       const complete = read === files.length
       return toolResult({
@@ -646,7 +627,9 @@ export default {
     }
 
     // One log line per JSON-RPC message, counted in Workers Observability to tell real tool use from registry pings (no IP).
-    if (Number(request.headers.get('Content-Length')) <= 16 * 1024) {
+    // A body without Content-Length (chunked) is not read here: its size is unknown until it is all in memory.
+    const size = request.headers.get('Content-Length')
+    if (size && Number(size) <= 16 * 1024) {
       try {
         for (const m of [await request.clone().json()].flat()) {
           const p = m?.params ?? {}
