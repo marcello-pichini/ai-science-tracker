@@ -1,6 +1,110 @@
 [
   {
     "added_date": "2026-11-30",
+    "ai_technology": "Random forest; support vector machine recursive feature elimination",
+    "evidence": {
+      "ai_role": "Random forest and support vector machine feature selection prioritized genes from separate rheumatoid arthritis and Hashimoto’s thyroiditis datasets. Intersecting the learned selections yielded MMP9 for subsequent abundance testing. This documents candidate selection, not proof that AI was indispensable or that the known disease associations were new.",
+      "evidence_urls": [
+        "https://link.springer.com/article/10.1007/s10238-026-02351-9",
+        "https://link.springer.com/content/pdf/10.1007/s10238-026-02351-9_reference.pdf",
+        "https://pubmed.ncbi.nlm.nih.gov/37543352/",
+        "https://pubmed.ncbi.nlm.nih.gov/38834626/"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "direct test",
+      "tested": "MMP9 expression was elevated in external rheumatoid arthritis and Hashimoto’s thyroiditis datasets. Its separate case-control AUCs were 0.717 and 0.774, respectively. The study also measured higher monocyte and serum MMP9 protein levels in six patients with both diseases than in six healthy controls.",
+      "unknown": "Earlier primary studies had already implicated MMP9 in each disease. The new combined-disease protein comparison involved only six cases and six healthy controls, without single-disease controls; it cannot establish comorbidity specificity or clinical utility. The original transcriptomic datasets involved the diseases separately. Environmental causation, direct PFOS–MMP9 binding and altered MMP9 enzymatic activity were not established."
+    },
+    "field": "medicine",
+    "id": "2026-11-ml-mmp9-shared-autoimmune-marker",
+    "organization": "Longhua Hospital, Shanghai University of Traditional Chinese Medicine",
+    "paper_url": "https://link.springer.com/content/pdf/10.1007/s10238-026-02351-9_reference.pdf",
+    "publication_date": "2026-11-27",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-11-30",
+      "scope": "Independently fetched and read the full 35-page accepted manuscript, feature-selection methods, external datasets, Figure 12 and six-case/six-control clinical cohort, plus Crossref publication metadata. Read primary PubMed abstracts of the 2023 HT and 2024 RA studies to bound prior knowledge."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.1007/s10238-026-02351-9",
+    "summary": "Random forest and support vector machine feature selection prioritized MMP9 in separate transcriptomic datasets for rheumatoid arthritis and Hashimoto’s thyroiditis. The study then measured higher MMP9 protein levels in monocytes and serum from six patients with both conditions than in six healthy controls. External datasets also showed higher MMP9 expression in each disease separately. Earlier research had already linked MMP9 to both diseases. This is an exploratory extension in a small combined-disease cohort, not evidence of a newly discovered disease mechanism or a validated clinical marker. The follow-up lacked groups with either disease alone, so it cannot establish specificity to people with both conditions.",
+    "title": "ML-selected MMP9 is elevated in a small autoimmune cohort",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-11-30",
+    "ai_technology": "AlphaFold structure prediction; molecular docking",
+    "evidence": {
+      "ai_role": "AlphaFold predicted the CMTM6 structure used for pocket identification and docking. The learned structure guided the experimental site test. Compound identification used a separate cell-based screen.",
+      "evidence_urls": [
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13814122/fullTextXML",
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13814122/supplementaryFiles"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "direct test",
+      "tested": "Docking on an AlphaFold model proposed a CMTM6 binding pocket for GIC-001. In the same study, protein mutations at the proposed site reduced compound binding in pull-down assays and reduced thermal stabilization. Individual mutations also altered the compound’s effect on PD-L1 levels in cell assays.",
+      "unknown": "The binding pose was inferred computationally. The article and supplement do not identify the specific AlphaFold release or report confidence for the pocket. These preclinical findings do not establish benefit in people."
+    },
+    "field": "medicine",
+    "id": "2026-11-alphafold-cmtm6-binding-site",
+    "organization": "Kangwon National University; Seoul National University",
+    "paper_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13814122/",
+    "publication_date": "2026-11-27",
+    "relevance": {
+      "impact": 3,
+      "novelty": 3,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-11-30",
+      "scope": "Independently fetched and read the complete Europe PMC article, publisher supplement and Crossref publication metadata. Checked the conventional compound screen, AlphaFold structure and pocket-selection methods, and the experimental binding-site evidence."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.1126/sciadv.aei8376",
+    "summary": "An AlphaFold model of the cancer immunotherapy target CMTM6 helped researchers identify where the experimental compound GIC-001 binds. The researchers first found the compound in a conventional cell-based chemical screen. They then combined the predicted protein structure with docking to propose a binding pocket. Changing residues in that pocket reduced compound binding and altered its downstream effect in cell assays, supporting the proposed site. The binding pose was modeled and the work remains preclinical.",
+    "title": "AlphaFold model helps locate a binding site for a candidate cancer drug",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-11-30",
+    "ai_technology": "BERT for Patents classifications from USPTO AIPD 2023",
+    "evidence": {
+      "ai_role": "The USPTO patent classifier, based on BERT for Patents, supplied the AI-related labels for pre-grant publications used in the study's technological output measure. The disclosure measure itself came from a keyword dictionary.",
+      "evidence_urls": [
+        "https://assets-eu.researchsquare.com/files/rs-11614769/v1_covered_526b5a49-efb9-41fe-998d-182394f93a6a.pdf",
+        "https://www.uspto.gov/sites/default/files/documents/oce-aipd-2023.pdf"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "The authors estimated associations between the disclosure–patent rank gap and forecast outcomes in 13,450 U.S. firm-year observations, using firm and year fixed effects. A one-standard-deviation larger gap corresponded to 2.97% lower forecast disagreement and 3.10% greater forecast error relative to their respective sample means.",
+      "unknown": "Patent publications represent one observable dimension of technological activity, and the gap uses patent publications that were unavailable when the initial analyst consensus formed. Causal effects and whether disclosures were misleading were not established. AI patent labels are model predictions and can contain classification errors."
+    },
+    "field": "other",
+    "id": "2026-11-ai-patent-classification-analyst-consensus",
+    "organization": "University of Southampton",
+    "paper_url": "https://www.researchsquare.com/article/rs-11614769/v1",
+    "publication_date": "2026-11-27",
+    "relevance": {
+      "impact": 2,
+      "novelty": 3,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-11-30",
+      "scope": "Independently read the exact Research Square v1 PDF cover, data construction, patent classification method, baseline regressions and causal limitations, and the original USPTO AIPD 2023 model documentation."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.21203/rs.3.rs-11614769/v1",
+    "summary": "A preprint analyzed 13,450 U.S. firm-year observations from 2014 to 2023. Researchers compared AI-related language in annual filings with later pre-grant patent publications that a U.S. Patent and Trademark Office model had classified as AI-related. A one-standard-deviation increase in the gap between those measures was associated with analyst forecast disagreement lower by 2.97% of its sample mean and consensus forecast error higher by 3.10% of its sample mean. The analysis used patent publications that appeared after the first post-filing consensus. The observed associations do not establish causation or whether individual firms made misleading claims.",
+    "title": "AI patent classification links gaps in corporate AI disclosures to less accurate analyst consensus",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-11-30",
     "ai_technology": "Support vector machine; SHAP",
     "evidence": {
       "ai_role": "The support vector machine combined age, sex, body mass index, psoriasis severity, HDL cholesterol and LDL cholesterol to classify the TyG-defined phenotype. Fasting glucose, triglycerides, TyG and TyG-derived indices were excluded from predictors. SHAP described contributions to predictions rather than causal effects.",
