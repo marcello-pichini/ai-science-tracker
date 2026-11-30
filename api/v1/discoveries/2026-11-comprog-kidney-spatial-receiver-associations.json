@@ -1,0 +1,33 @@
+{
+  "added_date": "2026-11-30",
+  "ai_technology": "ComProg transformer receiver-response model with non-negative matrix factorization of inferred communication programs",
+  "evidence": {
+    "ai_role": "Layer 1 organizes inferred ligand–receptor fluxes into programs with NMF. Layer 2 uses a trained transformer to predict non-ligand/receptor gene expression from programs, cell type and neighborhood composition. Program masking and matched random-signal ablations estimate associations with expression, assessed in held-out spatial blocks against synthetic negative-control genes. This learned receiver model, rather than dimensionality reduction alone, supports the specific Nrg1–Erbb4-associated gene-response finding.",
+    "evidence_urls": [
+      "https://www.biorxiv.org/content/10.64898/2026.11.25.769231v1.full.pdf?download=1"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "retrospective or benchmark",
+    "tested": "Retrospective analysis of published Xenium kidney sections spanning sham, 4 hours, 12 hours, day 2, day 14 and week 6: left and right kidneys from one mouse per time point, 12 sections and 318,987 cells. Transformer receiver models were trained with three seeds, holding out half of spatial blocks within sections. Nrg1–Erbb4 program-associated responses included 15 genes in thick ascending limb cells and 16 in distal convoluted tubule cells. A measured-expression check across 33,743 thick ascending limb cells in the loop-of-Henle niche found a 0.59-SD Slc12a1 difference between cells inferred to receive the program and non-receiving cells; weighted comparisons in 1,790 same-section 100-micrometre squares gave 0.53 SD.",
+    "unknown": "Held-out spatial blocks came from the same source tissues; they do not constitute independent animals or an external replication cohort. The two kidneys per time point were technical replicates, and a single mouse per time point limits temporal biological inference. Transcript-based communication inference does not establish protein abundance, ligand–receptor binding or causal effects; receptor expression and injury state may confound associations. Cell segmentation, annotations and measured-panel coverage also constrain results. The expression difference is an observational check on the same dataset, not an experimental test of model-predicted signaling. The date is that of the posted preprint version and may not be the earliest public disclosure."
+  },
+  "field": "biology",
+  "id": "2026-11-comprog-kidney-spatial-receiver-associations",
+  "organization": "Vanderbilt University; Vanderbilt University Medical Center",
+  "paper_url": "https://www.biorxiv.org/content/10.64898/2026.11.25.769231v1",
+  "publication_date": "2026-11-27",
+  "relevance": {
+    "impact": 2,
+    "novelty": 2,
+    "validation": 2
+  },
+  "source_review": {
+    "date": "2026-11-30",
+    "scope": "Independent reading of primary preprint PDF text: framework Results, kidney injury and receiver-response Results, Discussion limitations, kidney dataset Methods, transformer architecture and spatial training split, measured-expression check, statistical replication and data/code availability. Supplied PDF was accessed in full text; no raw-data reanalysis, experimental validation or independent biological replication was performed."
+  },
+  "source_type": "paper",
+  "source_url": "https://doi.org/10.64898/2026.11.25.769231",
+  "summary": "ComProg used a transformer to link inferred communication programs to cell-type-specific gene-expression patterns in an existing mouse kidney-injury spatial transcriptomics dataset. An Nrg1–Erbb4 program was associated with 15 response genes in thick ascending limb cells and 16 in distal convoluted tubule cells. In measured data, receiving thick ascending limb cells had Slc12a1 expression 0.59 standard deviations higher than non-receiving cells; the difference was 0.53 when comparisons were restricted to the same 100-micrometre square. These are retrospective associations from 12 sections and 318,987 cells, with only one mouse at each of six time points. They do not prove ligand binding, causal signaling or independent biological replication.",
+  "title": "ComProg links kidney signaling patterns to cell responses",
+  "verification_status": "verified"
+}
