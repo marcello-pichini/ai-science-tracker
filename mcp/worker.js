@@ -600,6 +600,16 @@ function createServer() {
 const mcpHandler = createMcpHandler(createServer, { maxRequestBodySize: 16 * 1024 })
 
 export default {
+  // GitHub drops most hourly cron slots for this repo, so the Cloudflare cron in wrangler.toml starts the Open problems refresh.
+  async scheduled(controller, env = {}) {
+    if (!env.GITHUB_DISPATCH_TOKEN) return console.warn('GITHUB_DISPATCH_TOKEN is not set; Open problems refresh not started')
+    const response = await fetch('https://api.github.com/repos/marcello-pichini/ai-science-tracker/actions/workflows/open-problems.yml/dispatches', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.GITHUB_DISPATCH_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'ai-science-tracker-mcp', 'X-GitHub-Api-Version': '2022-11-28' },
+      body: JSON.stringify({ ref: 'main' }),
+    })
+    if (response.status !== 204) throw new Error(`Open problems dispatch failed: ${response.status} ${await response.text()}`)
+  },
   async fetch(request, env = {}) {
     const url = new URL(request.url)
     // MCP Server Card (SEP-2127) at the reserved <streamable-http-url>/server-card location, readable from browsers.
