@@ -81,7 +81,7 @@ VALIDATION = re.compile(
     r'has not been (shown|tested|validated|established|demonstrated)|sample size|small sample|single[- ](centre|center|site|'
     r'institution|cohort)|retrospective', re.I)
 PREPRINT = ('10.1101/', '10.64898/', '10.21203/', '10.20944/', '10.2139/', '10.48550/', '10.31234/', '10.26434/',
-            '10.31219/', '10.22541/', '10.36227/', '10.31235/', '10.35542/', '10.32942/')
+            '10.31219/', '10.22541/', '10.36227/', '10.31235/', '10.35542/', '10.32942/', '10.3897/arphapreprints.')
 
 
 def norm_field(field):
