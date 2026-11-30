@@ -245,6 +245,18 @@ test('the Worker answers 429 when the rate limiter refuses a client', async () =
   assert.equal(response.status, 429)
 })
 
+test('the Cloudflare cron starts the Open problems workflow on main', async (t) => {
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (url, init) => { calls.push([url, init]); return new Response(null, { status: 204 }) })
+  await worker.scheduled({}, {})
+  assert.equal(calls.length, 0)
+  await worker.scheduled({}, { GITHUB_DISPATCH_TOKEN: 't' })
+  assert.match(calls[0][0], /actions\/workflows\/open-problems\.yml\/dispatches$/)
+  assert.deepEqual(JSON.parse(calls[0][1].body), { ref: 'main' })
+  t.mock.method(globalThis, 'fetch', async () => new Response('Bad credentials', { status: 401 }))
+  await assert.rejects(worker.scheduled({}, { GITHUB_DISPATCH_TOKEN: 't' }), /401/)
+})
+
 const mathAttack = {
   updated: '2026-11-28', checked_at: '2026-11-28T17:25Z',
   sources: {
