@@ -7,6 +7,11 @@ globalThis.AST_t ||= (en, vars) => {
 };
 globalThis.CatalogUI = {
   // Semicolons separate organizations; commas and conjunctions can belong to a name.
+  // Shared output guards: escape text for HTML, keep only http(s) links (record URLs are not trusted as markup).
+  esc: value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+  httpUrls(urls) {
+    return (urls || []).filter(url => { try { return ['http:', 'https:'].includes(new URL(url).protocol); } catch { return false; } });
+  },
   leadOrganization(name) { return name.split(';')[0].trim(); },
   messages: null,
   dateLocale: globalThis.AST_INTL_LOCALE || 'en-GB',
@@ -32,7 +37,7 @@ globalThis.CatalogUI = {
     if (!c || !Number.isSafeInteger(c.cited_by) || c.cited_by < 0 ||
         !Number.isFinite(c.percentile) || c.percentile < 0 || c.percentile > 100 ||
         typeof c.top_1 !== 'boolean' || typeof c.top_10 !== 'boolean') return '';
-    const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const esc = this.esc;
     const band = c.top_1 ? this.t('in the top 1%') : c.top_10 ? this.t('in the top 10%') : this.t('at percentile {n}', {n: Math.round(c.percentile)});
     const checked = /^\d{4}-\d{2}-\d{2}$/.test(c.checked || '') && !Number.isNaN(Date.parse(c.checked));
     const asOf = checked ? this.t('as of {date}', {date: new Intl.DateTimeFormat(this.dateLocale || 'en-GB', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(c.checked + 'T12:00:00Z'))}) : this.t('snapshot date unavailable');
@@ -53,7 +58,7 @@ globalThis.CatalogUI = {
     return `<p class="source-status"><b>${this.t('Source check:')}</b> ${this.sourceStatus(record)}. <span>${this.t('Not independent scientific confirmation.')}</span></p>`;
   },
   sourceLinks(record) {
-    const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const esc = this.esc;
     const {source_url: source, paper_url: paper, source_type: type} = record;
     const publication = record.evidence?.publication_status;
     const isPreprint = url => /^https?:\/\/(?:(?:www\.)?(?:arxiv\.org|biorxiv\.org|medrxiv\.org|researchsquare\.com|chemrxiv\.org|preprints\.org)\/|doi\.org\/(?:10\.48550\/arxiv\.|10\.(?:1101|64898)\/\d{4}\.\d{2}\.\d{2}\.))/i.test(url || '');
@@ -71,7 +76,7 @@ globalThis.CatalogUI = {
       links.push([source, label]);
     }
     if (paper && paper !== source) links.push([paper, scholarly(paper, type === 'paper' ? source : '')]);
-    return links.filter(([url]) => /^https?:\/\//i.test(url))
+    return links.filter(([url]) => this.httpUrls([url]).length)
       .map(([url, label]) => `<a href="${esc(this.doiLink(url))}" rel="noopener">${esc(label)}</a>`).join('');
   },
   // Publisher URLs move; the DOI they contain does not. The record keeps the original URL.
@@ -92,7 +97,7 @@ globalThis.CatalogUI = {
       checked:records.filter(r => r.verification_status === 'verified').length};
   },
   readingContext(record) {
-    const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const esc = this.esc;
     const e = record.evidence;
     if (!e) return `<p class="evidence-strip">${this.t('AI contribution, test and limitation are not annotated in this catalog; this does not establish their absence from the source.')}</p>`;
     const rows = [[this.t('AI contribution'), this.evidenceValue(record, 'ai_role')],
@@ -101,7 +106,7 @@ globalThis.CatalogUI = {
     return `<dl class="reading-context">${rows.map(([label,value]) => `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
   },
   sourceDetails(record) {
-    const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const esc = this.esc;
     const checked = record.verification_status === 'verified';
     const status = this.sourceStatus(record);
     const checkedSentence = !checked ? this.t('The source has not been fully checked or contains conflicting information.')
@@ -121,12 +126,10 @@ globalThis.CatalogUI = {
   evidenceBlock(record, includeRows = true) {
     const e = record.evidence;
     if (!e) return '';
-    const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const esc = this.esc;
     const rows = [['Publication status', e.publication_status], ['Test type', e.test_type], ['Tested', e.tested], ['Still unknown', e.unknown], ['AI role', e.ai_role]]
       .map(([label, value]) => `<li><b>${this.t(label)}:</b> ${esc(label === 'Publication status' || label === 'Test type' ? this.t(String(value ?? '')) : value)}</li>`).join('');
-    const links = (e.evidence_urls || []).filter(url => {
-      try { return /^https?:\/\//i.test(url) && ['http:', 'https:'].includes(new URL(url).protocol); } catch { return false; }
-    }).map(url => `<a href="${esc(url)}" rel="noopener">${esc(url)}</a>`);
+    const links = this.httpUrls(e.evidence_urls).map(url => `<a href="${esc(url)}" rel="noopener">${esc(url)}</a>`);
     const legacy = [e.publication_status, e.tested, e.unknown, e.ai_role].some(value => /^Not reported\.?$/.test(value));
     return `<p><b>${this.t('Evidence context')}</b> ${this.t('(descriptions follow the cited sources; test type is a catalog classification):')}</p>${includeRows ? `<ul class="evidence-context">${rows}</ul>` : ''}${links.length ? `<p>${this.t('Evidence sources:')} ${links.join(' · ')}</p>` : ''}${legacy ? `<p>${this.t('The legacy label “Not reported” does not distinguish information absent from reviewed material from information not assessed. It is not a scientific finding of absence.')}</p>` : ''}`;
   },
@@ -139,7 +142,7 @@ globalThis.CatalogUI = {
     return value;
   },
   evidenceSummary(record) {
-    const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const esc = this.esc;
     return `<p class="evidence-strip"><b>${this.t('Publication:')}</b> ${esc(this.evidenceValue(record, 'publication_status'))} · <b>${this.t('Test context:')}</b> ${esc(this.evidenceValue(record, 'test_type'))}. ${this.t('Catalog categories, not an evidence grade.')}</p>`;
   },
   selectionCounts(records, key) {
@@ -158,8 +161,8 @@ globalThis.CatalogUI = {
   },
   historyBlock(record) {
     if (!record.follow_up?.length && !record.relationships?.length && !record.follow_up_review) return '';
-    const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const sources = (urls, label = this.t('Source')) => (urls || []).filter(url => { try { return /^https?:\/\//i.test(url) && ['http:', 'https:'].includes(new URL(url).protocol); } catch { return false; } }).map(url => `<a href="${esc(url)}" rel="noopener">${esc(label)}</a>`).join(' · ');
+    const esc = this.esc;
+    const sources = (urls, label = this.t('Source')) => this.httpUrls(urls).map(url => `<a href="${esc(url)}" rel="noopener">${esc(label)}</a>`).join(' · ');
     const events = (record.follow_up || []).map(event => `<li id="event-${esc(record.id)}-${esc(event.id)}"><b>${esc(event.kind)}</b> · ${esc(this.contextDate(event.date))}: ${esc(event.note)} ${sources(event.source_urls, event.kind === 'correction' ? this.t('Correction notice') : undefined)}. ${this.t('Recorded {date}.', {date: esc(this.contextDate(event.recorded_date))})}</li>`).join('');
     const review = record.follow_up_review;
     const relationships = (record.relationships || []).map(link => `<li><a href="${this.sitePath('share/' + encodeURIComponent(link.target_id) + '.html')}">${esc(link.target_id)}</a> · ${esc(link.type)}: ${esc(link.reason)} ${sources(link.source_urls)}</li>`).join('');

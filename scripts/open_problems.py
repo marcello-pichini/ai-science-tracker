@@ -73,7 +73,9 @@ def build_data(lts_solved, lts_stats, pnp_head, pnp_overview, pnp_papers, previo
                          'programs': [{'title': p['title'], 'goal': p.get('goal', ''), 'counts': p['counts']}
                                       for p in pnp_overview['programs']],
                          'papers': [{'title': p['title'], 'state': p['state'], 'date': p['released_at'][:10],
-                                     'url': p['url']} for p in pnp_papers['papers']]},
+                                     'url': p['url']} for p in pnp_papers['papers']
+                                    # Trust boundary: a third-party link is published unreviewed, so only https:// passes.
+                                    if isinstance(p.get('url'), str) and p['url'].startswith('https://')]},
         },
         'history': history[-HISTORY_DAYS:],
         # The MCP server reads these rules, so its model_family filter and this page count the same way.
