@@ -17,7 +17,10 @@ class OpenProblemsTest(unittest.TestCase):
         head = {'counters': {'lemmas': 3, 'checked': 2, 'refuted': 1, 'conjecture': 0, 'in_work': 0, 'agent_sessions_total': 9},
                 'started_at': '2026-11-22T00:00:00Z'}
         prev = {'history': [{'date': '2026-11-27'}, {'date': '2026-11-28'}]}
-        d = op.build_data(lts, stats, head, {'programs': []}, {'papers': []}, prev, '2026-11-28T12:00Z')
+        paper = {'title': 'T', 'state': 'draft', 'released_at': '2026-11-27T00:00:00Z'}
+        papers = {'papers': [{**paper, 'url': 'https://pequalnp.com/p'}, {**paper, 'url': 'javascript:x'}]}
+        d = op.build_data(lts, stats, head, {'programs': []}, papers, prev, '2026-11-28T12:00Z')
+        self.assertEqual([p['url'] for p in d['sources']['pequalnp']['papers']], ['https://pequalnp.com/p'])
         self.assertEqual([r['outcome'] for r in d['results']], ['open', 'known'])
         self.assertIsNone(d['results'][1]['pr'])
         self.assertEqual([h['date'] for h in d['history']], ['2026-11-27', '2026-11-28'])

@@ -217,8 +217,9 @@ const loadVulnerabilities = cachedCatalog('/data/vulnerabilities-preview.json', 
 // model family rules the page uses (written by scripts/open_problems.py, so both count families the same way).
 const loadMathAttack = cachedCatalog('/data/open-problems.json', (data) => {
   for (const r of data.results) r.tokens = tokens(`${r.title} ${r.id.replace(/[._-]/g, ' ')} ${r.handle}`)
-  data.families = Object.fromEntries(Object.entries(data.model_families).map(([name, rule]) => [name, new RegExp(rule, 'i')]))
-  data.undeclared = new RegExp(data.undeclared_model, 'i')
+  // A snapshot written before these rules existed still loads; the family filter then matches nothing.
+  data.families = Object.fromEntries(Object.entries(data.model_families ?? {}).map(([name, rule]) => [name, new RegExp(rule, 'i')]))
+  data.undeclared = new RegExp(data.undeclared_model ?? '(?!)', 'i')
   return data
 })
 
