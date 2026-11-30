@@ -65,6 +65,21 @@ class ResearchProblems(unittest.TestCase):
         for f in (ROOT / rp.DIR).glob('*.json'):
             self.assertLess(f.stat().st_size, 2_000_000, f.name)
 
+    def test_completed_literature_search_can_have_no_citing_papers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / 'reviewed.csv'
+            record = {'doi': '10.48550/arxiv.2601.01234', 'paper_title': 'Paper A', 'date': '2026-01-02',
+                      'field': 'physics', 'open_question': 'Does the model describe the observed transition?',
+                      'verification_status': 'open', 'citing_papers_checked': '0', 'cited_by_count': '0',
+                      'literature_searched': 'yes', 'kind': 'validation'}
+            with src.open('w', newline='') as f:
+                writer = csv.DictWriter(f, fieldnames=record)
+                writer.writeheader()
+                writer.writerow(record)
+            row, = rp.from_csv(src, '2026-01-03')
+            self.assertEqual((row['status'], row['citing_papers_checked'], row['kind']), ('open', 0, 'validation'))
+            self.assertIn('href="https://arxiv.org/abs/2601.01234"', rp.card(row))
+
     def test_page_credits_the_site_and_links_downloads(self):
         page = (ROOT / rp.PAGE).read_text()
         self.assertIn('CC BY 4.0', page)

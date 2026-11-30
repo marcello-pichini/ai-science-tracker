@@ -239,7 +239,7 @@ const mathAttackCaveat = 'Copied from the public data of lefttosolve.com and peq
 // Open problems page data (data/research-problems/): an index plus one JSON file per 2,000 questions of a field.
 const problemsDir = `${site}/data/research-problems`
 const problemsUrl = `${site}/research-problems.html`
-const problemsCaveat = 'Questions are a language model\'s paraphrases of paper abstracts found through Europe PMC. Status open means the titles and abstracts of citing papers were read and none answers the question, not that no answer exists; uncited questions were not screened because no citing papers were read for them. Many are next steps a single study leaves untested; preprints are not peer reviewed. Read the paper before relying on a question. Provided as is, without warranty. CC BY 4.0: credit AI Science Tracker with a link to https://aisciencetracker.org/research-problems.html; paper titles stay with their publishers.'
+const problemsCaveat = 'Questions paraphrase recent paper abstracts or full texts. Status open means no answer was found in the later literature checked. The historical status uncited indicates unscreened questions. Preprints are not peer reviewed. Read the source paper before relying on a question. Provided as is, without warranty. CC BY 4.0: credit AI Science Tracker with a link to https://aisciencetracker.org/research-problems.html. Paper titles stay with their publishers.'
 let problemsIndex = { data: null, loadedAt: 0 }
 const problemShards = new Map()
 async function loadProblemsIndex() {
@@ -550,13 +550,13 @@ function createServer() {
 
   server.registerTool('search_open_problems', {
     title: 'Search open research questions by field',
-    description: 'Search open questions and untested next steps from recent papers, newest papers first within each field. Terms match the question, the paper title, the finer field or the DOI. Filter by field (see get_open_problems_summary), by kind (question = open question; validation = untested extension or validation) or by screening (open = citing papers read, no answer found; uncited = not screened, no citing papers were read). A search over all fields reads the data field by field and stops at a page of results: total is given only when every file was read. Each result links the paper DOI.',
+    description: 'Search open questions and untested next steps from recent papers, newest papers first within each field. Terms match the question, the paper title, the finer field or the DOI. Filter by field (see get_open_problems_summary), by kind (question = open question; validation = untested extension or validation) or by screening (open = screened, no answer found; uncited = unscreened). A search over all fields reads the data field by field and stops at a page of results: total is given only when every file was read. Each result links the source paper.',
     inputSchema: z.object({
       query: z.string().trim().min(1).max(160).optional().describe('Words from the question or paper, or a DOI. Omit to list the newest questions of a field.'),
       field: z.enum(['medicine', 'biology', 'neuroscience', 'chemistry', 'earth', 'engineering', 'computing', 'agriculture', 'physics', 'society', 'mathematics', 'other']).optional()
         .describe('medicine, biology, neuroscience (and psychology), chemistry (and materials), earth (and environment), engineering (and energy), computing (computer science), agriculture (food, veterinary), physics (and astronomy), society (social sciences, humanities), mathematics, other.'),
-      kind: z.enum(['question', 'validation']).optional().describe('question = open question; validation = untested extension or validation (keyword rule, approximate).'),
-      status: z.enum(['open', 'uncited']).optional().describe('open = citing papers read, no answer found; uncited = not screened: no citing papers were read (a few of these papers do have citations).'),
+      kind: z.enum(['question', 'validation']).optional().describe('question = open question; validation = untested extension or validation.'),
+      status: z.enum(['open', 'uncited']).optional().describe('open = screened, no answer found; uncited = unscreened.'),
       limit: z.number().int().min(1).max(20).default(10).describe('Results per page, 1 to 20.'),
       offset: z.number().int().min(0).max(1000).default(0).describe('Number of results to skip, for the next page.'),
     }),
@@ -582,7 +582,8 @@ function createServer() {
         results: hits.slice(offset, offset + limit).map((r) => ({
           id: r.id, question: r.question, kind: r.kind, kind_label: index.kind[r.kind], field: r.category, field_label: label[r.category],
           finer_field: r.field, status: r.status, status_label: index.status[r.status], paper_title: r.paper_title,
-          paper_date: r.paper_date, paper_url: `https://doi.org/${r.doi}`, preprint: r.preprint,
+          paper_date: r.paper_date, paper_url: /^10\.48550\/arxiv\.\d{4}\.\d{4,5}$/i.test(r.doi)
+            ? `https://arxiv.org/abs/${r.doi.slice('10.48550/arxiv.'.length)}` : `https://doi.org/${r.doi}`, preprint: r.preprint,
           citing_papers_checked: r.citing_papers_checked, page_url: `${problemsUrl}?q=${encodeURIComponent(r.id)}`,
         })),
         offset, truncated: !complete || hits.length > offset + limit, ...(complete ? { total: hits.length } : { files_read: read, files_total: files.length }),
