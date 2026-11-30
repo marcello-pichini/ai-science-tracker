@@ -22,7 +22,7 @@ MENU = 'Open problems'
 NAME = 'Open problems in science'
 TITLE = NAME + ' · AI Science Tracker'
 DESCRIPTION = ('Open research questions a language model extracted from recent papers, sorted by field; only some '
-               'were screened against citing papers. Free CSV and JSON under CC BY 4.0.')
+               'were screened against later literature. Free CSV and JSON under CC BY 4.0.')
 LICENSE = 'CC BY 4.0'
 LICENSE_ID = 'CC-BY-4.0'
 LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/'
@@ -34,14 +34,13 @@ PART = 2000  # rows per shard file, so the page loads a field a piece at a time
 RECENT = 200  # newest questions across fields, the page's first load
 FIELDS = ['id', 'question', 'kind', 'category', 'field', 'paper_title', 'doi', 'preprint', 'paper_date', 'status',
           'cited_by_count', 'citing_papers_checked', 'added']
-STATUS = {'open': 'Citing papers read, no answer found',
-          'uncited': 'Not screened: no citing papers were read'}
+STATUS = {'open': 'Screened, no answer found', 'uncited': 'Not screened'}
 KIND = {'question': 'Open question',
         'validation': 'Untested extension or validation'}
 NO_WARRANTY = ('Provided as is, without warranty of accuracy or completeness; not medical, scientific or legal advice.')
 THIRD_PARTY = ('Paper titles and DOIs identify each source and stay with their publishers; they are not covered by '
                'CC BY 4.0. Question texts are short model-written paraphrases, not copies of abstracts. Sources were '
-               'found through Europe PMC (https://europepmc.org/).')
+               'found through Europe PMC, arXiv and journal websites.')
 
 # Fields are free text written by the extraction model; these patterns fold them into a few categories, first match wins.
 CATEGORIES = [
@@ -121,10 +120,12 @@ def from_csv(path, today):
         if r.get('verification_status') != 'open' or len(q) < 30 or not re.fullmatch(r'10\.\d{4,9}/[^\s"<>]+', doi):
             continue
         checked = int(float(r.get('citing_papers_checked') or 0))
-        out.append({'id': rid(doi, q), 'question': q, 'kind': 'validation' if VALIDATION.search(q) else 'question',
+        screened = r.get('literature_searched') == 'yes'
+        kind = r.get('kind') if screened and r.get('kind') in KIND else 'validation' if VALIDATION.search(q) else 'question'
+        out.append({'id': rid(doi, q), 'question': q, 'kind': kind,
                     'category': category(r.get('field')), 'field': norm_field(r.get('field')),
                     'paper_title': clean_title(r.get('paper_title')), 'doi': doi, 'preprint': doi.startswith(PREPRINT),
-                    'paper_date': (r.get('date') or '')[:10], 'status': 'open' if checked else 'uncited',
+                    'paper_date': (r.get('date') or '')[:10], 'status': 'open' if checked or screened else 'uncited',
                     'cited_by_count': int(float(r.get('cited_by_count') or 0)), 'citing_papers_checked': checked, 'added': today})
     return out
 
@@ -181,11 +182,11 @@ def save(rows, root=ROOT, today=None):
     (d / 'index.json').write_text(json.dumps(idx, ensure_ascii=False, indent=1) + '\n')
 
 
-ABOUT = ('Open questions that a language model extracted from the abstracts of recent papers found through Europe PMC, '
-         'sorted by field. Where a paper already had citing papers, the model read their titles and abstracts and '
-         'questions they answer, fully or in part, were left out; "open" then means no answer was found there, not '
-         'that none exists. Questions for which no citing papers were read are marked "uncited" (the value name is historical: '
-         'a few of those papers, 386 at import, do have citations) and were not screened. "kind" separates open questions from untested extensions or validations with a keyword rule.')
+ABOUT = ('Open questions paraphrased from recent paper abstracts and full texts, sorted by field. Screening used '
+         'citing papers from Europe PMC for the original batches. Later batches may also use other citation indexes '
+         'and targeted literature searches. The status open means no answer was found in the sources checked. '
+         'The historical status value uncited means no screen was performed. Some rows with that value have indexed '
+         'citations. The kind identifies open questions and untested extensions or validations.')
 
 
 def import_csvs(paths, root=ROOT):
@@ -229,13 +230,13 @@ tags: [science, open-problems, research-questions, literature-mining]
 ---
 # Open problems in science
 
-{idx["total"]:,} open questions that a language model extracted from the abstracts of recent papers, sorted into
+{idx["total"]:,} open questions and untested extensions from recent papers, sorted into
 {len(idx["categories"])} fields. Maintained by [AI Science Tracker](https://aisciencetracker.org/research-problems.html),
 updated {idx["updated"]}.
 
 {ABOUT}
 
-- Screened against citing papers, no answer found (`open`): {st["open"]:,}. Not screened (`uncited`: no citing papers were read; a few of these papers, 386 at import, do have citations): {st["uncited"]:,}.
+- Screened against later literature, no answer found (`open`): {st["open"]:,}. Not screened (`uncited`): {st["uncited"]:,}.
 - Open questions (`question`): {kd["question"]:,}. Untested extensions or validations (`validation`): {kd["validation"]:,}.
 
 ## Files
@@ -245,14 +246,14 @@ updated {idx["updated"]}.
 | Column | Meaning |
 |---|---|
 | id | Stable identifier (`op-` and 12 hex characters) |
-| question | The question, as the model wrote it from the abstract |
-| kind | `question` or `validation` (untested extension or validation), from a keyword rule |
+| question | A paraphrase of the open question or next step in the source paper |
+| kind | `question` or `validation` (untested extension or validation), assigned by a keyword rule or during review |
 | category | One of the fields below |
 | field | The finer field the model assigned |
 | paper_title, doi, paper_date | The paper the question comes from |
 | preprint | True when the DOI belongs to a preprint server |
-| status | `open`: citing papers were read and none answers it; `uncited`: no citing papers were read, so not screened; `cited_by_count` can still be above zero, and the value name is historical |
-| cited_by_count, citing_papers_checked | Citations in Europe PMC, and how many citing abstracts were read |
+| status | `open`: screened and no answer was found. `uncited`: historical value for unscreened rows |
+| cited_by_count, citing_papers_checked | Citations found in the index used for the batch, and how many later citing papers were read. A targeted search can be completed even if no later citing papers were indexed. |
 | added | Date the row entered the dataset |
 
 | Field | Questions |
@@ -261,9 +262,8 @@ updated {idx["updated"]}.
 
 ## Limits
 
-The questions were written by a language model from abstracts and may simplify or misread them; read the paper.
-The screen reads only titles and abstracts of citing papers indexed in Europe PMC, so an answer in a paper that is
-not indexed or does not cite the source is missed. Many questions are next steps a single study leaves untested
+Paraphrases may simplify or misread a paper, especially when based on the abstract.
+Citation indexes and targeted searches have incomplete coverage, so screening can miss an answer. Many questions are next steps a single study leaves untested
 rather than long-standing problems. Preprints are not peer reviewed.
 
 ## License and attribution
@@ -297,7 +297,8 @@ SCRIPT = '''<script>
       el("span", STATUS[r.status], r.status === "open" ? "etich ok" : "etich"));
     if (r.preprint) meta.append(" ", el("span", "Preprint", "etich"));
     const src = el("p", null, "tech"), a = el("a", r.paper_title || r.doi);
-    a.href = "https://doi.org/" + r.doi.split("/").map(encodeURIComponent).join("/");
+    const arxiv = r.doi.match(/^10\.48550\/arxiv\.(\d{4}\.\d{4,5})$/i);
+    a.href = arxiv ? "https://arxiv.org/abs/" + arxiv[1] : "https://doi.org/" + r.doi.split("/").map(encodeURIComponent).join("/");
     src.append("Source: ", a, r.paper_date ? ", " + fmt(r.paper_date) : "", ".");
     card.append(meta, src);
     return card;
@@ -374,8 +375,10 @@ def card(r):
     meta += f'<span class="etich{" ok" if r["status"] == "open" else ""}">{esc(STATUS[r["status"]])}</span>'
     meta += ' <span class="etich">Preprint</span>' if r['preprint'] else ''
     when = date.fromisoformat(r['paper_date']).strftime('%-d %b %Y') if r['paper_date'] else ''
+    arxiv = re.fullmatch(r'10\.48550/arxiv\.(\d{4}\.\d{4,5})', r['doi'], re.I)
+    source = f'https://arxiv.org/abs/{arxiv[1]}' if arxiv else f'https://doi.org/{r["doi"]}'
     return (f'<article class="voce" id="{r["id"]}"><h3>{esc(r["question"])}</h3><p class="voce-meta">{meta}</p>'
-            f'<p class="tech">Source: <a href="https://doi.org/{esc(r["doi"])}">{esc(r["paper_title"] or r["doi"])}</a>'
+            f'<p class="tech">Source: <a href="{esc(source)}">{esc(r["paper_title"] or r["doi"])}</a>'
             f'{", " + when if when else ""}.</p></article>')
 
 
@@ -398,15 +401,15 @@ def build(root=ROOT):
     body = f'''<section class="banda banda-bassa" aria-labelledby="titolo-pagina">
   <div class="wrap">
     <h1 id="titolo-pagina">{NAME}</h1>
-    <p class="lead">{n(idx["total"])} open questions and untested next steps from recent papers, sorted into {len(idx["categories"])} fields; only {n(st["open"])} were screened against the papers that cite them. Free to reuse under {LICENSE} with credit and a link. Each question links to the paper it comes from, so a researcher or an AI agent can check it against the source before relying on it.</p>
+    <p class="lead">{n(idx["total"])} open questions and untested next steps from recent papers, sorted into {len(idx["categories"])} fields. {n(st["open"])} were screened against later literature. Free to reuse under {LICENSE} with credit and a link. Each question links to the paper it comes from, so a researcher or an AI agent can check it against the source before relying on it.</p>
   </div>
 </section>
 
 <main class="wrap prosa">
   <section aria-labelledby="rp-what">
     <h2 id="rp-what">What this is</h2>
-    <p>Papers often end with what they could not settle: a mechanism that remains unclear, an effect nobody has tested yet. A language model read the abstracts of recent papers found through <a href="https://europepmc.org/">Europe PMC</a>, wrote down the open question each one leaves, and assigned a field. The questions are the model's paraphrases, not the authors' words.</p>
-    <p>Where a paper already had citing papers, the model read their titles and abstracts, and questions they answer, fully or in part, were removed: {n(st["open"])} questions passed that screen with no answer found. The other {n(st["uncited"])} were not screened: no citing papers were read for them, although a few of their papers (386 at import) do have citations (the status value is still called uncited). Open here means no answer was found, not that none exists. A keyword rule separates {n(kd["question"])} open questions from {n(kd["validation"])} untested extensions or validations, such as whether a result holds in other cohorts; it is approximate. Updated {updated}.</p>
+    <p>Each question paraphrases a gap in a recent paper. The original batches used abstracts found through <a href="https://europepmc.org/">Europe PMC</a>. Other batches also read preprints and journal articles.</p>
+    <p>Screening checks whether later papers answer the question. It can include targeted searches for related work in addition to reading papers listed by citation indexes. The screen found no answer for {n(st["open"])} records. The remaining {n(st["uncited"])} are unscreened. The collection includes {n(kd["question"])} open questions and {n(kd["validation"])} untested extensions or validations. Updated {updated}.</p>
     <p>The <a href="open-problems-dossier.html">Open problems dossier</a> explains how the questions were extracted and screened, and what the counts do and do not show.</p>
   </section>
 
@@ -423,7 +426,7 @@ def build(root=ROOT):
         <input type="search" id="rp-q" aria-label="Search questions" placeholder="Search questions, papers or DOIs">
         <select id="rp-category" aria-label="Field"><option value="">All fields</option>{options}</select>
         <select id="rp-kind" aria-label="Kind of question"><option value="">Any kind</option>{kinds}</select>
-        <select id="rp-status" aria-label="Screening against citing papers"><option value="">Any screening</option>{statuses}</select>
+        <select id="rp-status" aria-label="Literature screening"><option value="">Any screening</option>{statuses}</select>
         <button type="button" id="rp-reset">Reset</button>
       </div>
     </div>
@@ -446,7 +449,7 @@ def build(root=ROOT):
 
   <section aria-labelledby="rp-limits">
     <h2 id="rp-limits">Limits</h2>
-    <p>The model can simplify or misread an abstract: read the paper before relying on a question. The screen reads only titles and abstracts of citing papers in Europe PMC, so an answer published elsewhere, or in a paper that does not cite the source, is missed. Many questions are next steps a single study leaves untested rather than long-standing problems, and papers marked Preprint are not peer reviewed. These questions are not discoveries and do not change the catalog counts. For open math problems attacked by AI agents, see <a href="open-problems.html">Math attack</a>.</p>
+    <p>Read the source paper before relying on its paraphrase. A literature screen can miss answers because of incomplete indexing, search limits or evidence available only in full text. Many questions are next steps a single study leaves untested rather than long-standing problems, and papers marked Preprint are not peer reviewed. These questions are not discoveries and do not change the catalog counts. For open math problems attacked by AI agents, see <a href="open-problems.html">Math attack</a>.</p>
   </section>
 </main>
 ''' + SCRIPT % (DIR, json.dumps(STATUS), json.dumps(KIND))
