@@ -259,6 +259,8 @@ test('the Cloudflare cron starts the Open problems workflow on main', async (t) 
 
 const mathAttack = {
   updated: '2026-11-28', checked_at: '2026-11-28T17:25Z',
+  model_families: { claude: 'claude|opus|sonnet|haiku|fable|mythos', gpt: 'gpt|openai|astra|\\bsol\\b', gemini: 'gemini', grok: 'grok', deepseek: 'deepseek' },
+  undeclared_model: '^(unknown|undisclosed|unspecified|default|not reported.*)$',
   sources: {
     lefttosolve: { url: 'https://lefttosolve.com', counts: { open_problems: 8592, new_results: 2 } },
     pequalnp: { url: 'https://pequalnp.com', started: '2026-11-22', counts: { checked: 10, refuted: 4 },
@@ -313,9 +315,12 @@ const problemsIndex = {
   downloads: { csv: 'https://example.org/open-problems.csv' },
   fields: ['id', 'question', 'kind', 'category', 'field', 'paper_title', 'doi', 'preprint', 'paper_date', 'status', 'cited_by_count', 'citing_papers_checked', 'added'],
   categories: [{ id: 'medicine', label: 'Medicine and health', count: 2, by_status: { open: 1, uncited: 1 }, by_kind: { question: 1, validation: 1 }, files: ['medicine-1.json'] },
-    { id: 'biology', label: 'Biology', count: 1, by_status: { open: 1, uncited: 0 }, by_kind: { question: 1, validation: 0 }, files: ['biology-1.json'] }],
+    // Twelve empty files put the dataset past the 12 files one search may read.
+    { id: 'biology', label: 'Biology', count: 1, by_status: { open: 1, uncited: 0 }, by_kind: { question: 1, validation: 0 },
+      files: ['biology-1.json', ...Array.from({ length: 12 }, (_, i) => `biology-empty-${i}.json`)] }],
 }
 const problemShards = {
+  ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`biology-empty-${i}.json`, { rows: [] }])),
   'medicine-1.json': { rows: [
     ['op-aaaaaaaaaaaa', 'Whether the tumour marker predicts relapse in other cohorts remains untested.', 'validation', 'medicine', 'oncology', 'A tumour marker study', '10.1000/abc.1', false, '2026-11-01', 'open', 3, 3, '2026-11-28'],
     ['op-bbbbbbbbbbbb', 'How sleep loss alters insulin signalling is unclear.', 'question', 'medicine', 'medicine', 'Sleep and insulin', '10.1000/abc.2', true, '2026-10-01', 'uncited', 0, 0, '2026-11-28']] },
@@ -348,11 +353,16 @@ test('MCP clients can search open research questions by field', async (t) => {
   assert.deepEqual(await ids({ status: 'uncited' }), ['op-bbbbbbbbbbbb'])
   assert.deepEqual(await ids({ kind: 'validation' }), ['op-aaaaaaaaaaaa'])
   assert.deepEqual(await ids({ query: 'moths wing' }), ['op-cccccccccccc'])
+  // A word in few rows stops after 12 of the 14 files instead of reading the whole dataset.
   const all = await call('search_open_problems', { query: 'moths' })
-  assert.equal(all.total, 1)
+  assert.deepEqual(all.results.map((r) => r.id), ['op-cccccccccccc'])
+  assert.equal(all.total, undefined)
+  assert.equal(all.files_read, 12)
+  assert.equal(all.files_total, 14)
+  assert.equal(all.truncated, true)
   const first = await call('search_open_problems', { limit: 1 })
   assert.equal(first.truncated, true)
-  assert.equal(first.files_total, 2)
+  assert.equal(first.files_total, 14)
   assert.equal(first.results[0].paper_url, 'https://doi.org/10.1000/abc.1')
   assert.equal((await client.callTool({ name: 'search_open_problems', arguments: { query: '???' } })).isError, true)
 })

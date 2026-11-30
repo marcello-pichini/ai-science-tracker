@@ -22,6 +22,9 @@ class OpenProblemsTest(unittest.TestCase):
         self.assertIsNone(d['results'][1]['pr'])
         self.assertEqual([h['date'] for h in d['history']], ['2026-11-27', '2026-11-28'])
         self.assertEqual(d['history'][-1]['lefttosolve']['open_problems'], 5)
+        # The MCP server filters by these rules, so they must travel with the data.
+        self.assertEqual(d['model_families']['gpt'], op.FAMILIES['GPT'])
+        self.assertEqual(d['undeclared_model'], op.UNDECLARED)
 
     def test_generated_page_matches_data(self):
         page = (op.ROOT / 'open-problems.html').read_text()

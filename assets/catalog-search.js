@@ -84,7 +84,7 @@ globalThis.CatalogSearch = {
         'Evaluation configuration':(r.variants || []).join(' '), 'Catalog labels':(r.catalog_releases || []).map(x => x.name).join(' ')}}));
     return [
       {title:tr('Scientific discoveries'),unit:tr('catalog entries'),records:scientific},
-      {title:tr('Vulnerability cases'),unit:tr('cases, which may have multiple or no CVEs'),records:cases},
+      {title:tr('Vulnerabilities'),unit:tr('vulnerabilities, one per CVE or advisory ID'),records:cases},
       {title:tr('Model inventory'),unit:tr('source entries; overlapping labels may remain'),records:inventory},
       {title:tr('Notable model releases'),unit:tr('releases in the selected Epoch import'),records:releases},
       {title:tr('Model families'),unit:tr('families; name links do not establish exact-version use'),records:families}
