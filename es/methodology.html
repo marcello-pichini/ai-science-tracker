@@ -199,13 +199,14 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <div class="wrap">
     <h1 id="titolo-pagina">Cómo seleccionamos y comprobamos las fichas</h1>
     <p class="lead">Este sitio cataloga resultados científicos obtenidos con IA desde 2020, a partir de artículos originales, prepublicaciones y anuncios institucionales.</p>
+    <p class="security-tasks"><a href="#selection">Qué incluimos</a> · <a href="#source-checked">Qué significa «Fuente comprobada»</a> · <a href="#relevance-score">Puntuación de relevancia</a> · <a href="#evidence-coverage">Evidencia y cobertura</a></p>
   </div>
 </section>
 
 <main>
   <div class="wrap">
     <article class="prosa">
-      <h2>Qué incluimos</h2>
+      <h2 id="selection">Qué incluimos</h2>
   <ul>
     <li>Un resultado concreto en un campo científico (biología, medicina, matemáticas, clima y otros), con una aportación documentada de la IA.</li>
     <li>Un artículo o una prepublicación con fecha, o un anuncio del laboratorio, la empresa, la universidad o el instituto responsable del trabajo. La fuente debe sostener el resultado y las cifras del resumen. Una fuente que es un artículo no está automáticamente revisada por pares; una página institucional no es una confirmación independiente.</li>
@@ -239,12 +240,12 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p>No recogemos nosotros los nombres de modelos, laboratorios, fechas, dominios, números de parámetros ni la información de acceso. Proceden de la base <a href="https://epoch.ai/data/ai-models" rel="noopener">Data on AI models</a> de Epoch AI, republicada bajo <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Se aplican los límites que declaran: la lista no es exhaustiva, y las cifras de cómputo y de parámetros son estimaciones.</p>
   <p>Para vincular modelos y descubrimientos se comparan el campo tecnológico y el título de cada ficha con los nombres de los modelos y las familias. Las excepciones revisadas contemplan los nombres usados como comparación o como herramientas de apoyo. Una coincidencia de nombre sugiere una familia. La fuente determina qué versión se utilizó, si consta. Puede haber familias vinculadas a descubrimientos sin una versión registrada en Epoch AI.</p>
 
-  <h2>Vulnerabilidades descubiertas con IA</h2>
-  <p>La página aparte <a href="security.html">Vulnerabilidades halladas</a> incluye vulnerabilidades individuales divulgadas públicamente solo cuando fuentes originales establecen una aportación de la IA. No incluye cada noticia de seguridad ni convierte recuentos agregados de fallos en hallazgos individuales. Estos registros quedan fuera del recuento de descubrimientos científicos.</p>
-  <p>El contexto del descubrimiento, la divulgación pública, la atribución a la IA y la corrección documentada son distintos. Un fallo desconocido antes de la publicación no es automáticamente un día cero explotado. El contexto de día cero sigue atribuido al relato citado, y las correcciones documentadas no establecen el despliegue ni la seguridad actual. No se infiere un ataque de un anuncio de vulnerabilidad.</p>
+  <h2>Vulnerabilidades</h2>
+  <p>El <a href="security.html">conjunto mundial de datos sobre vulnerabilidades</a> reúne registros públicos y avisos de seguridad. Incluye vulnerabilidades con independencia de cómo se descubrieron. Las <a href="../docs/vulnerability-sources.md">notas sobre las fuentes</a> identifican cada fuente utilizada. Estos registros quedan fuera del recuento de descubrimientos científicos.</p>
 
-  <h2>Qué significa «Fuente comprobada»</h2>
-  <p>El estado de verificación almacenado «verified» se muestra como «Fuente comprobada». Hemos leído el material de la fuente original citada y comprobado que sostiene el título, la fecha, la organización y las cifras del resumen. Un resumen y sus metadatos de publicación pueden sostener un resumen limitado; eso no implica que hayamos revisado el artículo completo. Donde la revisión se limita a un resumen o a un anuncio institucional, el resumen declara ese alcance y no trata los detalles ausentes como hechos establecidos. Eso no significa que otros hayan confirmado el resultado de forma independiente: las cifras las informa la fuente y pueden describir condiciones controladas. El resumen conserva los límites declarados, como solo laboratorio, solo ratones, no validado clínicamente o prepublicación.</p>
+  <h2 id="source-checked">Qué significa «Fuente comprobada»</h2>
+  <p>«Fuente comprobada» significa que el catálogo contrastó el título, la fecha, la organización y las cifras con el material original citado. Las cifras proceden de la fuente. Una confirmación independiente requiere pruebas adicionales.</p>
+  <p>En la página de un descubrimiento, «Review scope» indica qué consultó el catálogo. Por ejemplo, la ficha <a href="../share/2025-06-csf-proteomics-ad-subtype-classifiers.html">Alzheimer’s biomarker study</a> documenta la consulta del resumen y los metadatos de afiliación. Una comprobación limitada al resumen solo respalda los detalles que figuran en él. Si falta el alcance de la revisión o no se identifica el material, se desconoce si se consultó el texto completo.</p>
   <p>Una ficha marcada «pendiente de comprobación» tiene una comprobación de fuente sin resolver, por ejemplo una fecha u organización no confirmadas, una cifra informada sin apoyo o información contradictoria. Una reserva no convierte una afirmación fáctica sin resolver en una comprobada; las afirmaciones deben sostenerse, corregirse o retirarse antes de que el estado pase a «Fuente comprobada».</p>
 
   <h2>Contexto de la evidencia</h2>
@@ -261,6 +262,8 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p>Son huecos de cobertura y de adquisición de la colección, no investigación ausente. Los años usan la política de publicación o anuncio de abajo, no el año de adquisición; <code>added_date</code> registra aparte el alta en el catálogo. Revisión estructurada significa un día de revisión registrado y un alcance acotado, no necesariamente el acceso al texto completo. Metadatos de revisión ausentes no demuestran que una fuente no se comprobara nunca.</p>
   <p id="coverage-status" role="status">Las tablas de cobertura requieren JavaScript. Los datos brutos de los descubrimientos están enlazados abajo.</p>
   <div id="coverage-tables" hidden>
+    <p>Comprobaciones de fuentes pendientes: <strong id="coverage-pending"></strong> · Fichas sin fecha o alcance de revisión: <strong id="coverage-missing-review"></strong></p>
+    <details><summary>Ver las tablas de cobertura por disciplina y año</summary>
     <div class="tabella-scorre" tabindex="0" role="region" aria-label="Cobertura de adquisición por campo y año de publicación"><table class="tab-mini"><caption>Huecos de adquisición y de revisión por campo / año de publicación; cada fracción usa el total de esa fila</caption><thead><tr><th scope="col">Campo / año</th><th scope="col">Todas las fichas</th><th scope="col">Artículo / todos</th><th scope="col">Blog / todos</th><th scope="col">Comunicado / todos</th><th scope="col">Otro / todos</th><th scope="col">Comprobación pendiente / todos</th><th scope="col">Día y alcance de revisión / todos</th><th scope="col">Metadatos de revisión ausentes / todos</th></tr></thead><tbody id="coverage-field-years"></tbody></table></div>
     <p>Ninguna fila significa ninguna ficha activa en esa celda del catálogo; no establece que un campo o un año carezca de investigación posibilitada por la IA. La composición de fuentes usa una vez por ficha el tipo de fuente primaria almacenado. Las celdas dispersas y los huecos de comprobación o de revisión orientan la adquisición y la lectura futuras.</p>
     <div class="tabella-scorre"><table class="tab-mini">
@@ -273,11 +276,12 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
       <thead><tr><th scope="col">Año</th><th scope="col">Artículo</th><th scope="col">Blog</th><th scope="col">Comunicado</th><th scope="col">Otro</th></tr></thead>
       <tbody id="coverage-sources"></tbody>
     </table></div>
+    </details>
   </div>
   <p><a href="../data/discoveries.json">Leer los datos brutos de los descubrimientos (JSON)</a>. Los totales excluyen las fichas archivadas y el seguimiento aparte de vulnerabilidades. El año en curso está incompleto; las anotaciones ausentes reflejan el trabajo del catálogo, no evidencia científica ausente.</p>
   <noscript><p>JavaScript está desactivado. Las tablas de cobertura requieren JavaScript; use el enlace a los datos brutos de arriba para examinar los registros.</p></noscript>
 
-  <h2>Puntuación de relevancia</h2>
+  <h2 id="relevance-score">Puntuación de relevancia</h2>
   <p>Cada ficha tiene tres subpuntuaciones editoriales enteras de 1 a 5: impacto, validación y novedad. Se multiplica su media por 20 y se redondea al entero más próximo. La puntuación mostrada es el menor valor entre ese resultado y <code>(validación + 1) × 20</code>. El intervalo va de 20 a 100, con trece valores posibles (20, 27, 33, 40, 47, 53, 60, 67, 73, 80, 87, 93, 100). Aumentar en un punto el impacto o la novedad añade seis o siete puntos, salvo que el límite mantenga la puntuación sin cambios. Aumentar en un punto la validación también puede elevar el límite, con un incremento de hasta 20 puntos.</p>
   <p>El tope limita cuánto pueden elevar el impacto y la novedad una afirmación poco apoyada; no garantiza que cada ficha mejor probada quede por encima de cada ficha menos probada. Son juicios editoriales gruesos para navegar, no un grado de evidencia científica ni una comparación fiable entre campos. Los detalles de la fuente muestran las tres subpuntuaciones.</p>
   <h3>Cómo elegimos una categoría de prueba</h3>
@@ -397,7 +401,10 @@ const loadCoverage = () => CatalogData.run(['discoveries'], loaded => {
       document.getElementById(id).appendChild(tr);
     };
     ['coverage-years','coverage-sources','coverage-field-years'].forEach(id => document.getElementById(id).replaceChildren());
-    coverageByFieldYear(entries).forEach(row => appendRow('coverage-field-years', [tr(row.field) + ' / ' + row.year, row.total, ...['paper','blog','press release','other'].map(type => `${row.sources[type]} / ${row.total}`), `${row.pending} / ${row.total}`, `${row.reviewed} / ${row.total}`, `${row.total - row.reviewed} / ${row.total}`]));
+    const fieldYears = coverageByFieldYear(entries);
+    document.getElementById('coverage-pending').textContent = fieldYears.reduce((sum, row) => sum + row.pending, 0);
+    document.getElementById('coverage-missing-review').textContent = fieldYears.reduce((sum, row) => sum + row.total - row.reviewed, 0);
+    fieldYears.forEach(row => appendRow('coverage-field-years', [tr(row.field) + ' / ' + row.year, row.total, ...['paper','blog','press release','other'].map(type => `${row.sources[type]} / ${row.total}`), `${row.pending} / ${row.total}`, `${row.reviewed} / ${row.total}`, `${row.total - row.reviewed} / ${row.total}`]));
     rows.forEach(row => {
       appendRow('coverage-years', [row.year, row.total, `${row.annotated} / ${row.total}`, `${row.missing} / ${row.total}`]);
       appendRow('coverage-sources', [row.year, ...['paper', 'blog', 'press release', 'other'].map(type => `${row.sources[type]} / ${row.total}`)]);

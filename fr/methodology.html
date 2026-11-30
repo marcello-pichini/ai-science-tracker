@@ -199,13 +199,14 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <div class="wrap">
     <h1 id="titolo-pagina">Comment nous sélectionnons et vérifions les fiches</h1>
     <p class="lead">Ce site catalogue des résultats scientifiques obtenus avec l’IA depuis 2020, à partir d’articles originaux, de prépublications et d’annonces institutionnelles.</p>
+    <p class="security-tasks"><a href="#selection">Ce que nous incluons</a> · <a href="#source-checked">Que signifie « Source vérifiée » ?</a> · <a href="#relevance-score">Score de pertinence</a> · <a href="#evidence-coverage">Éléments de preuve et couverture</a></p>
   </div>
 </section>
 
 <main>
   <div class="wrap">
     <article class="prosa">
-      <h2>Ce que nous incluons</h2>
+      <h2 id="selection">Ce que nous incluons</h2>
   <ul>
     <li>Un résultat concret dans un domaine scientifique (biologie, médecine, mathématiques, climat et autres), avec un apport documenté de l’IA.</li>
     <li>Un article ou une prépublication datés, ou une annonce du laboratoire, de l’entreprise, de l’université ou de l’institut responsable du travail. La source doit soutenir le résultat et les chiffres du résumé. Une source article n’est pas automatiquement évaluée par les pairs ; une page institutionnelle n’est pas une confirmation indépendante.</li>
@@ -239,12 +240,12 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p>Nous ne collectons pas nous-mêmes les noms de modèles, laboratoires, dates, domaines, nombres de paramètres ou informations d’accès. Ils viennent de la base <a href="https://epoch.ai/data/ai-models" rel="noopener">Data on AI models</a> d’Epoch AI, republiée sous <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Leurs limites énoncées s’appliquent : la liste n’est pas exhaustive, et les chiffres de calcul et de paramètres sont des estimations.</p>
   <p>Les liens entre modèles et découvertes comparent le champ technologique et le titre de chaque fiche aux noms des modèles et des familles. Des exceptions vérifiées tiennent compte des noms utilisés pour une comparaison ou pour désigner un outil auxiliaire. Une correspondance de nom suggère une famille. La source indique quelle version a éventuellement été utilisée. Certaines familles peuvent figurer dans des découvertes sans publication répertoriée par Epoch AI.</p>
 
-  <h2>Vulnérabilités découvertes avec l’IA</h2>
-  <p>La page séparée <a href="security.html">Vulnérabilités découvertes</a> inclut des vulnérabilités individuelles divulguées publiquement seulement lorsque des sources originales établissent un apport de l’IA. Elle n’inclut pas chaque nouvelle de sécurité et ne convertit pas des décomptes agrégés de bogues en résultats individuels. Ces enregistrements sont exclus du décompte des découvertes scientifiques.</p>
-  <p>Contexte de la découverte, divulgation publique, attribution à l’IA et correctif documenté sont distincts. Un bogue inconnu avant la sortie n’est pas automatiquement un zero-day exploité. Le contexte zero-day reste attribué au compte cité, et les correctifs documentés n’établissent ni le déploiement ni la sûreté actuelle. Aucune attaque n’est inférée d’une annonce de vulnérabilité.</p>
+  <h2>Vulnérabilités</h2>
+  <p>Le <a href="security.html">jeu de données mondial sur les vulnérabilités</a> rassemble des fiches publiques et des avis de sécurité, quel que soit le mode de découverte des vulnérabilités. Les <a href="../docs/vulnerability-sources.md">notes sur les sources</a> recensent toutes les sources utilisées. Ces fiches sont exclues du décompte des découvertes scientifiques.</p>
 
-  <h2>Ce que signifie « Source vérifiée »</h2>
-  <p>L’état de vérification enregistré « verified » s’affiche comme « Source vérifiée ». Nous avons lu le matériau de la source originale citée et vérifié qu’il soutient le titre, la date, l’organisation et les chiffres du résumé. Un résumé d’article et ses métadonnées de publication peuvent soutenir un résumé limité ; cela n’implique pas que nous ayons relu l’article complet. Lorsque la relecture se limite à un résumé ou à une annonce institutionnelle, le résumé énonce ce périmètre et ne traite pas les détails manquants comme des faits établis. Cela ne signifie pas que d’autres ont confirmé le résultat de façon indépendante : les chiffres viennent de la source et peuvent décrire des conditions contrôlées. Le résumé conserve les limites énoncées, comme laboratoire seulement, souris seulement, non validé cliniquement ou prépublication.</p>
+  <h2 id="source-checked">Ce que signifie « Source vérifiée »</h2>
+  <p>« Source vérifiée » signifie que le catalogue a vérifié le titre, la date, l’organisme et les chiffres dans les documents originaux cités. Les chiffres proviennent de la source. Une confirmation indépendante exige des éléments de preuve distincts.</p>
+  <p>Sur la fiche d’une découverte, « Review scope » indique les documents consultés. La fiche <a href="../share/2025-06-csf-proteomics-ad-subtype-classifiers.html">Alzheimer’s biomarker study</a> mentionne par exemple le résumé et les métadonnées d’affiliation. Une vérification limitée au résumé ne porte que sur les éléments qui y figurent. Si la portée de la vérification est absente ou si les documents ne sont pas précisés, on ignore si le texte intégral a été consulté.</p>
   <p>Une fiche marquée « à vérifier » a une vérification de source non résolue, par exemple une date ou une organisation non confirmées, un chiffre rapporté non soutenu ou des informations contradictoires. Une réserve ne transforme pas une affirmation factuelle non résolue en affirmation vérifiée ; les affirmations doivent être soutenues, corrigées ou retirées avant que l’état devienne « Source vérifiée ».</p>
 
   <h2>Contexte des éléments</h2>
@@ -261,6 +262,8 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p>Ce sont des lacunes de couverture et d’acquisition de la collection, pas une recherche manquante. Les années suivent la règle de publication ou d’annonce ci-dessous, pas l’année d’acquisition ; <code>added_date</code> enregistre à part l’entrée dans le catalogue. Une relecture structurée signifie un jour de relecture enregistré et un périmètre borné, pas nécessairement l’accès au texte intégral. Des métadonnées de relecture absentes ne prouvent pas qu’une source n’a jamais été vérifiée.</p>
   <p id="coverage-status" role="status">Les tableaux de couverture exigent JavaScript. Les données brutes des découvertes sont liées ci-dessous.</p>
   <div id="coverage-tables" hidden>
+    <p>Vérifications de sources en attente : <strong id="coverage-pending"></strong> · Fiches sans date ou portée de vérification : <strong id="coverage-missing-review"></strong></p>
+    <details><summary>Afficher les tableaux de couverture par discipline et par année</summary>
     <div class="tabella-scorre" tabindex="0" role="region" aria-label="Couverture d’acquisition par domaine et année de publication"><table class="tab-mini"><caption>Lacunes d’acquisition et de relecture par domaine / année de publication ; chaque fraction utilise le total de la ligne</caption><thead><tr><th scope="col">Domaine / année</th><th scope="col">Toutes les fiches</th><th scope="col">Article / tous</th><th scope="col">Blog / tous</th><th scope="col">Communiqué / tous</th><th scope="col">Autre / tous</th><th scope="col">Vérification en attente / tous</th><th scope="col">Jour et périmètre de relecture / tous</th><th scope="col">Métadonnées de relecture absentes / tous</th></tr></thead><tbody id="coverage-field-years"></tbody></table></div>
     <p>Aucune ligne signifie aucune fiche active dans cette cellule du catalogue ; cela n’établit pas qu’un domaine ou une année n’a pas de recherche rendue possible par l’IA. La composition des sources utilise une fois par fiche le type de source primaire enregistré. Les cellules clairsemées et les lacunes de vérification ou de relecture guident l’acquisition et la lecture futures.</p>
     <div class="tabella-scorre"><table class="tab-mini">
@@ -273,11 +276,12 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
       <thead><tr><th scope="col">Année</th><th scope="col">Article</th><th scope="col">Blog</th><th scope="col">Communiqué</th><th scope="col">Autre</th></tr></thead>
       <tbody id="coverage-sources"></tbody>
     </table></div>
+    </details>
   </div>
   <p><a href="../data/discoveries.json">Lire les données brutes des découvertes (JSON)</a>. Les totaux excluent les fiches archivées et le suivi séparé des vulnérabilités. L’année en cours est incomplète ; les annotations manquantes reflètent le travail du catalogue, pas une preuve scientifique manquante.</p>
   <noscript><p>JavaScript est désactivé. Les tableaux de couverture exigent JavaScript ; utilisez le lien vers les données brutes ci-dessus pour examiner les enregistrements.</p></noscript>
 
-  <h2>Score de pertinence</h2>
+  <h2 id="relevance-score">Score de pertinence</h2>
   <p>Chaque fiche reçoit trois sous-scores éditoriaux entiers de 1 à 5 : impact, validation et nouveauté. On multiplie leur moyenne par 20, puis on arrondit à l’entier le plus proche. Le score affiché est le plus petit de ce résultat et de <code>(validation + 1) × 20</code>. Il va de 20 à 100 et peut prendre treize valeurs (20, 27, 33, 40, 47, 53, 60, 67, 73, 80, 87, 93, 100). Ajouter un point à l’impact ou à la nouveauté augmente le score de six ou sept points, sauf si le plafond le maintient inchangé. Ajouter un point à la validation peut relever le plafond et faire augmenter le score jusqu’à 20 points.</p>
   <p>Le plafond limite jusqu’où la portée et la nouveauté peuvent élever une affirmation peu soutenue ; il ne garantit pas que chaque fiche mieux testée se place au-dessus de chaque fiche moins testée. Ce sont des jugements éditoriaux grossiers pour la navigation, pas une note de preuve scientifique ni une comparaison fiable entre domaines. Les détails de source montrent les trois sous-scores.</p>
   <h3>Comment nous choisissons une catégorie de test</h3>
@@ -397,7 +401,10 @@ const loadCoverage = () => CatalogData.run(['discoveries'], loaded => {
       document.getElementById(id).appendChild(tr);
     };
     ['coverage-years','coverage-sources','coverage-field-years'].forEach(id => document.getElementById(id).replaceChildren());
-    coverageByFieldYear(entries).forEach(row => appendRow('coverage-field-years', [tr(row.field) + ' / ' + row.year, row.total, ...['paper','blog','press release','other'].map(type => `${row.sources[type]} / ${row.total}`), `${row.pending} / ${row.total}`, `${row.reviewed} / ${row.total}`, `${row.total - row.reviewed} / ${row.total}`]));
+    const fieldYears = coverageByFieldYear(entries);
+    document.getElementById('coverage-pending').textContent = fieldYears.reduce((sum, row) => sum + row.pending, 0);
+    document.getElementById('coverage-missing-review').textContent = fieldYears.reduce((sum, row) => sum + row.total - row.reviewed, 0);
+    fieldYears.forEach(row => appendRow('coverage-field-years', [tr(row.field) + ' / ' + row.year, row.total, ...['paper','blog','press release','other'].map(type => `${row.sources[type]} / ${row.total}`), `${row.pending} / ${row.total}`, `${row.reviewed} / ${row.total}`, `${row.total - row.reviewed} / ${row.total}`]));
     rows.forEach(row => {
       appendRow('coverage-years', [row.year, row.total, `${row.annotated} / ${row.total}`, `${row.missing} / ${row.total}`]);
       appendRow('coverage-sources', [row.year, ...['paper', 'blog', 'press release', 'other'].map(type => `${row.sources[type]} / ${row.total}`)]);

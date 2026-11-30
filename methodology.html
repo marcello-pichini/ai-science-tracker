@@ -198,13 +198,14 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <div class="wrap">
     <h1 id="titolo-pagina">How we select and verify entries</h1>
     <p class="lead">This site catalogs scientific results achieved with AI since 2020, using original papers, preprints and institutional announcements.</p>
+    <p class="security-tasks"><a href="#selection">What we include</a> · <a href="#source-checked">What “Source checked” means</a> · <a href="#relevance-score">Relevance score</a> · <a href="#evidence-coverage">Evidence and coverage</a></p>
   </div>
 </section>
 
 <main>
   <div class="wrap">
     <article class="prosa">
-      <h2>What we include</h2>
+      <h2 id="selection">What we include</h2>
   <ul>
     <li>A concrete result in a scientific field (biology, medicine, mathematics, climate, and others), with a documented AI contribution.</li>
     <li>A dated original paper or preprint, or an announcement by the lab, company, university or institute responsible for the work. The source must support the result and the figures used in the summary. A paper source is not automatically peer-reviewed; an institutional page is not independent confirmation.</li>
@@ -238,12 +239,12 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p>We do not collect model names, labs, dates, domains, parameter counts, or access information ourselves. They come from the database <a href="https://epoch.ai/data/ai-models" rel="noopener">Data on AI models</a> from Epoch AI, republished under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Their stated limitations apply: the list is not exhaustive, and compute and parameter figures are estimates.</p>
   <p>Model-to-discovery links compare each entry’s technology field and title with model and family names. Reviewed exceptions account for names used as comparisons or as companion tooling. A name match suggests a family. The source determines which version, if any, was used. Families can have catalog discoveries without an Epoch AI release.</p>
 
-  <h2>AI-discovered vulnerabilities</h2>
-  <p>The separate <a href="security.html">Vuln discoveries</a> page includes publicly disclosed individual vulnerabilities only when original sources establish an AI contribution. It does not include every security news item or convert aggregate bug counts into individual findings. These records are excluded from the scientific-discovery count.</p>
-  <p>Discovery context, public disclosure, AI attribution and documented remediation are distinct. A previously unknown pre-release bug is not automatically an exploited zero-day. Zero-day context remains attributed to the cited account, and documented fixes do not establish deployment or current safety. No attack is inferred from a vulnerability announcement.</p>
+  <h2>Vulnerabilities</h2>
+  <p>The <a href="security.html">global vulnerability dataset</a> combines public vulnerability records and advisories. It includes vulnerabilities regardless of how they were discovered. Each contributing source is listed in the <a href="docs/vulnerability-sources.md">source notes</a>. These records are excluded from scientific-discovery counts.</p>
 
-  <h2>What “Source checked” means</h2>
-  <p>The stored verification status “verified” is displayed as “Source checked.” We have read the cited original source material and checked that it supports the title, date, organization, and figures reported in the summary. A paper abstract and its publication metadata can support a limited summary; this does not imply that we reviewed the full paper. Where review is limited to an abstract or an institutional announcement, the summary states that scope and does not treat missing details as established facts. This does not mean others have independently confirmed the result: figures are source-reported and may describe controlled conditions. The summary preserves stated limits such as lab-only, mice-only, not clinically validated, or preprint.</p>
+  <h2 id="source-checked">What “Source checked” means</h2>
+  <p>“Source checked” means the catalog checked the title, date, organization and reported figures against the cited original material. The figures remain those reported by the source. Independent confirmation requires separate evidence.</p>
+  <p>On a discovery page, look for “Review scope” to see what the catalog consulted. For example, the <a href="share/2025-06-csf-proteomics-ad-subtype-classifiers.html">Alzheimer’s biomarker study</a> records a check of the abstract and affiliation metadata. An abstract-only check supports only details available there. If the scope is missing or does not identify the material, the record leaves full-text access unknown.</p>
   <p>An entry marked “needs verification” has an unresolved source check, such as an unconfirmed date or organization, an unsupported reported figure, or conflicting information. A caveat does not turn an unresolved factual claim into a checked one; claims must be supported, corrected or removed before the status becomes “Source checked.”</p>
 
   <h2>Evidence context</h2>
@@ -260,6 +261,8 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p>These are collection-coverage and acquisition gaps, not missing research. Years use the publication/announcement policy below, not acquisition year; <code>added_date</code> separately records catalog acquisition. Structured review means a recorded review day and bounded scope, not necessarily full-text access. Missing review metadata does not prove a source was never checked.</p>
   <p id="coverage-status" role="status">Coverage tables require JavaScript. The raw discovery data is linked below.</p>
   <div id="coverage-tables" hidden>
+    <p>Source checks pending: <strong id="coverage-pending"></strong> · Entries missing a review date or scope: <strong id="coverage-missing-review"></strong></p>
+    <details><summary>View coverage tables by field and year</summary>
     <div class="tabella-scorre" tabindex="0" role="region" aria-label="Acquisition coverage by field and publication year"><table class="tab-mini"><caption>Collection acquisition and review gaps by field / publication year; each fraction uses that row's total</caption><thead><tr><th scope="col">Field / year</th><th scope="col">All entries</th><th scope="col">Paper / all</th><th scope="col">Blog / all</th><th scope="col">Press release / all</th><th scope="col">Other / all</th><th scope="col">Source check pending / all</th><th scope="col">Review day + scope / all</th><th scope="col">Review metadata missing / all</th></tr></thead><tbody id="coverage-field-years"></tbody></table></div>
     <p>No row means no active entry in this catalog cell; it does not establish that a field or year has no AI-enabled research. Source composition uses the stored primary source type once per entry. Sparse cells and source-check/review gaps guide future acquisition and source reading.</p>
     <div class="tabella-scorre"><table class="tab-mini">
@@ -272,11 +275,12 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
       <thead><tr><th scope="col">Year</th><th scope="col">Paper</th><th scope="col">Blog</th><th scope="col">Press release</th><th scope="col">Other</th></tr></thead>
       <tbody id="coverage-sources"></tbody>
     </table></div>
+    </details>
   </div>
   <p><a href="data/discoveries.json">Read the raw discovery data (JSON)</a>. Totals exclude archived entries and the separate vulnerability tracker. The current year is incomplete; missing annotations reflect catalog work, not missing scientific evidence.</p>
   <noscript><p>JavaScript is disabled. The coverage tables require JavaScript; use the raw data link above to inspect the records.</p></noscript>
 
-  <h2>Relevance score</h2>
+  <h2 id="relevance-score">Relevance score</h2>
   <p>Each entry has three integer editorial subscores from 1 to 5: impact, validation and novelty. First calculate their mean multiplied by 20 and round to an integer. The displayed score is the smaller of that result and <code>(validation + 1) × 20</code>. The range is 20–100, with thirteen possible values (20, 27, 33, 40, 47, 53, 60, 67, 73, 80, 87, 93, 100). Increasing impact or novelty by one point adds six or seven points unless the cap holds the score unchanged. Increasing validation by one point can also raise the cap, so the score can rise by up to 20 points.</p>
   <p>The cap limits how far impact and novelty can raise a weakly supported claim; it does not guarantee that every better-tested entry ranks above every less-tested one. These are coarse editorial judgments for browsing, not a scientific evidence grade or a reliable comparison across fields. Source details show the three subscores.</p>
   <h3>How we choose a test category</h3>
@@ -396,7 +400,10 @@ const loadCoverage = () => CatalogData.run(['discoveries'], loaded => {
       document.getElementById(id).appendChild(tr);
     };
     ['coverage-years','coverage-sources','coverage-field-years'].forEach(id => document.getElementById(id).replaceChildren());
-    coverageByFieldYear(entries).forEach(row => appendRow('coverage-field-years', [tr(row.field) + ' / ' + row.year, row.total, ...['paper','blog','press release','other'].map(type => `${row.sources[type]} / ${row.total}`), `${row.pending} / ${row.total}`, `${row.reviewed} / ${row.total}`, `${row.total - row.reviewed} / ${row.total}`]));
+    const fieldYears = coverageByFieldYear(entries);
+    document.getElementById('coverage-pending').textContent = fieldYears.reduce((sum, row) => sum + row.pending, 0);
+    document.getElementById('coverage-missing-review').textContent = fieldYears.reduce((sum, row) => sum + row.total - row.reviewed, 0);
+    fieldYears.forEach(row => appendRow('coverage-field-years', [tr(row.field) + ' / ' + row.year, row.total, ...['paper','blog','press release','other'].map(type => `${row.sources[type]} / ${row.total}`), `${row.pending} / ${row.total}`, `${row.reviewed} / ${row.total}`, `${row.total - row.reviewed} / ${row.total}`]));
     rows.forEach(row => {
       appendRow('coverage-years', [row.year, row.total, `${row.annotated} / ${row.total}`, `${row.missing} / ${row.total}`]);
       appendRow('coverage-sources', [row.year, ...['paper', 'blog', 'press release', 'other'].map(type => `${row.sources[type]} / ${row.total}`)]);
