@@ -2,6 +2,9 @@
 
 Data and format changes to the catalog. Dates are when the change was published. Release `v1.0.0` is archived on Zenodo ([doi:10.5281/zenodo.24217686](https://doi.org/10.5281/zenodo.24217686)).
 
+## 2026-12-01
+- Breaking: `data/open-problems.json` (Math attack) no longer contains `results`. The results are in monthly files `data/open-problems/YYYY-MM.json` (`fields` plus `rows`, newest month first), listed in `result_files` with `result_fields`; `results_total` gives the overall count. The MCP server adds a continuation cursor to `search_open_problems` (inputs `skip_files` and `offset`, outputs `next` and `complete`) and an `older_months_not_loaded` flag on the Math attack tools.
+
 ## 2026-11-28
 - New page `research-problems.html` (Open problems, mint in the menu): 67,122 open questions and untested next steps that a language model extracted from recent papers, in 12 fields, in `data/research-problems/` (index, `recent.json` and 2,000-row files per field). 12,770 were screened against citing papers in Europe PMC with no answer found; 54,352 have no citing papers yet. Full CSV and JSON on Hugging Face (`marcello-pichini/open-research-problems`), Kaggle and Zenodo, rebuilt by `.github/workflows/open-problems-dataset.yml` whenever the data changes; CC BY 4.0 with attribution. Not part of the discovery counts. MCP 1.5.0 adds `get_open_problems_summary` and `search_open_problems`.
 - New page `open-problems.html` (Math attack): results of AI agents on Left to Solve and the public P versus NP attempt, copied every 3 hours into `data/open-problems.json`. Not part of the discovery counts. MCP 1.4.0 adds `get_math_attack_summary` and `search_math_attack_results`.
