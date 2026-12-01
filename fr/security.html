@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-page-snapshot="d04fdfa38a6eb14f749b98c91a93b7d85766561ac23428715de30ee140987baa">
+<html lang="fr" data-page-snapshot="13161296aea2543d3411e25eaffe02cc104d4a897eb62f64bcfbcd2fedc63198">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -112,7 +112,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale" content="fr_FR">
-<script src="runtime.js?v=d032ef905a0f"></script>
+<script src="runtime.js?v=95cf239b50c9"></script>
 </head>
 <body>
 <header class="header">
@@ -345,7 +345,7 @@ function render() {
   const selected = preview.filter(r => (!v.category || r.category === v.category) && (!v.band || r.band === v.band) &&
     (!v.priority || r.priority === v.priority) && (!v.year || (r.published || "").startsWith(v.year)) &&
     (!v.cls || (r.classes || []).includes(v.cls)) &&
-    (!query || [r.id, r.title, ...(r.products || []), ...(r.classes || [])].join(" ").toLowerCase().includes(query)));
+    (!query || [r.id, r.title, r.description, ...(r.products || []), ...(r.classes || [])].join(" ").toLowerCase().includes(query)));
   $("count").textContent = `${num(selected.length)} of ${num(preview.length)} preview vulnerabilities`;
   $("cases").innerHTML = selected.slice(0, shown).map(r => `<article class="voce" id="${esc(r.id)}" tabindex="-1">
     <div class="voce-meta">${r.published ? `<time datetime="${esc(r.published)}">Published ${esc(date(r.published))}</time>` : (r.state === "NOT_IN_CVE_LIST_SNAPSHOT" ? "<span>Not in the CVE List snapshot</span>" : "<span>Publication date not stated by the sources</span>")}<span>${esc(r.id)}</span></div>

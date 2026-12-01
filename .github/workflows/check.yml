@@ -63,6 +63,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
+      issues: write
     concurrency:
       group: github-pages
       cancel-in-progress: false
@@ -80,7 +81,7 @@ jobs:
           rm -rf "$RUNNER_TEMP/site/.github" "$RUNNER_TEMP/site/tests" "$RUNNER_TEMP/site/scripts"
           mb=$(du -sm "$RUNNER_TEMP/site" | cut -f1)
           echo "Packaged site: ${mb} MB of the 1 GB Pages limit"
-          if [ "$mb" -gt 700 ]; then echo "::warning::Packaged site is ${mb} MB, above the 700 MB budget (Pages limit 1 GB)."; fi
+          if [ "$mb" -gt 700 ]; then echo "::warning::Packaged site is ${mb} MB, above the 700 MB budget (Pages limit 1 GB)."; echo "SITE_MB=$mb" >> "$GITHUB_ENV"; fi
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         id: pages-artifact
         with:
@@ -113,3 +114,13 @@ jobs:
         id: deployment
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
+      # Notify without failing Check: Publish datasets, IndexNow and deployment_state.py all require a successful Check.
+      - name: Open a size issue when the site is over budget
+        if: env.SITE_MB != ''
+        continue-on-error: true  # an issue API error must not turn a good deploy into a failed Check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Pages site size above 700 MB budget"
+          [ -n "$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[].number')" ] ||
+            gh issue create --title "$title" --body "Check packaged ${SITE_MB} MB for run $GITHUB_RUN_ID (Pages limit 1 GB)."

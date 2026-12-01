@@ -37,6 +37,15 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(links['codex'], ['codex'])
         self.assertEqual(links['gpt6'], ['harness'])
 
+    def test_family_links_skip_unrelated_names(self):
+        links = discovery_links([
+            {'id': 'device', 'title': 'EchoNous KOSMOS point-of-care ultrasound', 'ai_technology': 'EchoNous KOSMOS'},
+            {'id': 'tract', 'title': 'ESM-AnatTractNet maps tracts', 'ai_technology': 'ESM-AnatTractNet'},
+            {'id': 'real', 'title': 'Kosmos and ESM-2 results', 'ai_technology': 'Kosmos; ESM-2'},
+        ])
+        self.assertEqual(links['kosmos'], ['real'])
+        self.assertEqual(links['esm'], ['real'])
+
     def test_discovery_schema(self):
         discoveries = json.loads((ROOT / 'data/discoveries.json').read_text())
         self.assertTrue(discoveries)

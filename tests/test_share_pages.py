@@ -495,7 +495,7 @@ class SharePageTests(unittest.TestCase):
         self.assertIn('<b>1 families</b>', (g.ROOT / 'models.html').read_text())
         self.assertIn('covering 1 discoveries in total.', (g.ROOT / 'models.html').read_text())
         self.assertEqual((g.ROOT / 'model-progress.html').read_text(),
-                         '<span id="import-date">20 Nov 2026</span><span id="cadence-period">20 Nov 2026</span>')
+                         '<span id="import-date">2026-11-20</span><span id="cadence-period">2026-11-20</span>')
 
     def test_corrected_organization_keeps_old_profile_without_stale_records(self):
         g = self.generator

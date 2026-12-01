@@ -258,7 +258,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
     if (r.preprint) meta.append(" ", el("span", "Preprint", "etich"));
     const src = el("p", null, "tech"), a = el("a", r.paper_title || r.doi);
     const arxiv = r.doi.match(/^10\.48550\/arxiv\.(\d{4}\.\d{4,5})$/i);
-    a.href = arxiv ? "https://arxiv.org/abs/" + arxiv[1] : "https://doi.org/" + r.doi.split("/").map(encodeURIComponent).join("/");
+    a.href = arxiv ? "https://arxiv.org/abs/" + arxiv[1] : "https://doi.org/" + encodeURI(r.doi).replace(/[#?]/g, encodeURIComponent);
     src.append("Source: ", a, r.paper_date ? ", " + fmt(r.paper_date) : "", ".");
     card.append(meta, src);
     return card;
