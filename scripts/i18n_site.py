@@ -929,7 +929,9 @@ def write_locale_pages(root: Path | None = None, strict: bool = True) -> None:
             text = source.read_text(encoding='utf-8')
             if 'id="lang-switch"' not in text:
                 continue
-            has_dossier_copy = 'dossier' in page or page in ('guide.html', 'models.html', 'security.html', 'methodology.html')
+            has_dossier_copy = 'dossier' in page or page in (
+                'guide.html', 'models.html', 'model-progress.html', 'security.html', 'methodology.html',
+            )
             text, missing = translate_document(text, dossier_table if has_dossier_copy else merged, kept)
             if missing:
                 problems.extend(f'{lang}/{page}: {item}' for item in missing[:8])

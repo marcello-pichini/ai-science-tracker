@@ -35,7 +35,7 @@ import sys
 import tempfile
 from collections import Counter
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 from model_families import discovery_links
 from entities import organization as canonical_organization
@@ -1649,6 +1649,40 @@ def write_plain_home(items, plain):
     path.write_text(page[:start] + plain_home_html(items, plain) + page[end:])
 
 
+def eci_example_html(progress):
+    models = {model['id']: model for model in progress['models']}
+    pair = [models.get(name) for name in ('GPT-6 Sol', 'GPT-6.1 Sol')]
+    if any(model is None or model['eci'] is None or not model['date'] for model in pair):
+        return ''
+
+    rows = []
+    for model in pair:
+        interval = '–'.join(f'{model[bound]:.2f}' if model[bound] is not None else '—'
+                            for bound in ('eci_low', 'eci_high'))
+        date = esc(model['date'])
+        rows.append(f'<tr><th scope="row">{esc(model["name"])}</th>'
+                    f'<td><time datetime="{date}">{date}</time></td>'
+                    f'<td>{model["eci"]:.2f} ({interval})</td></tr>')
+    baseline, comparison = pair
+    delta = abs(comparison['eci'] - baseline['eci'])
+    days = abs((datetime.date.fromisoformat(comparison['date']) -
+                datetime.date.fromisoformat(baseline['date'])).days)
+    query = urlencode({'baseline': baseline['id'], 'model': comparison['id'], 'lab': baseline['lab']})
+    return (
+        '<section class="sez" aria-labelledby="eci-example"><div class="wrap prosa">\n'
+        '<h2 id="eci-example">Example AI model comparison</h2>\n'
+        '<table><thead><tr><th scope="col">Model version</th><th scope="col">Recorded date</th>'
+        '<th scope="col">ECI</th></tr></thead>\n'
+        f'<tbody>{"".join(rows)}</tbody></table>\n'
+        f'<p>The estimates differ by {delta:.2f} ECI points and the recorded dates are {days} days apart.</p>\n'
+        '<p>ECI summarizes benchmark performance on a point scale. Values in parentheses are 90% credible intervals, which do not provide a significance test for the difference.</p>\n'
+        f'<p>Data from <a href="https://epoch.ai/benchmarks">Epoch AI</a> (CC BY 4.0), snapshot imported '
+        f'<time datetime="{esc(progress["fetched_on"])}">{esc(progress["fetched_on"])}</time>. '
+        f'<a href="?{esc(query)}#compare-heading">Open this interactive comparison</a>.</p>\n'
+        '</div></section>\n'
+    )
+
+
 def write_page_summaries(items, models):
     summaries = {
         'index.html': (f'<b>{len(items)} discoveries</b> in {len({d["field"] for d in items})} fields and '
@@ -1669,8 +1703,11 @@ def write_page_summaries(items, models):
         # ISO, not "30 Nov 2026": a month name would become part of the locale translation key and fail each new month.
         # assets/model-progress.js rewrites it as an en-GB date at runtime.
         retrieved = progress['fetched_on']
-        progress_page.write_text(re.sub(r'(<span id="(?:import-date|cadence-period)">)[^<]*(</span>)',
-                                        lambda m: m[1] + retrieved + m[2], progress_page.read_text()))
+        page = re.sub(r'(<span id="(?:import-date|cadence-period)">)[^<]*(</span>)',
+                      lambda m: m[1] + retrieved + m[2], progress_page.read_text())
+        progress_page.write_text(re.sub(r'(<!-- eci-example:start -->).*?(<!-- eci-example:end -->)',
+                                        lambda m: m[1] + '\n' + eci_example_html(progress) + m[2],
+                                        page, flags=re.S))
 
 def write_home_browse(items, latest=50):
     """Write plain links into index.html: every year page (which links each of its entries) and the
