@@ -664,6 +664,10 @@ export default {
     if (url.pathname === '/mcp/.well-known/glama.json' && request.method === 'GET') {
       return Response.json({ $schema: 'https://glama.ai/mcp/schemas/connector.json', claim: 'glama_claim_lBy6s9_WCdOoZAWXml3f23TincQDWwgj' })
     }
+    // OpenAI plugin domain verification; the token is public and bound to the maintainer's OpenAI organization.
+    if (url.pathname === '/.well-known/openai-apps-challenge' && request.method === 'GET') {
+      return new Response('oKoEuQSoa-8Wb1ZJznzswEw5XwPA70NRS6rVqLj6HTI', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+    }
     if (url.pathname !== '/mcp') return new Response('Not found', { status: 404 })
     // Stateless server: no standalone SSE stream (GET) and no session to end (DELETE). Modern subscriptions/listen
     // needs a long-lived stream and nothing here changes between deploys, so it is not offered either.
