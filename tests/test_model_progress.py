@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / 'site'
 SPEC = importlib.util.spec_from_file_location('model_progress_import', ROOT / 'scripts/import_model_progress.py')
 IMPORT = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(IMPORT)
@@ -82,7 +83,7 @@ class ModelProgressTests(unittest.TestCase):
             self.skipTest('Node is unavailable')
         code = r"""
 const assert=require('node:assert/strict');
-const {comparisonFacts,linkedComparison}=require('./assets/model-progress-facts.js');
+const {comparisonFacts,linkedComparison}=require('./site/assets/model-progress-facts.js');
 const tasks=[{id:'a'},{id:'b'},{id:'c'},{id:'d'}];
 const a={id:'base',lab:'Lab',date:'2026-09-22',date_basis:'Release',eci:163.75,eci_low:161.33,eci_high:166.42,benchmarks:{a:{score:0},b:{score:90},c:{score:50}}};
 const b={id:'new',lab:'Lab',date:'2026-09-29',date_basis:'Release',eci:168.48,eci_low:165.49,eci_high:171.8,benchmarks:{a:{score:10},b:{score:80},c:{score:50}}};
@@ -114,10 +115,10 @@ assert.equal(comparisonFacts(null,b,tasks).delta,null);
     def test_cadence_dates_and_cross_lab_selection(self):
         code = r"""
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const {linkedComparison,comparisonFacts}=require('./assets/model-progress-facts.js');
+const {linkedComparison,comparisonFacts}=require('./site/assets/model-progress-facts.js');
 const elements=new Map();
 const context=vm.createContext({linkedComparison,comparisonFacts,URLSearchParams,console,document:{activeElement:{id:''},getElementById(id){if(!elements.has(id))elements.set(id,{});return elements.get(id);}}});
-const renderer=fs.readFileSync('assets/model-progress.js','utf8').split("document.addEventListener('click'")[0];
+const renderer=fs.readFileSync('site/assets/model-progress.js','utf8').split("document.addEventListener('click'")[0];
 vm.runInContext(renderer,context);
 context.snapshot=JSON.parse(fs.readFileSync('data/model-progress.json','utf8'));
 vm.runInContext(`D=snapshot;models=D.models;lookup=new Map(models.map(m=>[m.id,m]));start='2025-11-16';end=D.fetched_on;computeCadence();showCadence('Anthropic');render=()=>{};chooseModel(models.findIndex(m=>m.lab==='Anthropic'));`,context);
@@ -168,7 +169,7 @@ const document={activeElement:body,addEventListener(type,fn){handlers[type]=fn;}
 }};
 Object.defineProperty(document.getElementById('cadence'),'innerHTML',{set(html){this.html=html;document.activeElement=body;}});
 const context=vm.createContext({document,console});
-vm.runInContext(fs.readFileSync('assets/model-progress.js','utf8').split("document.addEventListener('keydown'")[0],context);
+vm.runInContext(fs.readFileSync('site/assets/model-progress.js','utf8').split("document.addEventListener('keydown'")[0],context);
 context.snapshot=JSON.parse(fs.readFileSync('data/model-progress.json','utf8'));
 vm.runInContext(`D=snapshot;models=D.models;start='2025-11-16';end=D.fetched_on;computeCadence();showCadence('OpenAI');`,context);
 const firstDate=vm.runInContext(`cadenceStats.find(s=>s.lab==='Anthropic').dates[0]`,context);
@@ -182,11 +183,11 @@ for(const [id,dataset] of [['cadence-lab-2',{cadence:'Anthropic'}],['cadence-dat
         subprocess.run(['node', '-e', code], cwd=ROOT, check=True, capture_output=True, text=True)
 
     def test_public_page_uses_production_assets(self):
-        html = (ROOT / 'model-progress.html').read_text()
+        html = (SITE / 'model-progress.html').read_text()
         self.assertNotIn('plans/', html)
         self.assertNotIn('noindex', html)
         self.assertNotIn('<base ', html)
         self.assertIn('model-progress.html', html)
         for asset in ('model-progress.js', 'model-progress-facts.js'):
-            digest = hashlib.sha256((ROOT / 'assets' / asset).read_bytes()).hexdigest()[:12]
+            digest = hashlib.sha256((SITE / 'assets' / asset).read_bytes()).hexdigest()[:12]
             self.assertIn(f'assets/{asset}?v={digest}', html)

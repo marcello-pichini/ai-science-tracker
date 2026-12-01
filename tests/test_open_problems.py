@@ -3,6 +3,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import open_problems as op
+from site_paths import site_root
 
 
 def solved(outcome, pr='https://github.com/a/b/pull/1', day='2026-11-28', **extra):
@@ -107,14 +108,14 @@ class OpenProblemsTest(unittest.TestCase):
             self.assertFalse((root / (op.DATA + '.tmp')).exists())
 
     def test_page_script_recovers_from_a_failed_month_and_fills_the_first_page(self):
-        page = (op.ROOT / 'open-problems.html').read_text()
+        page = (site_root(op.ROOT) / 'open-problems.html').read_text()
         self.assertIn('ready.catch(() => {}).then(', page)
         self.assertIn('need(1).then(fill)', page)
         self.assertIn('then(apply, () => { apply(); fail(); })', page)
         self.assertIn('fetch(f.file + ver)', page)
 
     def test_generated_page_matches_data(self):
-        page = (op.ROOT / 'open-problems.html').read_text()
+        page = (site_root(op.ROOT) / 'open-problems.html').read_text()
         self.assertIn('<title>' + op.TITLE + '</title>', page)
         self.assertIn('href="https://aisciencetracker.org/open-problems.html"', page)
 

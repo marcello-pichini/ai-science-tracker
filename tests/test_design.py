@@ -6,7 +6,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = [ROOT / n for n in ('index.html', 'models.html', 'methodology.html', 'profile.html', 'guide.html', 'security.html', 'dataset.html', 'contributors.html', 'model-progress.html', 'search.html', 'antibiotic-dossier.html', 'dossiers.html', 'alphafold-dossier.html', 'materials-dossier.html', 'mathematics-dossier.html', 'seismology-dossier.html', 'astronomy-dossier.html', 'floods-dossier.html', 'vulnerabilities-dossier.html', 'model-releases-dossier.html', 'open-problems-dossier.html', 'math-attack-dossier.html', 'contact.html', 'insights.html', 'claims.html', 'open-problems.html', 'research-problems.html')]
+SITE = ROOT / 'site'
+PAGES = [SITE / n for n in ('index.html', 'models.html', 'methodology.html', 'profile.html', 'guide.html', 'security.html', 'dataset.html', 'contributors.html', 'model-progress.html', 'search.html', 'antibiotic-dossier.html', 'dossiers.html', 'alphafold-dossier.html', 'materials-dossier.html', 'mathematics-dossier.html', 'seismology-dossier.html', 'astronomy-dossier.html', 'floods-dossier.html', 'vulnerabilities-dossier.html', 'model-releases-dossier.html', 'open-problems-dossier.html', 'math-attack-dossier.html', 'contact.html', 'insights.html', 'claims.html', 'open-problems.html', 'research-problems.html')]
 COLOR = re.compile(r'#[0-9a-fA-F]{3,8}\b|rgba?\(')
 
 
@@ -47,7 +48,7 @@ class DesignTests(unittest.TestCase):
                 self.assertEqual(document_language(text), expected)
 
     def test_shared_script_urls_identify_the_current_content(self):
-        digest = hashlib.sha256((ROOT / 'assets/catalog-ui.js').read_bytes()).hexdigest()[:12]
+        digest = hashlib.sha256((SITE / 'assets/catalog-ui.js').read_bytes()).hexdigest()[:12]
         for page in PAGES:
             sources = re.findall(r'<script src="([^"]+)"', page.read_text())
             for source in sources:
@@ -56,8 +57,8 @@ class DesignTests(unittest.TestCase):
                         self.assertEqual(source, f'assets/catalog-ui.js?v={digest}')
 
     def test_shared_stylesheet_urls_identify_the_current_content(self):
-        digest = hashlib.sha256((ROOT / 'styles.css').read_bytes()).hexdigest()[:12]
-        for page in PAGES + [ROOT / '404.html']:
+        digest = hashlib.sha256((SITE / 'styles.css').read_bytes()).hexdigest()[:12]
+        for page in PAGES + [SITE / '404.html']:
             href = re.search(r'<link rel="stylesheet" href="([^"]+)"', page.read_text()).group(1)
             self.assertEqual(href, f'styles.css?v={digest}', page.name)
 
@@ -85,7 +86,7 @@ class DesignTests(unittest.TestCase):
                     self.assertIn(f'href="{nav}"', text)
 
     def test_no_hard_coded_colors_in_stylesheet(self):
-        found = COLOR.findall(css_outside_root((ROOT / 'styles.css').read_text()))
+        found = COLOR.findall(css_outside_root((SITE / 'styles.css').read_text()))
         # Shadows and the SVG-in-CSS data URIs are the only tolerated literals.
         self.assertLessEqual(len(found), 3, found)
 
@@ -97,7 +98,7 @@ class DesignTests(unittest.TestCase):
 
 
     def test_pages_declare_a_content_policy_and_prerender_rules(self):
-        generated = [next((ROOT / 'share').glob('*.html')), ROOT / 'profiles/index.html']
+        generated = [next((SITE / 'share').glob('*.html')), SITE / 'profiles/index.html']
         for page in PAGES + generated:
             text = page.read_text()
             with self.subTest(page=page.name):

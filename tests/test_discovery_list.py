@@ -32,7 +32,7 @@ class DiscoveryListTests(unittest.TestCase):
 
     def test_record_loader_rejects_bytes_from_another_snapshot(self):
         code = r'''
-const assert = require('node:assert/strict'), crypto = require('node:crypto'), loader = require('./assets/catalog-data.js');
+const assert = require('node:assert/strict'), crypto = require('node:crypto'), loader = require('./site/assets/catalog-data.js');
 const bytes = Buffer.from('{"id":"a"}\n'), digest = crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 16);
 const fetch = async url => { assert.ok(url.includes('v=' + digest)); return {ok:true, arrayBuffer:async () => Uint8Array.from(bytes).buffer}; };
 (async () => {

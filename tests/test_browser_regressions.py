@@ -55,10 +55,10 @@ function page(name, hash = "", archived = [], staticPages = [], storage = new Ma
       if (url.startsWith('profiles/family-') || url.startsWith('profiles/org-')) return Promise.resolve({ok:staticPages.includes(url)});
       return url === 'data/archived-discoveries.json' ? Promise.resolve({ok:true, json:() => Promise.resolve(archived)}) : pending;
     }});
-  vm.runInContext(fs.readFileSync('assets/catalog-ui.js', 'utf8'), context);
-  vm.runInContext(fs.readFileSync('assets/catalog-entities.js', 'utf8'), context);
+  vm.runInContext(fs.readFileSync('site/assets/catalog-ui.js', 'utf8'), context);
+  vm.runInContext(fs.readFileSync('site/assets/catalog-entities.js', 'utf8'), context);
   context.CatalogEntities.configure(JSON.parse(fs.readFileSync('data/entity-aliases.json','utf8')));
-  const html = fs.readFileSync(name, 'utf8');
+  const html = fs.readFileSync('site/' + name, 'utf8');
   vm.runInContext([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1], context);
   const run = code => vm.runInContext(code, context);
   const dispatch = (type, event) => [...(listeners[type] || [])].forEach(x => x.fn(event));

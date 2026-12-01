@@ -6,9 +6,11 @@ Usage: indexnow.py BASE_SHA HEAD_SHA   (the key file <key>.txt sits in the site 
 import json, re, subprocess, sys, urllib.request
 from pathlib import Path
 
+from site_paths import site_root
+
 ROOT = Path(__file__).resolve().parent.parent
 HOST = 'aisciencetracker.org'
-KEY = next(p.stem for p in ROOT.glob('*.txt') if re.fullmatch(r'[0-9a-f]{32}', p.stem))
+KEY = next(p.stem for p in site_root(ROOT).glob('*.txt') if re.fullmatch(r'[0-9a-f]{32}', p.stem))
 
 
 def git(*args):
@@ -21,18 +23,30 @@ def substantive(text):
     return re.sub(r'\d+', '0', text)
 
 
+def html_blobs(revision):
+    files = {}
+    for entry in git('ls-tree', '-rz', revision).split('\0'):
+        if entry:
+            info, path = entry.split('\t', 1)
+            if path.endswith('.html'):
+                files[path] = info.split()[-1]
+    prefix = 'site/' if any(path.startswith('site/') for path in files) else ''
+    return {path[len(prefix):]: (path, blob) for path, blob in files.items() if path.startswith(prefix)}
+
+
 def changed_urls(base, head):
-    added = set(git('diff', '--name-only', '--diff-filter=A', base, head).split())
+    previous = html_blobs(base)
     urls = []
-    for f in git('diff', '--name-only', '--diff-filter=AM', base, head).split():
-        if not f.endswith('.html') or f == '404.html':
+    for path, (filename, blob) in html_blobs(head).items():
+        old_filename, old_blob = previous.get(path, (None, None))
+        if path == '404.html' or blob == old_blob:
             continue
-        new = git('show', f'{head}:{f}')
+        new = git('show', f'{head}:{filename}')
         if 'http-equiv="refresh"' in new[:2000]:
             continue  # redirect stubs are not indexable
-        if f not in added and substantive(git('show', f'{base}:{f}')) == substantive(new):
+        if old_filename and substantive(git('show', f'{base}:{old_filename}')) == substantive(new):
             continue
-        path = re.sub(r'(^|/)index\.html$', r'\1', f)
+        path = re.sub(r'(^|/)index\.html$', r'\1', path)
         urls.append(f'https://{HOST}/{path}')
     return sorted(set(urls))
 

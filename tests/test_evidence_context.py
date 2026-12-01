@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / 'site'
 sys.path.insert(0, str(ROOT / 'scripts'))
 from generate_share import validate_discovery_context, CSV_DISCOVERY, run_catalog_ui, discovery_article, esc
 
@@ -44,7 +45,7 @@ class EvidenceContextTests(unittest.TestCase):
 
     def test_shared_rendering_selection_counts_and_export_columns(self):
         code = r'''
-require('./assets/catalog-ui.js'); const assert = require('node:assert/strict'); const ui = CatalogUI;
+require('./site/assets/catalog-ui.js'); const assert = require('node:assert/strict'); const ui = CatalogUI;
 assert.equal(ui.contextDate('2025'), '2025');
 assert.equal(ui.contextDate('2025-03'), 'Mar 2025');
 assert.equal(ui.contextDate('2025-03-04'), '4 Mar 2025');
@@ -78,7 +79,7 @@ process.stdout.write(JSON.stringify(ui.csvColumns));
 '''
         result = subprocess.run(['node', '-e', code], cwd=ROOT, capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(result.stdout), CSV_DISCOVERY)
-        source = (ROOT / 'index.html').read_text()
+        source = (SITE / 'index.html').read_text()
         self.assertLess(source.index('CatalogUI.selectionCounts(out, key)'), source.index('out = out.slice(0, limite)'))
         for key in ('test', 'publication'):
             self.assertIn(f'pick("{key}"', source)

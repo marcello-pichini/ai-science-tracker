@@ -2,13 +2,17 @@
 
 Usage: python3 scripts/claims/generate_claims.py
 """
-import json, re
+import json, re, sys
 from datetime import date
 from html import escape as esc
 from pathlib import Path
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[2]
+if __name__ == '__main__':
+    sys.path.insert(0, str(ROOT / 'scripts'))
+
+from site_paths import site_root
 SITE = 'https://aisciencetracker.org/'
 REPO = 'https://github.com/marcello-pichini/ai-science-tracker'
 TITLE = 'Open problems to claim · AI Science Tracker'
@@ -84,7 +88,7 @@ def build(root=ROOT):
   </section>
 </main>
 '''
-    page = (root / 'contact.html').read_text()
+    page = (site_root(root) / 'contact.html').read_text()
     page = re.sub(r'<section class="banda.*?</main>\n', lambda m: body, page, count=1, flags=re.S)
     page = re.sub(r'<link rel="alternate" hreflang=[^>]*>\n|<meta property="og:locale:alternate"[^>]*>\n', '', page)
     page = page.replace('<title>Contact · AI Science Tracker</title>', f'<title>{TITLE}</title>')
@@ -92,7 +96,7 @@ def build(root=ROOT):
     page = re.sub(r'(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*', lambda m: m.group(1) + esc(TITLE), page)
     page = page.replace(f'{SITE}contact.html', f'{SITE}claims.html')
     assert 'Contact · AI' not in page and 'contact-privacy' not in page, 'frame substitution failed'
-    (root / 'claims.html').write_text(page)
+    (site_root(root) / 'claims.html').write_text(page)
 
 
 if __name__ == '__main__':

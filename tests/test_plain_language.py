@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / 'site'
 sys.path.insert(0, str(ROOT / 'scripts'))
 
 REC = {'headline': 'A <short> headline', 'plain': 'Plain & simple.', 'why': 'It matters.', 'unknown': 'Not known yet.', 'source': 'x'}
@@ -23,9 +24,9 @@ class PlainLanguageTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.g.ROOT = Path(self.temp.name)
         (self.g.ROOT / 'assets').mkdir()
-        shutil.copyfile(ROOT / 'styles.css', self.g.ROOT / 'styles.css')
-        shutil.copyfile(ROOT / 'assets/catalog-ui.js', self.g.ROOT / 'assets/catalog-ui.js')
-        shutil.copyfile(ROOT / 'security.html', self.g.ROOT / 'security.html')
+        shutil.copyfile(SITE / 'styles.css', self.g.ROOT / 'styles.css')
+        shutil.copyfile(SITE / 'assets/catalog-ui.js', self.g.ROOT / 'assets/catalog-ui.js')
+        shutil.copyfile(SITE / 'security.html', self.g.ROOT / 'security.html')
         (self.g.ROOT / 'index.html').write_text(
             '<header class="header"><nav><a href="security.html">Security</a></nav></header>'
             '<footer class="footer"><a href="guide.html">Guide</a></footer>')
@@ -123,7 +124,7 @@ class PlainLanguageTests(unittest.TestCase):
 
 class LocaleLinkTests(unittest.TestCase):
     def test_language_editions_link_to_the_english_insights_page(self):
-        root = Path(__file__).resolve().parents[1]
+        root = Path(__file__).resolve().parents[1] / 'site'
         for lang in ('it', 'de', 'fr', 'es'):
             for page in ('index.html', 'models.html'):
                 text = (root / lang / page).read_text()

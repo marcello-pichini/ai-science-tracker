@@ -2,6 +2,8 @@
 
 Every page, script and generated asset must look and behave like one product. These rules apply to every contributor, human or model. `python3 -m unittest discover -s tests` enforces the mechanical ones (`tests/test_design.py`).
 
+Frontend paths below are relative to `site/` on disk. The published site uses the same paths from its URL root.
+
 ## Identity
 
 - Idea: a cyanotype, the Prussian-blue print used in early scientific atlases. One strong blue banner per page; everything else quiet, light and typographic.

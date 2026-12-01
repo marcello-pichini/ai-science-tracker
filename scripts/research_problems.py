@@ -15,6 +15,8 @@ from datetime import date
 from html import escape as esc
 from pathlib import Path
 
+from site_paths import site_root
+
 ROOT = Path(__file__).resolve().parents[1]
 DIR = 'data/research-problems'
 PAGE = 'research-problems.html'
@@ -471,7 +473,7 @@ def build(root=ROOT):
   </section>
 </main>
 ''' + SCRIPT % (DIR, json.dumps(STATUS), json.dumps(KIND))
-    page = (root / 'contact.html').read_text()
+    page = (site_root(root) / 'contact.html').read_text()
     page = re.sub(r'<section class="banda.*?</main>\n', lambda m: body, page, count=1, flags=re.S)
     page = re.sub(r'<link rel="alternate" hreflang=[^>]*>\n|<meta property="og:locale:alternate"[^>]*>\n', '', page)
     page = page.replace('<title>Contact · AI Science Tracker</title>', f'<title>{TITLE}</title>')
@@ -489,7 +491,7 @@ def build(root=ROOT):
                                      {'@type': 'DataDownload', 'encodingFormat': 'application/json', 'contentUrl': HF_FILES + 'open-problems.json'}]})
     page = page.replace('</head>', f'<link rel="alternate" type="application/json" href="{SITE}{DIR}/index.json">\n{ld}\n</head>', 1)
     assert 'Contact · AI' not in page and 'contact-privacy' not in page, 'frame substitution failed'
-    (root / PAGE).write_text(page)
+    (site_root(root) / PAGE).write_text(page)
 
 
 if __name__ == '__main__':

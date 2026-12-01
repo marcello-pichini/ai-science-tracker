@@ -5,11 +5,12 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / 'site'
 
 
 class MethodologyCoverageTests(unittest.TestCase):
     def run_metrics(self, entries):
-        page = (ROOT / 'methodology.html').read_text()
+        page = (SITE / 'methodology.html').read_text()
         script = re.search(r'<script id="coverage-metrics">(.*?)</script>', page, re.S)
         self.assertIsNotNone(script, 'Coverage metrics are not implemented yet')
         result = subprocess.run(

@@ -5,6 +5,7 @@ import importlib.util
 import json
 from io import BytesIO
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
@@ -12,6 +13,7 @@ from urllib.parse import urlsplit
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
 SPEC = importlib.util.spec_from_file_location('publication_monitor', ROOT / 'scripts/check_publication.py')
 monitor = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(monitor)
@@ -68,7 +70,7 @@ class PublicationMonitorTest(unittest.TestCase):
     def test_live_parity_covers_assets_site_and_hf_separately(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            for directory in ('data', 'api/v1', 'assets'):
+            for directory in ('data', 'api/v1', 'site/assets'):
                 (root / directory).mkdir(parents=True)
             for name in monitor.DATA:
                 (root / 'data' / name).write_text('[{"id":"sample"}]')
@@ -76,7 +78,7 @@ class PublicationMonitorTest(unittest.TestCase):
                 if not name.endswith('.json'):
                     (root / 'data' / name).write_text('id\nsample\n')
             (root / 'api/v1/index.json').write_text('{}')
-            (root / 'assets/app.js').write_text('current-version')
+            (root / 'site/assets/app.js').write_text('current-version')
             (root / 'data/benchmarks').mkdir()
             benchmark = root / 'data/benchmarks/sample.json'
             benchmark.write_text('{"score": 1}')
@@ -85,7 +87,7 @@ class PublicationMonitorTest(unittest.TestCase):
             registry_path = root / 'data/benchmarks/index.json'
             registry_path.write_text(json.dumps(registry))
 
-            write_sample_pages(root)
+            write_sample_pages(root / 'site')
 
             def fetch(url):
                 path = urlsplit(url).path.lstrip('/')
@@ -93,7 +95,8 @@ class PublicationMonitorTest(unittest.TestCase):
                     return sample_page(path)
                 if urlsplit(url).netloc == 'hf.test':
                     return (root / 'data' / Path(path).name).read_bytes()
-                return (root / path).read_bytes()
+                local_root = root / 'site' if path.startswith('assets/') else root
+                return (local_root / path).read_bytes()
 
             good = monitor.check(root, 'https://site.test/', 'https://hf.test/', fetcher=fetch)
             self.assertEqual([r['check'] for r in good if r['status'] != 'pass'], ['zenodo/archive-integrity'])

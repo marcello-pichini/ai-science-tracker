@@ -22,6 +22,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
+from site_paths import site_root
+
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://aisciencetracker.org/'
 MESSAGES = ROOT / 'i18n' / 'messages'
@@ -353,7 +355,7 @@ def refresh_chrome(text: str, switcher: str) -> str:
         nav_repl, text, count=1, flags=re.S)
     if 'class="nav-toggle"' not in text and '<nav class="menu" id="site-nav"' in text:
         text = text.replace('<nav class="menu" id="site-nav"', NAV_TOGGLE + '<nav class="menu" id="site-nav"', 1)
-    css = ROOT / 'assets' / 'i18n.css'
+    css = site_root(ROOT) / 'assets' / 'i18n.css'
     if css.is_file():
         digest = hashlib.sha256(css.read_bytes()).hexdigest()[:12]
         text = re.sub(
@@ -451,7 +453,7 @@ def install_english_chrome(root: Path | None = None) -> None:
         # The embedded routes only affect a visitor’s current page.
         routes = PAGES if page in NEW_DOSSIER_PAGES else SHARED_PAGES
         switcher = switcher_html(routes)
-        path = root / page
+        path = site_root(root) / page
         if not path.exists():
             continue
         text = path.read_text(encoding='utf-8')
@@ -477,7 +479,7 @@ def install_english_chrome(root: Path | None = None) -> None:
                 raise RuntimeError(f'{page}: missing analytics marker for the language script')
             text = text.replace(marker, marker + detect_html(routes), 1)
         if 'assets/i18n.css' not in text and '<link rel="stylesheet" href="styles.css' in text:
-            digest = hashlib.sha256((ROOT / 'assets' / 'i18n.css').read_bytes()).hexdigest()[:12]
+            digest = hashlib.sha256((site_root(ROOT) / 'assets' / 'i18n.css').read_bytes()).hexdigest()[:12]
             link = f'<link rel="stylesheet" href="assets/i18n.css?v={digest}">'
             text = re.sub(
                 r'(<link rel="stylesheet" href="styles\.css\?v=[a-f0-9]+">)',
@@ -830,7 +832,8 @@ def retarget_head(page_html: str, page: str, lang: str) -> str:
 def js_message_keys(root: Path | None = None) -> set[str]:
     root = root or ROOT
     keys = set()
-    files = list((root / 'assets').glob('*.js')) + [root / name for name in PAGES if (root / name).exists()]
+    source = site_root(root)
+    files = list((source / 'assets').glob('*.js')) + [source / name for name in PAGES if (source / name).exists()]
     files.append(root / 'scripts' / 'i18n_site.py')
     for path in files:
         if not path.exists():
@@ -849,7 +852,7 @@ def required_keys(root: Path | None = None) -> tuple[set[str], list[str]]:
     missing_preview = []
     empty = {}
     for page in PAGES:
-        path = root / page
+        path = site_root(root) / page
         if not path.exists():
             continue
         _translated, missing = translate_document(path.read_text(encoding='utf-8'), empty, kept)
@@ -914,14 +917,14 @@ def write_locale_pages(root: Path | None = None, strict: bool = True) -> None:
         merged = dict(table)
         # Editorial strings stay out of the runtime bundle shared by other pages.
         dossier_table = merged | {key: values[lang] for key, values in dossier_messages.items()}
-        out_dir = root / lang
+        out_dir = site_root(root) / lang
         out_dir.mkdir(parents=True, exist_ok=True)
         runtime_body = runtime_script(lang, merged)
         (out_dir / RUNTIME_FILE).write_text(runtime_body, encoding='utf-8')
         discoveries_body = discoveries_script(discoveries)
         (out_dir / DISCOVERIES_FILE).write_text(discoveries_body, encoding='utf-8')
         for page in PAGES:
-            source = root / page
+            source = site_root(root) / page
             if not source.exists():
                 continue
             text = source.read_text(encoding='utf-8')

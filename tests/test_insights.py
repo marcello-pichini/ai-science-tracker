@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / 'site'
 sys.path.insert(0, str(ROOT / 'scripts'))
 
 import generate_insights as gi  # noqa: E402
@@ -50,7 +51,7 @@ class InsightsTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         (self.root / 'assets').mkdir()
-        shutil.copyfile(ROOT / 'styles.css', self.root / 'styles.css')
+        shutil.copyfile(SITE / 'styles.css', self.root / 'styles.css')
         (self.root / 'index.html').write_text('<header class="header"><nav class="menu"><a href="security.html" aria-current="page">Security</a></nav></header><footer class="footer"><a href="guide.html">Guide</a></footer>')
         original = gs.ROOT
         gs.ROOT = self.root
@@ -229,7 +230,7 @@ class InsightsTests(unittest.TestCase):
         self.assertRegex(text, r'href="styles.css\?v=[a-f0-9]{12}"')
 
     def test_stylesheet_region_has_no_literal_colors(self):
-        css = (ROOT / 'styles.css').read_text(encoding='utf-8')
+        css = (SITE / 'styles.css').read_text(encoding='utf-8')
         region = css.split('/* insights:start */', 1)[1].split('/* insights:end */', 1)[0]
         self.assertIn('.insight-card', region)
         self.assertNotRegex(region, r'#[0-9a-fA-F]{3,8}\b|rgba?\(')

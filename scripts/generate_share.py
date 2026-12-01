@@ -42,6 +42,8 @@ from entities import organization as canonical_organization
 from dataset_manifest import write_manifest, stamp_pages, write_component_jsonld
 import evidence_levels
 
+from site_paths import site_root
+
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://aisciencetracker.org/'
 CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
@@ -150,14 +152,14 @@ def relocate(fragment):
     """Rewrite href/src values for a page one directory below the site root (share/id.html),
     so root-relative links copied verbatim out of a top-level page (index.html, "styles.css", ...)
     still resolve. Absolute, data:, mailto:, anchor and already-relocated links are left alone."""
-    i18n_css = Path(__file__).resolve().parents[1] / 'assets' / 'i18n.css'
+    i18n_css = site_root(Path(__file__).resolve().parents[1]) / 'assets' / 'i18n.css'
     if i18n_css.is_file():
         digest = hashlib.sha256(i18n_css.read_bytes()).hexdigest()[:12]
         fragment = fragment.replace('__I18N_CSS__', f'assets/i18n.css?v={digest}')
     def fix(m):
         attr, quote_char, value = m.group(1), m.group(2), m.group(3)
         if value == 'styles.css':
-            value += '?v=' + hashlib.sha256((ROOT / 'styles.css').read_bytes()).hexdigest()[:12]
+            value += '?v=' + hashlib.sha256((site_root(ROOT) / 'styles.css').read_bytes()).hexdigest()[:12]
         if NOT_ROOT_RELATIVE.match(value):
             return m.group(0)
         return f'{attr}={quote_char}../{value}{quote_char}'
@@ -170,7 +172,7 @@ def site_frame():
     frame, don't retype it). Drop aria-current, since no nav item is "current" on this page,
     the same choice already made for profile.html. Links stay root-relative here; the page
     writer applies relocate() once, over the whole assembled page."""
-    source = (ROOT / 'index.html').read_text()
+    source = (site_root(ROOT) / 'index.html').read_text()
     header = re.search(r'<header class="header">.*?</header>', source, re.S).group(0)
     footer = re.search(r'<footer class="footer">.*?</footer>', source, re.S).group(0)
     return header.replace(' aria-current="page"', ''), footer
@@ -189,7 +191,7 @@ def run_catalog_ui(items):
               "const out = {};"
               "for (const r of items) out[r.id] = {links: CatalogUI.sourceLinks(r), details: CatalogUI.sourceDetails(r), status: CatalogUI.sourceBadge(r), correction: CatalogUI.correctionUrl(r), reference: CatalogUI.reference(r)};"
               "process.stdout.write(JSON.stringify(out));")
-    result = subprocess.run(['node', '-e', script, str(ROOT / 'assets/catalog-ui.js')],
+    result = subprocess.run(['node', '-e', script, str(site_root(ROOT) / 'assets/catalog-ui.js')],
                             input=json.dumps(items), capture_output=True, text=True, check=True)
     return json.loads(result.stdout)
 
@@ -224,13 +226,13 @@ def screenshot(page, out):
 def render_cards(items, force, reuse_images=False):
     if force and reuse_images:
         raise ValueError('Forced rendering and image reuse are incompatible')
-    out_dir = ROOT / 'og'
+    out_dir = site_root(ROOT) / 'og'
     out_dir.mkdir(exist_ok=True)
     manifest_path = out_dir / 'card-hashes.json'
     hashes = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
-    assets = (ROOT / 'styles.css').read_bytes() + b''.join(
-        p.read_bytes() for p in sorted((ROOT / 'assets/fonts').glob('*.woff2')))
-    css = (ROOT / 'styles.css').as_uri()
+    assets = (site_root(ROOT) / 'styles.css').read_bytes() + b''.join(
+        p.read_bytes() for p in sorted((site_root(ROOT) / 'assets/fonts').glob('*.woff2')))
+    css = (site_root(ROOT) / 'styles.css').as_uri()
     cards = [('default', card_html(css, 'Scientific discoveries enabled by AI',
                                    'Tracked from papers, preprints and announcements since 2020'))]
     for d in items:
@@ -523,7 +525,7 @@ def related_section(d, candidates, families):
 def write_discovery_pages(items, models, images, archived=False, related_items=None, plain=None):
     """Each page is a full, self-canonical page in the shared frame, indexable without
     JavaScript (IMP-011) — replacing the earlier noindex/meta-refresh stub."""
-    out = ROOT / 'share'
+    out = site_root(ROOT) / 'share'
     out.mkdir(exist_ok=True)
     header, footer = site_frame()
     claims_by_parent = {}
@@ -558,7 +560,7 @@ def write_discovery_pages(items, models, images, archived=False, related_items=N
             titles[d['id']] = clip(d['title'], budget - 10) + f' ({d["publication_date"][:7]})'  # month separates same-year twins
     ui = run_catalog_ui(items)
     for d in items:
-        has_image = images or (ROOT / 'og' / f'{d["id"]}.png').is_file()
+        has_image = images or (site_root(ROOT) / 'og' / f'{d["id"]}.png').is_file()
         article = discovery_article(d, fam_by_discovery.get(d['id']), ui[d['id']], archived=archived)
         more = ('<a href="/">Browse the current catalog</a>.' if archived else
                 f'<a href="/#discovery={quote(d["id"])}">Open in the full catalog</a> for filters, charts and related discoveries.')
@@ -663,7 +665,7 @@ def write_profile_pages(items, models, archived=()):
     """Static, indexable organization and model-family profiles (IMP-011 extension). Organization
     pages omit model releases: profile.html maps labs to Epoch organizations with an alias list
     that lives only in its script, and copying it here would let the two drift."""
-    out = ROOT / 'profiles'
+    out = site_root(ROOT) / 'profiles'
     out.mkdir(exist_ok=True)
     header, footer = site_frame()
     fam_by_discovery = {}
@@ -721,7 +723,7 @@ def write_profile_pages(items, models, archived=()):
             page = page.replace(f'<title>{esc(title)} · ', f'<title>{esc(head_title)} · ', 1)
         if noindex:
             page = page.replace('<link rel="canonical"', '<meta name="robots" content="noindex, follow">\n<link rel="canonical"', 1)
-        (ROOT / path).write_text('\n'.join(line.rstrip() for line in relocate(fit_title(page)).splitlines()) + '\n')
+        (site_root(ROOT) / path).write_text('\n'.join(line.rstrip() for line in relocate(fit_title(page)).splitlines()) + '\n')
         pages.append(path)
 
     slugs = {}
@@ -852,7 +854,7 @@ def write_profile_pages(items, models, archived=()):
                        jsonld=profile_jsonld('AI discoveries by field, year, lab and model family', 'Browse source-linked AI scientific discoveries by discipline, publication year, organization and model family.', 'profiles/index.html'),
                        lead=f'{len(by_org) - len(unknown_groups)} organizations and {len([f for f in models["families"] if f["discoveries"]])} model families', article=directory,
                        more='<a href="profile.html">Open the interactive directory</a>.', extra='', h2='')
-    (ROOT / 'profiles/index.html').write_text('\n'.join(line.rstrip() for line in relocate(fit_title(page)).splitlines()) + '\n')
+    (site_root(ROOT) / 'profiles/index.html').write_text('\n'.join(line.rstrip() for line in relocate(fit_title(page)).splitlines()) + '\n')
     pages.append('profiles/index.html')
     current = set(pages)
     for old in out.glob('org-*.html'):
@@ -871,8 +873,8 @@ def write_collection_page(title, description, path, article, lead, more, securit
     if search_title:
         page = page.replace(f'<title>{esc(title)} · {SITE}</title>',
                             f'<title>{esc(search_title)} · {SITE}</title>', 1)
-    (ROOT / path).parent.mkdir(exist_ok=True)
-    (ROOT / path).write_text('\n'.join(line.rstrip() for line in relocate(fit_title(page)).splitlines()) + '\n')
+    (site_root(ROOT) / path).parent.mkdir(exist_ok=True)
+    (site_root(ROOT) / path).write_text('\n'.join(line.rstrip() for line in relocate(fit_title(page)).splitlines()) + '\n')
 
 
 def write_catalog_evidence(items):
@@ -972,7 +974,7 @@ def sources_table(sources):
 def write_vulnerability_pages(overview, preview):
     """security.html static blocks, one overview page per large product category, redirects for retired case pages."""
     t = overview['totals']
-    page = (ROOT / 'security.html').read_text()
+    page = (site_root(ROOT) / 'security.html').read_text()
     page = fill_marker(page, 'vuln', (
         f'    <p class="lead">{t["rows"]:,} vulnerabilities joined from {t["sources"]} public sources into one record each: '
         'CVE List, NVD, GitHub and OSV advisories, CISA KEV, ENISA EUVD, EPSS, exploits, fixes, products and weaknesses. '
@@ -984,7 +986,7 @@ def write_vulnerability_pages(overview, preview):
             f'<li><a href="profiles/vulnerabilities-{c["slug"]}.html">{esc(c["name"][0].upper() + c["name"][1:])}</a> · '
             f'{c["total"]:,}</li>' for c in pages) + '</ul>'))
     page = fill_marker(page, 'vuln-sources', '    ' + sources_table(overview['sources']))
-    (ROOT / 'security.html').write_text(page)
+    (site_root(ROOT) / 'security.html').write_text(page)
     by_category = {}
     for r in preview:
         if r.get('category'):
@@ -1017,7 +1019,7 @@ def write_vulnerability_pages(overview, preview):
     # Retired AI-case pages (1,780 until 28 Nov 2026) point to the dataset page, never to a 404.
     for old in json.loads((ROOT / 'data/legacy-security-redirects.json').read_text()) + ['index']:
         target = 'security.html'
-        (ROOT / f'profiles/security-{old}.html').write_text(
+        (site_root(ROOT) / f'profiles/security-{old}.html').write_text(
             '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Moved · AI Science Tracker</title>'
             f'<meta name="robots" content="noindex"><link rel="canonical" href="{BASE}{esc(target)}">'
             f'<meta http-equiv="refresh" content="0; url=../{esc(target)}"></head>'
@@ -1033,8 +1035,8 @@ def write_llms_txt(items, models, overview):
     by_field, by_year = Counter(d['field'] for d in items), Counter(d['publication_date'][:4] for d in items)
     field_links = ', '.join(f'[{f} ({n})]({BASE}profiles/field-{slug(f)}.html)' for f, n in sorted(by_field.items()))
     year_links = ', '.join(f'[{y} ({n})]({BASE}profiles/year-{y}.html)' for y, n in sorted(by_year.items(), reverse=True))
-    insights_line = f'- [Insights]({BASE}insights.html): the whole catalog in plain-language charts\n' if (ROOT / 'insights.html').is_file() else ''
-    (ROOT / 'llms.txt').write_text(f'''# {SITE}
+    insights_line = f'- [Insights]({BASE}insights.html): the whole catalog in plain-language charts\n' if (site_root(ROOT) / 'insights.html').is_file() else ''
+    (site_root(ROOT) / 'llms.txt').write_text(f'''# {SITE}
 
 > A catalog of {len(items)} entries about scientific results enabled by AI across {fields} fields and {orgs} organizations since 2020. Each entry links to an original paper, preprint or institutional announcement. Entry counts are not counts of independent findings: methodological contributions can overlap other entries, and one entry can describe several related results. Figures are reported by the sources and are not independently verified; relevance scores are coarse editorial judgments, not evidence grades.
 
@@ -1090,8 +1092,8 @@ Content is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT
 - Repository: https://github.com/marcello-pichini/ai-science-tracker
 ''')
     # AI Catalog (MCP Server Cards, SEP-2127) for domain-level discovery of the MCP server.
-    (ROOT / '.well-known').mkdir(exist_ok=True)
-    (ROOT / '.well-known/ai-catalog.json').write_text(json.dumps({'specVersion': '1.0', 'entries': [{
+    (site_root(ROOT) / '.well-known').mkdir(exist_ok=True)
+    (site_root(ROOT) / '.well-known/ai-catalog.json').write_text(json.dumps({'specVersion': '1.0', 'entries': [{
         'identifier': 'urn:air:aisciencetracker.org:mcp:ai-science-tracker', 'type': 'application/mcp-server-card+json',
         'url': 'https://mcp.aisciencetracker.org/mcp/server-card'}, {
         'identifier': 'urn:air:aisciencetracker.org:openapi:static-api', 'type': 'application/vnd.oai.openapi+json',
@@ -1103,7 +1105,7 @@ Content is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT
         f"Page: {BASE}share/{quote(d['id'])}.html\nSource: {d['source_url']}\n"
         + (f"Paper: {d['paper_url']}\n" if d['paper_url'] and d['paper_url'] != d['source_url'] else '') + f"\n{d['summary'].strip()}\n"
         for d in sorted(items, key=lambda d: (d['publication_date'], d['id']), reverse=True))
-    (ROOT / 'llms-full.txt').write_text(
+    (site_root(ROOT) / 'llms-full.txt').write_text(
         f'# {SITE}: full catalog\n\n> All {len(items)} active entries, newest first. Figures are reported by the sources '
         'and are not independently verified; cite the linked original source, not this catalog. '
         f'Licensed CC BY 4.0 (attribute "{SITE}" with a link). Structured data: {BASE}data/discoveries.json\n' + entries)
@@ -1122,7 +1124,7 @@ def write_sitemap(items, models, archived=(), vuln_pages=()):
     from i18n_site import LOCALES, NEW_DOSSIER_PAGES, SITEMAP_PAGES, dossier_modified_date, public_url
 
     urls.extend(NEW_DOSSIER_PAGES)
-    if (ROOT / 'insights.html').is_file():
+    if (site_root(ROOT) / 'insights.html').is_file():
         urls.append('insights.html')
     urls += ['profiles/index.html']
     urls += ['profiles/catalog-evidence.html']
@@ -1150,8 +1152,8 @@ def write_sitemap(items, models, archived=(), vuln_pages=()):
     for url in urls:
         block = alternates(url) if url in SITEMAP_PAGES else ''
         lastmod = ''
-        if (ROOT / url).is_file():
-            text = (ROOT / url).read_text(encoding='utf-8')
+        if (site_root(ROOT) / url).is_file():
+            text = (site_root(ROOT) / url).read_text(encoding='utf-8')
             digest = hashlib.sha256(substantive(text).encode()).hexdigest()[:16]
             known = state.get(url, '').split(' ')
             dates[url] = f'{digest} {known[1] if known[0] == digest and len(known) == 2 else today}'
@@ -1169,7 +1171,7 @@ def write_sitemap(items, models, archived=(), vuln_pages=()):
             rows.append(f'<url><loc>{esc(loc)}</loc>{lastmod}{block}</url>\n')
     state_path.parent.mkdir(exist_ok=True)
     state_path.write_text(json.dumps(dates, indent=0, sort_keys=True) + '\n')
-    (ROOT / 'sitemap.xml').write_text(
+    (site_root(ROOT) / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
         + ''.join(rows) + '</urlset>\n')
@@ -1177,7 +1179,7 @@ def write_sitemap(items, models, archived=(), vuln_pages=()):
     ai_bots = ('GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User',
                'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'meta-externalagent')
     named = ''.join(f'User-agent: {b}\n' for b in ai_bots)
-    (ROOT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\n{named}Allow: /\n\nSitemap: {BASE}sitemap.xml\n')
+    (site_root(ROOT) / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\n{named}Allow: /\n\nSitemap: {BASE}sitemap.xml\n')
 
 
 def write_feed(items, limit=40):
@@ -1193,7 +1195,7 @@ def write_feed(items, limit=40):
         f'<updated>{added}T00:00:00Z</updated><category term="{esc(cat.split(" - ")[0].lower())}"/>'
         f'<summary>{esc(clip(summary, 300))} ({esc(cat)}; announced {announced})</summary></entry>\n'
         for added, announced, entry_id, path, title, summary, cat in rows)
-    (ROOT / 'feed.xml').write_text(
+    (site_root(ROOT) / 'feed.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n'
         f'<id>{BASE}feed.xml</id><title>{SITE}: additions and source checks</title>'
         f'<link rel="self" href="{BASE}feed.xml"/><link href="{BASE}"/>'
@@ -1222,7 +1224,7 @@ def write_exports(items):
 def stamp_dataset_jsonld(items):
     """Keep the hand-written Dataset JSON-LD in dataset.html dated by the catalog itself: version and dateModified
     are the API index's data_version_date / latest_discovery_addition_date, never a build timestamp."""
-    path = ROOT / 'dataset.html'
+    path = site_root(ROOT) / 'dataset.html'
     if not path.exists():
         return
     text = path.read_text()
@@ -1507,7 +1509,7 @@ def hero_pulse_html(items):
 
 
 def write_hero_pulse(items):
-    path = ROOT / 'index.html'
+    path = site_root(ROOT) / 'index.html'
     page = path.read_text()
     if PULSE_START not in page or PULSE_END not in page:
         return
@@ -1639,7 +1641,7 @@ def plain_home_html(items, plain):
 
 
 def write_plain_home(items, plain):
-    path = ROOT / 'index.html'
+    path = site_root(ROOT) / 'index.html'
     page = path.read_text()
     if PLAIN_START not in page or PLAIN_END not in page:
         return
@@ -1656,12 +1658,12 @@ def write_page_summaries(items, models):
                         f'<b>{sum(f.get("discovery_count", 0) > 0 for f in models["families"])} families</b> of models are matched by name '
                         f'to at least one of {len(items)} catalog discoveries, covering {len(models.get("linked_discoveries", []))} discoveries in total.')}
     for name, summary in summaries.items():
-        path = ROOT / name
+        path = site_root(ROOT) / name
         if path.exists():
             path.write_text(re.sub(r'(<p class="lead" id="lead">).*?(</p>)',
                                    lambda m: m[1] + summary + m[2], path.read_text(), flags=re.S))
 
-    progress_page = ROOT / 'model-progress.html'
+    progress_page = site_root(ROOT) / 'model-progress.html'
     if progress_page.exists():
         progress = json.loads((ROOT / 'data/model-progress.json').read_text())
         # ISO, not "30 Nov 2026": a month name would become part of the locale translation key and fail each new month.
@@ -1674,7 +1676,7 @@ def write_home_browse(items, latest=50):
     """Write plain links into index.html: every year page (which links each of its entries) and the
     newest entries, so search engines and readers without JavaScript reach every entry within two
     steps without a 1 MB home page."""
-    path = ROOT / 'index.html'
+    path = site_root(ROOT) / 'index.html'
     page = path.read_text()
     if BROWSE_START not in page:
         return

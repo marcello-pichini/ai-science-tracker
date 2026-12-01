@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / 'site'
 import sys
 sys.path.insert(0, str(ROOT / 'scripts'))
 from i18n_site import (DETECT_FN, LOCALES, PAGES, catalog_errors, load_json, translate_document,
@@ -88,16 +89,16 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
         pages = ('open-problems', 'math-attack', 'vulnerabilities', 'model-releases', 'mathematics', 'materials',
                  'alphafold', 'antibiotic', 'seismology', 'astronomy', 'floods')
         existing = {'mathematics', 'materials', 'alphafold', 'antibiotic'}
-        sitemap = ET.parse(ROOT / 'sitemap.xml')
+        sitemap = ET.parse(SITE / 'sitemap.xml')
         sitemap_urls = {loc.text for loc in sitemap.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
         for lang in ('en', *LOCALES):
             prefix = '' if lang == 'en' else f'{lang}/'
-            directory = (ROOT / prefix / 'dossiers.html').read_text().split('<main>', 1)[1].split('</main>', 1)[0]
+            directory = (SITE / prefix / 'dossiers.html').read_text().split('<main>', 1)[1].split('</main>', 1)[0]
             self.assertEqual(re.findall(r'href="([a-z-]+)-dossier\.html"', directory), list(pages))
             for slug in (slug for slug in pages if slug not in existing):
                 page = f'{slug}-dossier.html'
                 with self.subTest(language=lang, dossier=slug):
-                    localized = (ROOT / prefix / page).read_text()
+                    localized = (SITE / prefix / page).read_text()
                     url = f'https://aisciencetracker.org/{prefix}{page}'
                     self.assertIn(f'<html lang="{lang}">', localized, page)
                     self.assertIn(f'rel="canonical" href="{url}"', localized)
@@ -123,7 +124,7 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
             for lang in ('en', *LOCALES):
                 with self.subTest(page=page, language=lang):
                     prefix = '' if lang == 'en' else f'{lang}/'
-                    document = (ROOT / prefix / page).read_text()
+                    document = (SITE / prefix / page).read_text()
                     url = f'https://aisciencetracker.org/{prefix}{page}'
                     matches = re.findall(r'<script type="application/ld\+json" id="dossier-metadata">(.*?)</script>', document)
                     self.assertEqual(len(matches), 1)
@@ -143,34 +144,34 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
     def test_dossier_list_shows_each_dossiers_cover(self):
         for lang in ('en', *LOCALES):
             prefix = '' if lang == 'en' else f'{lang}/'
-            grid = (ROOT / prefix / 'dossiers.html').read_text().split('class="dossier-grid"', 1)[1].split('</section>', 1)[0]
+            grid = (SITE / prefix / 'dossiers.html').read_text().split('class="dossier-grid"', 1)[1].split('</section>', 1)[0]
             cards = re.findall(r'<img class="dossier-thumb" src="(/assets/dossiers/[^"]+)" alt=""[^>]*>\s*<h3><a href="([^"]+)"', grid)
             with self.subTest(language=lang):
                 self.assertEqual(len(cards), grid.count('<article'))
                 for image, page in cards:
-                    target = (ROOT / prefix / page).read_text()
+                    target = (SITE / prefix / page).read_text()
                     self.assertIn(f'property="og:image" content="https://aisciencetracker.org{image}"', target)
 
     def test_each_dossier_has_a_contextual_route_an_update_date_and_a_cover(self):
         pages = [page for page in PAGES if page.endswith('-dossier.html')]
-        sitemap = ET.parse(ROOT / 'sitemap.xml')
+        sitemap = ET.parse(SITE / 'sitemap.xml')
         ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
         dates = {row.findtext('s:loc', namespaces=ns): row.findtext('s:lastmod', namespaces=ns)
                  for row in sitemap.findall('s:url', ns)}
         cover_by_page = {}
         for lang in ('en', *LOCALES):
             prefix = '' if lang == 'en' else f'{lang}/'
-            sections = [(ROOT / prefix / page).read_text().split('<main>', 1)[1].split('</main>', 1)[0]
+            sections = [(SITE / prefix / page).read_text().split('<main>', 1)[1].split('</main>', 1)[0]
                         for page in ('guide.html', 'models.html', 'security.html')]
             contextual_links = set(re.findall(r'href="([^"?#]+)(?:#[^"]*)?"', ''.join(sections)))
             self.assertEqual(set(pages) - contextual_links, set(), lang)
             for page in pages:
                 with self.subTest(language=lang, page=page):
-                    markup = (ROOT / prefix / page).read_text()
+                    markup = (SITE / prefix / page).read_text()
                     url = f'https://aisciencetracker.org/{prefix}{page}'
                     date = re.search(r'<time class="dossier-updated" datetime="([^"]+)">', markup)[1]
                     cover = re.search(r'<img class="dossier-cover" src="(/assets/dossiers/[^"]+)" alt="([^"]+)"', markup)
-                    self.assertTrue((ROOT / cover[1][1:]).read_bytes().startswith(b'\xff\xd8'))
+                    self.assertTrue((SITE / cover[1][1:]).read_bytes().startswith(b'\xff\xd8'))
                     self.assertEqual(dates[url], date)
                     metadata = re.search(r'id="dossier-metadata">(.*?)</script>', markup)[1]
                     article = json.loads(metadata)['@graph'][0]
@@ -181,7 +182,7 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
                     self.assertIn(f'name="twitter:image" content="{image}"', markup)
                     self.assertEqual(cover_by_page.setdefault(page, image), image)
                     if lang != 'en':
-                        english = (ROOT / page).read_text()
+                        english = (SITE / page).read_text()
                         self.assertNotIn(f'alt="{cover[2]}"', english)
         self.assertEqual(len(set(cover_by_page.values())), 11)
 
@@ -212,7 +213,7 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
         self.assertIn('>EN<', out)
 
     def test_english_pages_keep_detection_switcher_and_policy(self):
-        page = (ROOT / 'index.html').read_text()
+        page = (SITE / 'index.html').read_text()
         self.assertIn('lang="en"', page)
         self.assertIn('id="lang-switch"', page)
         self.assertIn('hreflang="x-default"', page)
@@ -227,16 +228,16 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
         self.assertNotIn('https://aisciencetracker.org/index.html', page)
         self.assertIn('https://iamops.dev/', page)
         self.assertNotIn('"@type":"Dataset"', page)
-        self.assertNotIn('"@type":"Dataset"', (ROOT / 'methodology.html').read_text())
-        self.assertIn('dataset.html#scientific-dataset', (ROOT / 'dataset.html').read_text())
-        italian = (ROOT / 'it' / 'index.html').read_text()
+        self.assertNotIn('"@type":"Dataset"', (SITE / 'methodology.html').read_text())
+        self.assertIn('dataset.html#scientific-dataset', (SITE / 'dataset.html').read_text())
+        italian = (SITE / 'it' / 'index.html').read_text()
         self.assertIn('<link rel="canonical" href="https://aisciencetracker.org/it/">', italian)
         self.assertIn('https://iamops.dev/it/', italian)
         english = json.loads((MESSAGES / 'en.json').read_text())
         self.assertIn('{n} of {total} discoveries', english)
 
     def test_home_uses_the_compact_header_and_generated_pulse(self):
-        page = (ROOT / 'index.html').read_text()
+        page = (SITE / 'index.html').read_text()
         self.assertIn('id="lang-details"', page)
         self.assertIn('class="nav-toggle"', page)
         self.assertIn('>Vulnerabilities</a>', page)
@@ -254,23 +255,23 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
                    '"https://doi.org/10.5281/zenodo.24217686",'
                    '"https://huggingface.co/datasets/marcello-pichini/ai-science-tracker",'
                    f'"{url}"]')
-        footers = [ROOT / page for page in PAGES]
-        footers += [ROOT / 'materials-dossier.html', ROOT / 'mathematics-dossier.html']
+        footers = [SITE / page for page in PAGES]
+        footers += [SITE / 'materials-dossier.html', SITE / 'mathematics-dossier.html']
         for lang in LOCALES:
-            footers += [ROOT / lang / page for page in PAGES]
-        footers += [next((ROOT / 'share').glob('*.html')), ROOT / 'profiles' / 'index.html']
+            footers += [SITE / lang / page for page in PAGES]
+        footers += [next((SITE / 'share').glob('*.html')), SITE / 'profiles' / 'index.html']
         for path in footers:
             text = path.read_text(encoding='utf-8')
-            with self.subTest(page=str(path.relative_to(ROOT))):
+            with self.subTest(page=str(path.relative_to(SITE))):
                 self.assertIn(link, text)
                 self.assertNotIn('target="_blank"', text[text.find('<footer'):text.find('</footer>')])
                 csp = re.search(r'Content-Security-Policy" content="([^"]+)"', text)
                 self.assertIsNotNone(csp)
                 self.assertNotIn('linkedin', csp.group(1))
                 self.assertIn("default-src 'self'", csp.group(1))
-        for path in (ROOT / 'index.html', ROOT / 'it' / 'index.html', ROOT / 'profiles' / 'index.html', next((ROOT / 'share').glob('*.html'))):
+        for path in (SITE / 'index.html', SITE / 'it' / 'index.html', SITE / 'profiles' / 'index.html', next((SITE / 'share').glob('*.html'))):
             text = path.read_text(encoding='utf-8')
-            with self.subTest(sameAs=str(path.relative_to(ROOT))):
+            with self.subTest(sameAs=str(path.relative_to(SITE))):
                 self.assertIn(same_as, text)
 
 

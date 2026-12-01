@@ -117,7 +117,7 @@ class PipelineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             subprocess.run(['git', 'init', '-q', str(root)], check=True)
-            for path in ('index.html', 'docs/public-benchmarks.md', 'docs/benchmark-licenses/license.txt', '.github/workflows/check.yml', 'scripts/private.py', 'tests/test_x.py'):
+            for path in ('site/index.html', 'site/.well-known/ai-catalog.json', 'data/discoveries.json', 'api/v1/manifest.json', 'docs/public-benchmarks.md', 'docs/benchmark-licenses/license.txt', '.github/workflows/check.yml', 'scripts/private.py', 'tests/test_x.py'):
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text('public fixture')
@@ -127,6 +127,10 @@ class PipelineTests(unittest.TestCase):
             subprocess.run(['bash', '-e', '-c', block], cwd=root, env=env, check=True)
             self.assertTrue((root / 'runner/site/docs/public-benchmarks.md').is_file())
             self.assertTrue((root / 'runner/site/docs/benchmark-licenses/license.txt').is_file())
+            published = root / 'runner/site'
+            for path in ('index.html', '.well-known/ai-catalog.json', 'data/discoveries.json', 'api/v1/manifest.json'):
+                self.assertTrue((published / path).is_file(), path)
+            self.assertFalse((published / 'site').exists())
             self.assertFalse((root / 'runner/site/.github').exists())
 
     def test_refresh_stages_new_generated_files_without_private_inputs(self):
@@ -135,14 +139,15 @@ class PipelineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             subprocess.run(['git', 'init', '-q', str(root)], check=True)
-            paths = [
-                'index.html', 'insights.html', 'open-problems.html', 'research-problems.html', 'profile.html', 'models.html', 'search.html', 'security.html',
-                'model-progress.html', 'methodology.html', 'dataset.html',
-                'it/index.html', 'de/index.html', 'fr/index.html', 'es/index.html',
-                'data/new.json', 'scripts/public-benchmark-inputs.json', 'share/new.html',
-                'profiles/new.html', 'og/new.png', 'api/new.json', 'feed.xml', 'llms.txt', 'llms-full.txt', '.well-known/ai-catalog.json',
-                'sitemap.xml', 'robots.txt', 'work/private.csv',
+            site_paths = [
+                'index.html', 'insights.html', 'open-problems.html', 'research-problems.html', 'profile.html',
+                'models.html', 'search.html', 'security.html', 'model-progress.html', 'methodology.html', 'dataset.html',
+                'it/index.html', 'de/index.html', 'fr/index.html', 'es/index.html', 'share/new.html',
+                'profiles/new.html', 'og/new.png', 'feed.xml', 'llms.txt', 'llms-full.txt',
+                '.well-known/ai-catalog.json', 'sitemap.xml', 'robots.txt',
             ]
+            paths = [*(f'site/{path}' for path in site_paths), 'data/new.json',
+                     'scripts/public-benchmark-inputs.json', 'api/new.json', 'work/private.csv']
             for path in paths:
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
