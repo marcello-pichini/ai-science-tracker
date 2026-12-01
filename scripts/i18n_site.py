@@ -54,6 +54,7 @@ NEW_DOSSIER_PAGES = (
 )
 PAGES = SHARED_PAGES + NEW_DOSSIER_PAGES
 SITEMAP_PAGES = tuple(page for page in PAGES if page != '404.html')
+SITE_FOOTER = re.compile(r'<footer class="footer">.*?</footer>', re.S)
 
 ASSET_PREFIXES = ('assets/', 'data/', 'share/', 'profiles/', 'api/', 'og/', 'docs/', 'schema/')
 # insights.html and open-problems.html are generated in English only, so language editions link to the root copy.
@@ -446,16 +447,22 @@ def set_dossier_metadata(text: str, page: str, lang: str) -> str:
 
 
 def install_english_chrome(root: Path | None = None) -> None:
-    """Add the switcher, first-visit redirect and hreflang links to English pages."""
+    """Sync the footer, switcher, first-visit redirect and hreflang links on English pages."""
     root = root or ROOT
+    site = site_root(root)
+    footer = SITE_FOOTER.search((site / 'index.html').read_text(encoding='utf-8')).group()
+    stylesheet = hashlib.sha256((site / 'styles.css').read_bytes()).hexdigest()[:12]
     for page in PAGES:
         # The embedded routes only affect a visitor’s current page.
         routes = PAGES if page in NEW_DOSSIER_PAGES else SHARED_PAGES
         switcher = switcher_html(routes)
-        path = site_root(root) / page
+        path = site / page
         if not path.exists():
             continue
         text = path.read_text(encoding='utf-8')
+        text = SITE_FOOTER.sub(lambda _: footer, text, count=1)
+        text = re.sub(r'href="styles\.css\?v=[a-f0-9]+"',
+                      f'href="styles.css?v={stylesheet}"', text, count=1)
         if 'id="lang-switch"' not in text:
             if '<nav class="menu" aria-label="Site sections">' not in text:
                 continue
