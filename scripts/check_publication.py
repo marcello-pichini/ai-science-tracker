@@ -12,6 +12,8 @@ from urllib.parse import unquote, urljoin, urlsplit
 from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
 
+from site_paths import site_root
+
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ('index.html', 'models.html', 'model-progress.html', 'security.html',
          'dataset.html', 'methodology.html', 'profiles/index.html')
@@ -274,6 +276,7 @@ def check_freshness(metadata, now=None):
 def check(root, site, hf, release=None, fetcher=fetch, deployment=None, now=None,
           allow_legacy_benchmarks=False, release_manifest=None):
     results, assets = [], set()
+    pages_root = site_root(root)
     manifest_path = root / 'api/v1/manifest.json'
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else None
     component_hashes = component_entries(root, manifest['components'].values()) if manifest is not None else {}
@@ -314,7 +317,7 @@ def check(root, site, hf, release=None, fetcher=fetch, deployment=None, now=None
     if deployment is not None:
         record('deployment/freshness', lambda: check_freshness(deployment, now))
 
-    paths = [*PAGES, *(page for page in EXTRA_PAGES if (root / page).is_file())]
+    paths = [*PAGES, *(page for page in EXTRA_PAGES if (pages_root / page).is_file())]
     discoveries = json.loads((root / 'data/discoveries.json').read_text())
     if discoveries:
         paths.append(f"share/{discoveries[-1]['id']}.html")
@@ -330,13 +333,14 @@ def check(root, site, hf, release=None, fetcher=fetch, deployment=None, now=None
         settled = [row for row in discoveries if row['added_date'] < today] or discoveries
         record('mcp/newest-discovery', lambda: check_mcp(max(settled, key=lambda row: (row['added_date'], row['id']))['id']))
     for filename in EXTRA_FILES:
-        if (root / filename).is_file():
-            record('site/' + filename, lambda name=filename: compare(root / name, urljoin(site, name)))
+        local = (root if filename.startswith('api/') else pages_root) / filename
+        if local.is_file():
+            record('site/' + filename, lambda file=local, name=filename: compare(file, urljoin(site, name)))
     for path in paths:
         def page_check(path=path):
             url = urljoin(site, path)
             expected, page = Page(), Page()
-            expected.feed((root / path).read_text(encoding='utf-8'))
+            expected.feed((pages_root / path).read_text(encoding='utf-8'))
             if fetcher is fetch:
                 body, status, final_url, headers = fetch(url, inspect=True)
             else:
@@ -357,7 +361,7 @@ def check(root, site, hf, release=None, fetcher=fetch, deployment=None, now=None
             record('asset/' + relative, lambda: ('fail', 'Unsafe asset path'))
         else:
             record('asset/' + relative, lambda url=url, relative=relative:
-                   compare(root / relative, url))
+                   compare(pages_root / relative, url))
     record('site/api/v1/index.json', lambda:
            compare(root / 'api/v1/index.json', urljoin(site, 'api/v1/index.json')))
     if manifest is not None:

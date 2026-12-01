@@ -23,6 +23,8 @@ import generate_share as gs  # noqa: E402
 from entities import organization as canonical_organization  # noqa: E402
 from import_model_progress import lab_for  # noqa: E402
 
+from site_paths import site_root
+
 ROOT = Path(__file__).resolve().parents[1]
 PATH = 'insights.html'
 URL = gs.BASE + PATH
@@ -535,10 +537,10 @@ def render(items, models, plain, root=ROOT):
     head = head.format_map(_Defaults(title=esc(TITLE), site=gs.SITE, desc=esc(desc), base=gs.BASE, path=PATH,
                                      img='default', imgalt=esc(gs.DEFAULT_ALT),
                                      jsonld=gs.profile_jsonld(TITLE, desc, PATH, page_type='WebPage')))
-    css = root / 'styles.css'
+    css = site_root(root) / 'styles.css'
     if css.is_file():
         head = head.replace('href="styles.css"', f'href="styles.css?v={hashlib.sha256(css.read_bytes()).hexdigest()[:12]}"')
-    i18n = root / 'assets' / 'i18n.css'
+    i18n = site_root(root) / 'assets' / 'i18n.css'
     head = head.replace('__I18N_CSS__', 'assets/i18n.css' + (f'?v={hashlib.sha256(i18n.read_bytes()).hexdigest()[:12]}' if i18n.is_file() else ''))
     sections = '\n'.join((labs(ctx), landmarks(ctx), topics(ctx), who(ctx), kind_of_ai(ctx), models_section(ctx), by_year(ctx)))
     page = (f'{head}<body class="static-page">\n{header}\n\n'
@@ -555,7 +557,7 @@ class _Defaults(dict):
 
 def write_insights(items, models, plain, root=ROOT):
     root = Path(root)
-    (root / PATH).write_text(render(items, models, plain, root), encoding='utf-8')
+    (site_root(root) / PATH).write_text(render(items, models, plain, root), encoding='utf-8')
 
 
 def main():

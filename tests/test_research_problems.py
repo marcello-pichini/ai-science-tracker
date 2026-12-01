@@ -92,7 +92,7 @@ class ResearchProblems(unittest.TestCase):
             self.assertIn('href="https://arxiv.org/abs/2601.01234"', rp.card(row))
 
     def test_page_credits_the_site_and_links_downloads(self):
-        page = (ROOT / rp.PAGE).read_text()
+        page = (ROOT / 'site' / rp.PAGE).read_text()
         self.assertIn('CC BY 4.0', page)
         self.assertIn('https://aisciencetracker.org/research-problems.html', page)
         self.assertIn('open-problems.csv', page)

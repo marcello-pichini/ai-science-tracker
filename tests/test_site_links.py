@@ -5,6 +5,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / 'site'
 
 
 class RedirectParser(HTMLParser):
@@ -42,7 +43,7 @@ def is_compatibility_redirect(page, seen, root):
 
 class CrawlableLinkTests(unittest.TestCase):
     def test_every_static_page_is_reachable_from_the_home_page_without_script(self):
-        seen, queue = set(), [ROOT / 'index.html']
+        seen, queue = set(), [SITE / 'index.html']
         while queue:
             page = queue.pop()
             if page in seen or not page.is_file():
@@ -52,11 +53,11 @@ class CrawlableLinkTests(unittest.TestCase):
                 if re.match(r'^(https?:|mailto:|data:|#)', href):
                     continue
                 target = (page.parent / href.split('#')[0].split('?')[0]).resolve()
-                if target.suffix == '.html' and ROOT in target.parents:
+                if target.suffix == '.html' and SITE in target.parents:
                     queue.append(target)
         for pattern in ('share/*.html', 'profiles/*.html'):
-            missing = [p.name for p in ROOT.glob(pattern) if p.resolve() not in seen
-                       and not is_compatibility_redirect(p.resolve(), seen, ROOT)]
+            missing = [p.name for p in SITE.glob(pattern) if p.resolve() not in seen
+                       and not is_compatibility_redirect(p.resolve(), seen, SITE)]
             self.assertEqual(missing, [], f'{pattern} not reachable through plain links: {missing[:5]}')
 
     def test_compatibility_redirect_requires_matching_reachable_destination(self):
@@ -84,12 +85,12 @@ class CrawlableLinkTests(unittest.TestCase):
             self.assertFalse(is_compatibility_redirect(alias, set(), root))
 
     def test_data_fetches_use_the_browser_cache(self):
-        for page in ROOT.glob('*.html'):
+        for page in SITE.glob('*.html'):
             self.assertNotIn('no-store', page.read_text(), page.name)
 
     def test_404_page_matches_the_site_frame_and_is_not_indexed(self):
-        page = (ROOT / '404.html').read_text()
-        index = (ROOT / 'index.html').read_text()
+        page = (SITE / '404.html').read_text()
+        index = (SITE / 'index.html').read_text()
         self.assertIn('<base href="https://aisciencetracker.org/">', page)
         self.assertIn('name="robots" content="noindex"', page)
         self.assertRegex(page, r'href="styles.css\?v=[a-f0-9]{12}"')

@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / 'site'
 sys.path.insert(0, str(ROOT / 'scripts'))
 
 
@@ -46,9 +47,9 @@ class SharePageTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.generator.ROOT = Path(self.temp.name)
         (self.generator.ROOT / 'assets').mkdir()
-        shutil.copyfile(ROOT / 'styles.css', self.generator.ROOT / 'styles.css')
-        shutil.copyfile(ROOT / 'assets/catalog-ui.js', self.generator.ROOT / 'assets/catalog-ui.js')
-        shutil.copyfile(ROOT / 'security.html', self.generator.ROOT / 'security.html')
+        shutil.copyfile(SITE / 'styles.css', self.generator.ROOT / 'styles.css')
+        shutil.copyfile(SITE / 'assets/catalog-ui.js', self.generator.ROOT / 'assets/catalog-ui.js')
+        shutil.copyfile(SITE / 'security.html', self.generator.ROOT / 'security.html')
         (self.generator.ROOT / 'index.html').write_text('<header class="header"><nav><a href="security.html" aria-current="page">Security</a></nav></header><footer class="footer"><a href="guide.html">Guide</a></footer>')
         self.record = dict(json.loads((ROOT / 'data/discoveries.json').read_text())[0], id='test-discovery', title='A <test> & result', summary='A complete summary with <markup> escaped.')
 
@@ -84,12 +85,12 @@ class SharePageTests(unittest.TestCase):
         records = json.loads((ROOT / 'data/discoveries.json').read_text())
         script = ("require(process.argv[1]); const rows = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
                   "process.stdout.write(JSON.stringify(rows.map(r => CatalogUI.abstractOnly(r))));")
-        result = subprocess.run(['node', '-e', script, str(ROOT / 'assets/catalog-ui.js')], input=json.dumps(records),
+        result = subprocess.run(['node', '-e', script, str(SITE / 'assets/catalog-ui.js')], input=json.dumps(records),
                                 capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(result.stdout), [evidence_levels.abstract_only(r) for r in records])
 
     def test_review_scopes_ending_in_a_period_render_one_period(self):
-        published = [p.name for p in (ROOT / 'share').glob('*.html') if '..</p>' in p.read_text(encoding='utf-8')]
+        published = [p.name for p in (SITE / 'share').glob('*.html') if '..</p>' in p.read_text(encoding='utf-8')]
         self.assertEqual(published, [])
 
     def test_dossiers_link_from_featured_records_collections_and_sitemap(self):

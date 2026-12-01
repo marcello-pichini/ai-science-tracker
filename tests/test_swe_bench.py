@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / 'site'
 SPEC = importlib.util.spec_from_file_location('swe_import', ROOT / 'scripts/import_swe_bench.py')
 IMPORT = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(IMPORT)
@@ -69,4 +70,4 @@ class SWESelectionTests(unittest.TestCase):
         self.assertEqual(len({r['id'] for r in data['records']}), len(data['records']))
         self.assertTrue(all(r['agent'] == 'mini-SWE-agent' and 0 <= r['score'] <= 100 for r in data['records']))
         self.assertNotIn('swe-bench.json', (ROOT / 'scripts/build_hf_dataset.py').read_text())
-        self.assertIn('noncommercial reuse only', (ROOT / 'model-progress.html').read_text())
+        self.assertIn('noncommercial reuse only', (SITE / 'model-progress.html').read_text())

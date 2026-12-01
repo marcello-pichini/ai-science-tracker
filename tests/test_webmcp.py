@@ -11,8 +11,8 @@ class WebMcpTests(unittest.TestCase):
         result = subprocess.run(['node', '-e', """
 const assert = require('node:assert/strict');
 globalThis.location = {origin: 'https://example.org'};
-require('./assets/webmcp.js');  // no modelContext: must not throw or register anything
-delete require.cache[require.resolve('./assets/webmcp.js')];
+require('./site/assets/webmcp.js');  // no modelContext: must not throw or register anything
+delete require.cache[require.resolve('./site/assets/webmcp.js')];
 const tools = {};
 globalThis.document = {modelContext: {registerTool: t => { tools[t.name] = t; }}};
 const discoveries = [
@@ -21,7 +21,7 @@ const discoveries = [
   {id: 'b', title: 'Protein folding', summary: 'antibiotic mentioned', field: 'biology', publication_date: '2020-11-30'}];
 const vulns = [{id: 'CVE-2026-1111', title: 'Flaw', products: ['acme:lib'], classes: ['SQL injection']}];
 globalThis.fetch = async url => new Response(JSON.stringify(String(url).includes('vulnerabilities') ? vulns : discoveries));
-require('./assets/webmcp.js');
+require('./site/assets/webmcp.js');
 (async () => {
   assert.deepEqual(Object.keys(tools).sort(), ['get_discovery', 'search_discoveries', 'search_vulnerabilities']);
   assert.ok(Object.values(tools).every(t => t.annotations.readOnlyHint));

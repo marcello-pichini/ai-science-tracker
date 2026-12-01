@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / 'site'
 LOCALES = ('it', 'de', 'fr', 'es')
 MAX_BYTES = 2 * 1024 * 1024
 TITLE_MAX = 60
@@ -32,7 +33,7 @@ def indexable(text):
 
 def generated_pages():
     for folder in ('share', 'profiles'):
-        for path in sorted((ROOT / folder).glob('*.html')):
+        for path in sorted((SITE / folder).glob('*.html')):
             text = head(path)
             if indexable(text):
                 yield path, text
@@ -40,9 +41,9 @@ def generated_pages():
 
 class GeneratedSeoTest(unittest.TestCase):
     def test_public_pages_stay_under_crawl_limit(self):
-        paths = [*ROOT.glob('*.html'), *(ROOT / 'share').glob('*.html'), *(ROOT / 'profiles').glob('*.html')]
-        paths += [p for lang in LOCALES for p in (ROOT / lang).glob('*.html')]
-        heavy = [f'{p.relative_to(ROOT)} {p.stat().st_size}' for p in paths if p.stat().st_size > MAX_BYTES]
+        paths = [*SITE.glob('*.html'), *(SITE / 'share').glob('*.html'), *(SITE / 'profiles').glob('*.html')]
+        paths += [p for lang in LOCALES for p in (SITE / lang).glob('*.html')]
+        heavy = [f'{p.relative_to(SITE)} {p.stat().st_size}' for p in paths if p.stat().st_size > MAX_BYTES]
         self.assertEqual(heavy, [])
 
     def test_agent_slices_cover_the_catalog_and_stay_small(self):
@@ -57,24 +58,24 @@ class GeneratedSeoTest(unittest.TestCase):
 
     def test_shared_translation_bundle_carries_no_catalog_data(self):
         for lang in LOCALES:
-            self.assertLess((ROOT / lang / 'runtime.js').stat().st_size, 400_000, lang)
-            self.assertNotIn('discoveries.js', (ROOT / lang / 'contact.html').read_text(encoding='utf-8'))
-            self.assertIn('discoveries.js?v=', (ROOT / lang / 'index.html').read_text(encoding='utf-8'))
+            self.assertLess((SITE / lang / 'runtime.js').stat().st_size, 400_000, lang)
+            self.assertNotIn('discoveries.js', (SITE / lang / 'contact.html').read_text(encoding='utf-8'))
+            self.assertIn('discoveries.js?v=', (SITE / lang / 'index.html').read_text(encoding='utf-8'))
 
     def test_translated_pages_load_the_shared_runtime(self):
         for lang in LOCALES:
-            self.assertTrue((ROOT / lang / 'runtime.js').is_file(), lang)
-            for path in (ROOT / lang).glob('*.html'):
+            self.assertTrue((SITE / lang / 'runtime.js').is_file(), lang)
+            for path in (SITE / lang).glob('*.html'):
                 text = path.read_text(encoding='utf-8')
                 if '<script>Object.assign(globalThis,{"AST_MESSAGES"' in text:
-                    self.fail(f'{path.relative_to(ROOT)} inlines the translation bundle')
+                    self.fail(f'{path.relative_to(SITE)} inlines the translation bundle')
                 if 'dossier' not in path.name and 'id="lang-switch"' in text:
-                    self.assertIn('runtime.js?v=', text, path.relative_to(ROOT))
+                    self.assertIn('runtime.js?v=', text, path.relative_to(SITE))
 
     def test_generated_titles_and_descriptions_fit_search_snippets(self):
         problems = []
         for path, text in generated_pages():
-            name = path.relative_to(ROOT)
+            name = path.relative_to(SITE)
             title = html.unescape(TITLE.search(text).group(1))
             h1 = H1.search(text)
             full = html.unescape(re.sub(r'<[^>]+>', '', h1.group(1))).strip() if h1 else ''
@@ -89,26 +90,26 @@ class GeneratedSeoTest(unittest.TestCase):
     def test_sitemap_lists_only_indexable_pages(self):
         base = 'https://aisciencetracker.org/'
         bad = []
-        for url in re.findall(r'<loc>([^<]+)</loc>', (ROOT / 'sitemap.xml').read_text(encoding='utf-8')):
+        for url in re.findall(r'<loc>([^<]+)</loc>', (SITE / 'sitemap.xml').read_text(encoding='utf-8')):
             rel = url.removeprefix(base) or 'index.html'
             if rel.endswith('/'):
                 rel += 'index.html'
-            path = ROOT / rel
+            path = SITE / rel
             if path.suffix == '.html' and path.is_file() and not indexable(head(path)):
                 bad.append(rel)
         self.assertEqual(bad[:20], [])
 
     def test_every_family_profile_has_an_incoming_link(self):
         linked = set()
-        for path in (ROOT / 'share').glob('*.html'):
+        for path in (SITE / 'share').glob('*.html'):
             linked.update(re.findall(r'profiles/family-([^".]+)\.html', path.read_text(encoding='utf-8')))
         families = [f['id'] for f in json.loads((ROOT / 'data' / 'models.json').read_text())['families']
-                    if (ROOT / 'profiles' / f'family-{f["id"]}.html').is_file()
-                    and indexable(head(ROOT / 'profiles' / f'family-{f["id"]}.html'))]
+                    if (SITE / 'profiles' / f'family-{f["id"]}.html').is_file()
+                    and indexable(head(SITE / 'profiles' / f'family-{f["id"]}.html'))]
         self.assertEqual(sorted(set(families) - linked), [])
 
     def test_discovery_records_use_article_schema(self):
-        sample = next(p for p in sorted((ROOT / 'share').glob('*.html')) if indexable(head(p)))
+        sample = next(p for p in sorted((SITE / 'share').glob('*.html')) if indexable(head(p)))
         blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', sample.read_text(encoding='utf-8'), re.S)
         types = [json.loads(b).get('mainEntity', {}).get('@type') for b in blocks]
         self.assertIn('Article', types)
@@ -123,7 +124,7 @@ class GeneratedSeoTest(unittest.TestCase):
     def test_every_discovery_page_states_when_it_was_updated(self):
         # JSON-LD dateModified, the same visible date and sitemap lastmod.
         lastmod = {}
-        for path in sorted((ROOT / 'share').glob('*.html')):
+        for path in sorted((SITE / 'share').glob('*.html')):
             text = path.read_text(encoding='utf-8')
             data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', text, re.S).group(1))
             modified = data.get('dateModified')
@@ -131,7 +132,7 @@ class GeneratedSeoTest(unittest.TestCase):
             self.assertEqual(data['mainEntity'].get('dateModified'), modified, path.name)
             self.assertIn(f'Entry updated <time datetime="{modified}">', text, path.name)
             lastmod[path.name] = modified
-        sitemap = (ROOT / 'sitemap.xml').read_text(encoding='utf-8')
+        sitemap = (SITE / 'sitemap.xml').read_text(encoding='utf-8')
         for name, date in re.findall(r'<loc>[^<]*/share/([^<]+)</loc><lastmod>([^<]+)</lastmod>', sitemap):
             self.assertEqual(date, lastmod.get(name, date), name)
 

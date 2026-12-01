@@ -79,6 +79,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/site"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/site"
           rm -rf "$RUNNER_TEMP/site/.github" "$RUNNER_TEMP/site/tests" "$RUNNER_TEMP/site/scripts"
+          # The frontend directory is the public URL root. Keep shared datasets at their existing URLs.
+          find "$RUNNER_TEMP/site/site" -mindepth 1 -maxdepth 1 -exec mv -n {} "$RUNNER_TEMP/site/" \;
+          rmdir "$RUNNER_TEMP/site/site"
           mb=$(du -sm "$RUNNER_TEMP/site" | cut -f1)
           echo "Packaged site: ${mb} MB of the 1 GB Pages limit"
           if [ "$mb" -gt 700 ]; then echo "::warning::Packaged site is ${mb} MB, above the 700 MB budget (Pages limit 1 GB)."; echo "SITE_MB=$mb" >> "$GITHUB_ENV"; fi

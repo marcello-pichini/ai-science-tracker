@@ -12,6 +12,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / 'site'
 sys.path.insert(0, str(ROOT / 'scripts'))
 from dataset_manifest import build_manifest, stamp_pages, write_component_jsonld, write_discovery_list
 from validate_review_patch import validate_review_patch
@@ -26,7 +27,7 @@ class DatasetTrustTests(unittest.TestCase):
     def test_stale_bytes_retry_as_a_whole_then_search_current_exact_doi(self):
         self.node(r'''
 const assert=require('node:assert/strict'), crypto=require('node:crypto');
-const loader=require('./assets/catalog-data.js'); require('./assets/catalog-search.js');
+const loader=require('./site/assets/catalog-data.js'); require('./site/assets/catalog-search.js');
 const current=[{id:'new',title:'New result',source_url:'https://doi.org/10.64898/2026.10.21.755545'}];
 const bytes=Buffer.from(JSON.stringify(current)), old=Buffer.from('[]');
 const sha=crypto.createHash('sha256').update(bytes).digest('hex');
@@ -53,7 +54,7 @@ const fetch=async (url, options)=>{
 
     def test_manifest_drift_discards_first_set_and_failures_are_bounded(self):
         self.node(r'''
-const assert=require('node:assert/strict'),crypto=require('node:crypto'),loader=require('./assets/catalog-data.js');
+const assert=require('node:assert/strict'),crypto=require('node:crypto'),loader=require('./site/assets/catalog-data.js');
 const bytes=Buffer.from('[]'),sha=crypto.createHash('sha256').update(bytes).digest('hex');
 const manifest=id=>({schema_version:1,snapshot_sha256:id.repeat(64),components:{discoveries:{path:'data/discoveries.json',sha256:sha,bytes:bytes.length}}});
 (async()=>{
@@ -76,7 +77,7 @@ function node(id=''){return {id,dataset:{},disabled:false,children:[],textConten
 const control=node('control');const main=node('main');const root=node('html');
 global.document={currentScript:null,documentElement:root,getElementById:id=>nodes.get(id),createElement:()=>node(),createTextNode:text=>({textContent:text}),querySelector:()=>main,querySelectorAll:()=>[control]};
 global.crypto=crypto.webcrypto;
-const loader=require('./assets/catalog-data.js');
+const loader=require('./site/assets/catalog-data.js');
 const bytes=Buffer.from('[]'),sha=crypto.createHash('sha256').update(bytes).digest('hex');
 const m={schema_version:1,snapshot_sha256:'c'.repeat(64),components:{discoveries:{path:'data/discoveries.json',sha256:sha,bytes:bytes.length}}};
 let broken=true,oldResults=['old'],rendered=0;
@@ -116,7 +117,7 @@ const document={currentScript:{src:'https://example.org/assets/catalog-data.js'}
  getElementById:id=>nodes.get(id),createElement:tag=>make('',tag,false),createTextNode:text=>{const n=make('','text',false);n.textContent=text;return n;},
  querySelector:()=>main,querySelectorAll:()=>[...nodes.values()].filter(n=>n.connected&&n.inMain&&['button','select','input'].includes(n.tag)),
  addEventListener(k,f){events[k]=f;}};
-const html=fs.readFileSync('model-progress.html','utf8');
+const html=fs.readFileSync('site/model-progress.html','utf8');
 for(const m of html.matchAll(/<([a-z]+)[^>]*\bid="([^"]+)"[^>]*>/g)){const n=make(m[2],m[1]);n.disabled=/\bdisabled\b/.test(m[0]);}
 const location=new URL('https://example.org/model-progress.html?model=GPT-6.1+Sol&baseline=GPT-6+Sol');
 let fresh=false;
@@ -135,7 +136,7 @@ const fetch=async url=>{
  return {ok:true,arrayBuffer:async()=>Uint8Array.from(raw[id]).buffer};
 };
 const context=vm.createContext({document,location,history:{replaceState(_a,_b,url){location.href=new URL(url,location).href;}},fetch,crypto:crypto.webcrypto,URL,URLSearchParams,TextDecoder,AbortController,setTimeout,clearTimeout,Intl,console:{error:e=>errors.push(e)},window:{addEventListener(){}},matchMedia:()=>({matches:false})});
-for(const path of ['assets/catalog-data.js','assets/model-progress-facts.js','assets/swe-bench.js','assets/public-benchmarks.js','assets/model-progress.js'])vm.runInContext(fs.readFileSync(path,'utf8'),context);
+for(const path of ['site/assets/catalog-data.js','site/assets/model-progress-facts.js','site/assets/swe-bench.js','site/assets/public-benchmarks.js','site/assets/model-progress.js'])vm.runInContext(fs.readFileSync(path,'utf8'),context);
 vm.runInContext("state.query='model';$('model-search').value='model'; const realShowCadence=showCadence; showCadence=(...args)=>{realShowCadence(...args);throw Error('late cadence layout failure');};",context);
 const waitFor=async state=>{const deadline=Date.now()+1500;while(root.dataset.loadState!==state&&Date.now()<deadline)await new Promise(r=>setTimeout(r,1));assert.equal(root.dataset.loadState,state);};
 (async()=>{
@@ -163,7 +164,7 @@ const waitFor=async state=>{const deadline=Date.now()+1500;while(root.dataset.lo
 
     def test_same_manifest_attempt_resolves_benchmark_group_and_retries_all_members(self):
         self.node(r'''
-const assert=require('node:assert/strict'),crypto=require('node:crypto'),loader=require('./assets/catalog-data.js');
+const assert=require('node:assert/strict'),crypto=require('node:crypto'),loader=require('./site/assets/catalog-data.js');
 let fresh=false;const counts={};
 const files=()=>({'model-progress':{models:[]},'benchmark-registry':{sources:[{id:'first'},...(fresh?[{id:'second'}]:[])]},'benchmark-first':{records:[{value:0}]},...(fresh?{'benchmark-second':{records:[{value:2}]}}:{})});
 const raw=()=>Object.fromEntries(Object.entries(files()).map(([id,v])=>[id,Buffer.from(JSON.stringify(v))]));
@@ -193,7 +194,7 @@ for(const source of registry.sources){data['benchmark-'+source.id]=JSON.parse(fs
 const chosen=data['benchmark-charxiv'].records.at(-1).comparison_group;
 const location=new URL('https://example.org/model-progress.html?model=Exact+Epoch+ID&evidence=charxiv&evidence-slice='+encodeURIComponent(chosen));
 const context=vm.createContext({document:{getElementById:node},location,URL,URLSearchParams,history:{replaceState(_a,_b,url){location.href=new URL(url,location).href;}},fetch(){throw Error('Renderer must not fetch independent bytes');}});
-vm.runInContext(fs.readFileSync('assets/public-benchmarks.js','utf8'),context);context.PublicBenchmarks.init({data,hashes});
+vm.runInContext(fs.readFileSync('site/assets/public-benchmarks.js','utf8'),context);context.PublicBenchmarks.init({data,hashes});
 assert.equal(node('metric-source').value,'charxiv');assert.equal(node('metric-slice').value,chosen);
 for(const source of registry.sources){
  node('metric-source').value=source.id;node('metric-source').handlers.change();
@@ -207,7 +208,7 @@ for(const source of registry.sources){
 context.PublicBenchmarks.reset();node('metric-search').handlers.input();node('metric-source').handlers.change();
 for(const id of ['metric-results','metric-directory','metric-context','metric-count'])assert.equal(node(id).innerHTML,'');
 assert.equal(node('metric-source').disabled,true);assert.equal(node('metric-slice').disabled,true);assert.equal(node('metric-search').disabled,true);
-const html=fs.readFileSync('model-progress.html','utf8');assert.match(html,/<details class="source-details" id="metric-observations"><summary>/);assert.ok(!html.includes('id="metric-observations" open'));
+const html=fs.readFileSync('site/model-progress.html','utf8');assert.match(html,/<details class="source-details" id="metric-observations"><summary>/);assert.ok(!html.includes('id="metric-observations" open'));
 ''')
 
     def test_complete_manifest_hashes_exact_bytes_and_preserves_semantics(self):
@@ -263,7 +264,7 @@ const html=fs.readFileSync('model-progress.html','utf8');assert.match(html,/<det
         code = r'''
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const manifest=JSON.parse(fs.readFileSync(0,'utf8')),table={innerHTML:'',replaceChildren(){this.innerHTML='';}};
-vm.runInNewContext(fs.readFileSync('assets/dataset.js','utf8'),{document:{getElementById:()=>table},CatalogData:{run(_ids,render){render({manifest});}}});
+vm.runInNewContext(fs.readFileSync('site/assets/dataset.js','utf8'),{document:{getElementById:()=>table},CatalogData:{run(_ids,render){render({manifest});}}});
 for(const component of Object.values(manifest.components))assert.ok(table.innerHTML.includes(component.path+'?v='+component.sha256),component.path);
 assert.match(table.innerHTML,/catalog-summary\.csv\?v=[a-f0-9]{64}">CSV<\/a>/);
 assert.ok(table.innerHTML.includes('overlapping year/field aggregate rows'));assert.ok(table.innerHTML.includes('never add the year and field'));
@@ -274,7 +275,7 @@ assert.ok(table.innerHTML.includes('CC BY-SA 4.0'));assert.ok(table.innerHTML.in
 
     def test_entities_preserve_literals_and_only_join_reviewed_exact_aliases(self):
         self.node(r'''
-const assert=require('node:assert/strict'),fs=require('node:fs'),entities=require('./assets/catalog-entities.js');
+const assert=require('node:assert/strict'),fs=require('node:fs'),entities=require('./site/assets/catalog-entities.js');
 entities.configure(JSON.parse(fs.readFileSync('data/entity-aliases.json')));
 const d=JSON.parse(fs.readFileSync('data/discoveries.json'));
 const before=JSON.stringify(d);
@@ -301,7 +302,7 @@ assert.equal(before,JSON.stringify(d),'Source labels must not be rewritten');
             root = Path(tmp)
             (root / 'assets').mkdir()
             for filename in ('styles.css', 'assets/catalog-ui.js'):
-                shutil.copyfile(ROOT / filename, root / filename)
+                shutil.copyfile(SITE / filename, root / filename)
             (root / 'index.html').write_text('<header class="header"></header><footer class="footer"></footer>')
             records = [dict(json.loads((ROOT / 'data/discoveries.json').read_text())[0], id='alias-a', organization='MIT'),
                        dict(json.loads((ROOT / 'data/discoveries.json').read_text())[0], id='alias-b', organization='Massachusetts Institute of Technology'),
@@ -337,7 +338,7 @@ assert.equal(before,JSON.stringify(d),'Source labels must not be rewritten');
             validate_review_patch(before, edited)
 
     def test_field_year_denominators_and_common_task_missingness(self):
-        page = (ROOT / 'methodology.html').read_text()
+        page = (SITE / 'methodology.html').read_text()
         helper = re.search(r'<script id="coverage-metrics">(.*?)</script>', page, re.S)[1]
         self.node(helper + r'''
 const assert=require('node:assert/strict');
@@ -345,7 +346,7 @@ const rows=coverageByFieldYear([{field:'biology',publication_date:'2026-01-01',s
 assert.equal(rows.reduce((n,r)=>n+r.total,0),3);assert.equal(rows[0].total,2);assert.equal(rows[0].pending,1);assert.equal(rows[0].reviewed,1);
 for(const r of rows)assert.equal(Object.values(r.sources).reduce((a,b)=>a+b,0),r.total);
 assert.deepEqual(coverageByFieldYear([]),[]);
-const {comparisonFacts}=require('./assets/model-progress-facts.js');
+const {comparisonFacts}=require('./site/assets/model-progress-facts.js');
 const facts=comparisonFacts({benchmarks:{a:{score:0}}},{benchmarks:{b:{score:10}}},[{id:'a'},{id:'b'}]);
 assert.equal(facts.availableA,1);assert.equal(facts.availableB,1);assert.equal(facts.common,0);assert.equal(facts.delta,null);
 ''')

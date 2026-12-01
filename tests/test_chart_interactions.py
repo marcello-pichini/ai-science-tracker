@@ -31,7 +31,7 @@ class Element {
   querySelectorAll(tagName) { return this.children.filter(n => n.tagName === tagName); }
 }
 globalThis.document = {createElement:tag => new Element(tag)};
-require('./assets/catalog-ui.js');
+require('./site/assets/catalog-ui.js');
 const ui = globalThis.CatalogUI;
 function chart(points, options = {}) {
   const svg = new Element('svg');

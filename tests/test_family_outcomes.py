@@ -14,7 +14,7 @@ class FamilyOutcomeTests(unittest.TestCase):
     def test_subsets_examples_missing_values_and_overlaps(self):
         code = """
 const assert = require('node:assert/strict');
-const f = require('./assets/family-outcomes.js');
+const f = require('./site/assets/family-outcomes.js');
 const rows = [
  {id:'b', field:'Biology', publication_date:'2025-02-01', evidence:{test_type:'direct test'}},
  {id:'a', field:'Biology', publication_date:'2025-02-01'},
@@ -34,7 +34,7 @@ assert.deepEqual(f.summary([]), {fields:[],tests:[],annotations:[]});
     def run_profile(self, code):
         setup = r"""
 const p = page('profile.html', '?family=one&compare=two&field=invalid&year=20');
-p.run(fs.readFileSync('assets/family-outcomes.js', 'utf8'));
+p.run(fs.readFileSync('site/assets/family-outcomes.js', 'utf8'));
 const rows = records.slice(0, 2).map((r, i) => ({...r, evidence:{test_type:'direct test', tested:'Measured result', unknown:i ? '<Unresolved second limit>' : 'First limit'}}));
 const models = {families:[{id:'one',name:'One',discoveries:rows.map(r => r.id)}, {id:'two',name:'Two',discoveries:['d1']}],models:[]};
 p.run('data = ' + JSON.stringify({discoveries:rows,models}) + '; renderComparison(data.models.families[0], data.discoveries, data.models);');

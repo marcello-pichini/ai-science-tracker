@@ -5,6 +5,8 @@ import json
 import re
 from pathlib import Path
 
+from site_paths import site_root
+
 CATALOG_DOI = 'https://doi.org/10.5281/zenodo.24217686'
 RELEASES = 'https://github.com/marcello-pichini/ai-science-tracker/releases'
 COMPONENTS = {
@@ -195,7 +197,7 @@ def write_manifest(root):
 
 def stamp_pages(root, snapshot):
     for name in ('index','profile','models','search','security','model-progress','methodology','dataset'):
-        path = Path(root) / (name + '.html')
+        path = site_root(Path(root)) / (name + '.html')
         if not path.exists():
             continue
         text = path.read_text(encoding='utf-8')
@@ -205,7 +207,7 @@ def stamp_pages(root, snapshot):
 
 
 def write_component_jsonld(root, manifest):
-    path = Path(root) / 'dataset.html'
+    path = site_root(Path(root)) / 'dataset.html'
     if not path.exists():
         return
     datasets = []

@@ -3,12 +3,13 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / 'site'
 
 
 class CatalogUiTests(unittest.TestCase):
     def run_js(self, code):
-        self.assertTrue((ROOT / 'assets/catalog-ui.js').is_file(), 'Shared catalog behavior is not implemented yet')
-        result = subprocess.run(['node', '-e', "require('./assets/catalog-ui.js'); const assert = require('node:assert/strict'); const ui = globalThis.CatalogUI;\n" + code], cwd=ROOT, text=True, capture_output=True)
+        self.assertTrue((SITE / 'assets/catalog-ui.js').is_file(), 'Shared catalog behavior is not implemented yet')
+        result = subprocess.run(['node', '-e', "require('./site/assets/catalog-ui.js'); const assert = require('node:assert/strict'); const ui = globalThis.CatalogUI;\n" + code], cwd=ROOT, text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_year_metrics_do_not_confuse_count_with_relevance(self):
@@ -153,7 +154,7 @@ assert.equal(ui.score(r(5, 5, 5)), 100);
         sys.path.insert(0, str(ROOT / 'scripts'))
         from generate_share import score
         records = json.loads((ROOT / 'data/discoveries.json').read_text())
-        js = subprocess.run(['node', '-e', "require('./assets/catalog-ui.js'); const d = require('./data/discoveries.json'); process.stdout.write(JSON.stringify(d.map(r => CatalogUI.score(r))));"],
+        js = subprocess.run(['node', '-e', "require('./site/assets/catalog-ui.js'); const d = require('./data/discoveries.json'); process.stdout.write(JSON.stringify(d.map(r => CatalogUI.score(r))));"],
                             cwd=ROOT, text=True, capture_output=True, check=True).stdout
         self.assertEqual(json.loads(js), [score(r) for r in records])
 

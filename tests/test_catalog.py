@@ -103,7 +103,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_english_pages_and_local_assets(self):
         for name in ('index.html', 'models.html', 'methodology.html', 'security.html'):
-            text = (ROOT / name).read_text()
+            text = (ROOT / 'site' / name).read_text()
             self.assertIn('lang="en"', text)
             self.assertIn('AI Science Tracker', text)
             self.assertNotIn('Discovery Atlas', text)
@@ -117,7 +117,8 @@ class CatalogTests(unittest.TestCase):
                     if parts.path in {'/', '/it/', '/de/', '/fr/', '/es/', './'}:
                         continue
                     self.assertFalse(parts.path.startswith('/'), url)
-                    self.assertTrue((ROOT / unquote(parts.path)).is_file(), url)
+                    relative = unquote(parts.path)
+                    self.assertTrue((ROOT / 'site' / relative).is_file() or (ROOT / relative).is_file(), url)
 
 
 if __name__ == '__main__':

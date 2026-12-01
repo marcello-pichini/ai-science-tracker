@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / 'site'
 
 
 class VulnerabilityTests(unittest.TestCase):
@@ -37,7 +38,7 @@ class VulnerabilityTests(unittest.TestCase):
             self.assertIn(required, notices)
 
     def test_security_page_shows_generated_numbers_sources_and_categories(self):
-        page = (ROOT / 'security.html').read_text()
+        page = (SITE / 'security.html').read_text()
         self.assertIn('An open vulnerability dataset joined from public sources', page)
         self.assertIn(f'{self.overview["totals"]["rows"]:,} vulnerabilities joined from', page)
         self.assertIn('data/vulnerabilities-preview.json', page)
@@ -45,21 +46,21 @@ class VulnerabilityTests(unittest.TestCase):
         for c in self.overview['categories']:
             if c['page']:
                 self.assertIn(f'profiles/vulnerabilities-{c["slug"]}.html', page)
-                self.assertTrue((ROOT / f'profiles/vulnerabilities-{c["slug"]}.html').is_file())
+                self.assertTrue((SITE / f'profiles/vulnerabilities-{c["slug"]}.html').is_file())
         for name in ('index.html', 'models.html', 'profile.html', 'methodology.html', 'guide.html'):
-            self.assertIn('href="security.html"', (ROOT / name).read_text())
+            self.assertIn('href="security.html"', (SITE / name).read_text())
 
     def test_retired_case_pages_redirect_without_indexing(self):
         legacy = json.loads((ROOT / 'data/legacy-security-redirects.json').read_text())
         self.assertEqual(len(legacy), 1780)
-        stub = (ROOT / 'profiles/security-2024-big-sleep-sqlite-prerelease.html').read_text()
+        stub = (SITE / 'profiles/security-2024-big-sleep-sqlite-prerelease.html').read_text()
         self.assertIn('<meta name="robots" content="noindex">', stub)
         self.assertIn('content="0; url=../security.html"', stub)
-        sitemap = (ROOT / 'sitemap.xml').read_text()
+        sitemap = (SITE / 'sitemap.xml').read_text()
         self.assertNotIn('profiles/security-', sitemap)
         self.assertIn('profiles/vulnerabilities-', sitemap)
         self.assertFalse((ROOT / 'data/vulnerabilities.json').exists())
-        self.assertFalse(re.search(r'api/v1/vulnerabilities/[a-z0-9-]+\.json', (ROOT / 'llms.txt').read_text()))
+        self.assertFalse(re.search(r'api/v1/vulnerabilities/[a-z0-9-]+\.json', (SITE / 'llms.txt').read_text()))
 
 
 if __name__ == '__main__':

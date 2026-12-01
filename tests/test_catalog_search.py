@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class CatalogSearchTests(unittest.TestCase):
     def test_normalization_match_reasons_and_missing_values(self):
         result = subprocess.run(['node', '-e', """
-require('./assets/catalog-search.js');
+require('./site/assets/catalog-search.js');
 const assert = require('node:assert/strict'), s = CatalogSearch;
 assert.equal(s.normalize('CVE–2026–1234'), 'cve 2026 1234');
 assert.deepEqual(s.match({Title:'A café model', DOI:'10.1234/test', Limit:null}, 'CAFE'), ['Title']);

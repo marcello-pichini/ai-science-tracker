@@ -15,6 +15,8 @@ from html import escape as esc
 from pathlib import Path
 from urllib.parse import quote
 
+from site_paths import site_root
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = 'data/open-problems.json'
 SHARDS = 'data/open-problems'
@@ -449,7 +451,7 @@ def build(root=ROOT):
   </section>
 </main>
 ''' + SCRIPT % (json.dumps(OUTCOME), json.dumps({k.lower(): v for k, v in FAMILIES.items()}), json.dumps(UNDECLARED))
-    page = (root / 'contact.html').read_text()
+    page = (site_root(root) / 'contact.html').read_text()
     page = re.sub(r'<section class="banda.*?</main>\n', lambda m: body, page, count=1, flags=re.S)
     page = re.sub(r'<link rel="alternate" hreflang=[^>]*>\n|<meta property="og:locale:alternate"[^>]*>\n', '', page)
     page = page.replace('<title>Contact · AI Science Tracker</title>', f'<title>{TITLE}</title>')
@@ -475,7 +477,7 @@ def build(root=ROOT):
                                                     for u in [DATA] + [f['file'] for f in d.get('result_files', [])]]}})
     page = page.replace('</head>', f'<link rel="alternate" type="application/json" href="{SITE}{DATA}">\n{ld}\n</head>', 1)
     assert 'Contact · AI' not in page and 'contact-privacy' not in page, 'frame substitution failed'
-    (root / 'open-problems.html').write_text(page)
+    (site_root(root) / 'open-problems.html').write_text(page)
 
 
 if __name__ == '__main__':
