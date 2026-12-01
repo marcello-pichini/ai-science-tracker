@@ -9,7 +9,8 @@ Each batch CSV comes from an extraction step in which a language model reads a
 paper's abstract, writes down the open question it leaves, and reads the titles and abstracts of later citing papers
 for an answer. Only rows still marked open are imported. Identifiers are stable, so re-importing changes nothing.
 """
-import csv, hashlib, html, json, re, sys
+import csv, hashlib, html, json, os, re, sys, tempfile
+from urllib.parse import quote
 from datetime import date
 from html import escape as esc
 from pathlib import Path
@@ -140,6 +141,9 @@ def load(root=ROOT):
     for c in idx['categories']:
         for f in c['files']:
             rows += [dict(zip(idx['fields'], r)) for r in json.loads((d / f).read_text())['rows']]
+    # A save interrupted mid-swap mixes old and new files; refuse it rather than re-saving a corrupt set.
+    if not len(rows) == len({r['id'] for r in rows}) == idx['total']:
+        raise SystemExit(f'{DIR} is inconsistent ({len(rows)} rows, index says {idx["total"]}); restore it from git')
     return rows
 
 
@@ -152,10 +156,14 @@ def counts(rows, key, keys):
 
 
 def save(rows, root=ROOT, today=None):
-    d = root / DIR
-    d.mkdir(parents=True, exist_ok=True)
-    for old in d.glob('*.json'):
-        old.unlink()
+    final = root / DIR
+    final.mkdir(parents=True, exist_ok=True)
+    # A unique temp folder on the same filesystem (os.replace is atomic per file), removed on success and on failure.
+    with tempfile.TemporaryDirectory(dir=final.parent, prefix='.research-problems-') as tmp:
+        _write(Path(tmp), final, rows, today)
+
+
+def _write(d, final, rows, today):
     by = {}
     for r in rows:
         by.setdefault(r['category'], []).append(r)
@@ -180,6 +188,14 @@ def save(rows, root=ROOT, today=None):
            'downloads': {'csv': HF_FILES + 'open-problems.csv', 'json': HF_FILES + 'open-problems.json'},
            'fields': FIELDS, 'recent': 'recent.json', 'categories': cats}
     (d / 'index.json').write_text(json.dumps(idx, ensure_ascii=False, indent=1) + '\n')
+    new = sorted(p.name for p in d.glob('*.json'))
+    # index.json last, so the folder is never empty and the index never lists a file that is not in place yet;
+    # stale files go only after the new set is complete.
+    for name in sorted(new, key=lambda n: n == 'index.json'):
+        os.replace(d / name, final / name)
+    for old in final.glob('*.json'):
+        if old.name not in new:
+            old.unlink()
 
 
 ABOUT = ('Open questions paraphrased from recent paper abstracts and full texts, sorted by field. Screening used '
@@ -218,13 +234,15 @@ def release(out, root=ROOT):
 
 
 def readme(idx):
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    from build_hf_dataset import size_category
     cats = '\n'.join(f'| {c["label"]} | {c["count"]:,} |' for c in idx['categories'])
     st, kd = idx['by_status'], idx['by_kind']
     return f'''---
 license: cc-by-4.0
 language: [en]
 pretty_name: Open problems in science
-size_categories: [10K<n<100K]
+size_categories: [{size_category(idx['total'])}]
 task_categories: [text-classification, question-answering]
 tags: [science, open-problems, research-questions, literature-mining]
 ---
@@ -298,7 +316,7 @@ SCRIPT = '''<script>
     if (r.preprint) meta.append(" ", el("span", "Preprint", "etich"));
     const src = el("p", null, "tech"), a = el("a", r.paper_title || r.doi);
     const arxiv = r.doi.match(/^10\.48550\/arxiv\.(\d{4}\.\d{4,5})$/i);
-    a.href = arxiv ? "https://arxiv.org/abs/" + arxiv[1] : "https://doi.org/" + r.doi.split("/").map(encodeURIComponent).join("/");
+    a.href = arxiv ? "https://arxiv.org/abs/" + arxiv[1] : "https://doi.org/" + encodeURI(r.doi).replace(/[#?]/g, encodeURIComponent);
     src.append("Source: ", a, r.paper_date ? ", " + fmt(r.paper_date) : "", ".");
     card.append(meta, src);
     return card;
@@ -376,7 +394,7 @@ def card(r):
     meta += ' <span class="etich">Preprint</span>' if r['preprint'] else ''
     when = date.fromisoformat(r['paper_date']).strftime('%-d %b %Y') if r['paper_date'] else ''
     arxiv = re.fullmatch(r'10\.48550/arxiv\.(\d{4}\.\d{4,5})', r['doi'], re.I)
-    source = f'https://arxiv.org/abs/{arxiv[1]}' if arxiv else f'https://doi.org/{r["doi"]}'
+    source = f'https://arxiv.org/abs/{arxiv[1]}' if arxiv else f'https://doi.org/{quote(r["doi"], safe="/")}'
     return (f'<article class="voce" id="{r["id"]}"><h3>{esc(r["question"])}</h3><p class="voce-meta">{meta}</p>'
             f'<p class="tech">Source: <a href="{esc(source)}">{esc(r["paper_title"] or r["doi"])}</a>'
             f'{", " + when if when else ""}.</p></article>')

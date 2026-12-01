@@ -72,7 +72,7 @@ jobs:
           # Version first; create only on a genuine 404/not found. Judge the CLI text as well as the exit code: older CLIs print errors and exit 0.
           rc=0; out=$(kaggle datasets version -p work/kaggle -m "Open problems dataset $VERSION" 2>&1) || rc=$?
           echo "$out"
-          if [ "$rc" -ne 0 ] || echo "$out" | grep -qiE "403|forbidden|unauthori|error"; then
-            if echo "$out" | grep -qiE "403|forbidden|unauthori"; then echo "::error::Kaggle refused access; not creating the dataset."; exit 1; fi
+          if [ "$rc" -ne 0 ] || echo "$out" | grep -qiE "\\b403\\b|forbidden|unauthori|error"; then
+            if echo "$out" | grep -qiE "\\b403\\b|forbidden|unauthori"; then echo "::error::Kaggle refused access; not creating the dataset."; exit 1; fi
             if echo "$out" | grep -qiE "404|not found|does not exist"; then kaggle datasets create -p work/kaggle --public; else echo "::error::Kaggle version failed."; exit 1; fi
           fi

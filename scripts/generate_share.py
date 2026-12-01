@@ -1446,7 +1446,8 @@ def hero_pulse_html(items):
     plot = height - top - bottom
     bar_w = (width - gap * (len(years) - 1)) / len(years)
     peak = max(counts.values())
-    current = str(datetime.date.today().year)
+    # The newest record's year, not the clock, so a regenerated page matches the committed one on 1 January.
+    current = max(d.get('added_date') or d['publication_date'] for d in items)[:4]
     parts = []
     for i, year in enumerate(years):
         count = counts[year]
@@ -1655,7 +1656,9 @@ def write_page_summaries(items, models):
     progress_page = ROOT / 'model-progress.html'
     if progress_page.exists():
         progress = json.loads((ROOT / 'data/model-progress.json').read_text())
-        retrieved = nice_date(progress['fetched_on'])
+        # ISO, not "30 Nov 2026": a month name would become part of the locale translation key and fail each new month.
+        # assets/model-progress.js rewrites it as an en-GB date at runtime.
+        retrieved = progress['fetched_on']
         progress_page.write_text(re.sub(r'(<span id="(?:import-date|cadence-period)">)[^<]*(</span>)',
                                         lambda m: m[1] + retrieved + m[2], progress_page.read_text()))
 

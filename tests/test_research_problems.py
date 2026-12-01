@@ -99,6 +99,40 @@ class ResearchProblems(unittest.TestCase):
         self.assertIn('without warranty', page)
         self.assertIn('aria-current="page">Open problems</a>', page)
 
+    def _rows(self, root, doi='10.1234/a#b?c'):
+        src = root / 'b.csv'
+        batch(src, [[doi, 'Paper', '2026-11-30', 'ecology',
+                     'Does soil conditioning change the observed plant response?', 'absent', 'open', '0', '0', '', '']])
+        rp.import_csvs([src], root)
+        return rp.load(root)
+
+    def test_doi_with_hash_is_encoded_in_card(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            row, = self._rows(Path(tmp))
+            self.assertIn('href="https://doi.org/10.1234/a%23b%3Fc"', rp.card(row))
+
+    def test_save_keeps_old_files_when_write_fails(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rows = self._rows(root)
+            d = root / rp.DIR
+            before = {p.name: p.read_bytes() for p in d.glob('*.json')}
+            self.assertTrue(before)
+            with mock.patch.object(rp, 'newest', side_effect=RuntimeError('boom')):
+                with self.assertRaises(RuntimeError):
+                    rp.save(rows, root)
+            self.assertEqual(before, {p.name: p.read_bytes() for p in d.glob('*.json')})
+
+    def test_readme_size_label_follows_total(self):
+        self.assertIn('size_categories: [10K<n<100K]', self._readme(67414))
+        self.assertIn('size_categories: [100K<n<1M]', self._readme(150000))
+
+    def _readme(self, total):
+        idx = json.loads((ROOT / rp.DIR / 'index.json').read_text())
+        idx['total'] = total
+        return rp.readme(idx)
+
 
 if __name__ == '__main__':
     unittest.main()

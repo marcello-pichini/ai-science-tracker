@@ -13,6 +13,12 @@ function toolResult(value, isError = false) {
   return result
 }
 
+// A record can list thousands of versions; lists in an answer stop at this many entries.
+const listCap = 50
+function capped(list = []) {
+  return { items: list.slice(0, listCap), truncated: list.length > listCap }
+}
+
 function brief(text = '') {
   return text.length <= 280 ? text : `${text.slice(0, 280).replace(/\s+\S*$/, '')}…`
 }
@@ -35,7 +41,10 @@ async function liveVulnerability(id) {
   if (!cve) {
     return { id: record.id, aliases: record.aliases ?? [], summary: record.summary ?? null, details: brief(record.details ?? ''),
       published: record.published ?? null, modified: record.modified ?? null, severity: record.severity ?? [],
-      affected: (record.affected ?? []).slice(0, 20).map((a) => ({ package: a.package, ranges: a.ranges })),
+      affected: (record.affected ?? []).slice(0, 20).map((a) => {
+        const { items, truncated } = capped(a.ranges)
+        return { package: a.package, ranges: items.map((r) => ({ ...r, events: capped(r.events).items })), ...(truncated || a.ranges?.some((r) => r.events?.length > listCap) ? { truncated: true } : {}) }
+      }),
       references: (record.references ?? []).slice(0, 20).map((r) => r.url),
       source: 'OSV.dev (each record keeps its original source and licence)', source_url: `https://osv.dev/vulnerability/${encodeURIComponent(record.id)}`,
       note: absenceNote }
@@ -47,7 +56,10 @@ async function liveVulnerability(id) {
   return { id: record.cveMetadata?.cveId ?? id.toUpperCase(), state: record.cveMetadata?.state ?? null,
     published: record.cveMetadata?.datePublished ?? null, assigner: record.cveMetadata?.assignerShortName ?? null,
     title: cna.title ?? null, description: brief((cna.descriptions ?? []).find((d) => d.lang?.startsWith('en'))?.value ?? ''),
-    cvss: metrics, affected: (cna.affected ?? []).slice(0, 20).map((a) => ({ vendor: a.vendor, product: a.product, versions: a.versions })),
+    cvss: metrics, affected: (cna.affected ?? []).slice(0, 20).map((a) => {
+      const { items, truncated } = capped(a.versions)
+      return { vendor: a.vendor, product: a.product, versions: a.versions && items, ...(truncated ? { truncated: true } : {}) }
+    }),
     references: (cna.references ?? []).slice(0, 20).map((r) => r.url),
     source: 'CVE List (CVE® records © The MITRE Corporation, CVE Terms of Use)', source_url: `https://www.cve.org/CVERecord?id=${encodeURIComponent(id.toUpperCase())}`,
     note: absenceNote }
@@ -107,7 +119,8 @@ const compound = /\b([a-z]+)-(\d[a-z0-9]*)\b/g
 // ("antibiotic" finds "antibiotics", "archeolog" finds "archaeological", "decipher" finds "deciphering").
 function stem(term) {
   if (term.endsWith('s') && abbreviations.has(term.slice(0, -1))) return term.slice(0, -1)
-  if (term.length > 5 && term.endsWith('ies')) return term.slice(0, -3)
+  // "series" and "species" would become "ser" and "spec" (a prefix of "specific").
+  if (term.length > 5 && term.endsWith('ies') && !/^(series|species)$/.test(term)) return term.length < 7 ? `${term.slice(0, -3)}y` : term.slice(0, -3)
   if (term.length > 4 && term.endsWith('s') && !/(ss|us|is)$/.test(term)) term = term.slice(0, -1)
   if (term.length > 6 && term.endsWith('ing')) return term.slice(0, -3)
   if (term.length > 6 && term.endsWith('ed')) return term.slice(0, -2)
@@ -158,6 +171,8 @@ function queryTerms(query, { dropStopwords = true } = {}) {
 // Short terms such as "ai" or "ml" must match a whole word, or "ai" would find "air".
 function termMatches(term, text) {
   const alternatives = synonyms.get(term) ?? [term]
+  // stem() turns a 6-letter "ies" word ("bodies") into a 4-letter "y" stem, too short for a prefix match: try the plural spelling too.
+  if (/^[a-z]{3}y$/.test(term) && !synonyms.has(term)) alternatives.push(`${term.slice(0, -1)}ies`)
   return alternatives.some((alt) => text.includes(alt.length <= 3 ? ` ${alt} ` : ` ${alt}`))
 }
 
@@ -172,7 +187,7 @@ function cachedCatalog(path, prepare) {
   async function refresh() {
     const response = await fetch(`${site}${path}`, { signal: AbortSignal.timeout(8000) })
     if (!response.ok) throw new Error(`Request for ${path} failed`)
-    const value = prepare(await response.json())
+    const value = await prepare(await response.json())
     state = { value, loadedAt: Date.now() }
     return value
   }
@@ -208,14 +223,28 @@ const loadVulnerabilities = cachedCatalog('/data/vulnerabilities-preview.json', 
     title: tokens(record.title ?? ''),
     metadata: tokens(`${(record.products ?? []).join(' ').replace(/:/g, ' ')} ${record.category ?? ''} ${record.id.replace(/-/g, ' ')}`),
     organization: tokens(''),
-    summary: tokens((record.classes ?? []).join(' ')),
+    // Untitled rows keep only their description lead, so it is searched too (title matches still rank first).
+    summary: tokens(`${(record.classes ?? []).join(' ')} ${record.description ?? ''}`),
   },
   cves: record.id.toLowerCase(),
 })))
 
 // Math attack page data (open-problems.json): one object with source counts, every Left to Solve result and the
 // model family rules the page uses (written by scripts/open_problems.py, so both count families the same way).
-const loadMathAttack = cachedCatalog('/data/open-problems.json', (data) => {
+// The summary lists monthly shards (result_fields, result_files) of rows in field order; older snapshots inline `results`.
+const maxMathShards = 24
+const loadMathAttack = cachedCatalog('/data/open-problems.json', async (data) => {
+  if (!data.results) {
+    // shortcut: newest 24 monthly shards only (the free plan allows 50 subrequests per call); upgrade to the paid plan or merge shards to load more.
+    const listed = data.result_files ?? []
+    data.older_months_not_loaded = Math.max(0, listed.length - maxMathShards)
+    const shards = await Promise.all(listed.slice(0, maxMathShards).map(async ({ file }) => {
+      const response = await fetch(`${site}/${file}`, { signal: AbortSignal.timeout(8000) })
+      if (!response.ok) throw new Error(`Request for ${file} failed`)
+      return response.json()
+    }))
+    data.results = shards.flatMap((shard) => shard.rows.map((row) => Object.fromEntries(shard.fields.map((k, i) => [k, row[i]]))))
+  }
   for (const r of data.results) r.tokens = tokens(`${r.title} ${r.id.replace(/[._-]/g, ' ')} ${r.handle}`)
   // A snapshot written before these rules existed still loads; the family filter then matches nothing.
   data.families = Object.fromEntries(Object.entries(data.model_families ?? {}).map(([name, rule]) => [name, new RegExp(rule, 'i')]))
@@ -237,6 +266,10 @@ const problemShards = new Map()
 // shortcut: keeps at most 12 files in memory (rows plus search tokens, a few tens of MB), keyed by dataset version; a search reads
 // at most as many files as the cache holds and stops at a page of results, so a rare word cannot reread the whole dataset per call.
 const maxProblemShards = 12
+// encodeURI throws on a lone surrogate; one bad DOI must not fail the whole search.
+function doiPath(doi) {
+  try { return encodeURI(doi).replace(/[#?]/g, encodeURIComponent) } catch { return doi }
+}
 async function problemShard(index, file) {
   const key = `${index.updated}-${index.total}/${file}`
   if (problemShards.has(key)) return problemShards.get(key)
@@ -389,7 +422,7 @@ function createServer() {
 
   server.registerTool('search_vulnerabilities', {
     title: 'Search known exploited and recent critical vulnerabilities',
-    description: 'Search the preview of the global vulnerability dataset: every vulnerability known to be exploited (CISA KEV, ENISA EUVD or CISA SSVC) and every critical one (score 9 or more) published in the last 12 months. Terms match the title, product families, category and weakness classes; paste a CVE or GHSA ID to find it. Filter by publication year, category or exploited only. Use get_vulnerability for any CVE or OSV ID, inside or outside the preview.',
+    description: 'Search the preview of the global vulnerability dataset: every vulnerability known to be exploited (CISA KEV, ENISA EUVD or CISA SSVC) and every critical one (score 9 or more) published in the last 12 months. Terms match the title, the start of the description, product families, category and weakness classes; paste a CVE ID to find it (a GHSA ID matches only the few preview rows whose ID is a GHSA; use get_vulnerability for any GHSA or OSV ID). Filter by publication year, category or exploited only. Use get_vulnerability for any CVE or OSV ID, inside or outside the preview.',
     inputSchema: z.object({
       query: z.string().trim().min(1).max(160).optional()
         .describe('English words (for example "Fortinet SQL injection") or an ID such as "CVE-2024-3400".'),
@@ -415,10 +448,12 @@ function createServer() {
         if (exploited && r.priority !== 'act now') return false
         return !id || entry.cves === id
       })
-      return toolResult(page(ranked, partial, offset, limit, (record) => ({
+      const answer = page(ranked, partial, offset, limit, (record) => ({
         ...record,
         catalog_url: vulnerabilityUrl(record.id),
-      })))
+      }))
+      if (id && !ranked.length) answer.hint = 'This ID is not in the preview; use get_vulnerability to read it live.'
+      return toolResult(answer)
     } catch {
       return toolResult({ error: 'The vulnerability preview is temporarily unavailable.' }, true)
     }
@@ -465,6 +500,8 @@ function createServer() {
         p_vs_np: { url: pequalnp.url, status: 'P versus NP is still open', started: pequalnp.started, counts: pequalnp.counts,
           programs: pequalnp.programs.map(({ title, counts }) => ({ title, counts })), papers: pequalnp.papers },
         results_per_day: Object.entries(perDay).sort(([a], [b]) => b.localeCompare(a)).map(([date, counts]) => ({ date, ...counts })),
+        ...(data.older_months_not_loaded ? { older_months_not_loaded: data.older_months_not_loaded,
+          note: `Only the newest ${maxMathShards} months were loaded; ${data.older_months_not_loaded} older months are missing from the days and counts by day.` } : {}),
         caveat: mathAttackCaveat,
       })
     } catch {
@@ -503,6 +540,8 @@ function createServer() {
           problem_url: `https://lefttosolve.com/p/${encodeURIComponent(r.id)}`, pull_request: r.pr,
         })),
         total: hits.length, offset, truncated: hits.length > offset + limit,
+        ...(data.older_months_not_loaded ? { older_months_not_loaded: data.older_months_not_loaded,
+          note: `Only the newest ${maxMathShards} months were loaded; ${data.older_months_not_loaded} older months are missing from these results and totals.` } : {}),
         checked_at: data.checked_at ?? data.updated, page_url: mathAttackUrl, caveat: mathAttackCaveat,
       })
     } catch {
@@ -532,7 +571,7 @@ function createServer() {
 
   server.registerTool('search_open_problems', {
     title: 'Search open research questions by field',
-    description: 'Search open questions and untested next steps from recent papers, newest papers first within each field. Terms match the question, the paper title, the finer field or the DOI. Filter by field (see get_open_problems_summary), by kind (question = open question; validation = untested extension or validation) or by screening (open = screened, no answer found; uncited = unscreened). A search reads the data file by file and stops at a page of results or after 12 files: total is given only when every file was read; otherwise narrow it with field. Each result links the source paper.',
+    description: 'Search open questions and untested next steps from recent papers, newest papers first within each field. Terms match the question, the paper title, the finer field or the DOI. Filter by field (see get_open_problems_summary), by kind (question = open question; validation = untested extension or validation) or by screening (open = screened, no answer found; uncited = unscreened). A search reads the data file by file and stops at a page of results or after 12 files: total is given only when every file was read; otherwise, while more results exist (truncated is true), the answer has next = {skip_files, offset}: pass both back with the same other arguments to continue. complete is true when nothing more can be found. field narrows the files. Each result links the source paper.',
     inputSchema: z.object({
       query: z.string().trim().min(1).max(160).optional().describe('Words from the question or paper, or a DOI. Omit to list the newest questions of a field.'),
       field: z.enum(['medicine', 'biology', 'neuroscience', 'chemistry', 'earth', 'engineering', 'computing', 'agriculture', 'physics', 'society', 'mathematics', 'other']).optional()
@@ -540,19 +579,23 @@ function createServer() {
       kind: z.enum(['question', 'validation']).optional().describe('question = open question; validation = untested extension or validation.'),
       status: z.enum(['open', 'uncited']).optional().describe('open = screened, no answer found; uncited = unscreened.'),
       limit: z.number().int().min(1).max(20).default(10).describe('Results per page, 1 to 20.'),
-      offset: z.number().int().min(0).max(1000).default(0).describe('Number of results to skip, for the next page.'),
+      offset: z.number().int().min(0).max(5000).default(0).describe('Results to skip among the files from skip_files on: pass next.offset from a previous answer.'),
+      skip_files: z.number().int().min(0).max(200).default(0).describe('Data files to skip: pass next.skip_files from a previous answer.'),
     }),
     annotations: { ...readOnly, title: 'Search open problems' },
-  }, async ({ query, field, kind, status, limit, offset }) => {
+  }, async ({ query, field, kind, status, limit, offset, skip_files }) => {
     const terms = query ? queryTerms(query).slice(0, 8) : []
     if (query && !terms.length) return toolResult({ error: 'The query has no searchable words.' }, true)
     try {
       const index = await loadProblemsIndex()
       const label = Object.fromEntries(index.categories.map((c) => [c.id, c.label]))
-      const files = index.categories.filter((c) => !field || c.id === field).flatMap((c) => c.files)
+      const all = index.categories.filter((c) => !field || c.id === field).flatMap((c) => c.files)
+      const files = all.slice(skip_files)
       const hits = []
+      const starts = [] // index in hits where each file read begins
       let read = 0
       for (const file of files) {
+        starts.push(hits.length)
         for (const r of await problemShard(index, file)) {
           if ((!status || r.status === status) && (!kind || r.kind === kind) && terms.every((term) => termMatches(term, r.tokens))) hits.push(r)
         }
@@ -560,15 +603,21 @@ function createServer() {
         if (hits.length > offset + limit || read >= maxProblemShards) break
       }
       const complete = read === files.length
+      // The continuation points at the file holding the next unseen hit, with the offset relative to that file, so it stays within the input limits.
+      const n = offset + limit
+      const f = starts.findLastIndex((start) => start <= n)
+      const next = hits.length > n ? { skip_files: skip_files + f, offset: n - starts[f] }
+        : complete ? undefined : { skip_files: skip_files + read, offset: 0 }
+      const stats = complete ? (skip_files ? {} : { total: hits.length }) : { files_read: read, files_total: all.length }
       return toolResult({
         results: hits.slice(offset, offset + limit).map((r) => ({
           id: r.id, question: r.question, kind: r.kind, kind_label: index.kind[r.kind], field: r.category, field_label: label[r.category],
           finer_field: r.field, status: r.status, status_label: index.status[r.status], paper_title: r.paper_title,
           paper_date: r.paper_date, paper_url: /^10\.48550\/arxiv\.\d{4}\.\d{4,5}$/i.test(r.doi)
-            ? `https://arxiv.org/abs/${r.doi.slice('10.48550/arxiv.'.length)}` : `https://doi.org/${r.doi}`, preprint: r.preprint,
-          citing_papers_checked: r.citing_papers_checked, page_url: `${problemsUrl}?q=${encodeURIComponent(r.id)}`,
+            ? `https://arxiv.org/abs/${r.doi.slice('10.48550/arxiv.'.length)}` : `https://doi.org/${doiPath(r.doi)}`, preprint: r.preprint,
+          citing_papers_checked: r.citing_papers_checked, page_url: `${problemsUrl}?category=${encodeURIComponent(r.category)}&q=${encodeURIComponent(r.id)}`,
         })),
-        offset, truncated: !complete || hits.length > offset + limit, ...(complete ? { total: hits.length } : { files_read: read, files_total: files.length }),
+        offset, truncated: !!next, complete: !next, ...(next ? { next } : {}), ...stats,
         updated: index.updated, license: index.license, attribution: index.attribution, caveat: problemsCaveat,
       })
     } catch {

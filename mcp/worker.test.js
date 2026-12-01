@@ -87,7 +87,12 @@ test('MCP clients can search and retrieve public discoveries with provenance', a
         return Response.json({ ...discovery, id: '2026-10-model--fonc-2026-1' })
       case origin + '/data/vulnerabilities-preview.json':
         return Response.json([vulnerability, { ...vulnerability, id: 'GHSA-aaaa-bbbb-cccc', title: 'SQLite heap overflow',
-          products: ['sqlite:sqlite'], category: 'database', priority: 'high', published: '2025-12-01' }])
+          products: ['sqlite:sqlite'], category: 'database', priority: 'high', published: '2025-12-01' },
+        { ...vulnerability, id: 'CVE-2026-129243', title: null, description: 'GeoServer WMS request allows file read', published: '2024-01-01', priority: 'low' }])
+      case 'https://api.osv.dev/v1/vulns/GHSA-big':
+        return Response.json({ id: 'GHSA-big', affected: [{ package: { name: 'x' }, ranges: Array.from({ length: 60 }, () => ({ type: 'SEMVER', events: [{ introduced: '0' }] })) }] })
+      case 'https://cveawg.mitre.org/api/cve/CVE-2020-0002':
+        return Response.json({ cveMetadata: { cveId: 'CVE-2020-0002' }, containers: { cna: { affected: [{ vendor: 'V', product: 'P', versions: Array.from({ length: 60 }, (_, i) => ({ version: String(i), status: 'affected' })) }] } } })
       case 'https://cveawg.mitre.org/api/cve/CVE-2020-0001':
         return Response.json({ cveMetadata: { cveId: 'CVE-2020-0001', state: 'PUBLISHED', datePublished: '2020-01-08', assignerShortName: 'google_android' },
           containers: { cna: { descriptions: [{ lang: 'en', value: 'Privilege escalation in ActivityManager.' }], affected: [{ vendor: 'Google', product: 'Android' }],
@@ -186,6 +191,14 @@ test('MCP clients can search and retrieve public discoveries with provenance', a
   assert.deepEqual((await vulnSearch({ query: 'see CVE-2026-34197' })).results.map((row) => row.id), ['CVE-2026-34197'])
   assert.deepEqual((await vulnSearch({ query: 'SQLite' })).results.map((row) => row.id), ['GHSA-aaaa-bbbb-cccc'])
   assert.deepEqual((await vulnSearch({ category: 'Database' })).results.map((row) => row.id), ['GHSA-aaaa-bbbb-cccc'])
+  assert.deepEqual((await vulnSearch({ query: 'GeoServer' })).results.map((row) => row.id), ['CVE-2026-129243'])
+  assert.match((await vulnSearch({ query: 'CVE-2000-0001' })).hint, /get_vulnerability/)
+  const bigOsv = (await client.callTool({ name: 'get_vulnerability', arguments: { id: 'GHSA-big' } })).structuredContent
+  assert.equal(bigOsv.affected[0].ranges.length, 50)
+  assert.equal(bigOsv.affected[0].truncated, true)
+  const bigCve = (await client.callTool({ name: 'get_vulnerability', arguments: { id: 'CVE-2020-0002' } })).structuredContent
+  assert.equal(bigCve.affected[0].versions.length, 50)
+  assert.equal(bigCve.affected[0].truncated, true)
   assert.deepEqual((await vulnSearch({ exploited: true })).results.map((row) => row.id), ['CVE-2026-34197'])
   assert.deepEqual((await vulnSearch({ year: 2026 })).results.map((row) => row.id), ['CVE-2026-34197'])
   const vuln = await client.callTool({ name: 'get_vulnerability', arguments: { id: 'cve-2026-34197' } })
@@ -322,7 +335,7 @@ const problemsIndex = {
 const problemShards = {
   ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`biology-empty-${i}.json`, { rows: [] }])),
   'medicine-1.json': { rows: [
-    ['op-aaaaaaaaaaaa', 'Whether the tumour marker predicts relapse in other cohorts remains untested.', 'validation', 'medicine', 'oncology', 'A tumour marker study', '10.1000/abc.1', false, '2026-11-01', 'open', 3, 3, '2026-11-28'],
+    ['op-aaaaaaaaaaaa', 'Whether the tumour marker predicts relapse in other cohorts remains untested.', 'validation', 'medicine', 'oncology', 'A tumour marker study', '10.1000/abc.1#x?y', false, '2026-11-01', 'open', 3, 3, '2026-11-28'],
     ['op-bbbbbbbbbbbb', 'How sleep loss alters insulin signalling is unclear.', 'question', 'medicine', 'medicine', 'Sleep and insulin', '10.1000/abc.2', true, '2026-10-01', 'uncited', 0, 0, '2026-11-28']] },
   'biology-1.json': { rows: [
     ['op-cccccccccccc', 'Which gene controls wing colour in moths is still open.', 'question', 'biology', 'genetics', 'Moth wings', '10.1000/abc.3', false, '2026-09-01', 'open', 1, 1, '2026-11-28']] },
@@ -360,10 +373,20 @@ test('MCP clients can search open research questions by field', async (t) => {
   assert.equal(all.files_read, 12)
   assert.equal(all.files_total, 14)
   assert.equal(all.truncated, true)
+  assert.deepEqual(all.next, { skip_files: 12, offset: 0 })
+  const rest = await call('search_open_problems', { query: 'moths', skip_files: 12 })
+  assert.deepEqual(rest.results, [])
+  assert.equal(rest.files_read, undefined)
+  assert.equal(rest.next, undefined)
+  assert.equal(rest.truncated, false)
+  const skipped = await call('search_open_problems', { query: 'moths', skip_files: 1 })
+  assert.deepEqual(skipped.results.map((r) => r.id), ['op-cccccccccccc'])
+  assert.deepEqual(skipped.next, { skip_files: 13, offset: 0 })
+  assert.equal(skipped.results[0].page_url, origin + '/research-problems.html?category=biology&q=op-cccccccccccc')
   const first = await call('search_open_problems', { limit: 1 })
   assert.equal(first.truncated, true)
   assert.equal(first.files_total, 14)
-  assert.equal(first.results[0].paper_url, 'https://doi.org/10.1000/abc.1')
+  assert.equal(first.results[0].paper_url, 'https://doi.org/10.1000/abc.1%23x%3Fy')
   assert.equal((await client.callTool({ name: 'search_open_problems', arguments: { query: '???' } })).isError, true)
 })
 
@@ -385,4 +408,151 @@ test('2026-07-28 clients use the stateless revision with cacheable tool lists', 
   assert.equal(listed.tools.find((tool) => tool.name === 'get_vulnerability').annotations.openWorldHint, true)
   const result = await client.callTool({ name: 'search_open_problems', arguments: { query: 'tumor' } })
   assert.deepEqual(result.structuredContent.results.map((r) => r.id), ['op-aaaaaaaaaaaa'])
+})
+
+test('queries keep "series", "bodies" and "cities" searchable', () => {
+  const text = tokens('time series of celestial bodies in cities and studies of antibiotics')
+  for (const word of ['series', 'bodies', 'cities', 'studies', 'antibiotic']) {
+    assert.ok(queryTerms(word, { dropStopwords: false }).every((term) => termMatches(term, text)), word)
+  }
+})
+
+test('the Math attack tracker reads monthly shards as well as inline results', async (t) => {
+  const fields = ['id', 'title', 'outcome', 'polarity', 'date', 'handle', 'agent', 'model', 'pr', 'note']
+  const { results, ...summary } = mathAttack
+  const shards = {
+    'data/open-problems/2026-11.json': { month: '2026-11', fields, rows: [
+      ['Erdos142.erdos_142.variants.three', 'Erdős Problem 142 — three', 'open', 'proof', '2026-11-28', 'alice', 'claude-code', 'claude-opus-5-5', null, null],
+      ['oeis-a128828', 'A128828: regular hexagons', 'pending', 'disproof', '2026-11-27', 'bob', 'codex', 'gpt-6', null, null]] },
+    'data/open-problems/2026-10.json': { month: '2026-10', fields, rows: [
+      ['mo-1', 'A MathOverflow question', 'known', 'proof', '2026-10-26', 'carol', 'unknown', 'unknown', null, null]] },
+  }
+  const requested = []
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const u = String(url)
+    requested.push(u)
+    if (u === origin + '/data/open-problems.json') return Response.json({ ...summary, results_total: 3, result_fields: fields,
+      result_files: Object.entries(shards).map(([file, shard]) => ({ month: shard.month, file, count: shard.rows.length })) })
+    const shard = shards[u.replace(origin + '/', '')]
+    if (shard) return Response.json(shard)
+    throw new Error('Unexpected upstream URL')
+  })
+  t.mock.timers.enable({ apis: ['Date'], now: 2e13 }) // past the 10 minute cache of the inline-format test
+  const client = new Client({ name: 'math-shards-test', version: '1.0.0' })
+  t.after(() => client.close())
+  await client.connect(new StreamableHTTPClientTransport(endpoint, { fetch: (url, options) => worker.fetch(new Request(url, options)) }))
+  const call = async (args) => (await client.callTool({ name: 'search_math_attack_results', arguments: args })).structuredContent
+  const all = await call({})
+  assert.deepEqual(all.results.map((r) => r.problem_id), ['Erdos142.erdos_142.variants.three', 'oeis-a128828', 'mo-1'])
+  assert.deepEqual((await call({ query: 'Erdos 142' })).results.map((r) => r.problem_id), ['Erdos142.erdos_142.variants.three'])
+  assert.deepEqual((await call({ model_family: 'undeclared' })).results.map((r) => r.problem_id), ['mo-1'])
+  assert.equal(requested.filter((u) => u.includes('/data/open-problems/')).length, 2)
+})
+
+test('the Math attack loader caps shards and survives one failing shard', async (t) => {
+  const fields = ['id', 'title', 'outcome', 'polarity', 'date', 'handle', 'agent', 'model', 'pr', 'note']
+  const { results, ...summary } = mathAttack
+  const months = Array.from({ length: 26 }, (_, i) => `data/open-problems/m${String(i).padStart(2, '0')}.json`)
+  let broken = false
+  const requested = []
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const u = String(url)
+    if (u === origin + '/data/open-problems.json') return Response.json({ ...summary, result_fields: fields, result_files: months.map((file) => ({ file })) })
+    const file = u.replace(origin + '/', '')
+    requested.push(file)
+    if (!months.includes(file) || (broken && file === months[1])) return new Response('', { status: 500 })
+    return Response.json({ fields, rows: [[`id-${file}`, 'Row', 'open', 'proof', '2026-11-01', 'h', 'a', 'm', null, null]] })
+  })
+  const connect = async (mod) => {
+    const client = new Client({ name: 'math-fail-test', version: '1.0.0' })
+    t.after(() => client.close())
+    await client.connect(new StreamableHTTPClientTransport(endpoint, { fetch: (u, o) => mod.default.fetch(new Request(u, o)) }))
+    return client
+  }
+  const search = (client) => client.callTool({ name: 'search_math_attack_results', arguments: {} })
+  t.mock.timers.enable({ apis: ['Date'], now: 3e13 })
+  const cold = await connect(await import('./worker.js?cold'))
+  broken = true
+  assert.equal((await search(cold)).isError, true) // cold start: no previous copy
+  broken = false
+  const ok = (await search(cold)).structuredContent
+  assert.equal(new Set(requested).size, 24)
+  assert.equal(ok.older_months_not_loaded, 2)
+  assert.equal((await cold.callTool({ name: 'get_math_attack_summary', arguments: {} })).structuredContent.older_months_not_loaded, 2)
+  assert.match(ok.note, /newest 24/)
+  t.mock.timers.tick(11 * 60 * 1000) // cache expired, next refresh fails
+  broken = true
+  const warm = await search(cold)
+  assert.notEqual(warm.isError, true)
+  assert.equal(warm.structuredContent.total, 24)
+})
+
+test('stems keep "series", "cities", "bodies" and "species" apart from look-alikes', () => {
+  const text = tokens('a time series of cities, bodies and copies; spectrum of species; specific')
+  const finds = (word, haystack = text) => queryTerms(word, { dropStopwords: false }).every((term) => termMatches(term, haystack))
+  for (const [word, base] of [['series', 'series'], ['cities', 'city'], ['bodies', 'body'], ['copies', 'copy']]) {
+    assert.ok(finds(word), word)
+    assert.ok(finds(word, tokens(`the ${base}`)), `${word} finds ${base}`)
+  }
+  assert.ok(finds('time series'))
+  assert.ok(!finds('species', tokens('a spectrum and a specific case')))
+  for (const [word, other] of [['fry', 'friendly'], ['shy', 'shield'], ['rely', 'relief']]) assert.ok(!finds(word, tokens(`an ${other} case`)), `${word} vs ${other}`)
+  assert.ok(finds('movies', tokens('the movies')))
+})
+
+test('a file with more matches than one page is paged by offset, not skipped', async (t) => {
+  const many = Array.from({ length: 30 }, (_, i) => [`op-${String(i).padStart(12, '0')}`, `Why does the zebrafish fin regrow ${i}?`, 'question', 'biology', 'genetics', 'Fins', `10.1000/z.${i}`, false, '2026-09-01', 'open', 0, 0, '2026-11-28'])
+  t.mock.timers.enable({ apis: ['Date'], now: 4e13 }) // past the 10 minute index cache of the earlier tests
+  const index = { ...problemsIndex, updated: '2099-01-01', categories: [{ id: 'biology', label: 'Biology', count: 30, by_status: { open: 30, uncited: 0 }, by_kind: { question: 30, validation: 0 }, files: ['a.json', 'b.json'] }] }
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const u = String(url)
+    if (u === origin + '/data/research-problems/index.json') return Response.json(structuredClone(index))
+    if (u.endsWith('/a.json')) return Response.json({ rows: many })
+    if (u.endsWith('/b.json')) return Response.json({ rows: [] })
+    throw new Error('Unexpected upstream URL')
+  })
+  const client = new Client({ name: 'paging-test', version: '1.0.0' })
+  t.after(() => client.close())
+  await client.connect(new StreamableHTTPClientTransport(endpoint, { fetch: (url, options) => worker.fetch(new Request(url, options)) }))
+  const call = async (args) => (await client.callTool({ name: 'search_open_problems', arguments: { query: 'zebrafish', limit: 10, ...args } })).structuredContent
+  const page1 = await call({})
+  assert.equal(page1.truncated, true)
+  assert.equal(page1.complete, false)
+  assert.deepEqual(page1.next, { skip_files: 0, offset: 10 })
+  const seen = [...page1.results]
+  for (const offset of [10, 20]) seen.push(...(await call({ offset })).results)
+  assert.equal(new Set(seen.map((r) => r.id)).size, 30)
+  const last = await call({ offset: 20 })
+  assert.equal(last.complete, true)
+  assert.equal(last.total, 30)
+  assert.equal(last.next, undefined)
+})
+
+test('a continuation reaches later files when each file holds more hits than the offset cap', async (t) => {
+  const rows = (n) => Array.from({ length: 2000 }, (_, i) => [`op-${n}${String(i).padStart(11, '0')}`, `Why does the lamprey fin regrow ${i}?`, 'question', 'medicine', 'x', 'T', `10.1000/l.${n}.${i}`, false, '2026-09-01', 'open', 0, 0, '2026-11-28'])
+  t.mock.timers.enable({ apis: ['Date'], now: 5e13 })
+  const index = { ...problemsIndex, updated: '2099-02-01', categories: [{ id: 'medicine', label: 'Medicine', count: 6000, by_status: { open: 6000, uncited: 0 }, by_kind: { question: 6000, validation: 0 }, files: ['x.json', 'y.json', 'z.json'] }] }
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const u = String(url)
+    if (u === origin + '/data/research-problems/index.json') return Response.json(structuredClone(index))
+    const n = { 'x.json': 1, 'y.json': 2, 'z.json': 3 }[u.split('/').pop()]
+    if (n) return Response.json({ rows: rows(n) })
+    throw new Error('Unexpected upstream URL')
+  })
+  const client = new Client({ name: 'cursor-test', version: '1.0.0' })
+  t.after(() => client.close())
+  await client.connect(new StreamableHTTPClientTransport(endpoint, { fetch: (url, options) => worker.fetch(new Request(url, options)) }))
+  let args = { field: 'medicine', limit: 20 }
+  let seen = 0
+  let reached = false
+  for (let i = 0; i < 400 && !reached; i++) {
+    const answer = (await client.callTool({ name: 'search_open_problems', arguments: args })).structuredContent
+    seen += answer.results.length
+    reached = answer.results.some((r) => r.id.startsWith('op-3'))
+    if (!answer.next) break
+    assert.ok(answer.next.offset <= 2000)
+    args = { field: 'medicine', limit: 20, ...answer.next }
+  }
+  assert.ok(reached)
+  assert.equal(seen, 4020)
 })
