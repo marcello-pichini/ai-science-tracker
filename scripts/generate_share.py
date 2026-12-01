@@ -100,6 +100,11 @@ def nice_date(iso):
     return f'{d.day} {d:%b %Y}'
 
 
+def hub_title(text):
+    # Search Console 30 Nov 2026: field/year hubs rank 8-12 with no clicks; a count and "AI in <field>" wording match the queries. None keeps the default when " · AI Science Tracker" would pass 60 characters.
+    return text if len(text) + len(f' · {SITE}') <= 60 else None
+
+
 def clip(text, n):
     return text if len(text) <= n else text[:n - 1].rsplit(' ', 1)[0].rstrip(',;:') + '…'
 
@@ -702,7 +707,9 @@ def write_profile_pages(items, models, archived=()):
             articles += (f'<p class="prosa">{plural(hidden, "older discovery is", "older discoveries are")} listed in the '
                          f'<a href="{interactive}">filtered catalog</a> and on each organization profile.</p>')
         if len(desc) < DESC_MIN:
-            desc += ' Each entry states the AI role, the evidence and its limits.'
+            long = ' Each entry states the AI role, the evidence and its limits.'
+            # The short form keeps long field descriptions from ending in a clipped "its…".
+            desc += long if len(desc + long) <= 160 else ' Each entry states the AI role and evidence limits.'
         desc = clip(desc, 160)
         purpose = 'the timeline' if label == 'interactive profile' else 'charts and filters'
         more = f'<a href="{interactive}">Open the {label}</a> for {purpose}, or <a href="profiles/index.html">browse all organizations and model families</a>.'
@@ -826,12 +833,13 @@ def write_profile_pages(items, models, archived=()):
         emit(field, title, f'{plural(len(rows), "discovery", "discoveries")} from {years(rows)}',
              f'{plural(len(rows), "scientific discovery", "scientific discoveries")} in {field} made with AI, {years(rows)}, each linked to its original source.',
              rows, f'profiles/field-{slug(field)}.html', f'/?field={quote(field)}', label='filtered catalog',
-             before=overview)
+             before=overview, head_title=hub_title(f'AI in {field}: {len(rows):,} discoveries') if title.startswith('AI discoveries in') else None)
     for year, rows in sorted(by_year.items(), reverse=True):
         emit(year, f'AI discoveries in {year}', f'{plural(len(rows), "discovery", "discoveries")} announced in {year}',
              f'{plural(len(rows), "scientific discovery", "scientific discoveries")} made with AI and announced in {year}, each linked to its original source.',
              rows, f'profiles/year-{year}.html', f'/?year={year}', label='filtered catalog',
-             before=collection_summary(rows, f'AI discoveries in {year}', by_year=True))
+             before=collection_summary(rows, f'AI discoveries in {year}', by_year=True),
+             head_title=hub_title(f'{len(rows):,} AI research discoveries in {year}'))
     topics = ''.join(f'<li><a href="profiles/field-{slug(f)}.html">{esc(f)}</a> ({len(r)})</li>' for f, r in sorted(by_field.items(), key=lambda kv: (-len(kv[1]), kv[0])))
     yearly = ''.join(f'<li><a href="profiles/year-{y}.html">{y}</a> ({len(r)})</li>' for y, r in sorted(by_year.items(), reverse=True))
     unknown_groups = {n: rows for n, rows in by_org.items() if canonical_organization(rows[0]['organization'])['kind'] == 'unknown affiliation'}
