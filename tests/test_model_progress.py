@@ -22,6 +22,24 @@ class ModelProgressTests(unittest.TestCase):
         cls.data = json.loads((ROOT / 'data/model-progress.json').read_text())
         cls.models = {r['id']: r for r in cls.data['models']}
 
+    def test_initial_html_includes_the_eci_example_in_every_language(self):
+        pair = [self.models[name] for name in ('GPT-6 Sol', 'GPT-6.1 Sol')]
+        for locale in ('', 'it', 'de', 'fr', 'es'):
+            with self.subTest(locale=locale):
+                page = (SITE / locale / 'model-progress.html').read_text()
+                example = page.split('<!-- eci-example:start -->', 1)[-1].split('<!-- eci-example:end -->', 1)[0]
+                self.assertIn('id="eci-example"', example)
+                self.assertNotIn('<noscript', example)
+                self.assertNotIn('<script', example)
+                self.assertIn(self.data['fetched_on'], example)
+                self.assertIn('https://epoch.ai/benchmarks', example)
+                self.assertIn('baseline=GPT-6+Sol&amp;model=GPT-6.1+Sol', example)
+                for model in pair:
+                    self.assertIn(model['name'], example)
+                    self.assertIn(model['date'], example)
+                    for field in ('eci', 'eci_low', 'eci_high'):
+                        self.assertIn(f'{model[field]:.2f}', example)
+
     def test_source_snapshot_preserves_versions_missingness_and_configurations(self):
         # Lower bounds, not exact counts: the daily refresh imports newer Epoch exports.
         self.assertGreaterEqual(len(self.models), 569)
