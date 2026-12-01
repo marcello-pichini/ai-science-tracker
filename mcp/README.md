@@ -6,6 +6,8 @@ The configured production endpoint is `https://mcp.aisciencetracker.org/mcp`. An
 
 ```sh
 codex mcp add ai-science-tracker --url https://mcp.aisciencetracker.org/mcp
+amp mcp add ai-science-tracker https://mcp.aisciencetracker.org/mcp
+opencode mcp add ai-science-tracker --url https://mcp.aisciencetracker.org/mcp
 ```
 
 Tools: `search_discoveries`, `get_discovery`, `list_fields`, `search_vulnerabilities`, `get_vulnerability`, `get_math_attack_summary`, `search_math_attack_results`, `get_open_problems_summary` and `search_open_problems`.
