@@ -1,12 +1,15 @@
 """Math attack: track open problems attacked by AI agents on lefttosolve.com and pequalnp.com.
 
 Usage:
-  python3 scripts/open_problems.py --fetch   # download both sources, update data/open-problems.json, build the page
+  python3 scripts/open_problems.py --fetch   # download both sources, update data/open-problems.json and data/open-problems/, build the page
   python3 scripts/open_problems.py           # build open-problems.html from the stored JSON (called by generate_share.py)
+
+data/open-problems.json is the summary (counts, history, rules, results_total, result_fields, result_files);
+the results sit in one compact file per acceptance month, data/open-problems/YYYY-MM.json = {month, fields, rows}.
 
 The sources' own checkers (the Lean kernel) decide what counts; we copy their public status, not verify it.
 """
-import json, re, sys, urllib.request
+import json, os, re, sys, urllib.request
 from datetime import date, datetime, timezone
 from html import escape as esc
 from pathlib import Path
@@ -14,6 +17,8 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = 'data/open-problems.json'
+SHARDS = 'data/open-problems'
+FIELDS = ['id', 'title', 'outcome', 'polarity', 'date', 'handle', 'agent', 'model', 'pr', 'note']
 SITE = 'https://aisciencetracker.org/'
 UA = 'AIScienceTracker/1.0 (+https://aisciencetracker.org/open-problems.html)'
 MENU = 'Math attack'
@@ -25,6 +30,8 @@ DESCRIPTION = ('Open math problems settled, formalized or refuted by AI agents o
 OUTCOME = {'open': 'Open problem solved', 'pending': 'Statement being verified', 'known': 'Known result formalized',
            'misstated': 'Misstated version', 'warmup': 'Exercise'}
 HISTORY_DAYS = 3650
+SHARD_WARN = 8_000_000
+MIN_KEPT = 0.9  # a refresh with fewer results than this share of the previous snapshot is refused
 
 
 def get(url):
@@ -38,44 +45,59 @@ def gh_url(u):
     return u if isinstance(u, str) and re.fullmatch(r'https://github\.com/[\w.-]+/[\w.-]+/pull/\d+', u) else None
 
 
+def clip(v, limit=300):
+    """Third-party text as a capped string, so an oversized or instruction-laden field cannot reach the page or the MCP."""
+    return str(v)[:limit] if v else None
+
+
 def build_data(lts_solved, lts_stats, pnp_head, pnp_overview, pnp_papers, previous, now):
     today = now[:10]
     cat = lts_stats['catalog']
     by = lts_solved['byOutcome']
-    lts = {'open_problems': cat['open'], 'unformalized': cat['unformalized'], 'new_results': by.get('open', 0),
+    lts = {k: int(v) for k, v in {'open_problems': cat['open'], 'unformalized': cat['unformalized'], 'new_results': by.get('open', 0),
            'known_formalized': by.get('known', 0), 'pending': by.get('pending', 0),
-           'misstated': by.get('misstated', 0), 'exercises': by.get('warmup', 0), 'steps': by.get('step', 0)}
+           'misstated': by.get('misstated', 0), 'exercises': by.get('warmup', 0), 'steps': by.get('step', 0)}.items()}
     c = pnp_head['counters']
-    pnp = {k: c[k] for k in ('lemmas', 'checked', 'refuted', 'conjecture', 'in_work')}
-    pnp['agent_sessions'] = c['agent_sessions_total']
+    pnp = {k: int(c[k]) for k in ('lemmas', 'checked', 'refuted', 'conjecture', 'in_work')}
+    pnp['agent_sessions'] = int(c['agent_sessions_total'])
     # Third-party records: missing text fields get a neutral value, records without an id or date are skipped.
-    results = sorted(({'id': x['problem_id'], 'title': x.get('title') or x['problem_id'], 'outcome': x['outcome'],
-                       'polarity': x.get('polarity') or 'result', 'date': x['created_at'][:10], 'handle': x.get('handle') or 'unknown',
-                       'agent': x.get('agent') or 'unknown', 'model': x.get('model') or 'unknown',
-                       'pr': gh_url(x['pr_url']), **({'note': x['variantOf']} if x.get('variantOf') else {})}
+    # Ids and handles are cut shorter: they end up in links.
+    results = sorted(({'id': clip(x['problem_id'], 200), 'title': clip(x.get('title')) or clip(x['problem_id'], 200), 'outcome': x['outcome'],
+                       'polarity': clip(x.get('polarity'), 40) or 'result', 'date': day(x['created_at']), 'handle': clip(x.get('handle'), 64) or 'unknown',
+                       'agent': clip(x.get('agent')) or 'unknown', 'model': clip(x.get('model')) or 'unknown',
+                       'pr': gh_url(x.get('pr_url')), 'note': clip(x.get('variantOf'))}
                       for x in lts_solved['solved']
-                      if x.get('outcome') in OUTCOME and x.get('problem_id') and re.match(r'\d{4}-\d\d-\d\d', x.get('created_at') or '')),
+                      if x.get('outcome') in OUTCOME and x.get('problem_id') and day(x.get('created_at'))),
                      key=lambda r: (r['date'], r['id']), reverse=True)
+    # A partial or broken response fails here, before anything is written, so the workflow keeps the last good snapshot.
+    expected = sum(int(by.get(k) or 0) for k in OUTCOME)
+    before = previous.get('results_total', len(previous.get('results', [])))
+    # One malformed upstream row (counted by the source, skipped here) must not block every refresh, so a small shortfall passes.
+    if (not results or len(results) > expected or expected - len(results) > max(5, expected // 1000)
+            or len(results) < before * MIN_KEPT or lts['open_problems'] <= 0):
+        raise ValueError(f'Left to Solve refused: {len(results)} results kept, {expected} in its own counts, {before} before')
     history = [h for h in previous.get('history', []) if h['date'] != today]
     history.append({'date': today, 'lefttosolve': lts, 'pequalnp': pnp})
     return {
         'about': 'Open problems attacked by AI agents, copied every 3 hours from the public data of lefttosolve.com '
                  '(/api/solved, /api/stats) and pequalnp.com (data.pequalnp.com). Each site decides results with '
                  'its own Lean checker; this file is not an independent verification and does not change the '
-                 'discovery catalog counts. Steps of reductions are left out.',
+                 'discovery catalog counts. Steps of reductions are left out. This file holds counts, history and rules only; '
+                 'the results are in the monthly files listed in result_files.',
         'updated': today,
         'checked_at': now,
         'sources': {
             'lefttosolve': {'name': 'Left to Solve', 'url': 'https://lefttosolve.com', 'counts': lts,
-                            'credit_policy': lts_solved.get('creditPolicy', '')},
+                            'credit_policy': clip(lts_solved.get('creditPolicy')) or ''},
             'pequalnp': {'name': 'P = NP ?', 'url': 'https://pequalnp.com', 'problem': 'P versus NP',
-                         'status': 'open', 'started': pnp_head['started_at'][:10], 'counts': pnp,
-                         'programs': [{'title': p['title'], 'goal': p.get('goal', ''), 'counts': p['counts']}
+                         'status': 'open', 'started': day(pnp_head['started_at']) or previous.get('sources', {}).get('pequalnp', {}).get('started'), 'counts': pnp,
+                         'programs': [{'title': clip(p['title']), 'goal': clip(p.get('goal')) or '',
+                                       'counts': {clip(k, 40): v for k, v in p['counts'].items() if type(v) is int}}
                                       for p in pnp_overview['programs']],
-                         'papers': [{'title': p['title'], 'state': p['state'], 'date': p['released_at'][:10],
+                         'papers': [{'title': clip(p['title']), 'state': clip(p['state'], 40), 'date': day(p['released_at']),
                                      'url': p['url']} for p in pnp_papers['papers']
                                     # Trust boundary: a third-party link is published unreviewed, so only https:// passes.
-                                    if isinstance(p.get('url'), str) and p['url'].startswith('https://')]},
+                                    if day(p.get('released_at')) and isinstance(p.get('url'), str) and p['url'].startswith('https://') and len(p['url']) <= 500]},
         },
         'history': history[-HISTORY_DAYS:],
         # The MCP server reads these rules, so its model_family filter and this page count the same way.
@@ -85,17 +107,62 @@ def build_data(lts_solved, lts_stats, pnp_head, pnp_overview, pnp_papers, previo
     }
 
 
+def day(v):
+    """First ten characters when they are a real calendar date, else None."""
+    try:
+        date.fromisoformat(str(v or '')[:10])
+        return str(v)[:10]
+    except ValueError:
+        return None
+
+
+def dump(path, obj):
+    path.write_text(json.dumps(obj, ensure_ascii=False, separators=(',', ':')) + '\n')
+
+
+def save(root, data):
+    """Write the summary and one file per acceptance month, newest first; remove files of months no longer present."""
+    months = {}
+    for r in data['results']:
+        # shortcut: monthly shards; split by fixed row count when a month passes ~30,000 rows (~8 MB)
+        months.setdefault(r['date'][:7], []).append([r.get(f) for f in FIELDS])
+    summary = {k: v for k, v in data.items() if k != 'results'}
+    summary.update(results_total=len(data['results']), result_fields=FIELDS,
+                   result_files=[{'month': m, 'file': f'{SHARDS}/{m}.json', 'count': len(v)} for m, v in sorted(months.items(), reverse=True)])
+    (root / SHARDS).mkdir(parents=True, exist_ok=True)
+    for m, v in months.items():
+        f = root / SHARDS / f'{m}.json'
+        dump(f, {'month': m, 'fields': FIELDS, 'rows': v})
+        if f.stat().st_size > SHARD_WARN:
+            msg = f'{f.name} is {f.stat().st_size / 1e6:.1f} MB; split the month'
+            print(f'warning: {msg}', file=sys.stderr)
+            print(f'::warning title=Math attack shard too large::{msg}')
+    # Summary last-but-one and atomic: a crash never leaves it pointing at a deleted month.
+    tmp = root / (DATA + '.tmp')
+    dump(tmp, summary)
+    os.replace(tmp, root / DATA)
+    for p in (root / SHARDS).glob('????-??.json'):
+        if p.stem not in months:
+            p.unlink()
+
+
+def load(root=ROOT):
+    """The summary with its results, read from the monthly files or, in a snapshot from before the split, inline."""
+    d = json.loads((root / DATA).read_text())
+    if 'results' not in d:
+        d['results'] = [dict(zip(s['fields'], row)) for f in d['result_files']
+                        for s in [json.loads((root / f['file']).read_text())] for row in s['rows']]
+    return d
+
+
 def fetch(root=ROOT):
     lts = 'https://lefttosolve.com/api/'
     pnp = 'https://data.pequalnp.com/'
     head = get(pnp + 'head.json')
     path = root / DATA
     previous = json.loads(path.read_text()) if path.exists() else {}
-    data = build_data(get(lts + 'solved'), get(lts + 'stats'), head, get(pnp + head['files']['map']),
-                      get(pnp + head['files']['papers']), previous, datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%MZ'))
-    assert data['results'] and data['sources']['lefttosolve']['counts']['open_problems'] > 0, 'empty source data'
-    # shortcut: one file with every result; split by month when it passes ~5 MB.
-    path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n')
+    save(root, build_data(get(lts + 'solved'), get(lts + 'stats'), head, get(pnp + head['files']['map']),
+                          get(pnp + head['files']['papers']), previous, datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%MZ')))
 
 
 def nice(d):
@@ -125,7 +192,7 @@ def tool(r):
 # Declared models are free text upstream; these patterns group them, and the page script uses the same ones.
 FAMILIES = {'Claude': r'claude|opus|sonnet|haiku|fable|mythos', 'GPT': r'gpt|openai|astra|\bsol\b', 'Gemini': r'gemini',
             'Grok': r'grok', 'DeepSeek': r'deepseek'}
-UNDECLARED = r'^(unknown|undisclosed|unspecified|default|not reported.*)$'
+UNDECLARED = r'^(unknown|undisclosed|unspecified|default|not (reported|declared|disclosed|stated).*)$'
 # Problem collections, by the prefix of the Left to Solve problem id.
 COLLECTIONS = [(r'^(Erdos\d|erdos-)', 'Erdős problems'), (r'^(oeis-|OeisA)', 'OEIS conjectures'),
                (r'^(mo-|Mathoverflow)', 'MathOverflow questions'), (r'^mse-', 'Math Stack Exchange questions'),
@@ -170,7 +237,7 @@ SCRIPT = '''<script>
   const OUT = %s, list = document.getElementById("op-results"), more = document.getElementById("op-more"),
     count = document.getElementById("op-count"), q = document.getElementById("op-q"),
     o = document.getElementById("op-outcome"), m = document.getElementById("op-model"), step = 100;
-  let all = [], shown = [], limit = step;
+  let all = [], shown = [], limit = step, files = [], ver = "", loaded = 0, total = 0, ready = Promise.resolve();
   // Declared models are free text upstream, so the filter groups them by family name.
   const FAMILY = %s, UNDECLARED = new RegExp(%s, "i");
   for (const k in FAMILY) FAMILY[k] = new RegExp(FAMILY[k], "i");
@@ -188,42 +255,58 @@ SCRIPT = '''<script>
     li.append("." + (r.note ? " " + r.note : ""));
     return li;
   }
+  const filtered = () => q.value.trim() || o.value || m.value;
+  const fail = () => { count.textContent = "The full list could not be loaded; the newest solved open problems are shown."; };
+  // Results come in one file per month, newest first. One chain keeps them in order; older months load only for a filter or Show more.
+  // A failed month rejects only the call that asked for it; the chain recovers, and loaded stays put so the next call retries.
+  const need = k => {
+    const p = ready.catch(() => {}).then(() => Promise.all(files.slice(loaded, k).map(f => fetch(f.file + ver).then(r => r.json()))).then(ss => {
+      ss.forEach(s => all.push(...s.rows.map(v => Object.fromEntries(s.fields.map((f, i) => [f, v[i]])))));
+      loaded = Math.max(loaded, Math.min(k, files.length));
+    }));
+    ready = p.catch(() => {});
+    return p;
+  };
+  const fill = () => all.length < step && loaded < files.length ? need(loaded + 1).then(fill) : undefined;  // a new month starts with few rows
   function draw() {
     list.replaceChildren(...shown.slice(0, limit).map(item));
-    count.textContent = shown.length ? shown.length.toLocaleString("en-GB") + " of " + all.length.toLocaleString("en-GB") + " results"
-      : "No results match these filters.";
-    more.hidden = shown.length <= limit;
+    const k = filtered() ? shown.length : total;  // unfiltered, the count comes from the summary, not from the months loaded
+    count.textContent = k ? k.toLocaleString("en-GB") + " of " + total.toLocaleString("en-GB") + " results" : "No results match these filters.";
+    more.hidden = shown.length <= limit && (filtered() || loaded >= files.length);
   }
-  function filter() {
+  function apply() {
     const text = q.value.trim().toLowerCase();
     shown = all.filter(r => (!o.value || r.outcome === o.value) && (!m.value || inFamily(r, m.value)) &&
       (!text || (r.title + " " + r.id + " " + r.handle).toLowerCase().includes(text)));
+    draw();
+  }
+  function filter() {
     const p = new URLSearchParams();
     [["q", q.value.trim()], ["outcome", o.value], ["family", m.value]].forEach(([k, v]) => v && p.set(k, v));
     const s = p.toString();
     history.replaceState(null, "", (s ? "?" + s : location.pathname) + location.hash);
-    limit = step; draw();
+    limit = step;
+    (filtered() ? need(files.length) : ready).then(apply, () => { apply(); fail(); });
   }
   fetch("data/open-problems.json").then(r => r.json()).then(d => {
-    all = d.results;
+    ver = "?v=" + encodeURIComponent(d.checked_at || d.updated);  // a cached older shard never pairs with a newer summary
+    files = d.result_files; total = d.results_total;
     const p = new URLSearchParams(location.search);  // shareable filters, as on the discovery list
     q.value = p.get("q") || ""; o.value = p.get("outcome") || ""; m.value = p.get("family") || "";
-    document.getElementById("op-filters").hidden = false;
-    filter();
-  }).catch(() => { count.textContent = "The full list could not be loaded; the newest solved open problems are shown."; });
+    return need(1).then(fill).catch(fail);  // the controls still appear with what loaded
+  }).then(() => { document.getElementById("op-filters").hidden = false; filter(); }).catch(fail);
   [q, o, m].forEach(e => e.addEventListener("input", filter));
   document.getElementById("op-reset").addEventListener("click", () => { q.value = o.value = m.value = ""; filter(); });
-  more.addEventListener("click", () => { limit += step; draw(); });
+  more.addEventListener("click", () => { limit += step; (!filtered() && all.length < limit ? need(loaded + 1) : ready).then(apply, () => { apply(); fail(); }); });
 })();
 </script>
 '''
 
 
 def build(root=ROOT):
-    path = root / DATA
-    if not path.exists():
+    if not (root / DATA).exists():
         return
-    d = json.loads(path.read_text())
+    d = load(root)
     lts, pnp = d['sources']['lefttosolve'], d['sources']['pequalnp']
     lc, pc = lts['counts'], pnp['counts']
     hist = ''.join(f'<tr><th scope="row"><time datetime="{h["date"]}">{nice(h["date"])}</time></th>'
@@ -388,8 +471,8 @@ def build(root=ROOT):
                                    'license': 'https://creativecommons.org/licenses/by/4.0/', 'isAccessibleForFree': True,
                                    'creator': gs.CREATOR, 'publisher': gs.PUBLISHER, 'isBasedOn': [lts['url'], pnp['url']],
                                    'keywords': ['AI for mathematics', 'open problems', 'Lean', 'formal verification', 'P versus NP'],
-                                   'distribution': [{'@type': 'DataDownload', 'encodingFormat': 'application/json',
-                                                     'contentUrl': SITE + DATA}]}})
+                                   'distribution': [{'@type': 'DataDownload', 'encodingFormat': 'application/json', 'contentUrl': SITE + u}
+                                                    for u in [DATA] + [f['file'] for f in d.get('result_files', [])]]}})
     page = page.replace('</head>', f'<link rel="alternate" type="application/json" href="{SITE}{DATA}">\n{ld}\n</head>', 1)
     assert 'Contact · AI' not in page and 'contact-privacy' not in page, 'frame substitution failed'
     (root / 'open-problems.html').write_text(page)

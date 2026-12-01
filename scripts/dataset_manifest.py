@@ -157,7 +157,8 @@ def build_manifest(root):
     raw = (root / path).read_bytes() if (root / path).exists() else None
     data = json.loads(raw) if raw else None
     if raw: components['open-problems'] = {'path': path, 'label': 'Math attack: open problems attacked by AI agents', 'sha256': hashlib.sha256(raw).hexdigest(), 'bytes': len(raw),
-        'count': len(data['results']), 'unit': 'agent results copied from two public sites', 'dates': {'updated_on': data.get('updated'), 'checked_at': data.get('checked_at')},
+        'result_files': [{'file': f['file'], 'sha256': hashlib.sha256((root / f['file']).read_bytes()).hexdigest(), 'bytes': (root / f['file']).stat().st_size} for f in data['result_files']],
+        'count': data['results_total'], 'unit': 'agent results copied from two public sites (this file is the summary; one result file per month sits beside it in data/open-problems/)', 'dates': {'updated_on': data.get('updated'), 'checked_at': data.get('checked_at')},
         'source_urls': [s['url'] for s in data['sources'].values()], 'license': 'Copied from the public data of lefttosolve.com and pequalnp.com; each source keeps its own terms',
         'coverage': 'Results are decided by each source site\'s own Lean checker, not independently verified here; not counted as catalog discoveries.',
         'catalog_doi': None, 'doi_note': 'No DOI of its own; the file is inside the catalog repository archive.', 'release_url': RELEASES}
