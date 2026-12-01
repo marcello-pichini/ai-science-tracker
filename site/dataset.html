@@ -216,10 +216,54 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
       <p><a href="data/discoveries.csv">Download CSV</a> · <a href="data/discoveries.json">Download JSON</a> · <a href="#dataset-citation">License and citation</a> · <a href="api/v1/manifest.json">Current snapshot and file hashes</a></p>
       <h2 id="mcp">Connect an AI assistant with MCP</h2>
       <p>Search scientific discoveries and open records with their original sources through the public, read-only <a href="https://mcp.aisciencetracker.org/mcp">AI Science Tracker MCP endpoint</a>. No sign-in or API key is required.</p>
-      <ol>
-        <li>In a client that supports Streamable HTTP, add <code>https://mcp.aisciencetracker.org/mcp</code> as a remote MCP server. For Codex, run <code>codex mcp add ai-science-tracker --url https://mcp.aisciencetracker.org/mcp</code>.</li>
-        <li>Start a new chat and ask <em>“Use AI Science Tracker to search for climate emulation and open the first result with its original source.”</em></li>
-      </ol>
+      <div data-i18n-skip>
+        <table aria-labelledby="mcp">
+          <tbody>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="assets/mcp-clients.svg?v=8dffa3aa200d#amp"/></svg>&nbsp;Amp</th>
+              <td><code>amp mcp add ai-science-tracker https://mcp.aisciencetracker.org/mcp</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="assets/mcp-clients.svg?v=8dffa3aa200d#chatgpt"/></svg>&nbsp;ChatGPT</th>
+              <td><a href="https://developers.openai.com/plugins/deploy/connect-chatgpt#add-the-mcp-server">Plugins → Add custom MCP server</a></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="assets/mcp-clients.svg?v=8dffa3aa200d#claude"/></svg>&nbsp;Claude</th>
+              <td><a href="https://claude.ai/directory/connectors/ai-science-tracker">Claude Connectors Directory</a></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="assets/mcp-clients.svg?v=8dffa3aa200d#claude-code"/></svg>&nbsp;Claude&nbsp;Code</th>
+              <td><code>claude mcp add --transport http ai-science-tracker https://mcp.aisciencetracker.org/mcp</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="assets/mcp-clients.svg?v=8dffa3aa200d#codex"/></svg>&nbsp;Codex</th>
+              <td><code>codex mcp add ai-science-tracker --url https://mcp.aisciencetracker.org/mcp</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="assets/mcp-clients.svg?v=8dffa3aa200d#cursor"/></svg>&nbsp;Cursor</th>
+              <td><code>~/.cursor/mcp.json</code><br><code>{"mcpServers":{"ai-science-tracker":{"url":"https://mcp.aisciencetracker.org/mcp"}}}</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="assets/mcp-clients.svg?v=8dffa3aa200d#gemini-cli"/></svg>&nbsp;Gemini&nbsp;CLI</th>
+              <td><code>gemini extensions install https://github.com/marcello-pichini/ai-science-tracker</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="assets/mcp-clients.svg?v=8dffa3aa200d#grok-build"/></svg>&nbsp;Grok&nbsp;Build</th>
+              <td><a href="https://grok-build.directory/plugins/ai-science-tracker">Grok Build Directory</a><br><code>grok mcp add --transport http ai-science-tracker https://mcp.aisciencetracker.org/mcp</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="assets/mcp-clients.svg?v=8dffa3aa200d#opencode"/></svg>&nbsp;OpenCode</th>
+              <td><code>opencode mcp add ai-science-tracker --url https://mcp.aisciencetracker.org/mcp</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="assets/mcp-clients.svg?v=8dffa3aa200d#vscode"/></svg>&nbsp;VS&nbsp;Code</th>
+              <td><a href="https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522ai-science-tracker%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.aisciencetracker.org%252Fmcp%2522%257D">MCP: Add Server</a><br><code>code --add-mcp '{"name":"ai-science-tracker","type":"http","url":"https://mcp.aisciencetracker.org/mcp"}'</code></td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Streamable HTTP · <code>https://mcp.aisciencetracker.org/mcp</code></p>
+      </div>
+      <p>Start a new chat and ask <em>“Use AI Science Tracker to search for climate emulation and open the first result with its original source.”</em></p>
       <h2 id="collection-matrix">Compare the collections</h2>
       <p>Units and dates differ across components. A content snapshot identifies the files, not a common acquisition day or a scientific review. Source dates below keep their original meaning. Current counts require the component manifest; the downloads remain available without JavaScript.</p>
       <div class="tabella-scorre dataset-matrix" tabindex="0" role="region" aria-label="Dataset component comparison"><table><caption>Current collection files, coverage and reuse terms</caption><thead><tr><th scope="col">Collection</th><th scope="col">Count and unit</th><th scope="col">Dates and source</th><th scope="col">Formats and exact-byte hash</th><th scope="col">License</th><th scope="col">Coverage</th><th scope="col">DOI / release</th></tr></thead><tbody id="dataset-components"></tbody></table></div>
