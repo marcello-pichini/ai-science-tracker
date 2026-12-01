@@ -62,6 +62,27 @@ class DesignTests(unittest.TestCase):
             href = re.search(r'<link rel="stylesheet" href="([^"]+)"', page.read_text()).group(1)
             self.assertEqual(href, f'styles.css?v={digest}', page.name)
 
+    def test_shared_footer_keeps_core_links_in_the_right_groups(self):
+        canonical = re.search(r'<footer class="footer">.*?</footer>', (SITE / 'index.html').read_text(), re.S).group()
+        for label, destination in (
+            ('Explore', 'profiles/index.html'),
+            ('Use the data', 'dataset.html#dataset-citation'),
+            ('Contribute', 'template=correction.yml'),
+        ):
+            self.assertIn(f'>{label}</h2>', canonical)
+            group = canonical.split(f'>{label}</h2>', 1)[1].split('</ul>', 1)[0]
+            self.assertIn(destination, group)
+        self.assertIn('<summary>Privacy</summary>', canonical)
+        self.assertIn('Cloudflare Web Analytics', canonical)
+        for page in PAGES + [SITE / '404.html']:
+            with self.subTest(page=page.name):
+                self.assertIn(canonical, page.read_text())
+        for page in (SITE / 'profiles/index.html', next((SITE / 'share').glob('*.html'))):
+            with self.subTest(page=page.relative_to(SITE)):
+                footer = re.search(r'<footer class="footer">.*?</footer>', page.read_text(), re.S).group()
+                self.assertIn('href="../dataset.html#dataset-citation"', footer)
+                self.assertIn('href="../profiles/index.html"', footer)
+
     def test_pages_share_the_frame(self):
         self.assertTrue(PAGES)
         for page in PAGES:

@@ -95,7 +95,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta name="theme-color" content="#12367e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?v=bccf1265dee8"><link rel="stylesheet" href="../assets/i18n.css?v=ff245d856ff8">
+<link rel="stylesheet" href="../styles.css?v=008ff2a92d71"><link rel="stylesheet" href="../assets/i18n.css?v=ff245d856ff8">
 <link rel="alternate" hreflang="en" href="https://aisciencetracker.org/model-progress.html">
 <link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/model-progress.html">
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/model-progress.html">
@@ -108,7 +108,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale" content="es_ES">
-<script src="runtime.js?v=bf40e93f2208"></script>
+<script src="runtime.js?v=03c15500c825"></script>
 </head>
 <body class="model-progress"><header class="header">
   <div class="wrap">
@@ -217,16 +217,48 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 <section class="sez" id="public-metrics" aria-labelledby="metrics-heading"><div class="wrap"><h2 id="metrics-heading">Métricas adicionales: 11 fuentes de evidencia independientes</h2><p class="sez-sub">Explore el razonamiento científico, las preferencias humanas, las tareas de agentes, los horizontes temporales de METR, la programación, la comprensión de gráficos, el contexto largo y la robustez ante la inyección de prompts. Cada colección conserva su escala de puntuación y sus condiciones de reutilización. Estas observaciones de fuente están aparte del ECI y del catálogo de descubrimientos.</p><p class="nota">Son instantáneas revisadas, no clasificaciones en vivo. Varias contienen resultados históricos o preliminares. Una porción de evaluación compartida acota la vista; no garantiza presupuestos, prompts o agentes equiparados. Los valores ausentes no son cero. Los nombres de fuente se conservan sin uniones inferidas con las fichas de Epoch.</p><div class="inventory-controls"><label class="date-picker chart-choice">Metric source<select id="metric-source" disabled><option>Loading sources…</option></select></label><label class="date-picker chart-choice">Evaluation slice<select id="metric-slice" disabled><option>Loading slices…</option></select></label><label>Search source labels<input id="metric-search" type="search" placeholder="Modelo o configuración…" disabled></label></div><div id="metric-context" class="pannello prosa"></div><p id="metric-count" aria-live="polite">Cargando evidencia numérica independiente…</p><details class="source-details" id="metric-observations"><summary>Ver observaciones detalladas · <span id="metric-count-summary">Cargando recuentos…</span></summary><div class="table-scroll inventory-table" tabindex="0" role="region" aria-label="Observaciones independientes de las fuentes de métricas"><table id="metric-results" class="benchmark-table"></table></div></details><details class="reading-guide source-details"><summary>Las 11 fuentes, selecciones y licencias</summary><div id="metric-directory"></div></details><p class="nota">Reutilice cada componente bajo la licencia declarada, con la atribución de la fuente y los avisos de cambio. Los datos adaptados de CharXiv son CC BY-SA 4.0; los demás componentes siguen en CC BY 4.0, MIT o Apache-2.0. Estos componentes quedan fuera de la licencia general del catálogo y de la exportación a Hugging Face. No se implica el respaldo de los autores de las fuentes. <a href="../docs/public-benchmarks.md">Directorio completo de fuentes, licencias y mantenimiento</a> · <a href="../data/benchmarks/index.json">Directorio de componentes legible por máquina</a>.</p><noscript><p>Lea el <a href="../docs/public-benchmarks.md">directorio de 11 fuentes</a> y descargue cada JSON atribuido; la tabla interactiva requiere JavaScript.</p></noscript></div></section>
 <section class="sez"><div class="wrap"><h2 id="inventory-heading">Explorar el inventario de modelos</h2><p class="sez-sub">Están disponibles todas las fichas de la fuente, incluidos los modelos sin ECI. Los ajustes de razonamiento por API se agrupan bajo el modelo de origen y no cuentan como generaciones nuevas.</p><div class="inventory-controls"><label>Search models<input type="search" id="model-search" placeholder="Astra, Luna, 6.1, Sonnet…"></label><label class="check-label"><input type="checkbox" id="only-eci"> With ECI only</label><button id="clear-model-search" class="progress-button" type="button">Restablecer filtros del inventario</button><p id="inventory-count" aria-live="polite"></p></div><div class="table-scroll inventory-table" tabindex="0" role="region" aria-label="Inventario de modelos"><table class="benchmark-table" id="model-inventory"></table></div></div></section>
 <section class="sez"><div class="wrap"><h2 id="cadence-heading">¿Cómo se ve el ritmo de publicación registrado?</h2><p class="sez-sub">Un año que termina en la fecha de importación, <span id="cadence-period">2026-11-30</span>. Las fechas combinan las fechas de publicación de los benchmarks y las fechas de publicación del catálogo cuando no hay fecha de publicación del modelo.</p><div class="pannelli cadence-layout"><div class="pannello" id="cadence"></div><div class="pannello"><h3 id="release-title" tabindex="-1">Fechas de publicación</h3><p class="descr">Los modelos con la misma fecha cuentan como un solo evento. Son fechas registradas por las fuentes, no un censo de las grandes generaciones.</p><div id="cadence-summary"></div><div id="release-list"></div></div></div></div></section>
-<section class="sez"><div class="wrap prosa"><h2 id="progress-sources">Leer las dos señales juntas</h2><p>Un intervalo más corto significa publicaciones más frecuentes. Una ganancia de ECI mayor significa un cambio mayor en la estimación compuesta de los benchmarks. Son señales distintas; ninguna mide la productividad científica de un laboratorio.</p><p>Fuente: <a href="https://epoch.ai/benchmarks">Epoch AI</a>, CC BY 4.0. <a href="https://epoch.ai/data/benchmark_data.zip">Exportación de benchmarks</a> importada el <span id="import-date">2026-11-30</span> y combinada con el catálogo existente de modelos notables. El ECI usa una escala de puntos arbitraria: las diferencias son puntos, no porcentajes. Las barras de error muestran intervalos creíbles del 90 % aportados por la fuente, cuando existen; no estimamos la confianza de las diferencias por pares a partir de esos intervalos. Se conservan los grupos de modelos de la fuente y las etiquetas exactas del catálogo; pueden quedar alias y registros de publicación solapados. <span id="source-coverage"></span></p></div></section>
+<section class="sez"><div class="wrap prosa"><h2 id="progress-sources">Leer las dos señales juntas</h2><p>Un intervalo más corto significa publicaciones más frecuentes. Una ganancia de ECI mayor significa un cambio mayor en la estimación compuesta de los benchmarks. Son señales distintas; ninguna mide la productividad científica de un laboratorio.</p><p>Fuente: <a href="https://epoch.ai/benchmarks">Epoch AI</a>, CC BY 4.0. <a href="https://epoch.ai/data/benchmark_data.zip">Exportación de benchmarks</a> importada el <span id="import-date">2026-11-30</span> y combinada con el catálogo existente de modelos notables. El ECI usa una escala de puntos arbitraria: las diferencias son puntos, no porcentajes. Las barras de error muestran intervalos creíbles del 90 % aportados por la fuente, cuando existen; no estimamos la confianza de las diferencias por pares a partir de esos intervalos. Se conservan los grupos de modelos de la fuente y las etiquetas exactas del catálogo; pueden quedar alias y registros de publicación solapados. <span id="source-coverage"></span></p><p>Datos de modelos de Epoch AI: CC BY 4.0. La selección SWE-bench aparte: CC BY-NC 4.0; solo reutilización no comercial. Otros componentes de benchmark conservan sus propios términos CC BY 4.0, CC BY-SA 4.0, MIT o Apache-2.0; véase el directorio de fuentes. Los enlaces a descubrimientos y la selección son de este sitio.</p></div></section>
 </main><footer class="footer">
   <div class="wrap">
-    <p><a href="contact.html">Contacto</a></p>
-    <p><a href="search.html">Buscar en todas las colecciones</a> · <a href="model-progress.html">Progreso de modelos y ritmo de publicación</a> · <a href="../insights.html">Perspectivas</a> · <a href="antibiotic-dossier.html">Dossier de evidencia sobre antibióticos</a></p>
-    <p>Datos de modelos de Epoch AI: CC BY 4.0. La selección SWE-bench aparte: CC BY-NC 4.0; solo reutilización no comercial. Otros componentes de benchmark conservan sus propios términos CC BY 4.0, CC BY-SA 4.0, MIT o Apache-2.0; véase el directorio de fuentes. Los enlaces a descubrimientos y la selección son de este sitio.</p>
-    <p><a href="methodology.html">Cómo seleccionamos y comprobamos las fichas</a> · <a href="../profiles/index.html">Todas las organizaciones y familias de modelos</a></p>
-    <p><a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a></p>
-    <p>Véase también: <a href="https://iamops.dev/es/">iamops.dev: notas sobre IAM, agentes de IA y DevOps</a></p>
-    <p>Privacidad: este sitio no instala cookies. La lengua elegida se guarda solo en este navegador y no se envía a un servidor. El sitio usa Cloudflare Web Analytics para estadísticas agregadas de visita (página, referente, navegador, dirección IP) sobre la base del interés legítimo (RGPD art. 6(1)(f)). Cloudflare actúa como encargado del tratamiento y puede tratar datos en Estados Unidos en el marco del EU-US Data Privacy Framework. Para oponerse o ejercer sus derechos, <a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">abra una incidencia</a>.</p>
+    <nav class="footer-nav" aria-label="Navegación del pie de página">
+      <div>
+        <h2>Explorar</h2>
+        <ul>
+          <li><a href="search.html">Buscar en todas las colecciones</a></li>
+          <li><a href="../insights.html">Análisis</a></li>
+          <li><a href="../profiles/index.html">Organizaciones y familias de modelos</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Usar los datos</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">Conjunto de datos y API</a></li>
+          <li><a href="dataset.html#mcp">Conectarse mediante MCP</a></li>
+          <li><a href="dataset.html#dataset-citation">Citar el catálogo</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contribuir</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">Sugerir un descubrimiento</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">Notificar un error</a></li>
+          <li><a href="contact.html">Contacto</a></li>
+        </ul>
+        <p class="footer-report-note">Los avisos en GitHub son públicos.</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="methodology.html">Metodología</a>
+      <a href="contributors.html">Colaboradores</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://iamops.dev/es/">iamops.dev</a>
+      <details>
+        <summary>Privacidad</summary>
+        <p>Privacidad: este sitio no instala cookies. La lengua elegida se guarda solo en este navegador y no se envía a un servidor. El sitio usa Cloudflare Web Analytics para estadísticas agregadas de visita (página, referente, navegador, dirección IP) sobre la base del interés legítimo (RGPD art. 6(1)(f)). Cloudflare actúa como encargado del tratamiento y puede tratar datos en Estados Unidos en el marco del EU-US Data Privacy Framework. Para oponerse o ejercer sus derechos, <a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">abra una incidencia</a>.</p>
+      </details>
+    </div>
+    <p class="footer-note">Cada ficha enlaza una fuente original. Las cifras las informan las fuentes y no se han verificado de forma independiente.</p>
   </div>
 </footer><script src="../assets/catalog-data.js?v=1d1c36da57f1"></script>
 <script src="../assets/catalog-entities.js?v=0c51c8fa4441"></script>
