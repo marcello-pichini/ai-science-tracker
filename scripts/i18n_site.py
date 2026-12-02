@@ -54,11 +54,12 @@ NEW_DOSSIER_PAGES = (
 )
 PAGES = SHARED_PAGES + NEW_DOSSIER_PAGES
 SITEMAP_PAGES = tuple(page for page in PAGES if page != '404.html')
+EDITORIAL_PAGES = ('articles.html', 'forecast-verification.html')
 SITE_FOOTER = re.compile(r'<footer class="footer">.*?</footer>', re.S)
 
 ASSET_PREFIXES = ('assets/', 'data/', 'share/', 'profiles/', 'api/', 'og/', 'docs/', 'schema/')
 # insights.html and open-problems.html are generated in English only, so language editions link to the root copy.
-ASSET_FILES = {'styles.css', 'feed.xml', 'sitemap.xml', 'llms.txt', 'llms-full.txt', 'robots.txt', 'insights.html', 'open-problems.html', 'research-problems.html'}
+ASSET_FILES = {'styles.css', 'feed.xml', 'sitemap.xml', 'llms.txt', 'llms-full.txt', 'robots.txt', 'insights.html', 'open-problems.html', 'research-problems.html', *EDITORIAL_PAGES}
 SKIP_TAGS = {'script', 'style'}
 NUMBER = re.compile(r'\d+(?:\.\d+)?')
 KEEP_LINE = re.compile(
@@ -292,10 +293,15 @@ def switcher_html(pages: tuple[str, ...]) -> str:
         'if(i<0){items[0].focus();e.preventDefault();return;}'
         'e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}'
         'var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");'
+        'var more=document.getElementById("nav-more");'
+        'if(more){document.addEventListener("click",function(e){if(more.open&&!more.contains(e.target))more.open=false;});'
+        'more.addEventListener("keydown",function(e){if(e.key==="Escape"&&more.open){'
+        'e.stopPropagation();more.open=false;more.querySelector("summary").focus();}});}'
         'var closeLabel=document.getElementById("nav-label-close");'
         'if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");'
         'var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");'
         'siteNav.classList.toggle("is-open",!!open);'
+        'if(!open&&more)more.open=false;'
         'if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};'
         'navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});'
         'document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});'
@@ -323,7 +329,7 @@ def replace_switcher(text: str, block: str) -> str:
 
 
 def refresh_chrome(text: str, switcher: str) -> str:
-    """Language menu, section-menu button, clearer security label, and the i18n.css hash."""
+    """Synchronize the language and section menus and the header stylesheet hash."""
     needle = 'try{var saved=null;try{saved=localStorage.getItem("ast-lang");}'
     if 'classList.add("js")' not in text and needle in text:
         text = text.replace(
@@ -331,25 +337,22 @@ def refresh_chrome(text: str, switcher: str) -> str:
     text = replace_switcher(text, switcher)
 
     def nav_repl(match: re.Match) -> str:
-        nav = match.group(0).replace('>Vuln discoveries</a>', '>Vulnerabilities</a>', 1)
-        if 'href="insights.html"' not in nav:
-            nav = re.sub(r'(<a href="dossiers\.html"[^>]*>Dossiers</a>)', r'\1<a href="insights.html">Insights</a>', nav, count=1)
-        # Math attack (open-problems.html) is the second section: move an existing link (keeping its label) or add one.
-        link = re.search(r'<a href="(?:\.\./)*open-problems\.html"[^>]*>[^<]*</a>', nav)
-        prefix = re.search(r'<a href="((?:\.\./)*)insights\.html"', nav)
-        if link or prefix:
-            href = re.search(r'href="([^"]+)"', link.group(0)).group(1) if link else f'{prefix.group(1)}open-problems.html'
-            anchor = f'<a href="{href}">Math attack</a>'
-            nav = nav.replace(link.group(0), '', 1) if link else nav
-            nav = re.sub(r'(<nav[^>]*>\s*<a [^>]*>[^<]*</a>)', lambda m: m.group(1) + anchor, nav, count=1)
-            # Open problems (research-problems.html) goes right before Math attack, the same way.
-            link = re.search(r'<a href="(?:\.\./)*research-problems\.html"[^>]*>[^<]*</a>', nav)
-            nav = nav.replace(link.group(0), '', 1) if link else nav
-            anchor = f'<a href="{href.replace("open-problems.html", "research-problems.html")}">Open problems</a>'
-            nav = re.sub(r'(<nav[^>]*>\s*<a [^>]*>[^<]*</a>)', lambda m: m.group(1) + anchor, nav, count=1)
-        return nav.replace(
-            '<nav class="menu" aria-label="Site sections">',
-            '<nav class="menu" id="site-nav" aria-label="Site sections">', 1)
+        current = re.search(r'<a href="([^"]+)" aria-current="page">', match.group(0))
+        active = current[1] if current else None
+
+        def link(href: str, label: str) -> str:
+            state = ' aria-current="page"' if active == href else ''
+            return f'<a href="{href}"{state}>{label}</a>'
+
+        primary = (('/', 'Discoveries'), ('models.html', 'Models'), ('security.html', 'Vulnerabilities'),
+                   ('research-problems.html', 'Open problems'), ('open-problems.html', 'Math attack'))
+        secondary = (('articles.html', 'Articles'), ('dossiers.html', 'Dossiers'),
+                     ('insights.html', 'Insights'), ('methodology.html', 'Methodology'),
+                     ('guide.html', 'Guide'), ('search.html', 'Search'))
+        return ('<nav class="menu" id="site-nav" aria-label="Site sections">'
+                + ''.join(link(*item) for item in primary)
+                + '<details class="nav-more" id="nav-more"><summary>More</summary><div class="nav-more-links">'
+                + ''.join(link(*item) for item in secondary) + '</div></details></nav>')
 
     text = re.sub(
         r'<nav class="menu"(?: id="site-nav")? aria-label="Site sections">.*?</nav>',
@@ -453,7 +456,7 @@ def install_english_chrome(root: Path | None = None) -> None:
     site = site_root(root)
     footer = SITE_FOOTER.search((site / 'index.html').read_text(encoding='utf-8')).group()
     stylesheet = hashlib.sha256((site / 'styles.css').read_bytes()).hexdigest()[:12]
-    for page in PAGES:
+    for page in PAGES + EDITORIAL_PAGES:
         # The embedded routes only affect a visitor’s current page.
         routes = PAGES if page in NEW_DOSSIER_PAGES else SHARED_PAGES
         switcher = switcher_html(routes)
@@ -491,6 +494,9 @@ def install_english_chrome(root: Path | None = None) -> None:
             text = re.sub(
                 r'(<link rel="stylesheet" href="styles\.css\?v=[a-f0-9]+">)',
                 lambda m: m.group(1) + link, text, count=1)
+        if page in EDITORIAL_PAGES:
+            path.write_text(text, encoding='utf-8')
+            continue
         block = hreflang_html(page)
         if 'hreflang="x-default"' not in text:
             if '</head>' not in text:

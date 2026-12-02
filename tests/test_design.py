@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'site'
-PAGES = [SITE / n for n in ('index.html', 'models.html', 'methodology.html', 'profile.html', 'guide.html', 'security.html', 'dataset.html', 'contributors.html', 'model-progress.html', 'search.html', 'antibiotic-dossier.html', 'dossiers.html', 'alphafold-dossier.html', 'materials-dossier.html', 'mathematics-dossier.html', 'seismology-dossier.html', 'astronomy-dossier.html', 'floods-dossier.html', 'vulnerabilities-dossier.html', 'model-releases-dossier.html', 'open-problems-dossier.html', 'math-attack-dossier.html', 'contact.html', 'insights.html', 'claims.html', 'open-problems.html', 'research-problems.html')]
+PAGES = [SITE / n for n in ('index.html', 'models.html', 'methodology.html', 'profile.html', 'guide.html', 'security.html', 'dataset.html', 'contributors.html', 'model-progress.html', 'search.html', 'antibiotic-dossier.html', 'dossiers.html', 'alphafold-dossier.html', 'materials-dossier.html', 'mathematics-dossier.html', 'seismology-dossier.html', 'astronomy-dossier.html', 'floods-dossier.html', 'vulnerabilities-dossier.html', 'model-releases-dossier.html', 'open-problems-dossier.html', 'math-attack-dossier.html', 'contact.html', 'insights.html', 'claims.html', 'open-problems.html', 'research-problems.html', 'articles.html', 'forecast-verification.html')]
 COLOR = re.compile(r'#[0-9a-fA-F]{3,8}\b|rgba?\(')
 
 
@@ -98,13 +98,12 @@ class DesignTests(unittest.TestCase):
                 self.assertIn('rel="canonical"', text)
                 self.assertRegex(text, r'<title>[^<]*AI Science Tracker</title>')
                 menu = re.search(r'<nav class="menu".*?</nav>', text, re.S).group()
-                self.assertLess(menu.index('href="security.html"'), menu.index('href="dossiers.html"'))
-                self.assertLess(menu.index('href="dossiers.html"'), menu.index('href="insights.html"'))
-                self.assertLess(menu.index('href="/"'), menu.index('href="open-problems.html"'))
-                self.assertLess(menu.index('href="open-problems.html"'), menu.index('href="models.html"'))
-                self.assertIn('href="/"', menu)
-                for nav in ('models.html', 'methodology.html', 'guide.html', 'security.html'):
-                    self.assertIn(f'href="{nav}"', text)
+                primary, secondary = menu.split('<details class="nav-more" id="nav-more">')
+                self.assertEqual(re.findall(r'<a href="([^"]+)"', primary),
+                                 ['/', 'models.html', 'security.html', 'research-problems.html', 'open-problems.html'])
+                self.assertEqual(re.findall(r'<a href="([^"]+)"', secondary),
+                                 ['articles.html', 'dossiers.html', 'insights.html', 'methodology.html',
+                                  'guide.html', 'search.html'])
 
     def test_no_hard_coded_colors_in_stylesheet(self):
         found = COLOR.findall(css_outside_root((SITE / 'styles.css').read_text()))
