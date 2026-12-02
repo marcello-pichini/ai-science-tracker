@@ -109,7 +109,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale" content="fr_FR">
-<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"IA en mathématiques : découvertes et preuves","description":"Qu’a démontré l’IA en mathématiques ? Comparez FunSearch, AlphaEvolve et AlphaProof aux annonces sur l’hypothèse de Riemann et Navier–Stokes.","inLanguage":"fr","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/fr/mathematics-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-22","image":"https://aisciencetracker.org/assets/dossiers/mathematics.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/fr/dossiers.html","name":"Dossiers"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/fr/mathematics-dossier.html","name":"IA en mathématiques : découvertes et preuves"}]}]}</script>
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"IA en mathématiques : découvertes et preuves","description":"Qu’a démontré l’IA en mathématiques ? Comparez FunSearch, AlphaEvolve et AlphaProof aux annonces sur l’hypothèse de Riemann et Navier–Stokes.","inLanguage":"fr","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/fr/mathematics-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-12-02","image":"https://aisciencetracker.org/assets/dossiers/mathematics.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/fr/dossiers.html","name":"Dossiers"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/fr/mathematics-dossier.html","name":"IA en mathématiques : découvertes et preuves"}]}]}</script>
 </head>
 <body>
 <header class="header">
@@ -197,7 +197,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 <main>
 <section class="sez"><div class="wrap prosa">
   <p><a href="dossiers.html" class="dossier-breadcrumb">Dossiers</a></p>
-  <p class="nota">Mis à jour le <time class="dossier-updated" datetime="2026-11-22">22 nov. 2026</time></p>
+  <p class="nota">Mis à jour le <time class="dossier-updated" datetime="2026-12-02">2 déc. 2026</time></p>
   <p class="sez-sub">L’IA a amélioré des constructions mathématiques explicites et résolu des problèmes d’olympiades évalués. Les annonces sur l’hypothèse de Riemann et Navier–Stokes appellent une vérification de l’énoncé exact et un examen à part de leur reconnaissance.</p>
   <figure class="figura">
     <picture>
@@ -290,6 +290,31 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p>Cela importe pour les deux annonces. L’hypothèse de Riemann s’applique à tous les zéros non triviaux. La prépublication antérieure établit une borne inférieure concernant une proportion de ces zéros. Le résultat annoncé pour Navier–Stokes suppose un forçage externe lisse, que l’on peut comparer aux alternatives de perte de régularité figurant dans l’énoncé du prix.</p>
   <p>Pour les résultats vérifiés par Lean sur des plateformes communautaires, qui ne sont pas évalués par les pairs, voir <a href="math-attack-dossier.html">L’IA a-t-elle résolu des problèmes mathématiques ouverts ?</a></p>
   <p><a href="https://alpo.ge/remark.pdf">Lire l’annonce de la preuve de Riemann</a></p>
+  <h3 id="constant-function-exercise">Lean peut-il vérifier un énoncé plus faible ?</h3>
+  <p>Supposons que le problème demande de montrer qu’une fonction sur les entiers naturels est strictement croissante. L’énoncé Lean demande seulement qu’elle soit croissante au sens large. Essaie la fonction constante qui renvoie 0 pour toute entrée. Où voit-on la différence dans les types des théorèmes ?</p>
+  <details>
+    <summary>Voir la réponse et le code Lean</summary>
+    <p>Compare les signes d’inégalité dans les conclusions. Les entrées 0 et 1 ont toutes deux pour image 0. La croissance au sens large autorise cette égalité. La croissance stricte exigerait que 0 soit strictement inférieur à 0. Prouver le premier énoncé laisse le problème initial sans réponse.</p>
+    <pre><code>def zeroFn (_ : Nat) :=
+  0
+
+theorem nondecreasing :
+    ∀ a b : Nat, a ≤ b →
+      zeroFn a ≤ zeroFn b :=
+  fun _ _ _ =&gt; Nat.le_refl 0
+
+theorem not_strict :
+    ¬ (∀ a b : Nat, a &lt; b →
+      zeroFn a &lt; zeroFn b) :=
+  fun h =&gt;
+    Nat.lt_irrefl 0
+      (h 0 1 Nat.zero_lt_one)
+
+#print axioms nondecreasing
+#print axioms not_strict</code></pre>
+  </details>
+  <p class="nota">Exercice adapté d’une proposition de <a href="contributors.html#zhenhao-liu">Zhenhao Liu (TheoremOS, WestlakeNLP, Westlake University)</a>.</p>
+  <p>Exemple de recherche : le <a href="https://github.com/HuggingMath/TheoremOS/blob/25bbcb830d32cd061d943cf504e6f1dbba53c36c/proof-kits/dimitrov/README.md">kit de preuve de Dimitrov de TheoremOS</a> sépare l’énoncé formel et la preuve en deux fichiers et explique comment relancer les vérifications.</p>
   <h3>Quand un problème du millénaire est-il considéré comme résolu ?</h3>
   <p>Le Clay classe l’hypothèse de Riemann comme non résolue. Dans sa réponse de septembre 2026 à l’annonce sur Navier–Stokes, l’institut a qualifié le problème d’apparemment résolu et renvoyé à sa procédure d’évaluation. La page du problème indique toujours qu’il est actif.</p>
   <p>Avant d’examiner une proposition, le règlement exige une publication dans un support admissible, un délai d’au moins deux ans depuis sa parution et une acceptation générale par la communauté mathématique internationale. Ces étapes éclairent la différence entre des fichiers de preuve, des réactions de chercheurs et une décision d’attribution du prix.</p>
