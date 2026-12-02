@@ -1,8 +1,4 @@
-"""Build the Hugging Face dataset folder: public data files plus a card with current counts.
-
-The global vulnerability dataset is too large for the repository: its files are uploaded to the same Hugging Face
-repository under vulnerabilities/ by .github/workflows/vulnerability-dataset.yml; the card counts it from
-data/vulnerabilities-overview.json."""
+"""Build the scientific discoveries dataset files and card for Hugging Face."""
 import argparse
 import datetime
 import json
@@ -23,25 +19,16 @@ def build(out, snapshot_date=None):
     out.mkdir(parents=True, exist_ok=True)
     for name in FILES:
         shutil.copy(ROOT / "data" / name, out / name)
-    overview = json.loads((ROOT / "data" / "vulnerabilities-overview.json").read_text())
-    counts = {"discoveries": len(json.loads((ROOT / "data" / "discoveries.json").read_text())),
-              "vulnerabilities": overview["totals"]["rows"]}
+    count = len(json.loads((ROOT / "data" / "discoveries.json").read_text()))
     card = (ROOT / "huggingface" / "README.md").read_text()
-    # str.replace, not format: the BibTeX block contains braces
     for key, value in {
-        "{discoveries}": counts["discoveries"],
-        "{vulnerabilities}": f'{counts["vulnerabilities"]:,}',
-        "{vulnerability_sources}": overview["totals"]["sources"],
-        "{vulnerability_built}": overview["built"],
-        "{vulnerability_cutoff}": (overview.get("source_cutoff") or overview["built"])[:10],
-        "{vulnerability_kev_catalog}": overview.get("kev_catalog") or "not recorded",
-        "{vulnerability_source_table}": "\n".join(f'| {s["name"]} | {s["licence"]} | {s["notice"]} |' for s in overview["sources"]),
-        "{size}": size_category(max(counts.values())),
+        "{discoveries}": count,
+        "{size}": size_category(count),
         "{date}": snapshot_date.isoformat(),
     }.items():
         card = card.replace(key, str(value))
     (out / "README.md").write_text(card)
-    return counts
+    return {"discoveries": count}
 
 
 if __name__ == "__main__":

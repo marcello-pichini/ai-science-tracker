@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Publish a dataset folder (the global vulnerability dataset, or the open problems dataset) as a new Zenodo version.
 
-Usage: ZENODO_TOKEN=... zenodo_upload.py DIR VERSION [open-problems]
+Usage: ZENODO_TOKEN=... zenodo_upload.py DIR VERSION [open-problems|discoveries|ai-models|math-attack]
 The first run creates the record; later runs add a version to the record whose title matches TITLE.
 """
 import json
@@ -61,12 +61,32 @@ def open_problems_metadata(version):
                                 {'identifier': 'https://europepmc.org/', 'relation': 'isDerivedFrom', 'scheme': 'url', 'resource_type': 'other'}]}}
 
 
+def component_metadata(kind, version):
+    from build_component_dataset import COMPONENTS, SITE
+
+    title, page, license_id, _, description = COMPONENTS[kind]
+    # The card stores Markdown links. Zenodo renders an HTML description.
+    import re
+    description = re.sub(r'\[([^]]+)\]\((https://[^)]+)\)', r'<a href="\2">\1</a>', description)
+    details = open_problems_metadata(version)['metadata']
+    details.update(title=title, license='other-open' if license_id == 'other' else license_id,
+                   keywords=['AI Science Tracker', 'dataset', kind],
+                   description=description + f' <a href="{SITE + page}">AI Science Tracker</a>.',
+                   related_identifiers=[{'identifier': SITE + page, 'relation': 'isDocumentedBy',
+                                         'scheme': 'url', 'resource_type': 'other'}])
+    return {'metadata': details}
+
+
 def main(folder, version, kind='vulnerabilities'):
-    global TITLE, metadata
-    if kind == 'open-problems':
-        TITLE, metadata = OPEN_PROBLEMS, open_problems_metadata
-    found = call('GET', f'{API}/deposit/depositions?' + urllib.parse.urlencode({'q': f'title:"{TITLE}"', 'size': 50}))
-    found = [d for d in found if d.get('title') == TITLE and d.get('submitted')]
+    if kind == 'vulnerabilities':
+        payload = metadata(version)
+    elif kind == 'open-problems':
+        payload = open_problems_metadata(version)
+    else:
+        payload = component_metadata(kind, version)
+    title = payload['metadata']['title']
+    found = call('GET', f'{API}/deposit/depositions?' + urllib.parse.urlencode({'q': f'title:"{title}"', 'size': 50}))
+    found = [d for d in found if d.get('title') == title and d.get('submitted')]
     if found and found[0].get('metadata', {}).get('version') == version:
         print('version', version, 'already on Zenodo; nothing to do')
         return
@@ -82,7 +102,7 @@ def main(folder, version, kind='vulnerabilities'):
             with path.open('rb') as fh:
                 call('PUT', f'{draft["links"]["bucket"]}/{urllib.parse.quote(path.name)}', data=fh, size=path.stat().st_size)
             print('uploaded', path.name)
-    call('PUT', f'{API}/deposit/depositions/{draft["id"]}', body=metadata(version))
+    call('PUT', f'{API}/deposit/depositions/{draft["id"]}', body=payload)
     done = call('POST', f'{API}/deposit/depositions/{draft["id"]}/actions/publish')
     print('published', done.get('doi_url') or done.get('links', {}).get('record_html'))
 
