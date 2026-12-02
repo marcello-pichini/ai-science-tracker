@@ -1,0 +1,33 @@
+{
+  "added_date": "2026-12-01",
+  "ai_technology": "Hybrid autoencoder, TabTransformer and multilayer perceptron",
+  "evidence": {
+    "ai_role": "An autoencoder learned numerical representations, a TabTransformer learned contextual categorical dependencies, and an MLP classified thyroid status from their fused features.",
+    "evidence_urls": [
+      "https://inass.org/wp-content/uploads/2026/07/2026113023-2.pdf"
+    ],
+    "publication_status": "Peer-reviewed paper",
+    "test_type": "retrospective or benchmark",
+    "tested": "Original 3772 records were split 60/20/20 before data-dependent preprocessing. Training-only outlier removal left 1790 training records; validation and test retained 755 each. Test disease sensitivity was 38/46 (82.61%), while overall accuracy was 740/755 (98.01%).",
+    "unknown": "One historical public dataset, strongly imbalanced classes and only 46 disease records in the test set. Physician-suspicion and treatment-related predictors may be label-proximal; incremental value over routine clinical information was not established. No external replication, prospective locked-model test or patient-outcome benefit demonstrated."
+  },
+  "field": "medicine",
+  "id": "2026-11-hybrid-network-thyroid-record-classification",
+  "organization": "Karunya Institute of Technology and Sciences",
+  "paper_url": "https://doi.org/10.22266/ijies2026.1130.23",
+  "publication_date": "2026-11-30",
+  "relevance": {
+    "impact": 1,
+    "novelty": 2,
+    "validation": 2
+  },
+  "source_review": {
+    "date": "2026-12-01",
+    "scope": "Complete primary abstract and exact dataset, preprocessing and class-specific test Results pp5,9,16. Accuracy distinguished from minority disease sensitivity; source-described label-proximal physician suspicion retained."
+  },
+  "source_type": "paper",
+  "source_url": "https://inass.org/wp-content/uploads/2026/07/2026113023-2.pdf",
+  "summary": "Researchers at Karunya Institute of Technology and Sciences evaluated an autoencoder–TabTransformer–MLP on a historical thyroid dataset. In 755 held-out records, the model correctly classified 702 of 709 healthy records and 38 of 46 thyroid-disease records. Training-only preprocessing kept the test subset separate from fitting. This is a retrospective classification result on one public dataset; physician-suspicion variables were among the predictors, and clinical utility or broader generalization was not established.",
+  "title": "A hybrid network classified thyroid status in a held-out historical patient dataset",
+  "verification_status": "verified"
+}

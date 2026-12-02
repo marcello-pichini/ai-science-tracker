@@ -1,0 +1,33 @@
+{
+  "added_date": "2026-12-01",
+  "ai_technology": "Dual-scale ConvNeXt/GhostNet image encoding, BiomedCLIP semantic alignment and ordinal classification",
+  "evidence": {
+    "ai_role": "Learned visual encoders and clinical-text alignment predicted five histopathological diagnostic categories with an ordinal head; held-out-patient patches tested the defined classification task.",
+    "evidence_urls": [
+      "https://inass.org/wp-content/uploads/2026/07/2026113009-2.pdf"
+    ],
+    "publication_status": "Peer-reviewed paper",
+    "test_type": "retrospective or benchmark",
+    "tested": "A 150-patient subset yielded 300,000 patches, split by patient into 105 training, 23 validation and 22 test patients. Five runs reused the same patient partition; reported 95.7% reference accuracy is patch-level, not a 22-patient accuracy estimate.",
+    "unknown": "One fixed split with no external cohort; repeated seeds measure optimization variability rather than population uncertainty. Source reports patient separation but cannot verify all patch spatial-overlap coordinates. Split manifests, code and checkpoints are restricted by the institution, limiting independent reproduction. No whole-slide, prospective workflow, progression or clinical-benefit evidence established."
+  },
+  "field": "medicine",
+  "id": "2026-11-dbcm-oral-heldout-patch-classification",
+  "organization": "Dayananda Sagar College of Engineering; Ramaiah Institute of Technology",
+  "paper_url": "https://doi.org/10.22266/ijies2026.1130.09",
+  "publication_date": "2026-11-30",
+  "relevance": {
+    "impact": 1,
+    "novelty": 2,
+    "validation": 2
+  },
+  "source_review": {
+    "date": "2026-12-01",
+    "scope": "Complete primary abstract and exact ordinal-target, patient partition, patch-level Results, five-run and limitations sections pp8–10,17–18. Patient, patch and repeated-training units explicitly separated."
+  },
+  "source_type": "paper",
+  "source_url": "https://inass.org/wp-content/uploads/2026/07/2026113009-2.pdf",
+  "summary": "Researchers at Dayananda Sagar College of Engineering and Ramaiah Institute of Technology evaluated DBCM-Oral on an ORCHID subset of 150 patients. A test partition of 45,000 patches from 22 held-out patients achieved 95.7% accuracy in the reference run; five training runs on the same split averaged 95.7% accuracy. The system classified five diagnostic categories, using a computational severity ordering that does not imply a universal disease-progression pathway. This is retrospective patch-level validation, not whole-slide diagnosis or demonstrated clinical benefit.",
+  "title": "DBCM-Oral classified oral histopathology patches from held-out patients",
+  "verification_status": "verified"
+}
