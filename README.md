@@ -6,7 +6,7 @@ An English-language catalog of scientific results enabled by AI since 2020, with
 
 The project is built to be the gold-standard open, source-linked record of AI-enabled science, open research questions and the world's public software vulnerabilities. Every record keeps its original source link and a stable ID, and all three collections are open data that an MCP server can query (discoveries and research questions as JSON and CSV, vulnerabilities as JSON Lines; discoveries and a vulnerability preview also through a static API), so researchers and AI agents can check a claim against its source. The discovery catalog is curated by hand and not exhaustive, and figures are reported by the sources, not independently verified. Corrections and suggestions from researchers anywhere are welcome; accepted ones are credited.
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24217686.svg)](https://doi.org/10.5281/zenodo.24217686)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24217686.svg)](https://doi.org/10.5281/zenodo.24217686) [![HOL Guard](https://img.shields.io/endpoint?url=https%3A%2F%2Fhol.org%2Fapi%2Fregistry%2Fbadges%2Fplugin%3Fslug%3Dmarcello-pichini%252Fai-science-tracker%26metric%3Drelease)](https://hol.org/registry/plugins/marcello-pichini%2Fai-science-tracker)
 
 [Browse the site](https://aisciencetracker.org/) · [Methodology](https://aisciencetracker.org/methodology.html)
 
