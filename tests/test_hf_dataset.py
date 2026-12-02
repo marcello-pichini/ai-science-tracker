@@ -20,19 +20,15 @@ class HfDatasetTest(unittest.TestCase):
         for key in ("{discoveries}", "{vulnerabilities}", "{size}", "{date}", "{vulnerability_sources}", "{vulnerability_source_table}"):
             self.assertNotIn(key, card)
         self.assertIn(f"| {counts['discoveries']} |", card)
-        self.assertIn(f"| {counts['vulnerabilities']:,} |", card)
-        self.assertIn("not endorsed or certified by the NVD", card)
-        self.assertIn("path: vulnerabilities/vulnerabilities_global.jsonl.gz", card)
-        self.assertNotIn("{vulnerability_", card)
+        self.assertIn("path: discoveries.json", card)
+        self.assertNotIn("config_name: vulnerabilities", card)
+        self.assertIn("https://aisciencetracker.org/", card)
 
-    def test_every_config_uses_the_json_loader(self):
-        # `datasets` picks one loader for the whole repo from the first config's file: a CSV there broke the JSONL config.
-        import re
-        front = (hf.ROOT / "huggingface" / "README.md").read_text().split("---", 2)[1]
-        paths = re.findall(r"^\s+path: (\S+)$", front, re.M)
-        self.assertEqual(len(paths), 2)
-        for path in paths:
-            self.assertRegex(path, r"\.jsonl?(\.gz)?$")
+    def test_vulnerabilities_have_a_dedicated_card(self):
+        card = (hf.ROOT / "huggingface" / "vulnerabilities.md").read_text()
+        self.assertIn("path: vulnerabilities_global.jsonl.gz", card)
+        self.assertIn("https://aisciencetracker.org/security.html", card)
+        self.assertIn("vulnerability-sources.md", card)
 
     def test_snapshot_date_is_stable_and_data_are_copied_exactly(self):
         with tempfile.TemporaryDirectory() as d:

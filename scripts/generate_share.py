@@ -1074,7 +1074,7 @@ Content is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT
 - [models.json]({BASE}data/models.json): model releases and families
 - [model-progress.json]({BASE}data/model-progress.json): separate Epoch capability/benchmark source entries; may overlap releases
 - [Independent benchmark directory]({BASE}data/benchmarks/index.json): 11 separately licensed numerical snapshots; source-specific selections and limits
-- [vulnerabilities-preview.json]({BASE}data/vulnerabilities-preview.json): {overview['totals']['preview']:,} known exploited and recent critical vulnerabilities, slim rows; [vulnerabilities-overview.json]({BASE}data/vulnerabilities-overview.json): totals, categories and sources ([fields]({BASE}docs/vulnerability-global-schema.md)); full dataset: https://huggingface.co/datasets/marcello-pichini/ai-science-tracker
+- [vulnerabilities-preview.json]({BASE}data/vulnerabilities-preview.json): {overview['totals']['preview']:,} known exploited and recent critical vulnerabilities, slim rows; [vulnerabilities-overview.json]({BASE}data/vulnerabilities-overview.json): totals, categories and sources ([fields]({BASE}docs/vulnerability-global-schema.md)); full dataset: https://huggingface.co/datasets/marcello-pichini/global-vulnerability-dataset
 - [sitemap.xml]({BASE}sitemap.xml): every static page
 - [dataset.html]({BASE}dataset.html): downloads (JSON, CSV), schemas and the read-only static API at {BASE}api/v1/index.json
 - [contributors.html]({BASE}contributors.html): maintainer, contributors and how to contribute
@@ -1275,7 +1275,7 @@ def write_api(items, preview, overview, models=None, archived=(), manifest=None)
             'discoveries_by_field': api + 'fields/{field}.json', 'discoveries_by_year': api + 'years/{year}.json'},
         'slices': slices,
         'downloads': {'discoveries_csv': BASE + 'data/discoveries.csv',
-                      'vulnerabilities_full_dataset': 'https://huggingface.co/datasets/marcello-pichini/ai-science-tracker'},
+                      'vulnerabilities_full_dataset': 'https://huggingface.co/datasets/marcello-pichini/global-vulnerability-dataset'},
         'schemas': {'discoveries': BASE + 'schema/discoveries.schema.json', 'vulnerabilities': BASE + 'docs/vulnerability-global-schema.md'},
         'documentation': BASE + 'dataset.html', 'openapi': api + 'openapi.json'}
     write_openapi(len(items), len(preview), overview['totals']['rows'])

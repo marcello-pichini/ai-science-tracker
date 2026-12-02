@@ -1,0 +1,99 @@
+name: Publish standalone datasets
+on:
+  schedule:
+    - cron: '19 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: standalone-datasets
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [discoveries, ai-models, math-attack]
+    runs-on: ubuntu-latest
+    env:
+      DATASET: ${{ matrix.dataset }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+      - name: Build dataset
+        id: build
+        run: |
+          version=$(python3 scripts/build_component_dataset.py "$DATASET" export)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Sync Hugging Face
+        if: matrix.dataset != 'discoveries'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          test -n "$HF_TOKEN"
+          python3 -m pip install -q huggingface_hub
+          python3 - <<'PYTHON'
+          import os
+          from huggingface_hub import create_repo, upload_folder
+
+          repo = 'marcello-pichini/' + os.environ['DATASET']
+          create_repo(repo, repo_type='dataset', exist_ok=True)
+          upload_folder(repo_id=repo, repo_type='dataset', folder_path='export',
+                        commit_message='Sync AI Science Tracker dataset')
+          PYTHON
+      - name: Sync Zenodo
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+          VERSION: ${{ steps.build.outputs.version }}
+        run: python3 scripts/zenodo_upload.py export "$VERSION" "$DATASET"
+      - name: Sync Kaggle
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.dataset != 'discoveries' }}
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          test -n "$KAGGLE_USERNAME" && test -n "$KAGGLE_KEY"
+          case "$KAGGLE_KEY" in KGAT_*) export KAGGLE_API_TOKEN="$KAGGLE_KEY"; unset KAGGLE_KEY ;; esac
+          python3 -m pip install -q kaggle
+          id="marcellopichini/$DATASET"
+          mkdir mirror
+          if kaggle datasets download -d "$id" -f content.sha256 -p mirror --unzip &&
+             cmp -s export/content.sha256 mirror/content.sha256; then
+            exit 0
+          fi
+          python3 - <<'PYTHON'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, 'scripts')
+          from build_component_dataset import COMPONENTS, SITE
+
+          dataset = os.environ['DATASET']
+          title, page, license_id, _, _ = COMPONENTS[dataset]
+          metadata = {
+              'id': 'marcellopichini/' + dataset, 'title': title,
+              'description': 'Explore this dataset on AI Science Tracker: ' + SITE + page,
+              'licenses': [{'name': 'CC-BY-4.0' if license_id == 'cc-by-4.0' else 'other'}],
+          }
+          Path('export/dataset-metadata.json').write_text(json.dumps(metadata))
+          PYTHON
+          rc=0
+          result=$(kaggle datasets version -p export -m "AI Science Tracker dataset refresh" 2>&1) || rc=$?
+          echo "$result"
+          if [ "$rc" -ne 0 ] || echo "$result" | grep -qiE '403|forbidden|unauthori|error|not found'; then
+            if echo "$result" | grep -qiE '403|forbidden|unauthori'; then
+              exit 1
+            fi
+            if echo "$result" | grep -qiE '404|not found|does not exist'; then
+              kaggle datasets create -p export --public
+            else
+              exit 1
+            fi
+          fi
