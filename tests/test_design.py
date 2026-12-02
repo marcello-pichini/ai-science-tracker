@@ -103,7 +103,9 @@ class DesignTests(unittest.TestCase):
                                  ['/', 'models.html', 'security.html', 'research-problems.html', 'open-problems.html'])
                 self.assertEqual(re.findall(r'<a href="([^"]+)"', secondary),
                                  ['articles.html', 'dossiers.html', 'insights.html', 'methodology.html',
-                                  'guide.html', 'search.html'])
+                                  'guide.html', 'search.html', 'contributors.html'])
+                if page.name == 'contributors.html':
+                    self.assertIn('href="contributors.html" aria-current="page"', secondary)
 
     def test_no_hard_coded_colors_in_stylesheet(self):
         found = COLOR.findall(css_outside_root((SITE / 'styles.css').read_text()))
