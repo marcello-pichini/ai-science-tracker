@@ -945,6 +945,7 @@ def write_locale_pages(root: Path | None = None, strict: bool = True) -> None:
                 continue
             has_dossier_copy = 'dossier' in page or page in (
                 'guide.html', 'models.html', 'model-progress.html', 'security.html', 'methodology.html',
+                'contributors.html',
             )
             text, missing = translate_document(text, dossier_table if has_dossier_copy else merged, kept)
             if missing:

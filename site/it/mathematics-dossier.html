@@ -109,7 +109,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale" content="it_IT">
-<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"IA in matematica: scoperte e dimostrazioni annunciate","description":"Che cosa ha dimostrato l’IA in matematica? Confronta FunSearch, AlphaEvolve e AlphaProof con gli annunci su ipotesi di Riemann e Navier–Stokes.","inLanguage":"it","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/it/mathematics-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-22","image":"https://aisciencetracker.org/assets/dossiers/mathematics.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/it/dossiers.html","name":"Dossier"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/it/mathematics-dossier.html","name":"IA in matematica: scoperte e dimostrazioni annunciate"}]}]}</script>
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"IA in matematica: scoperte e dimostrazioni annunciate","description":"Che cosa ha dimostrato l’IA in matematica? Confronta FunSearch, AlphaEvolve e AlphaProof con gli annunci su ipotesi di Riemann e Navier–Stokes.","inLanguage":"it","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/it/mathematics-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-12-02","image":"https://aisciencetracker.org/assets/dossiers/mathematics.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/it/dossiers.html","name":"Dossier"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/it/mathematics-dossier.html","name":"IA in matematica: scoperte e dimostrazioni annunciate"}]}]}</script>
 </head>
 <body>
 <header class="header">
@@ -197,7 +197,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 <main>
 <section class="sez"><div class="wrap prosa">
   <p><a href="dossiers.html" class="dossier-breadcrumb">Dossier</a></p>
-  <p class="nota">Aggiornato il <time class="dossier-updated" datetime="2026-11-22">22 nov 2026</time></p>
+  <p class="nota">Aggiornato il <time class="dossier-updated" datetime="2026-12-02">2 dic 2026</time></p>
   <p class="sez-sub">L’IA ha migliorato costruzioni matematiche esplicite e risolto problemi olimpici sottoposti a valutazione. Per gli annunci sull’ipotesi di Riemann e su Navier–Stokes occorre verificare l’enunciato preciso e trovare riscontri separati sull’accettazione della prova.</p>
   <figure class="figura">
     <picture>
@@ -290,6 +290,31 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p>La distinzione conta per entrambi gli annunci. La prova di Riemann riguarda tutti gli zeri non banali, mentre il precedente preprint riguarda una loro proporzione. Per Navier–Stokes il risultato annunciato prevede una forzante esterna regolare, condizione che si può confrontare con le alternative di perdita di regolarità previste dal problema del premio.</p>
   <p>Per i risultati verificati con Lean su piattaforme della comunità, che non sono sottoposti a revisione paritaria, vedi <a href="math-attack-dossier.html">L’IA ha risolto problemi matematici aperti?</a></p>
   <p><a href="https://alpo.ge/remark.pdf">Leggi l’annuncio sulla dimostrazione di Riemann</a></p>
+  <h3 id="constant-function-exercise">Lean può verificare un enunciato più debole?</h3>
+  <p>Supponi che il problema chieda di dimostrare che una funzione sui numeri naturali è strettamente crescente. L’enunciato in Lean chiede solo che sia non decrescente. Prova con la funzione costante che restituisce 0 per ogni input. Dove si vede la differenza nei tipi dei teoremi?</p>
+  <details>
+    <summary>Mostra la risposta e il codice Lean</summary>
+    <p>Confronta i segni di disuguaglianza nelle conclusioni. Sia 0 sia 1 hanno come immagine 0, quindi la condizione di non decrescenza ammette l’uguaglianza. La crescita stretta richiederebbe che 0 fosse strettamente minore di 0. La dimostrazione del primo enunciato lascia aperto il problema originale.</p>
+    <pre><code>def zeroFn (_ : Nat) :=
+  0
+
+theorem nondecreasing :
+    ∀ a b : Nat, a ≤ b →
+      zeroFn a ≤ zeroFn b :=
+  fun _ _ _ =&gt; Nat.le_refl 0
+
+theorem not_strict :
+    ¬ (∀ a b : Nat, a &lt; b →
+      zeroFn a &lt; zeroFn b) :=
+  fun h =&gt;
+    Nat.lt_irrefl 0
+      (h 0 1 Nat.zero_lt_one)
+
+#print axioms nondecreasing
+#print axioms not_strict</code></pre>
+  </details>
+  <p class="nota">Esercizio adattato dalla proposta di <a href="contributors.html#zhenhao-liu">Zhenhao Liu (TheoremOS, WestlakeNLP, Westlake University)</a>.</p>
+  <p>Esempio di ricerca: il <a href="https://github.com/HuggingMath/TheoremOS/blob/25bbcb830d32cd061d943cf504e6f1dbba53c36c/proof-kits/dimitrov/README.md">kit di verifica della dimostrazione di Dimitrov di TheoremOS</a> conserva l’enunciato formale e la dimostrazione in file separati e spiega come ripetere le verifiche.</p>
   <h3>Quando si considera risolto un problema del millennio?</h3>
   <p>Il Clay indica ancora l’ipotesi di Riemann come irrisolta. Nella risposta del settembre 2026 all’annuncio su Navier–Stokes, l’istituto ha descritto il problema come apparentemente risolto e ha richiamato il proprio iter di valutazione. La pagina del problema mantiene lo stato attivo.</p>
   <p>Per prendere in esame una proposta il Clay richiede la pubblicazione in una sede idonea, almeno due anni dalla pubblicazione e un’accettazione generale nella comunità matematica internazionale. Conviene distinguere queste tappe quando si leggono notizie su file di prova, reazioni dei ricercatori o assegnazioni del premio.</p>
