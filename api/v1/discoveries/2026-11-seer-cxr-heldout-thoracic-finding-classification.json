@@ -1,0 +1,33 @@
+{
+  "added_date": "2026-12-01",
+  "ai_technology": "SEER chest-radiograph pipeline with U-Net segmentation, Swin Transformer, ConvNeXt-V2 and class-conditioned feature reweighting",
+  "evidence": {
+    "ai_role": "Learned anatomical segmentation, global/local feature extraction and class-specific reweighting classified and localized defined thoracic findings; patient-disjoint and external corpora tested that specific diagnostic task.",
+    "evidence_urls": [
+      "https://inass.org/wp-content/uploads/2026/08/2026113025-1.pdf"
+    ],
+    "publication_status": "Peer-reviewed paper",
+    "test_type": "retrospective or benchmark",
+    "tested": "Patient-disjoint ChestX-ray 14 training/validation/test images; only training boxes supervised localization, with 198 boxes in 176 test images reserved. External evaluation included 39,053 physician-labelled PadChest images after separate development data. Macro-AUC 0.8192 is frozen-model PadChest performance; 0.8698 is a separate fine-tuned condition.",
+    "unknown": "Retrospective dataset evaluation, not separate independent-team replication or prospective workflow testing. Label mappings differ across corpora and average precision was low for some rare findings. External development subsets were monitored before freeze, while architectural choices were reported fixed on ChestX-ray14 validation. No clinical utility, causal biological finding or patient benefit established."
+  },
+  "field": "medicine",
+  "id": "2026-11-seer-cxr-heldout-thoracic-finding-classification",
+  "organization": "Koneru Lakshmaiah Education Foundation",
+  "paper_url": "https://doi.org/10.22266/ijies2026.1130.25",
+  "publication_date": "2026-11-30",
+  "relevance": {
+    "impact": 2,
+    "novelty": 2,
+    "validation": 2
+  },
+  "source_review": {
+    "date": "2026-12-01",
+    "scope": "Complete primary abstract and exact corpus/split, development chronology, implementation, in-domain Results and PadChest/ablation sections pp7–8,12; external frozen-model results distinguished from fine-tuned results."
+  },
+  "source_type": "paper",
+  "source_url": "https://inass.org/wp-content/uploads/2026/08/2026113025-1.pdf",
+  "summary": "Researchers at Koneru Lakshmaiah Education Foundation evaluated SEER, a segmentation and dual-backbone neural pipeline for thoracic-finding classification. It achieved macro-AUC 0.8817 across 14 findings on 22,433 patient-disjoint ChestX-ray 14 test images. Frozen-model evaluation on the physician-labelled PadChest subset gave macro-AUC 0.8192 across 12 mapped findings. These retrospective classification and localization results do not establish clinical benefit or autonomous diagnostic safety.",
+  "title": "SEER classified thoracic findings on patient-disjoint chest-radiograph tests",
+  "verification_status": "verified"
+}
