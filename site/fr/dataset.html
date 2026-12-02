@@ -117,7 +117,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale" content="fr_FR">
-<script src="runtime.js?v=d09ac8914ff3"></script>
+<script src="runtime.js?v=9515210fec69"></script>
 </head>
 <body>
 <header class="header">
@@ -215,6 +215,46 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
       <p>Ces jeux de données visent à être le registre ouvert de référence (« gold standard ») de la science assistée par l'IA, des questions de recherche ouvertes et des vulnérabilités publiques du monde : ouverts, liés à leurs sources et lisibles par machine. Chaque enregistrement garde le lien vers sa source d'origine et un ID stable, afin qu'une personne ou un agent IA puisse vérifier une affirmation au lieu de se fier à un résumé. Les chiffres sont ceux des sources et n'ont pas été vérifiés de façon indépendante. À mesure que la recherche est planifiée et menée par des agents, ceux-ci ont besoin de données de référence sous cette forme.</p>
       <h2 id="scientific-dataset">Téléchargements des découvertes scientifiques</h2>
       <p><a href="../data/discoveries.csv">Télécharger le CSV</a> · <a href="../data/discoveries.json">Télécharger le JSON</a> · <a href="#dataset-citation">Licence et citation</a> · <a href="../api/v1/manifest.json">Instantané actuel et empreintes des fichiers</a></p>
+      <h2 id="published-datasets">Jeux de données publiés</h2>
+      <div class="tabella-scorre" tabindex="0" role="region" aria-labelledby="published-datasets">
+        <table aria-labelledby="published-datasets">
+          <thead>
+            <tr><th scope="col">Collection</th><th scope="col">Hugging Face</th><th scope="col">Kaggle</th><th scope="col">Zenodo</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Découvertes</th>
+              <td><a href="https://huggingface.co/datasets/marcello-pichini/ai-science-tracker">Hugging Face</a></td>
+              <td><a href="https://www.kaggle.com/datasets/marcellopichini/ai-science-tracker-ai-enabled-discoveries">Kaggle</a></td>
+              <td><a href="https://doi.org/10.5281/zenodo.24748543">Zenodo</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Vulnérabilités</th>
+              <td><a href="https://huggingface.co/datasets/marcello-pichini/global-vulnerability-dataset">Hugging Face</a></td>
+              <td><a href="https://www.kaggle.com/datasets/marcellopichini/global-vulnerability-dataset">Kaggle</a></td>
+              <td><a href="https://doi.org/10.5281/zenodo.24694397">Zenodo</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Problèmes ouverts</th>
+              <td><a href="https://huggingface.co/datasets/marcello-pichini/open-research-problems">Hugging Face</a></td>
+              <td><a href="https://www.kaggle.com/datasets/marcellopichini/open-research-problems">Kaggle</a></td>
+              <td><a href="https://doi.org/10.5281/zenodo.24694390">Zenodo</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Modèles</th>
+              <td><a href="https://huggingface.co/datasets/marcello-pichini/ai-models">Hugging Face</a></td>
+              <td><a href="https://www.kaggle.com/datasets/marcellopichini/ai-models">Kaggle</a></td>
+              <td><a href="https://doi.org/10.5281/zenodo.24748533">Zenodo</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Math attack</th>
+              <td><a href="https://huggingface.co/datasets/marcello-pichini/math-attack">Hugging Face</a></td>
+              <td><a href="https://www.kaggle.com/datasets/marcellopichini/math-attack">Kaggle</a></td>
+              <td><a href="https://doi.org/10.5281/zenodo.24748541">Zenodo</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <h2 id="mcp">Connecter un assistant IA avec MCP</h2>
       <p>Recherchez des découvertes scientifiques et ouvrez les fiches avec leurs sources originales via le <a href="https://mcp.aisciencetracker.org/mcp">point d’accès MCP d’AI Science Tracker</a>, public et en lecture seule. Aucun compte ni aucune clé API ne sont nécessaires.</p>
       <div data-i18n-skip>
@@ -274,7 +314,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
       <p>Explorez la <a href="../profiles/catalog-evidence.html">comparaison de couverture du catalogue et d’éléments</a>, ou <a href="../data/catalog-summary.csv">téléchargez les décomptes par année et domaine en CSV</a>. La comparaison explique les lacunes d’annotation et les limites de décompte avant de réutiliser les enregistrements.</p>
       <ul>
         <li>Découvertes : <a href="../data/discoveries.json">discoveries.json</a> (enregistrements complets, y compris éléments, périmètre de relecture facultatif, suites et relations) et <a href="../data/discoveries.csv">discoveries.csv</a> (colonnes d’éléments et de réserves ; relecture structurée, suites et relations encodées en cellules JSON).</li>
-        <li>Jeu de données mondial des vulnérabilités : les fichiers complets sont sur Hugging Face (ci-dessous) ; le site conserve <a href="../data/vulnerabilities-preview.json">vulnerabilities-preview.json</a> (vulnérabilités exploitées et critiques récentes) et <a href="../data/vulnerabilities-overview.json">vulnerabilities-overview.json</a> (totaux, catégories, sources et licences). Les vulnérabilités sont distinctes du décompte scientifique.</li>
+        <li>Jeu de données mondial des vulnérabilités : les fichiers complets sont sur Hugging Face ; le site conserve <a href="../data/vulnerabilities-preview.json">vulnerabilities-preview.json</a> (vulnérabilités exploitées et critiques récentes) et <a href="../data/vulnerabilities-overview.json">vulnerabilities-overview.json</a> (totaux, catégories, sources et licences). Les vulnérabilités sont distinctes du décompte scientifique.</li>
         <li>Progrès des modèles : <a href="../data/model-progress.json">model-progress.json</a>, l’instantané de capacité et de benchmarks importé séparément d’Epoch AI, CC BY 4.0. <a href="../docs/model-progress.md">Import et interprétation</a>. Les fiches sources peuvent recouvrir des publications notables et ne doivent pas être ajoutées au décompte de cette collection.</li>
         <li>SWE-bench Verified : <a href="../data/swe-bench.json">swe-bench.json</a>, une sélection séparée d’exécutions officielles d’évaluation de mini-SWE-agent, sous <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> (réutilisation non commerciale seulement). Ce composant est exclu de la concession CC BY 4.0 du catalogue et des exports actuels du catalogue sur Hugging Face. <a href="../docs/swe-bench.md">Périmètre et attribution</a>.</li>
         <li>Autres données de référence : <a href="../data/benchmarks/index.json">répertoire des benchmarks</a>, avec des fichiers JSON par source, leur attribution et leurs licences CC BY 4.0, CC BY-SA 4.0, MIT ou Apache-2.0. Ces instantanés conservent les licences de leurs sources et sont exclus de l’export du catalogue sur Hugging Face. <a href="../docs/public-benchmarks.md">Sélections, attribution et règles de réutilisation</a>.</li>
@@ -287,7 +327,6 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 
       <h2 id="security-dataset">Jeu de données mondial des vulnérabilités</h2>
       <p>Une fiche par vulnérabilité publique, réunie à partir de ses sources d’origine : chaque CVE, plus les avis sans CVE. <a href="security.html">Lire la vue d’ensemble, les sources et licences, et l’aperçu des vulnérabilités les plus importantes</a>. Chaque champ conserve sa source ; l’absence d’un produit, d’un exploit ou d’un correctif ne signifie pas que le produit est non touché, non exploité ou corrigé.</p>
-      <p>Le <a href="https://huggingface.co/datasets/marcello-pichini/ai-science-tracker">jeu de données sur Hugging Face</a> contient les fichiers JSON et CSV des découvertes et les fichiers complets des vulnérabilités, également sur <a href="https://www.kaggle.com/datasets/marcellopichini/global-vulnerability-dataset">Kaggle</a>. Une <a href="https://www.kaggle.com/datasets/marcellopichini/ai-science-tracker-ai-enabled-discoveries">copie sur Kaggle</a> du catalogue des découvertes est également disponible. <a href="https://doi.org/10.5281/zenodo.24217686">Zenodo</a> archive au maximum une version GitHub par jour UTC. Ses fichiers peuvent donc être moins récents que ceux du site et du miroir. Citez le DOI de la version ZIP utilisée et relevez son <code>snapshot_sha256</code> dans <code>api/v1/manifest.json</code>. Avant toute réutilisation, vérifiez les licences des composants de cette archive, notamment celles de SWE-bench Verified et de CharXiv.</p>
 
       <h2>API statique</h2>
       <p>Il n’y a pas de serveur : l’API est un ensemble de fichiers JSON statiques, régénérés avec le site, donc les réponses sont mises en cache par GitHub Pages pendant environ dix minutes et autorisent les lectures d’autres origines. Le filtrage se fait côté client.</p>
