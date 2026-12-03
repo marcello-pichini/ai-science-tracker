@@ -3,6 +3,7 @@ import importlib.util
 import json
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 SPEC = importlib.util.spec_from_file_location('vg', Path(__file__).resolve().parents[1] / 'scripts/build_vuln_global.py')
@@ -483,6 +484,36 @@ class TriageFieldTests(unittest.TestCase):
 
 class AuditFixTests(unittest.TestCase):
     """Regressions found by the full dataset audits."""
+
+    def test_mitigation_guidance_joins_only_on_the_exact_weakness(self):
+        xml = """<Weakness_Catalog xmlns="urn:cwe" xmlns:h="urn:xhtml"><Weaknesses>
+            <Weakness ID="1" Name="Parent"><Potential_Mitigations><Mitigation Mitigation_ID="M1">
+              <Phase>Design</Phase><Phase>Implementation</Phase>
+              <Custom_Phase Domain="AI">Training</Custom_Phase><Strategy>Validation</Strategy>
+              <Description><h:p>Check input.</h:p><h:p>Apply limits.</h:p></Description>
+              <Effectiveness>Limited</Effectiveness><Effectiveness_Notes>Only for bounded inputs.</Effectiveness_Notes>
+            </Mitigation></Potential_Mitigations></Weakness>
+            <Weakness ID="2" Name="Child"><Related_Weaknesses>
+              <Related_Weakness Nature="ChildOf" CWE_ID="1" View_ID="1000"/>
+            </Related_Weaknesses></Weakness></Weaknesses></Weakness_Catalog>"""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'cwe.zip'
+            with zipfile.ZipFile(path, 'w') as archive:
+                archive.writestr('cwe.xml', xml)
+            definitions = vg.load_cwe(path)
+        index = vg.Products()
+        for cid in ('CWE-1', 'CWE-2', 'CWE-3'):
+            index.weaknesses[cid] = vg.tally_new(cwe_id=cid)
+        parent, child, unknown = index.weakness_rows(definitions)
+        self.assertEqual(parent['potential_mitigations'], [{
+            'id': 'M1', 'phases': ['Design', 'Implementation'], 'custom_phases': [{'domain': 'AI', 'phase': 'Training'}],
+            'strategy': 'Validation', 'description': 'Check input. Apply limits.',
+            'effectiveness': 'Limited', 'effectiveness_notes': 'Only for bounded inputs.'
+        }])
+        self.assertEqual(parent['mitigations_source'], 'https://cwe.mitre.org/data/definitions/1.html')
+        for row in (child, unknown):
+            self.assertEqual(row['potential_mitigations'], [])
+            self.assertNotIn('mitigations_source', row)
 
     def test_fixed_version_keeps_the_version_token(self):
         self.assertEqual(vg.fixed_version('macOS Mojave 10.14.5'), '10.14.5')
