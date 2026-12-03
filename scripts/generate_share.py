@@ -35,7 +35,7 @@ import sys
 import tempfile
 from collections import Counter
 from pathlib import Path
-from urllib.parse import quote, urlencode
+from urllib.parse import parse_qs, quote, unquote, urlencode, urlsplit
 
 from model_families import discovery_links
 from entities import organization as canonical_organization
@@ -1287,6 +1287,34 @@ def write_api(items, preview, overview, models=None, archived=(), manifest=None)
 
 
 
+def linked_doi(url):
+    """Read the identifier from a resolver or publisher URL, preserving DOI suffix slashes."""
+    parts = urlsplit(url or '')
+    host = parts.hostname or ''
+    path = unquote(parts.path).rstrip('/')
+    if host in ('doi.org', 'dx.doi.org'):
+        candidate = path.lstrip('/')
+    else:
+        match = re.search(r'/(?:doi:)?(10\.\d{4,9}/.+)$', path, re.I)
+        if match:
+            candidate = match.group(1)
+            if path.startswith(('/content/pdf/', '/local/article_pdf/')):
+                candidate = re.sub(r'(?:_reference)?\.pdf$', '', candidate)
+            if host in ('pubs.acs.org', 'diabetesjournals.org'):
+                candidate = re.sub(r'/\d+/.*$', '', candidate)
+            if host.endswith('.frontiersin.org') or host == 'www.degruyterbrill.com':
+                candidate = re.sub(r'/(?:full|pdf|html)$', '', candidate)
+            if host.removeprefix('www.') in ('biorxiv.org', 'medrxiv.org'):
+                candidate = re.sub(r'(?:v\d+)?(?:\.full)?(?:\.pdf|\.html)?$', '', candidate)
+        else:
+            query = parse_qs(parts.query)
+            candidate = next((v for key in ('doi', 'id') for v in query.get(key, [])
+                              if v.lower().startswith('10.')), '')
+    if re.fullmatch(r'10\.\d{4,9}/[^\s?#]+', candidate, re.I):
+        return candidate.lower()
+    return None
+
+
 def write_api_slices(items):
     """Small JSON files for agents that cannot take the multi-megabyte list: latest, by field, by year, DOI lookup."""
     def row(d, full=False):
@@ -1318,9 +1346,9 @@ def write_api_slices(items):
     dois = {}
     for d in newest:  # Newest first, so setdefault keeps the newest entry when two share a DOI.
         for url in (d['paper_url'], d['source_url']):
-            found = re.search(r'doi\.org/(10\.\d{4,9}/[^\s?#]+)', url or '', re.I)
-            if found:
-                dois.setdefault(found.group(1).lower(), d['id'])
+            doi = linked_doi(url)
+            if doi:
+                dois.setdefault(doi, d['id'])
     (ROOT / 'api/v1/doi-index.json').write_text(json.dumps(
         {'about': 'Lower-case DOI to entry ID, from each entry\'s source and paper links. An absent DOI is not proof that a paper is absent.',
          'count': len(dois), 'dois': dict(sorted(dois.items()))}, separators=(',', ':')) + '\n')
@@ -1329,11 +1357,11 @@ def write_api_slices(items):
 
 def write_openapi(discoveries, preview, dataset):
     """OpenAPI 3.1 description of the static, read-only JSON files, so agents and tools can call them unaided."""
-    def get(summary, schema, by_id=False, pattern='^[a-z0-9][a-z0-9-]*$'):
+    def get(summary, schema, parameter=None, description='Stable record ID', pattern='^[a-z0-9][a-z0-9-]*$'):
         op = {'summary': summary, 'responses': {'200': {'description': 'JSON document', 'content': {'application/json': {'schema': schema}}}}}
-        if by_id:
-            op['responses']['404'] = {'description': 'No record with this ID'}
-            op['parameters'] = [{'name': 'id', 'in': 'path', 'required': True, 'description': 'Stable record ID',
+        if parameter:
+            op['responses']['404'] = {'description': 'No record with this ID' if parameter == 'id' else 'No matching slice'}
+            op['parameters'] = [{'name': parameter, 'in': 'path', 'required': True, 'description': description,
                                  'schema': {'type': 'string', 'pattern': pattern}}]
         return {'get': op}
     spec = {
@@ -1351,14 +1379,16 @@ def write_openapi(discoveries, preview, dataset):
             '/api/v1/index.json': get('API index with counts, endpoints and checksums', {'type': 'object'}),
             '/api/v1/latest.json': get('The 100 most recently added discoveries, compact rows', {'type': 'object'}),
             '/api/v1/doi-index.json': get('Lower-case DOI to discovery ID', {'type': 'object'}),
-            '/api/v1/fields/{field}.json': get('Compact rows for one field; names are listed under slices in the API index', {'type': 'object'}),
-            '/api/v1/years/{year}.json': get('Compact rows for one publication year', {'type': 'object'}),
+            '/api/v1/fields/{field}.json': get('Compact rows for one field; names are listed under slices in the API index',
+                                              {'type': 'object'}, 'field', 'Field slug from the API index'),
+            '/api/v1/years/{year}.json': get('Compact rows for one publication year', {'type': 'object'},
+                                            'year', 'Four-digit publication year', '^[0-9]{4}$'),
             '/data/discoveries.json': get('Every active discovery', {'$ref': f'{BASE}schema/discoveries.schema.json'}),
-            '/api/v1/discoveries/{id}.json': get('One discovery', {'$ref': f'{BASE}schema/discoveries.schema.json#/items'}, True),
+            '/api/v1/discoveries/{id}.json': get('One discovery', {'$ref': f'{BASE}schema/discoveries.schema.json#/items'}, 'id'),
             '/data/vulnerabilities-preview.json': get('Preview: known exploited and recent critical vulnerabilities, slim rows', {'type': 'array'}),
             '/data/vulnerabilities-overview.json': get('Totals, charts, categories and sources of the global vulnerability dataset', {'type': 'object'}),
-            '/api/v1/vulnerabilities/{id}.json': get('One preview vulnerability by CVE, GHSA or other ID', {'type': 'object'}, True,
-                                                     '^[A-Za-z0-9][A-Za-z0-9:._-]*$'),
+            '/api/v1/vulnerabilities/{id}.json': get('One preview vulnerability by CVE, GHSA or other ID', {'type': 'object'}, 'id',
+                                                     pattern='^[A-Za-z0-9][A-Za-z0-9:._-]*$'),
         },
     }
     (ROOT / 'api/v1/openapi.json').write_text(json.dumps(spec, indent=2) + '\n')
