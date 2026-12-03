@@ -38,3 +38,7 @@ Pull requests are welcome. Before opening one:
 ## Licenses
 
 By contributing you agree that data contributions are published under [CC BY 4.0](LICENSE) and code under the [MIT License](LICENSE-CODE).
+
+## Quarterly catalog reports
+
+After each calendar quarter closes, prepare one dated English report from a published catalog commit. Select active discovery records by inclusive publication date, count each ID once and record the commit link, date range, evidence categories and coverage limits. Keep earlier reports tied to their original snapshots. Register the new page in the English editorial pages and design checks, link it from Insights, and regenerate the site before publication.

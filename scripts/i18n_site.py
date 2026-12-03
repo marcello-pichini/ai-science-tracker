@@ -54,7 +54,7 @@ NEW_DOSSIER_PAGES = (
 )
 PAGES = SHARED_PAGES + NEW_DOSSIER_PAGES
 SITEMAP_PAGES = tuple(page for page in PAGES if page != '404.html')
-EDITORIAL_PAGES = ('articles.html', 'forecast-verification.html')
+EDITORIAL_PAGES = ('articles.html', 'forecast-verification.html', 'quarterly-report-2026-q3.html')
 SITE_FOOTER = re.compile(r'<footer class="footer">.*?</footer>', re.S)
 
 ASSET_PREFIXES = ('assets/', 'data/', 'share/', 'profiles/', 'api/', 'og/', 'docs/', 'schema/')

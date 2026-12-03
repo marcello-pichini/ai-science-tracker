@@ -28,6 +28,7 @@ Collections: `discoveries`, `models`, `vulnerabilities`, `all` (default). "New" 
 
 If Python or shell is unavailable, fetch these instead (do not fetch the multi-megabyte JSON files through a summarizing fetch tool):
 - What's new: https://aisciencetracker.org/feed.xml (Atom, latest discovery additions)
+- Look up a paper DOI: lowercase the identifier and find it under `dois` in `api/v1/doi-index.json`. Open the returned record and any records listed for that DOI under `additional_ids`, then check the original sources.
 - One record: `api/v1/discoveries/{id}.json` or `api/v1/vulnerabilities/{id}.json`
 - Overview and endpoints: `api/v1/index.json`, `llms.txt`
 
