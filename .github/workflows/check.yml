@@ -77,8 +77,11 @@ jobs:
       - name: Package tracked public snapshot
         run: |
           mkdir -p "$RUNNER_TEMP/site"
-          git archive HEAD | tar -x -C "$RUNNER_TEMP/site"
-          rm -rf "$RUNNER_TEMP/site/.github" "$RUNNER_TEMP/site/tests" "$RUNNER_TEMP/site/scripts"
+          # The AI catalog is the only hidden file intended for the public site.
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/site" --exclude='.*' --exclude='*/.*'
+          mkdir -p "$RUNNER_TEMP/site/.well-known"
+          git show HEAD:site/.well-known/ai-catalog.json > "$RUNNER_TEMP/site/.well-known/ai-catalog.json"
+          rm -rf "$RUNNER_TEMP/site/tests" "$RUNNER_TEMP/site/scripts"
           # The frontend directory is the public URL root. Keep shared datasets at their existing URLs.
           find "$RUNNER_TEMP/site/site" -mindepth 1 -maxdepth 1 -exec mv -n {} "$RUNNER_TEMP/site/" \;
           rmdir "$RUNNER_TEMP/site/site"
@@ -90,6 +93,7 @@ jobs:
         with:
           name: github-pages-${{ github.run_attempt }}
           path: ${{ runner.temp }}/site
+          include-hidden-files: true
       - name: Wait for this attempt's Pages artifact
         env:
           GH_TOKEN: ${{ github.token }}
