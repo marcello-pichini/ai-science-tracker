@@ -83,8 +83,23 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "No matching slice"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "field",
+            "in": "path",
+            "required": true,
+            "description": "Field slug from the API index",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            }
+          }
+        ]
       }
     },
     "/api/v1/years/{year}.json": {
@@ -100,8 +115,23 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "No matching slice"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "description": "Four-digit publication year",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}$"
+            }
+          }
+        ]
       }
     },
     "/data/discoveries.json": {

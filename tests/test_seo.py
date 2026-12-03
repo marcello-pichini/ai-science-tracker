@@ -56,6 +56,23 @@ class GeneratedSeoTest(unittest.TestCase):
             self.assertEqual(sorted(rows), sorted(ids), kind)
             self.assertEqual([p.name for p in (api / kind).glob('*.json') if p.stat().st_size > 1_000_000], [], kind)
 
+    def test_doi_lookup_includes_publisher_and_preprint_links(self):
+        lookup = json.loads((ROOT / 'api/v1/doi-index.json').read_text())['dois']
+        expected = {
+            '10.3389/feart.2026.1983976': '2026-11-sar-optical-highway-land-cover',
+            '10.1371/journal.pbio.3002246': '2023-08-an-interactive-deep-learning-based-approach-reveals-mitochondrial',
+            '10.64898/2026.11.21.768223': '2026-11-maple-breast-pathology-cohort',
+        }
+        for doi, record_id in expected.items():
+            self.assertEqual(lookup[doi], record_id)
+
+    def test_openapi_declares_each_templated_path_parameter(self):
+        spec = json.loads((ROOT / 'api/v1/openapi.json').read_text())
+        for path, item in spec['paths'].items():
+            parameters = item['get'].get('parameters', [])
+            declared = [p['name'] for p in parameters if p['in'] == 'path' and p['required']]
+            self.assertCountEqual(declared, re.findall(r'{([^}]+)}', path), path)
+
     def test_shared_translation_bundle_carries_no_catalog_data(self):
         for lang in LOCALES:
             self.assertLess((SITE / lang / 'runtime.js').stat().st_size, 400_000, lang)
