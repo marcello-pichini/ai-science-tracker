@@ -23,6 +23,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# Explicit CVE identities published at https://github.com/open-quantum-safe/liboqs/security/advisories
+LIBOQS_ADVISORY_IDS = {
+    'CVE-2024-36405': 'GHSA-f2v9-5498-2vpp',
+    'CVE-2024-54137': 'GHSA-gpf4-vrrw-r8v7',
+    'CVE-2025-48946': 'GHSA-3rxw-4v8q-9gq5',
+    'CVE-2025-52473': 'GHSA-qq3m-rq9v-jfgm',
+    'CVE-2026-104254': 'GHSA-wh5q-mpc8-67wf',
+    'CVE-2026-44518': 'GHSA-wf7v-fhxj-73m2',
+    'CVE-2026-44519': 'GHSA-5c97-hp95-vg56',
+    'CVE-2026-46344': 'GHSA-2wxh-55qf-c7wg',
+    'CVE-2026-47738': 'GHSA-jr5q-r9qx-v738',
+}
+
 # OSV ID prefix -> (source, license). Vulnerability-level sources: their aliases name the same vulnerability.
 VULN_SOURCES = {
     'GHSA': ('GitHub Advisory Database', 'CC-BY-4.0'), 'PYSEC': ('PyPI Advisory Database', 'CC-BY-4.0'),
@@ -481,6 +494,9 @@ def cve_row(rec, extra):
     other_refs = list(((other.get('refs') or {}).get(cve) or {}).values())
     sources = {'CVE List (MITRE CVE terms)'} | ({NVD_SOURCE} if nvd else set())
     sources |= {'%s (%s)' % source_of(a) for a in aliases if source_of(a)}
+    if cve in LIBOQS_ADVISORY_IDS:
+        aliases.add(LIBOQS_ADVISORY_IDS[cve])
+        sources.add('Open Quantum Safe liboqs security advisories (identifiers)')
     sources |= {'%s (%s)' % (v['source'], v['license']) for v in osv['advisories'].values() if v['source']}
     sources |= {'%s (%s)' % (v['source'], v['license']) for v in other_refs}
     if euvd:
@@ -1200,6 +1216,9 @@ class Products:
         for w in self.weaknesses.values():
             w = tally_finish(w)
             w['class'] = cwe_class(w['cwe_id'], cwes)
+            w['potential_mitigations'] = cwes.get(w['cwe_id'], {}).get('potential_mitigations', [])
+            if w['potential_mitigations']:
+                w['mitigations_source'] = f"https://cwe.mitre.org/data/definitions/{w['cwe_id'][4:]}.html"
             del w['cwe']  # a weakness's related CWEs are in the CWE catalog
             out.append(w)
         return sorted(out, key=lambda w: (-w['total'], w['cwe_id']))
@@ -1268,7 +1287,7 @@ def load_nvd(folder):
 
 
 def load_cwe(path):
-    """MITRE CWE catalog zip -> {'CWE-79': {'name': ..., 'capec': ['CAPEC-63', ...]}} for weaknesses, categories, views."""
+    """Read MITRE's weakness metadata, direct mitigations and memberships from its CWE catalog."""
     import xml.etree.ElementTree as ET
     with zipfile.ZipFile(path) as z:
         root = ET.fromstring(z.read(z.namelist()[0]))
@@ -1279,8 +1298,22 @@ def load_cwe(path):
             capec = {f"CAPEC-{r.get('CAPEC_ID')}" for r in el.iter(ns + 'Related_Attack_Pattern')}
             parents = sorted({f"CWE-{r.get('CWE_ID')}" for r in el.iter(ns + 'Related_Weakness')
                               if r.get('Nature') == 'ChildOf' and r.get('View_ID') == '1000'}, key=id_num)
+            mitigations = []
+            for entry in el.findall(f'{ns}Potential_Mitigations/{ns}Mitigation'):
+                mitigation = {'phases': [p.text for p in entry.findall(ns + 'Phase')]}
+                if entry.get('Mitigation_ID'):
+                    mitigation['id'] = entry.get('Mitigation_ID')
+                for field in ('Description', 'Strategy', 'Effectiveness', 'Effectiveness_Notes'):
+                    value = entry.find(ns + field)
+                    if value is not None:
+                        mitigation[field.lower()] = ' '.join(' '.join(value.itertext()).split())
+                custom_phases = [{'domain': p.get('Domain'), 'phase': p.text}
+                                 for p in entry.findall(ns + 'Custom_Phase')]
+                if custom_phases:
+                    mitigation['custom_phases'] = custom_phases
+                mitigations.append(mitigation)
             out[f"CWE-{el.get('ID')}"] = {'name': el.get('Name'), 'capec': sorted(capec, key=id_num), 'parents': parents,
-                                          'top25': False, 'owasp': []}
+                                          'top25': False, 'owasp': [], 'potential_mitigations': mitigations}
     for el in root.iter():  # list memberships: the Top 25 view and the OWASP Top Ten category groupings
         tag = el.tag.split('}')[1]
         m = OWASP_RE.match(el.get('Name') or '') if tag in ('Category', 'Grouping') else None
