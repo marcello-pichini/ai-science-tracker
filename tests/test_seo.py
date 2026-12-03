@@ -57,14 +57,26 @@ class GeneratedSeoTest(unittest.TestCase):
             self.assertEqual([p.name for p in (api / kind).glob('*.json') if p.stat().st_size > 1_000_000], [], kind)
 
     def test_doi_lookup_includes_publisher_and_preprint_links(self):
-        lookup = json.loads((ROOT / 'api/v1/doi-index.json').read_text())['dois']
+        index = json.loads((ROOT / 'api/v1/doi-index.json').read_text())
+        lookup = index['dois']
         expected = {
+            '10.1038/s42256-024-00832-8': '2024-05-chemcrow',
             '10.3389/feart.2026.1983976': '2026-11-sar-optical-highway-land-cover',
             '10.1371/journal.pbio.3002246': '2023-08-an-interactive-deep-learning-based-approach-reveals-mitochondrial',
             '10.64898/2026.11.21.768223': '2026-11-maple-breast-pathology-cohort',
         }
         for doi, record_id in expected.items():
             self.assertEqual(lookup[doi], record_id)
+
+        active = {r['id'] for r in json.loads((ROOT / 'data/discoveries.json').read_text())}
+        citations = json.loads((ROOT / 'data/citations.json').read_text())['records']
+        for rid in active & citations.keys():
+            doi = citations[rid]['doi'].lower()
+            self.assertIn(rid, [lookup[doi], *index['additional_ids'].get(doi, [])])
+        for doi, extra in index['additional_ids'].items():
+            self.assertNotIn(lookup[doi], extra)
+            self.assertLessEqual(set(extra), active)
+            self.assertEqual(len(set(extra)), len(extra))
 
     def test_openapi_declares_each_templated_path_parameter(self):
         spec = json.loads((ROOT / 'api/v1/openapi.json').read_text())

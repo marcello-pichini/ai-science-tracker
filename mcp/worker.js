@@ -205,16 +205,35 @@ function cachedCatalog(path, prepare) {
   return load
 }
 
-const loadCatalog = cachedCatalog('/data/discoveries.json', (records) => records.map((record) => ({
-  record,
-  fields: {
-    title: tokens(record.title ?? ''),
-    metadata: tokens(`${record.field ?? ''} ${record.ai_technology ?? ''} ${record.id.replace(/-/g, ' ')}`),
-    organization: tokens(record.organization ?? ''),
-    summary: tokens(record.summary ?? ''),
-  },
-  links: `${record.source_url ?? ''} ${record.paper_url ?? ''}`.toLowerCase(),
-})))
+function discoveryEntry(record) {
+  return {
+    record,
+    fields: {
+      title: tokens(record.title ?? ''),
+      metadata: tokens(`${record.field ?? ''} ${record.ai_technology ?? ''} ${record.id.replace(/-/g, ' ')}`),
+      organization: tokens(record.organization ?? ''),
+      summary: tokens(record.summary ?? ''),
+    },
+  }
+}
+const loadCatalog = cachedCatalog('/data/discoveries.json', (records) => records.map(discoveryEntry))
+const loadDoiIndex = cachedCatalog('/api/v1/doi-index.json', (index) => index)
+async function doiEntries(value) {
+  const index = await loadDoiIndex()
+  // Prose may wrap a DOI in punctuation. Prefer the literal DOI, including balanced parentheses.
+  const doi = Object.hasOwn(index.dois, value) ? value : value.replace(/[.,;)\]]+$/, '')
+  const first = index.dois[doi]
+  if (!first) return []
+  return Promise.all([first, ...(index.additional_ids?.[doi] || [])].map(async id => {
+    const cached = loadCatalog.find(id)
+    if (cached) return discoveryEntry(cached)
+    const response = await fetch(`${site}/api/v1/discoveries/${encodeURIComponent(id)}.json`, {signal:AbortSignal.timeout(8000)})
+    if (!response.ok) throw Error('DOI record unavailable')
+    const record = await response.json()
+    if (record.id !== id) throw Error('DOI record mismatch')
+    return discoveryEntry(record)
+  }))
+}
 loadCatalog.find = (id) => loadCatalog.cached()?.find((entry) => entry.record.id === id)?.record
 
 const loadVulnerabilities = cachedCatalog('/data/vulnerabilities-preview.json', (records) => records.map((record) => ({
@@ -342,12 +361,15 @@ function createServer() {
     }),
     annotations: { ...readOnly, title: 'Search AI-enabled discoveries' },
   }, async ({ query, year, field, organization, limit, offset }) => {
-    // A DOI in the query is looked up in the source and paper links instead of the text.
-    const doi = query?.match(/10\.\d{4,9}\/[^\s"<>]+/)?.[0].toLowerCase().replace(/[.,;)\]]+$/, '')
+    // Decode resolver URLs before looking up the full identifier in the shared index.
+    let doi = query?.match(/10\.\d{4,9}\/[^\s"<>]+/)?.[0]?.toLowerCase()
+    if (doi && /https?:\/\/(?:dx\.)?doi\.org\//i.test(query)) {
+      try { doi = decodeURIComponent(doi.split(/[?#]/, 1)[0]).toLowerCase() } catch { /* Unencoded DOI. */ }
+    }
     const terms = query && !doi ? queryTerms(query) : []
     if (query && !doi && !terms.length) return toolResult({ error: 'The query has no searchable words.' }, true)
     try {
-      const entries = await loadCatalog()
+      const entries = doi ? await doiEntries(doi) : await loadCatalog()
       // Organization names keep every word: "New York University" must not lose "new".
       const orgTerms = organization ? queryTerms(organization, { dropStopwords: false }) : []
       const expectedYear = year?.toString()
@@ -359,7 +381,7 @@ function createServer() {
         const recordField = normalize(record.field ?? '')
         if (expectedField && !recordField.includes(expectedField) && !` ${expectedField} `.includes(` ${recordField} `)) return false
         if (!orgTerms.every((term) => inField(term, entry, 'organization'))) return false
-        return !doi || entry.links.includes(doi)
+        return true
       })
       const answer = page(ranked, partial, offset, limit, (record) => ({
         id: record.id,

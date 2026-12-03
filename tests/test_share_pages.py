@@ -346,6 +346,28 @@ class SharePageTests(unittest.TestCase):
         self.assertIn(g.BASE + f'profiles/year-{year}.html', text)
         self.assertNotIn('profile.html?org=', text)
 
+    def test_large_collections_link_every_record_and_each_page_has_its_own_canonical(self):
+        g = self.generator
+        rows = [dict(self.record, id=f'test-{i}', publication_date=f'2025-01-0{i}', field='medicine') for i in range(1, 6)]
+        models = {'families': []}
+        with patch.object(g, 'COLLECTION_PAGE_SIZE', 2), patch.object(g, 'PROFILE_FULL_CARDS', 1):
+            g.write_profile_pages(rows, models)
+            g.write_sitemap(rows, models)
+            sitemap = (g.ROOT / 'sitemap.xml').read_text()
+            for stem in ('year-2025', 'field-medicine'):
+                paths = [f'profiles/{stem}{suffix}.html' for suffix in ('', '-page-2', '-page-3')]
+                for index, path in enumerate(paths):
+                    page = (g.ROOT / path).read_text()
+                    self.assertIn(f'rel="canonical" href="{g.BASE}{path}"', page)
+                    self.assertIn(f'<loc>{g.BASE}{path}</loc>', sitemap)
+                    self.assertNotIn('noindex', page)
+                    for other in set(paths) - {path}:
+                        self.assertIn(f'href="../{other}"', page)
+                    for position, row in enumerate(reversed(rows)):
+                        self.assertEqual(f'href="../share/{row["id"]}.html"' in page, index == position // 2)
+            g.write_profile_pages(rows[:2], models)
+            self.assertFalse(list((g.ROOT / 'profiles').glob('*-page-*.html')))
+
     def test_legacy_organization_urls_redirect_to_current_profiles(self):
         g = self.generator
         self.record['organization'] = 'First Lab; Second Lab AND Third Lab'

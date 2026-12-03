@@ -10,6 +10,14 @@ globalThis.CatalogSearch = {
   normalize(value) {
     return String(value ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   },
+  exactDoi(query) {
+    const value = query.trim().replace(/^doi:\s*/i, '');
+    try {
+      const raw = /^https?:\/\/(?:dx\.)?doi\.org\//i.test(value)
+        ? decodeURIComponent(new URL(value).pathname.slice(1)) : value;
+      return /^10\.\d{4,9}\/[^\s<>"']+$/i.test(raw) ? raw.toLowerCase() : null;
+    } catch { return null; }
+  },
   match(fields, query) {
     const normalized = this.normalize(query);
     const words = normalized.split(' ').filter(Boolean);
@@ -95,31 +103,77 @@ globalThis.CatalogSearch = {
 if (typeof document !== 'undefined') {
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const query = document.getElementById('search-query'), output = document.getElementById('search-results');
-  let collections = null;
-  const render = () => {
-    if (!collections) return;
-    const value = query.value.trim(), params = new URLSearchParams();
-    if (value) params.set('q', value);
-    history.replaceState(null, '', location.pathname + (String(params) ? '?' + params : ''));
-    if (!CatalogSearch.normalize(value)) {
-      output.replaceChildren();
-      document.getElementById('search-status').textContent = tr('Enter a query to search.') + ' ' + collections.map(g => tr('{n} {title} available', {n: g.records.length, title: g.title.toLowerCase()})).join(' · ') + '.';
-      return;
-    }
-    output.innerHTML = collections.map((group, i) => {
-      const matches = CatalogSearch.results(group.records, value);
-      return `<section class="search-group" aria-labelledby="search-group-${i}"><h3 id="search-group-${i}">${esc(group.title)} · ${tr('{n} of {total}', {n: matches.length, total: group.records.length})}</h3><p class="nota">${esc(tr('Counting unit:'))} ${esc(group.unit)}.</p>` +
+  const status = document.getElementById('search-status');
+  const options = {clear:() => output.replaceChildren(), controls:'#global-search input, #global-search button'};
+  let collections, shownSnapshot;
+  const render = (groups, value, exact = false) => {
+    output.innerHTML = groups.map((group, i) => {
+      const matches = exact ? group.records.map(r => ({...r, reasons:['DOI']})) : CatalogSearch.results(group.records, value);
+      return `<section class="search-group" aria-labelledby="search-group-${i}"><h3 id="search-group-${i}">${esc(group.title)} · ${tr('{n} of {total}', {n: matches.length, total: group.total ?? group.records.length})}</h3><p class="nota">${esc(tr('Counting unit:'))} ${esc(group.unit)}.</p>` +
         (matches.length ? `<ol>${matches.map(r => `<li><a href="${esc(r.href)}">${esc(r.title)}</a><p class="descr">${esc(tr('Matched:'))} ${esc(r.reasons.join(' · '))}${r.explorer ? ` · <a href="${esc(r.explorer)}" aria-label="${esc(tr('Open in explorer: {title}', {title: r.title}))}">${tr('Open in explorer')}</a>` : ''}</p></li>`).join('')}</ol>` : `<p>${tr('No matching records in this collection.')}</p>`) + '</section>';
     }).join('');
-    document.getElementById('search-status').textContent = tr('Results for “{query}”. Counts are separate; model collections can overlap and must not be added together.', {query: value});
+    status.textContent = exact ? tr('Scientific discoveries') + ' · ' + groups[0].records.length
+      : tr('Results for “{query}”. Counts are separate; model collections can overlap and must not be added together.', {query: value});
+  };
+  const updateLinks = () => {
+    const value = query.value.trim(), params = new URLSearchParams();
+    if (value) params.set('q', value);
+    for (const id of ['research-search-link','math-search-link']) {
+      const link = document.getElementById(id);
+      if (link) { const url = new URL(link.href); url.search = params.toString(); link.href = url.href; }
+    }
+    return params;
+  };
+  query.addEventListener('input', updateLinks);
+  const search = () => {
+    const value = query.value.trim(), params = updateLinks();
+    history.replaceState(null, '', location.pathname + (value ? '?' + params : ''));
+    if (!CatalogSearch.normalize(value)) {
+      status.textContent = tr('Enter a query to search.');
+      output.replaceChildren();
+      return;
+    }
+    const doi = CatalogSearch.exactDoi(value);
+    if (!doi && shownSnapshot === collections?.snapshot && collections) {
+      render(collections.groups, value);
+      return;
+    }
+    shownSnapshot = null;
+    if (doi) {
+      const root = globalThis.AST_SITE_ROOT || '';
+      return CatalogData.run([], async loaded => {
+        // Snapshot loading restores controls before the asynchronous record reads finish.
+        const controls = [...document.querySelectorAll(options.controls)];
+        controls.forEach(control => {control.disabled = true;});
+        const stamp = loaded.manifest.components;
+        const url = new URL(root + 'api/v1/doi-index.json', document.baseURI);
+        url.searchParams.set('v', stamp.discoveries.sha256.slice(0,16) + stamp.citations.sha256.slice(0,16));
+        const response = await fetch(url, {signal:AbortSignal.timeout(15000)});
+        if (!response.ok) throw Error('DOI index unavailable');
+        const index = await response.json();
+        if (['discoveries','citations'].some(key => index.source_sha256?.[key] !== stamp[key].sha256)) throw Error('DOI index snapshot mismatch');
+        const first = index.dois[doi], ids = first ? [first, ...(index.additional_ids[doi] || [])] : [];
+        const records = await Promise.all(ids.map(async id => {
+          const record = await CatalogData.record('api/v1/discoveries/' + encodeURIComponent(id) + '.json', index.record_sha256[id]);
+          if (record.id !== id) throw Error('DOI record mismatch');
+          return {title:record.title, href:root + 'share/' + encodeURIComponent(id) + '.html', explorer:CatalogSearch.home() + '#discovery=' + encodeURIComponent(id)};
+        }));
+        controls.forEach(control => {control.disabled = false;});
+        render([{title:tr('Scientific discoveries'),unit:tr('catalog entries'),total:index.record_count,records}], value, true);
+      }, options);
+    }
+    return CatalogData.run(['discoveries','vulnerabilities-preview','models','model-progress','entity-aliases','citations'], loaded => {
+      if (collections?.snapshot !== loaded.snapshot) {
+        CatalogEntities.configure(loaded.data['entity-aliases']);
+        collections = {snapshot:loaded.snapshot, groups:CatalogSearch.collections(loaded.data.discoveries,
+          loaded.data['vulnerabilities-preview'], loaded.data.models, loaded.data['model-progress'], loaded.data.citations)};
+      }
+      shownSnapshot = loaded.snapshot;
+      render(collections.groups, value);
+    }, options);
   };
   query.value = new URLSearchParams(location.search).get('q') || '';
-  document.getElementById('global-search').addEventListener('submit', e => {e.preventDefault(); render();});
-  document.getElementById('clear-search').addEventListener('click', () => {query.value = ''; render(); query.focus();});
-  CatalogData.run(['discoveries','vulnerabilities-preview','models','model-progress','entity-aliases','citations'], loaded => {
-    CatalogEntities.configure(loaded.data['entity-aliases']);
-    collections = CatalogSearch.collections(loaded.data.discoveries, loaded.data['vulnerabilities-preview'], loaded.data.models,
-      loaded.data['model-progress'], loaded.data.citations);
-    render();
-  }, {clear:() => {collections = null; output.replaceChildren();}, controls:'#global-search button, #clear-search'});
+  document.getElementById('global-search').addEventListener('submit', e => {e.preventDefault(); search();});
+  document.getElementById('clear-search').addEventListener('click', () => {query.value = ''; search(); query.focus();});
+  search();
 }

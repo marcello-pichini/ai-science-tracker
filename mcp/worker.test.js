@@ -68,6 +68,8 @@ const discovery = {
 test('MCP clients can search and retrieve public discoveries with provenance', async (t) => {
   t.mock.method(globalThis, 'fetch', async (url) => {
     switch (String(url)) {
+      case origin + '/api/v1/doi-index.json':
+        return Response.json({dois:{'10.1234/lab.5678':'2023-04-laboratory-example','10.1234/split':discovery.id}, additional_ids:{'10.1234/split':['2023-04-laboratory-example']}})
       case origin + '/data/discoveries.json':
         return Response.json([discovery, {
           ...discovery,
@@ -148,6 +150,8 @@ test('MCP clients can search and retrieve public discoveries with provenance', a
   const search_ids = async (query) => JSON.parse((await client.callTool({
     name: 'search_discoveries', arguments: { query },
   })).content[0].text).results.map((row) => row.id)
+  assert.deepEqual(await search_ids('10.1234/LAB.567'), [])
+  assert.deepEqual(await search_ids('https://doi.org/10.1234/SPLIT'), [discovery.id, '2023-04-laboratory-example'])
   // whole-word prefixes: "test" finds "testing"/"tested", "sting" finds nothing
   assert.deepEqual(await search_ids('sting'), [])
   // summary-only matches count, but a title match ranks first

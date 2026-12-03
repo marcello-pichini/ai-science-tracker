@@ -455,7 +455,7 @@ which while when where also two three four five one all any per out who how what
 # Single-discovery organization pages mostly repeat their discovery page: keep them reachable but noindex.
 ORG_INDEX_MIN = 2
 PROFILE_FULL_CARDS = 100
-COLLECTION_LIST_MAX = 900
+COLLECTION_PAGE_SIZE = 1000
 RELATED_LIMIT = 5
 TOPIC_THRESHOLD = 0.12
 
@@ -662,6 +662,11 @@ def collection_summary(rows, title, by_year=False):
             f'each link opens the full {dimension} collection.</p><ul>{"".join(links)}</ul></details></section>')
 
 
+def collection_paths(stem, count):
+    return [f'profiles/{stem}{f"-page-{page}" if page > 1 else ""}.html'
+            for page in range(1, (count + COLLECTION_PAGE_SIZE - 1) // COLLECTION_PAGE_SIZE + 1)]
+
+
 def write_profile_pages(items, models, archived=()):
     """Static, indexable organization and model-family profiles. Organization
     pages omit model releases: profile.html maps labs to Epoch organizations with an alias list
@@ -699,16 +704,11 @@ def write_profile_pages(items, models, archived=()):
     def emit(name, title, lead, desc, rows, path, interactive, extra='', organization=False, label='interactive profile', before='', noindex=False, head_title=None):
         # Full cards made field/year pages exceed 9 MB; older rows keep a crawlable link to their own page.
         articles = ''.join(discovery_article(d, fam_by_discovery.get(d['id']), ui[d['id']], link_title=True) for d in rows[:PROFILE_FULL_CARDS])
-        # Field/year lists stop growing before Googlebot's 2 MB HTML cutoff; every entry stays linked from its organization page.
-        listed = rows[PROFILE_FULL_CARDS:PROFILE_FULL_CARDS + COLLECTION_LIST_MAX] if label == 'filtered catalog' else rows[PROFILE_FULL_CARDS:]
+        listed = rows[PROFILE_FULL_CARDS:]
         if listed:
             articles += ('<h2>Earlier discoveries</h2><ul class="elenco-profili">' + ''.join(
                 f'<li><a href="share/{quote(d["id"])}.html">{esc(d["title"])}</a> ({d["publication_date"]})</li>'
                 for d in listed) + '</ul>')
-        hidden = len(rows) - PROFILE_FULL_CARDS - len(listed)
-        if hidden > 0:
-            articles += (f'<p class="prosa">{plural(hidden, "older discovery is", "older discoveries are")} listed in the '
-                         f'<a href="{interactive}">filtered catalog</a> and on each organization profile.</p>')
         if len(desc) < DESC_MIN:
             long = ' Each entry states the AI role, the evidence and its limits.'
             # The short form keeps long field descriptions from ending in a clipped "its…".
@@ -726,6 +726,28 @@ def write_profile_pages(items, models, archived=()):
             page = page.replace('<link rel="canonical"', '<meta name="robots" content="noindex, follow">\n<link rel="canonical"', 1)
         (site_root(ROOT) / path).write_text('\n'.join(line.rstrip() for line in relocate(fit_title(page)).splitlines()) + '\n')
         pages.append(path)
+
+    def emit_collection(key, title, lead, desc, rows, stem, interactive, overview, head_title):
+        paths = collection_paths(stem, len(rows))
+        for index, path in enumerate(paths):
+            start = index * COLLECTION_PAGE_SIZE
+            subset = rows[start:start + COLLECTION_PAGE_SIZE]
+            page_title, page_lead, page_desc = title, lead, desc
+            before = overview if index == 0 else ''
+            navigation = ''
+            if len(paths) > 1:
+                number = index + 1
+                page_lead += f'. Entries {start + 1:,}–{start + len(subset):,} of {len(rows):,}, newest first.'
+                if index:
+                    page_title = f'{title}, page {number}'
+                    page_desc = (f'Browse entries {start + 1:,}–{start + len(subset):,} of {len(rows):,} '
+                                 f'in the {key} AI discovery collection, with publication dates and links to original research.')
+                links = [f'<a href="{target}">Page {n}</a>' if n != number else f'<span aria-current="page">Page {n}</span>'
+                         for n, target in enumerate(paths, 1)]
+                navigation = '<nav aria-label="Collection pages"><p>' + ' · '.join(links) + '</p></nav>'
+            emit(key, page_title, page_lead, page_desc, subset, path, interactive, label='filtered catalog',
+                 before=before + navigation, extra=f'<div class="wrap">{navigation}</div>' if navigation else '',
+                 head_title=head_title if index == 0 else None)
 
     slugs = {}
     for name, rows in by_org.items():
@@ -833,16 +855,15 @@ def write_profile_pages(items, models, archived=()):
             links = ' · '.join(f'<a href="{topic}-dossier.html">Read the {topic} evidence dossier</a>'
                                for topic in sorted(topics))
             overview = f'<p class="prosa">{links}.</p>' + overview
-        emit(field, title, f'{plural(len(rows), "discovery", "discoveries")} from {years(rows)}',
-             f'{plural(len(rows), "scientific discovery", "scientific discoveries")} in {field} made with AI, {years(rows)}, each linked to its original source.',
-             rows, f'profiles/field-{slug(field)}.html', f'/?field={quote(field)}', label='filtered catalog',
-             before=overview, head_title=hub_title(f'AI in {field}: {len(rows):,} discoveries') if title.startswith('AI discoveries in') else None)
+        emit_collection(field, title, f'{plural(len(rows), "discovery", "discoveries")} from {years(rows)}',
+                        f'{plural(len(rows), "scientific discovery", "scientific discoveries")} in {field} made with AI, {years(rows)}, each linked to its original source.',
+                        rows, f'field-{slug(field)}', f'/?field={quote(field)}', overview,
+                        hub_title(f'AI in {field}: {len(rows):,} discoveries') if title.startswith('AI discoveries in') else None)
     for year, rows in sorted(by_year.items(), reverse=True):
-        emit(year, f'AI discoveries in {year}', f'{plural(len(rows), "discovery", "discoveries")} announced in {year}',
-             f'{plural(len(rows), "scientific discovery", "scientific discoveries")} made with AI and announced in {year}, each linked to its original source.',
-             rows, f'profiles/year-{year}.html', f'/?year={year}', label='filtered catalog',
-             before=collection_summary(rows, f'AI discoveries in {year}', by_year=True),
-             head_title=hub_title(f'{len(rows):,} AI research discoveries in {year}'))
+        emit_collection(year, f'AI discoveries in {year}', f'{plural(len(rows), "discovery", "discoveries")} announced in {year}',
+                        f'{plural(len(rows), "scientific discovery", "scientific discoveries")} made with AI and announced in {year}, each linked to its original source.',
+                        rows, f'year-{year}', f'/?year={year}', collection_summary(rows, f'AI discoveries in {year}', by_year=True),
+                        hub_title(f'{len(rows):,} AI research discoveries in {year}'))
     topics = ''.join(f'<li><a href="profiles/field-{slug(f)}.html">{esc(f)}</a> ({len(r)})</li>' for f, r in sorted(by_field.items(), key=lambda kv: (-len(kv[1]), kv[0])))
     yearly = ''.join(f'<li><a href="profiles/year-{y}.html">{y}</a> ({len(r)})</li>' for y, r in sorted(by_year.items(), reverse=True))
     unknown_groups = {n: rows for n, rows in by_org.items() if canonical_organization(rows[0]['organization'])['kind'] == 'unknown affiliation'}
@@ -858,6 +879,9 @@ def write_profile_pages(items, models, archived=()):
     (site_root(ROOT) / 'profiles/index.html').write_text('\n'.join(line.rstrip() for line in relocate(fit_title(page)).splitlines()) + '\n')
     pages.append('profiles/index.html')
     current = set(pages)
+    for old in out.glob('*-page-*.html'):
+        if re.fullmatch(r'(?:year-|field-).+-page-[0-9]+[.]html', old.name) and f'profiles/{old.name}' not in current:
+            old.unlink()
     for old in out.glob('org-*.html'):
         if f'profiles/{old.name}' not in current:
             redirect(old.name, {'index.html'})
@@ -1043,7 +1067,7 @@ def write_llms_txt(items, models, overview):
 
 Purpose: an open, source-linked record of AI-enabled science, open research questions and public software vulnerabilities, for researchers and software that need source-linked data. Every record keeps its original source link and a stable ID; the limits stated under Notes apply.
 
-Content is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT. Epoch AI model data is CC BY 4.0. The separate SWE-bench selection (data/swe-bench.json) is CC BY-NC 4.0, for noncommercial reuse only; it is not covered by the catalog CC BY 4.0 grant. Additional numerical benchmarks (data/benchmarks/) retain per-component CC BY 4.0, CC BY-SA 4.0, MIT or Apache-2.0 terms; see docs/public-benchmarks.md. CharXiv adapted data is CC BY-SA 4.0. These components are excluded from the blanket catalog license and catalog Hugging Face export. When citing a scientific claim, cite the original source linked on each entry, not this catalog.
+The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT. Vulnerability records retain their [source-specific terms]({BASE}docs/vulnerability-sources.md); derived fields and counts are CC BY 4.0. Epoch AI model data is CC BY 4.0. The separate SWE-bench selection (data/swe-bench.json) is CC BY-NC 4.0, for noncommercial reuse only; it is not covered by the catalog CC BY 4.0 grant. Additional numerical benchmarks (data/benchmarks/) retain per-component CC BY 4.0, CC BY-SA 4.0, MIT or Apache-2.0 terms; see docs/public-benchmarks.md. CharXiv adapted data is CC BY-SA 4.0. These components are excluded from the blanket catalog license and catalog Hugging Face export. When citing a scientific claim, cite the original source linked on each entry, not this catalog.
 
 ## Browse
 - [Discoveries]({BASE}): filters, charts and the full list
@@ -1133,8 +1157,10 @@ def write_sitemap(items, models, archived=(), vuln_pages=()):
     urls += list(vuln_pages)
     urls += [f'profiles/org-{slug(o)}.html' for o in orgs]
     urls += [f'profiles/family-{quote(f)}.html' for f in fams]
-    urls += [f'profiles/field-{slug(f)}.html' for f in sorted({d['field'] for d in items})]
-    urls += [f'profiles/year-{y}.html' for y in sorted({d['publication_date'][:4] for d in items}, reverse=True)]
+    for field, count in sorted(Counter(d['field'] for d in items).items()):
+        urls.extend(collection_paths(f'field-{slug(field)}', count))
+    for year, count in sorted(Counter(d['publication_date'][:4] for d in items).items(), reverse=True):
+        urls.extend(collection_paths(f'year-{year}', count))
     urls += [f'share/{quote(d["id"])}.html' for d in [*items, *archived]]
 
     def alternates(page):
@@ -1271,6 +1297,8 @@ def write_api(items, preview, overview, models=None, archived=(), manifest=None)
             'discoveries_list': BASE + 'data/discoveries.json', 'discovery': api + 'discoveries/{id}.json',
             'vulnerabilities_preview': BASE + 'data/vulnerabilities-preview.json', 'vulnerability': api + 'vulnerabilities/{id}.json',
             'vulnerabilities_overview': BASE + 'data/vulnerabilities-overview.json',
+            'research_questions_by_field': BASE + 'data/research-problems/index.json',
+            'math_attempts': BASE + 'data/open-problems.json',
             'models_list': BASE + 'data/models.json', 'model_progress': BASE + 'data/model-progress.json',
             'latest_discoveries': api + 'latest.json', 'doi_index': api + 'doi-index.json',
             'discoveries_by_field': api + 'fields/{field}.json', 'discoveries_by_year': api + 'years/{year}.json'},
@@ -1315,6 +1343,40 @@ def linked_doi(url):
     return None
 
 
+def write_doi_index(newest):
+    """Keep the legacy preferred link and expose all records for shared paper identities."""
+    from dataset_manifest import record_bytes
+    from fetch_citations import normalized_doi
+    citations_path = ROOT / 'data/citations.json'
+    citations = json.loads(citations_path.read_bytes())['records'] if citations_path.exists() else {}
+    links, aliases, digests = {}, {}, {}
+    for record in newest:
+        rid = record['id']
+        for url in (record['paper_url'], record['source_url']):
+            doi = linked_doi(url)
+            if doi and rid not in links.setdefault(doi, []):
+                links[doi].append(rid)
+        if citation := citations.get(rid):
+            aliases.setdefault(normalized_doi(citation['doi']), []).append(rid)
+        digests[rid] = hashlib.sha256(record_bytes(record)).hexdigest()[:16]
+    # Source links keep precedence. Citation aliases identify an OpenAlex work and
+    # can point to another version; they do not change the catalog's source or date.
+    for doi, ids in aliases.items():
+        candidates = links.setdefault(doi, [])
+        candidates.extend(rid for rid in ids if rid not in candidates)
+    source_hashes = {name: hashlib.sha256(path.read_bytes()).hexdigest()
+                     for name in ('discoveries', 'citations')
+                     if (path := ROOT / 'data' / (name + '.json')).exists()}
+    index = {
+        'about': 'Exact lower-case DOI lookup from source links and OpenAlex citation metadata. Citation DOIs may identify another version. Read the catalog record for the reviewed source and date. Additional IDs retain other scientific results linked to the same work. An absent DOI does not establish that a paper is absent.',
+        'count': len(links), 'record_count': len(newest),
+        'dois': {doi: ids[0] for doi, ids in sorted(links.items())},
+        'additional_ids': {doi: ids[1:] for doi, ids in sorted(links.items()) if len(ids) > 1},
+        'source_sha256': source_hashes, 'record_sha256': digests,
+    }
+    (ROOT / 'api/v1/doi-index.json').write_text(json.dumps(index, separators=(',', ':')) + '\n')
+
+
 def write_api_slices(items):
     """Small JSON files for agents that cannot take the multi-megabyte list: latest, by field, by year, DOI lookup."""
     def row(d, full=False):
@@ -1343,15 +1405,7 @@ def write_api_slices(items):
             if old.stem not in groups:
                 old.unlink()
         listed[kind] = {name: len(rows) for name, rows in sorted(groups.items())}
-    dois = {}
-    for d in newest:  # Newest first, so setdefault keeps the newest entry when two share a DOI.
-        for url in (d['paper_url'], d['source_url']):
-            doi = linked_doi(url)
-            if doi:
-                dois.setdefault(doi, d['id'])
-    (ROOT / 'api/v1/doi-index.json').write_text(json.dumps(
-        {'about': 'Lower-case DOI to entry ID, from each entry\'s source and paper links. An absent DOI is not proof that a paper is absent.',
-         'count': len(dois), 'dois': dict(sorted(dois.items()))}, separators=(',', ':')) + '\n')
+    write_doi_index(newest)
     return listed
 
 

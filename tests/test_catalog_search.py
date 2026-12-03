@@ -11,6 +11,12 @@ class CatalogSearchTests(unittest.TestCase):
         result = subprocess.run(['node', '-e', """
 require('./site/assets/catalog-search.js');
 const assert = require('node:assert/strict'), s = CatalogSearch;
+const index = require('./api/v1/doi-index.json');
+for (const doi of Object.keys(index.dois)) {
+  assert.equal(s.exactDoi(doi), doi);
+  assert.equal(s.exactDoi('https://DOI.org/' + doi.toUpperCase()), doi);
+}
+assert.equal(s.exactDoi('topic search'), null);
 assert.equal(s.normalize('CVE–2026–1234'), 'cve 2026 1234');
 assert.deepEqual(s.match({Title:'A café model', DOI:'10.1234/test', Limit:null}, 'CAFE'), ['Title']);
 assert.deepEqual(s.match({Title:'A model', DOI:'10.1234/test'}, '10.1234/test'), ['DOI']);

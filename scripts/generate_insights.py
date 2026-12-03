@@ -545,7 +545,7 @@ def render(items, models, plain, root=ROOT):
     sections = '\n'.join((labs(ctx), landmarks(ctx), topics(ctx), who(ctx), kind_of_ai(ctx), models_section(ctx), by_year(ctx)))
     page = (f'{head}<body class="static-page">\n{header}\n\n'
             '<section class="banda banda-bassa" aria-labelledby="titolo-pagina">\n  <div class="wrap">\n'
-            f'    <h1 id="titolo-pagina">Insights</h1>\n    <p class="lead">{LEAD}</p>\n    {banner_tiles(ctx)}\n  </div>\n</section>\n\n'
+            f'    <h1 id="titolo-pagina">Insights</h1>\n    <p class="lead">{LEAD}</p>\n    {banner_tiles(ctx)}\n    <p class="security-tasks"><a href="quarterly-report-2026-q3.html">Quarterly report: AI science in Q3 2026</a></p>\n  </div>\n</section>\n\n'
             f'<main>\n{sections}\n{closing()}\n</main>\n\n{footer}\n</body>\n</html>\n')
     return '\n'.join(line.rstrip() for line in gs.fit_title(page).splitlines()) + '\n'
 
