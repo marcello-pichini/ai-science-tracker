@@ -117,7 +117,8 @@ class PipelineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             subprocess.run(['git', 'init', '-q', str(root)], check=True)
-            for path in ('site/index.html', 'site/.well-known/ai-catalog.json', 'data/discoveries.json', 'api/v1/manifest.json', 'docs/public-benchmarks.md', 'docs/benchmark-licenses/license.txt', '.github/workflows/check.yml', 'scripts/private.py', 'tests/test_x.py'):
+            for path in ('.private', 'site/assets/.private', 'site/.well-known/unlisted.json',
+                         'site/index.html', 'site/.well-known/ai-catalog.json', 'data/discoveries.json', 'api/v1/manifest.json', 'docs/public-benchmarks.md', 'docs/benchmark-licenses/license.txt', '.github/workflows/check.yml', 'scripts/private.py', 'tests/test_x.py'):
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text('public fixture')
@@ -131,7 +132,11 @@ class PipelineTests(unittest.TestCase):
             for path in ('index.html', '.well-known/ai-catalog.json', 'data/discoveries.json', 'api/v1/manifest.json'):
                 self.assertTrue((published / path).is_file(), path)
             self.assertFalse((published / 'site').exists())
-            self.assertFalse((root / 'runner/site/.github').exists())
+            self.assertFalse((published / '.github').exists())
+            for path in ('.private', 'assets/.private', '.well-known/unlisted.json'):
+                self.assertFalse((published / path).exists(), path)
+            upload = workflow.split('uses: actions/upload-pages-artifact@', 1)[1].split('      - name:', 1)[0]
+            self.assertIn('include-hidden-files: true', upload)
 
     def test_refresh_stages_new_generated_files_without_private_inputs(self):
         workflow = (ROOT / '.github/workflows/daily-refresh.yml').read_text()

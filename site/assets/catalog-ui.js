@@ -109,6 +109,11 @@ globalThis.CatalogUI = {
     const esc = this.esc;
     const checked = record.verification_status === 'verified';
     const status = this.sourceStatus(record);
+    const [source] = this.httpUrls([record.source_url]);
+    const [paper] = this.httpUrls([record.paper_url]);
+    let paperStatus = this.t('not linked in this catalog; this does not mean no paper exists');
+    if (paper && paper !== source) paperStatus = this.t('linked separately');
+    else if (source && (record.source_type === 'paper' || paper === source)) paperStatus = this.t('linked as the original source');
     const checkedSentence = !checked ? this.t('The source has not been fully checked or contains conflicting information.')
       : this.abstractOnly(record) ? this.t('Only the abstract and bibliographic metadata were checked against this entry; the full text was not read.')
       : this.t('The source page was checked against this entry.');
@@ -117,7 +122,7 @@ globalThis.CatalogUI = {
       : this.t('Review scope and date are not recorded; source checked does not establish full-text review.');
     return `${this.evidenceSummary(record)}${this.readingContext(record)}${record.evidence ? `<details class="source-details"><summary>${this.t('Evidence sources and annotation context')}</summary>${this.evidenceBlock(record, false)}</details>` : ''}<details class="source-details"><summary>${status} · ${this.t('editorial details')}</summary>
       <p>${checkedSentence} ${this.t('Independent confirmation is not assessed by this label.')}</p>
-      <p>${this.t('Source type:')} ${esc(record.source_type)}. ${this.t('Paper:')} ${record.paper_url ? this.t('linked separately') : this.t('not linked in this catalog; this does not mean no paper exists')}.</p>
+      <p>${this.t('Source type:')} ${esc(record.source_type)}. ${this.t('Paper:')} ${paperStatus}.</p>
       <p>${review}</p>
       ${this.citationLine(record)}${!record.follow_up?.length && !record.relationships?.length && !record.follow_up_review ? this.historyAbsence() : ''}
       <p>${this.t('Editorial assessment:')} ${this.t('Impact')} ${esc(record.relevance.impact)}/5 · ${this.t('Validation')} ${esc(record.relevance.validation)}/5 · ${this.t('Novelty')} ${esc(record.relevance.novelty)}/5. ${this.t('Impact and novelty are editorial judgments; validation follows the annotated test type where one exists. Not an evidence grade.')} <a href="methodology.html">${this.t('Scoring criteria')}</a>.</p></details>${this.historyBlock(record)}`;

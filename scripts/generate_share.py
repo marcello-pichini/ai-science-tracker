@@ -385,9 +385,10 @@ def discovery_jsonld(d, image='default'):
             'dateModified': record_modified(d), 'mainEntity': work, 'isPartOf': {'@id': DATASET_ID},
             'breadcrumb': breadcrumb(d['title'], f'share/{d["id"]}.html'),
             'about': {'@type': 'Thing', 'name': d['title']}, 'isBasedOn': d['source_url']}
-    if d['paper_url']:
-        data['citation'] = d['paper_url']
-        work['sameAs'] = d['paper_url']
+    paper = d['paper_url'] or (d['source_url'] if d['source_type'] == 'paper' else None)
+    if paper:
+        data['citation'] = paper
+        work['citation'] = paper
     return jsonld(data)
 
 

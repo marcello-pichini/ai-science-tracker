@@ -453,6 +453,20 @@ class SharePageTests(unittest.TestCase):
         self.assertEqual(data['url'], g.BASE + 'share/test-discovery.html')
         self.assertNotIn('</script><b>', blocks[0])
 
+    def test_paper_citation_uses_the_source_only_when_it_is_the_paper(self):
+        source = 'https://example.org/source'
+        paper = 'https://example.org/paper'
+        for kind, separate, expected in [('paper', '', source), ('paper', source, source),
+                                         ('paper', paper, paper), ('press release', paper, paper),
+                                         ('press release', '', None)]:
+            with self.subTest(kind=kind, separate=separate):
+                record = dict(self.record, source_type=kind, source_url=source, paper_url=separate)
+                page = json.loads(self.generator.discovery_jsonld(record).split('\n')[1])
+                self.assertEqual(page['isBasedOn'], source)
+                self.assertEqual(page.get('citation'), expected)
+                self.assertEqual(page['mainEntity'].get('citation'), expected)
+                self.assertNotIn('sameAs', page['mainEntity'])
+
     def test_llms_txt_counts_come_from_the_data(self):
         g = self.generator
         g.write_llms_txt([self.record], {'families': []}, OVERVIEW)

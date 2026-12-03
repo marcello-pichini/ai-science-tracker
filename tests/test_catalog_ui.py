@@ -76,6 +76,20 @@ assert.ok(ui.sourceDetails({...d,verification_status:'needs verification'}).incl
 assert.ok(!ui.sourceDetails({...d,paper_url:'https://example.org/preprint'}).includes('peer-reviewed'));
 ''')
 
+    def test_paper_label_matches_the_link_displayed(self):
+        self.run_js('''
+const source = 'https://example.org/original';
+const paper = 'https://example.org/paper';
+const details = (source_type, paper_url) => ui.sourceDetails({
+  source_url:source, source_type, paper_url, relevance:{impact:1,validation:1,novelty:1}
+});
+assert.ok(details('paper', '').includes('Paper: linked as the original source.'));
+assert.ok(details('paper', source).includes('Paper: linked as the original source.'));
+assert.ok(details('press release', paper).includes('Paper: linked separately.'));
+assert.ok(details('paper', paper).includes('Paper: linked separately.'));
+assert.ok(details('press release', '').includes('Paper: not linked in this catalog'));
+''')
+
     def test_source_links_describe_versions_and_hide_duplicates(self):
         self.run_js('''
 const article = 'https://doi.org/10.1234/example';
