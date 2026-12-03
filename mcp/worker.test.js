@@ -114,6 +114,7 @@ test('MCP clients can search and retrieve public discoveries with provenance', a
 
   const registryVersion = JSON.parse(readFileSync(new URL('./server.json', import.meta.url))).version
   assert.equal(client.getServerVersion().version, registryVersion)
+  assert.ok(client.getServerVersion().description?.length <= 200)
   assert.equal(JSON.parse(readFileSync(new URL('../gemini-extension.json', import.meta.url))).version, registryVersion)
   assert.equal(JSON.parse(readFileSync(new URL('../plugins/chatgpt-ai-science-tracker/plugin.json', import.meta.url))).version, registryVersion)
 
