@@ -328,7 +328,7 @@ def replace_switcher(text: str, block: str) -> str:
     return text[:start] + block + text[end + len('</script>'):]
 
 
-def refresh_chrome(text: str, switcher: str) -> str:
+def refresh_chrome(text: str, switcher: str, page: str) -> str:
     """Synchronize the language and section menus and the header stylesheet hash."""
     needle = 'try{var saved=null;try{saved=localStorage.getItem("ast-lang");}'
     if 'classList.add("js")' not in text and needle in text:
@@ -338,7 +338,7 @@ def refresh_chrome(text: str, switcher: str) -> str:
 
     def nav_repl(match: re.Match) -> str:
         current = re.search(r'<a href="([^"]+)" aria-current="page">', match.group(0))
-        active = current[1] if current else None
+        active = current[1] if current else page
 
         def link(href: str, label: str) -> str:
             state = ' aria-current="page"' if active == href else ''
@@ -348,7 +348,8 @@ def refresh_chrome(text: str, switcher: str) -> str:
                    ('research-problems.html', 'Open problems'), ('open-problems.html', 'Math attack'))
         secondary = (('articles.html', 'Articles'), ('dossiers.html', 'Dossiers'),
                      ('insights.html', 'Insights'), ('methodology.html', 'Methodology'),
-                     ('guide.html', 'Guide'), ('search.html', 'Search'))
+                     ('guide.html', 'Guide'), ('search.html', 'Search'),
+                     ('contributors.html', 'Contributors'))
         return ('<nav class="menu" id="site-nav" aria-label="Site sections">'
                 + ''.join(link(*item) for item in primary)
                 + '<details class="nav-more" id="nav-more"><summary>More</summary><div class="nav-more-links">'
@@ -477,7 +478,7 @@ def install_english_chrome(root: Path | None = None) -> None:
                 raise RuntimeError(f'{page}: could not insert the language switcher')
         text = refresh_detection(text)
         text = refresh_embedded_detection(text, routes)
-        text = refresh_chrome(text, switcher)
+        text = refresh_chrome(text, switcher, page)
         text = rewrite_dirty_homes(text)
         text = clean_home_links(text, '/')
         text = set_switcher_hrefs(text, page)
@@ -945,6 +946,7 @@ def write_locale_pages(root: Path | None = None, strict: bool = True) -> None:
                 continue
             has_dossier_copy = 'dossier' in page or page in (
                 'guide.html', 'models.html', 'model-progress.html', 'security.html', 'methodology.html',
+                'contributors.html',
             )
             text, missing = translate_document(text, dossier_table if has_dossier_copy else merged, kept)
             if missing:

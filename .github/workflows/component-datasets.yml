@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '19 7 * * *'
   workflow_dispatch:
+    inputs:
+      create_kaggle:
+        description: Create the initial public Kaggle entries for Models and Math attack
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -54,6 +59,7 @@ jobs:
       - name: Sync Kaggle
         if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.dataset != 'discoveries' }}
         env:
+          CREATE_KAGGLE: ${{ inputs.create_kaggle }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
         run: |
@@ -84,6 +90,10 @@ jobs:
           }
           Path('export/dataset-metadata.json').write_text(json.dumps(metadata))
           PYTHON
+          if [ "$CREATE_KAGGLE" = true ]; then
+            kaggle datasets create -p export --public
+            exit 0
+          fi
           rc=0
           result=$(kaggle datasets version -p export -m "AI Science Tracker dataset refresh" 2>&1) || rc=$?
           echo "$result"

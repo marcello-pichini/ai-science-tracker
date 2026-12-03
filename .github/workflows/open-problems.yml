@@ -23,7 +23,7 @@ jobs:
           age = dt.datetime.now(dt.timezone.utc) - dt.datetime.strptime(d['checked_at'], '%Y-%m-%dT%H:%MZ').replace(tzinfo=dt.timezone.utc)
           print('run=' + ('true' if os.environ['GITHUB_EVENT_NAME'] != 'schedule' or age >= dt.timedelta(hours=2, minutes=50) else 'false'))
           EOF
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         if: steps.due.outputs.run == 'true'
         with:
           python-version: '3.12'
