@@ -1,7 +1,7 @@
 {
   "id": "2026-11-causal-ml-acute-food-crises-drivers",
-  "title": "Machine learning forecasts acute food crises and separates predictive from causal drivers",
-  "summary": "Missing-data-resilient machine-learning pipelines, including gradient boosting and a tabular foundation model, forecast acute food crisis occurrence 3, 6 and 9 months ahead across 80 countries using monthly subnational data for 2007-2024, exceeding no-skill baselines by 15 to 50 percentage points in PR-AUC under nested cross-validation. TreeSHAP profiles fell into three recurring archetypes. Doubly robust causal estimates indicated that acute conflict events, which carried the weakest predictive signal, are primary causal drivers, while agroclimatology was the only dimension where predictive and causal importance agreed. The authors report that skill tracks crisis prevalence, that the causal effects are modest and only moderately robust to unmeasured confounding, and that they depend on an assumed causal graph; several variables were reported as non-identifiable. The work is a preprint.",
+  "title": "Machine learning forecasts acute food crises and estimates drivers under causal assumptions",
+  "summary": "Missing-data-resilient machine-learning pipelines, including gradient boosting and a tabular foundation model, forecast acute food crisis occurrence 3, 6 and 9 months ahead across 80 countries using monthly subnational data for 2007-2024, with a 15 to 50 percentage-point PR-AUC improvement over no-skill baselines in the IPC/CH evaluation under nested cross-validation. FEWS NET F1 gains were smaller and emergency and escalation forecasts performed poorly. TreeSHAP profiles fell into three recurring archetypes. Under the assumed causal graph, the observational analysis estimated its strongest effect for acute conflict events, which had the weakest predictive signal. Agroclimatology was the only dimension where predictive and estimated causal importance agreed. The authors report that skill tracks crisis prevalence, that the causal effects are modest and only moderately robust to unmeasured confounding, and that they depend on an assumed causal graph; several variables were reported as non-identifiable. The work is a preprint.",
   "field": "multidisciplinary",
   "ai_technology": "Tree-based and tabular foundation-model classifiers with TreeSHAP attribution and cross-fitted doubly robust causal estimation.",
   "organization": "European Commission, Joint Research Centre; University of Valencia; Integrated Food Security Phase Classification Global Support Unit",
@@ -18,8 +18,8 @@
   },
   "evidence": {
     "publication_status": "Preprint",
-    "tested": "Retrospective nested cross-validation on harmonized food-insecurity data with FEWS NET and IPC/CH labels, plus a held-out explainability period.",
-    "unknown": "Skill tracks crisis prevalence; causal estimates are modest, depend on an assumed causal graph and are only moderately robust to unmeasured confounding; no prospective operational test; not peer reviewed.",
+    "tested": "In nested cross-validation, IPC/CH labels produced a 15–50 percentage-point PR-AUC gain over no-skill baselines; FEWS NET F1 gains were smaller. Explainability was assessed over a held-out period.",
+    "unknown": "The causal analysis uses observational data and depends on the assumed causal graph. Sensitivity analyses showed moderate robustness to unmeasured confounding.",
     "ai_role": "The learned forecasters produce the crisis predictions whose attributions are compared with the causal estimates.",
     "evidence_urls": [
       "https://arxiv.org/abs/2611.34629",

@@ -1,7 +1,7 @@
 {
   "id": "2024-05-vvit-idh-status-diffuse-glioma",
   "title": "Vision transformer predicts IDH status in diffuse glioma from MRI and radiomics",
-  "summary": "vViT predicted IDH status in adult diffuse glioma; on an external test set of 291 patients (872 images) it reached accuracy 0.935 and AUC-ROC 0.887 (0.798-0.956). Enhancing-tumor radiomic features, age and sex had the highest importance. Counts are image-level with balanced classes, the study is retrospective, and the internal test set (35 patients) was predicted perfectly.",
+  "summary": "vViT predicted IDH status in adult diffuse glioma; on an external test set of 291 patients (872 images) it reached accuracy 0.935 and AUC-ROC 0.887 (0.798-0.956). Enhancing-tumor radiomic features, age and sex had the highest importance. The external input images were class-balanced, and image predictions were combined to estimate patient-level performance. The study was retrospective, and the model correctly classified all 35 internal test patients.",
   "field": "medicine",
   "ai_technology": "Variable Vision Transformer (vViT) combining sex, age, radiomic features and contrast-enhanced T1-weighted MRI",
   "organization": "Tohoku University Hospital, Japan; Miyagi Cancer Center, Japan",
@@ -18,8 +18,8 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "External test set of 291 patients (872 images).",
-    "unknown": "Abstract only; image-level counts, balanced images; retrospective; internal test n=35 perfect; full text not reviewed.",
+    "tested": "Retrospective external testing used 872 class-balanced images from 291 patients. Patient-level accuracy was 0.935 and AUC was 0.887 (95% CI 0.798–0.956).",
+    "unknown": "The study is retrospective. Internal testing included only 35 patients. External performance is patient-level, using aggregated predictions from 872 class-balanced images.",
     "ai_role": "Variable Vision Transformer (vViT) combining patient characteristics, radiomic features and CE-T1WI predicts IDH status in diffuse glioma",
     "evidence_urls": [
       "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.mri.2024.05.012%22&resultType=core&format=json"
@@ -27,7 +27,7 @@
     "test_type": "retrospective or benchmark"
   },
   "source_review": {
-    "date": "2026-11-26",
-    "scope": "Abstract and author affiliations read from Europe PMC metadata for this DOI. Publisher full text not accessed."
+    "date": "2026-12-04",
+    "scope": "Publisher Methods §2.5 and Results were checked for patient-level aggregation and the distinction between the image and patient counts."
   }
 }
