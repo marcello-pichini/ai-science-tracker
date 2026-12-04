@@ -19,6 +19,13 @@ CORRECTED_DATES = {
     '2026-11-ecg-biomarker-sudden-cardiac-death-deep-learning': '2026-06-24',
     '2026-11-bionic-eye-deep-learning-visual-cortex-stimulation': '2026-08-07',
     '2026-03-ml-screened-w-doped-nifeooh': '2026-01-29',
+    '2020-05-acranker-guided-discovery-of-acriia20-and-acriia21-anti-crispr-proteins': '2020-04-14',
+    '2024-09-active-learning-discovers-beta-sheet-pentapeptides': '2024-10-10',
+    '2026-07-deep-learning-compact-catalogue-adds-116-previously-unreported-galaxy-clusters': '2026-05-19',
+    '2026-08-machine-learning-identifies-the-first-enzyme-for-phenazinethiol-conjugation': '2026-07-27',
+    '2026-09-ai-guided-natural-product-inspired-molecules-inhibit-two-multidrug-resistance-transporters': '2026-08-14',
+    '2026-10-ecografia-materna': '2026-07-09',
+    '2026-11-machine-learning-aided-computational-discovery-of-boride-substrates-for-borophene-synt': '2026-10-31',
 }
 
 
