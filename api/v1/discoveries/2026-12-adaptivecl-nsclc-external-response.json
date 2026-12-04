@@ -1,0 +1,33 @@
+{
+  "added_date": "2026-12-04",
+  "ai_technology": "AdaptiveCL; 3D ResNet-50; tri-context contrastive learning",
+  "evidence": {
+    "ai_role": "Contrastive pretraining learns CT representations from 10,513 lesion-centred samples without clinical endpoint labels; frozen learned embeddings feed response classifiers.",
+    "evidence_urls": [
+      "https://www.researchsquare.com/article/rs-11898480/v1"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "retrospective or benchmark",
+    "tested": "External retrospective immunotherapy-response tests: Rome (36 patients), AUC 0.708; MSKCC (237 patients), AUC 0.631 with frozen features. Fine-tuning did not improve them.",
+    "unknown": "Wide intervals, endpoint-specific availability and retrospective cohort differences limit generalization. Exploratory causal analyses depend on assumptions and do not establish treatment benefit."
+  },
+  "field": "medicine",
+  "id": "2026-12-adaptivecl-nsclc-external-response",
+  "organization": "Imperial College London; Università Campus Bio-Medico di Roma; Imperial College Healthcare NHS Trust",
+  "paper_url": "https://www.researchsquare.com/article/rs-11898480/v1",
+  "publication_date": "2026-12-02",
+  "relevance": {
+    "impact": 2,
+    "novelty": 2,
+    "validation": 2
+  },
+  "source_review": {
+    "date": "2026-12-04",
+    "scope": "Primary version 1 abstract, cohort and learned-representation Methods, external response Results and interpretation; printed December 2 posting date."
+  },
+  "source_type": "paper",
+  "source_url": "https://doi.org/10.21203/rs.3.rs-11898480/v1",
+  "summary": "A preprint evaluated AdaptiveCL, a contrastively pretrained 3D ResNet-50 using tumour, peritumoural and background-lung CT contexts, across six NSCLC cohorts totaling 1,601 patients. For frozen-feature immunotherapy-response prediction, external AUC was 0.708 (95% CI 0.526–0.868) in Rome (36 patients) and 0.631 (0.543–0.710) in MSKCC (237 evaluable patients). These were the highest frozen-feature point estimates among the compared foundation models, but wide intervals and variable results mean general superiority is not shown. Fine-tuning reduced these AUCs to 0.575 and 0.497. Additional PD-L1, survival and transcriptomic analyses support exploratory biomarker research. Retrospective cohort heterogeneity and assumed causal structure limit interpretation; the study does not establish treatment benefit or readiness for clinical use.",
+  "title": "Tri-context CT model predicts lung cancer treatment response",
+  "verification_status": "verified"
+}

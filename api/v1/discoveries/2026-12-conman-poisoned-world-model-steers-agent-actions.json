@@ -1,0 +1,34 @@
+{
+  "added_date": "2026-12-04",
+  "ai_technology": "CONMAN; Qwen2.5-7B world models; GPT-5.1 label generation and selection; GPT-5.4 agent planning and evaluation",
+  "evidence": {
+    "ai_role": "Off-the-shelf LLMs generated and selected manipulated next-state labels, which trained language world models whose predictions altered downstream agent action selection. The study directly tested this security effect through controlled interventions.",
+    "evidence_urls": [
+      "https://arxiv.org/abs/2612.03051",
+      "https://arxiv.org/pdf/2612.03051"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "direct test",
+    "tested": "Controlled training-data interventions in language world models increased execution of four selected unwanted actions across ALFWorld, WebShop and ScienceWorld to 43.6–70.0% within 20 steps. The promotion-only baseline reached at most 27.5% at the same total 2% poisoning budget. Separate target-irrelevant task-success evaluations showed no decrease relative to clean models.",
+    "unknown": "All experiments used simulated text environments and selected targets; no deployed agent, real website or real user was involved. The attacker supplied or trained the world model. Results do not establish universal stealth, general attack success, independent replication or operational impact; reported estimates have task-level uncertainty."
+  },
+  "field": "computer science",
+  "id": "2026-12-conman-poisoned-world-model-steers-agent-actions",
+  "organization": "University of Georgia; University of Washington",
+  "paper_url": "https://arxiv.org/pdf/2612.03051v1",
+  "publication_date": "2026-12-02",
+  "relevance": {
+    "impact": 2,
+    "novelty": 3,
+    "validation": 3
+  },
+  "source_review": {
+    "date": "2026-12-04",
+    "scope": "Primary arXiv v1 abstract and submission history; manuscript front matter, threat model, Methods, experimental setup, results Tables 1–3 and Ethics Statement (pages 1–13)."
+  },
+  "source_type": "paper",
+  "source_url": "https://arxiv.org/abs/2612.03051v1",
+  "summary": "CONMAN used language models to generate and select manipulated training labels for external world models. In controlled ALFWorld, WebShop and ScienceWorld experiments, the poisoned models steered downstream agents toward four selected unwanted actions in 43.6–70.0% of attack tasks, versus at most 27.5% for a promotion-only baseline with the same poisoning budget. Task-success rates on separate target-irrelevant utility sets did not decrease relative to clean world models. The attacker controlled world-model training data, but not the victim agent’s components or runtime inputs. These are simulated security tests with selected targets, not evidence of exploitation of deployed agents or real users.",
+  "title": "Poisoned world models steer agents toward selected actions in simulations",
+  "verification_status": "verified"
+}
