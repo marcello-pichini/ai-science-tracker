@@ -13,6 +13,7 @@ from fetch_citations import doi_of
 RECORDS = json.loads((ROOT / 'data/discoveries.json').read_text())
 # Source-corrected dates keep the historical IDs used by existing links.
 CORRECTED_DATES = {
+    '2024-05-study-10-1080-14686996-2024-2346067': '2024-04-25',
     '2024-11-evolvepro': '2025-01-24',
     '2026-10-takotsubo-ecg-deep-learning': '2026-11-08',
     '2026-11-ecg-biomarker-sudden-cardiac-death-deep-learning': '2026-06-24',
