@@ -1,7 +1,7 @@
 {
   "id": "2021-09-covid-mortality-gru-d-mayo",
   "title": "Deep learning predicts COVID-19 mortality from routine labs in a large health-record set",
-  "summary": "A GRU-D recurrent neural network (with AutoGluon stacked learners) predicted COVID-19 mortality within 72 hours of the first positive test from routine laboratory results and covariates in 11,807 Mayo Clinic patients. Cross-validation AUROC was 0.938 and a prospective testing cohort gave AUROC 0.901 with significantly different survival between risk groups. The data come from a single health system in 2020-21 and the abstract does not give the prospective cohort size.",
+  "summary": "A GRU-D recurrent neural network estimated death within 21 days of the first positive COVID-19 test, using routinely collected data from the first 72 hours. The retrospective Mayo Clinic dataset included 11,807 patients. Cross-validation in the 9,435-patient development cohort yielded AUROC 0.938. The selected model achieved AUROC 0.901 in a later temporal holdout of 2,372 patients. This study assessed records from one health system.",
   "field": "medicine",
   "ai_technology": "GRU-D recurrent neural network and AutoGluon stacked learners on laboratory and covariate time series",
   "organization": "Mayo Clinic",
@@ -13,21 +13,23 @@
   "paper_url": "",
   "relevance": {
     "impact": 2,
-    "validation": 4,
+    "validation": 2,
     "novelty": 2
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Cross-validation in 11,807 patients plus a prospective testing cohort at the Mayo Clinic.",
-    "unknown": "Prospective cohort size; performance outside this health system and later pandemic periods; full text not reviewed.",
+    "tested": "Retrospective development (9,435 patients) and temporal holdout (2,372 patients) for 21-day mortality prediction.",
+    "unknown": "Performance and clinical effects of alerts delivered in practice.",
     "ai_role": "A recurrent neural network predicted mortality from irregularly sampled routine laboratory data.",
     "evidence_urls": [
-      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.2196/30157%22&resultType=core&format=json"
+      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.2196/30157%22&resultType=core&format=json",
+      "https://www.jmir.org/2021/9/e30157/",
+      "https://pmc-oa-opendata.s3.amazonaws.com/PMC8480399.1/jmir_v23i9e30157_app1.docx"
     ],
-    "test_type": "prospective or independent check"
+    "test_type": "retrospective or benchmark"
   },
   "source_review": {
-    "date": "2026-11-26",
-    "scope": "Abstract and author affiliations read from Europe PMC metadata for this DOI. Publisher full text not accessed."
+    "date": "2026-12-04",
+    "scope": "Original paper Methods and Results checked for the reported analysis."
   }
 }

@@ -1,7 +1,7 @@
 {
   "id": "2022-03-crgnb-carriage-icu-random-forest",
   "title": "Random forest predicts carbapenem-resistant Gram-negative carriage in ICU patients",
-  "summary": "Models were built on 1,385 positive and 1,535 negative patients, and a random forest outperformed XGBoost, a decision tree and logistic regression (accuracy 84% vs 72% for logistic regression; AUROC 0.91 vs 0.78). In a 4-month prospective daily prediction across ICU patients accuracy was 85.92% and AUROC 92.02%. It is single-center work.",
+  "summary": "Models were developed using 1,385 positive and 1,535 negative patients. Random forest outperformed the other classifiers in development, with AUROC 0.91 versus 0.78 for logistic regression. For four months of daily ICU testing, the authors reported AUROC 0.9202 and accuracy 85.92%. The reported case totals do not reconcile with that accuracy if all counts use one denominator. This was a single-center study.",
   "field": "medicine",
   "ai_technology": "Random forest compared with XGBoost, decision tree and multivariable logistic regression",
   "organization": "Second Affiliated Hospital of Zhejiang University",
@@ -18,12 +18,14 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "A 4-month prospective study of daily weekly-risk predictions for all ICU patients.",
-    "unknown": "Generalization to other hospitals is unknown. Abstract-based; full text not reviewed.",
+    "tested": "Single-center model development and reported four-month daily testing.",
+    "unknown": "The complete test confusion matrix and timing of locked prediction outputs.",
     "ai_role": "ML models predicted CR-GNB culture positivity within one week.",
     "evidence_urls": [
       "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jgar.2022.03.019%22&resultType=core&format=json",
-      "https://api.openalex.org/works/doi:10.1016/j.jgar.2022.03.019"
+      "https://api.openalex.org/works/doi:10.1016/j.jgar.2022.03.019",
+      "https://pubmed.ncbi.nlm.nih.gov/35351674/",
+      "https://www.sciencedirect.com/science/article/pii/S2213716522000741"
     ],
     "test_type": "prospective or independent check"
   },

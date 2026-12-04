@@ -3,7 +3,7 @@
   "title": "A laboratory-data model classifies retrospective COVID-19 severity labels",
   "summary": "Tuned logistic regression in 8,844 repeated blood tests from 2,935 unvaccinated patients estimated retrospective COVID-19 severity labels, reporting an AUC of 0.8512. Tuning raised sensitivity from 36.59% to 78.05% while lowering specificity from 96.38% to 77.00%. This internal test-level evaluation does not establish early prognosis for new patients.",
   "field": "medicine",
-  "ai_technology": "Logistic regression",
+  "ai_technology": "Logistic regression predicts severity labels from retrospective clinical and laboratory records.",
   "organization": "University of Alicante; University and Polytechnic La Fe Hospital of Valencia",
   "publication_date": "2023-11-28",
   "source_url": "https://doi.org/10.1016/j.heliyon.2023.e22878",
@@ -23,9 +23,9 @@
   "evidence": {
     "publication_status": "Peer-reviewed paper",
     "test_type": "retrospective or benchmark",
-    "ai_role": "Logistic regression fitted the represented classification or candidate-selection model; preprocessing and expert reference labels are distinguished from the learned contribution.",
+    "ai_role": "Logistic regression predicts severity labels from retrospective clinical and laboratory records.",
     "tested": "Five-fold stratified evaluation split blood tests, approximately 7,075 for training and 1,769 for testing per fold; model and scaler combinations were compared and logistic regression was tuned.",
-    "unknown": "Patient grouping across folds is not established. Availability-based feature selection and model tuning are not shown to be nested within independent patient-level validation; multiple tests per patient can inflate apparent generalization. Samples after ICU admission were excluded; no prospective benefit or new biomarker mechanism is established. Model/scaler selection used evaluation folds. A figure caption and cohort breakdown describe the nonsevere group differently; no conclusion about hospitalization status is drawn. The operating-point tradeoff is distinct from the small AUC change from 0.8418 to 0.8512.",
+    "unknown": "Performance was evaluated through internal cross-validation. Generalizability and effects on clinical care remain unestablished.",
     "evidence_urls": [
       "https://pmc.ncbi.nlm.nih.gov/articles/PMC10731083/"
     ]

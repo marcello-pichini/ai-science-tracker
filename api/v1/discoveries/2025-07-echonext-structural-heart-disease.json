@@ -1,7 +1,7 @@
 {
   "id": "2025-07-echonext-structural-heart-disease",
   "title": "EchoNext: detecting structural heart disease from ECGs with AI",
-  "summary": "EchoNext was trained on more than one million heart-rhythm and imaging records to detect structural heart disease. The journal abstract reports internal and external validation, a controlled comparison outperforming cardiologists, and prospective clinical-trial evaluation in patients without previous cardiac imaging that identified undiagnosed disease. This supports a screening study, not proof that deployment improves patient outcomes. The authors also released model weights and an annotated dataset.",
+  "summary": "EchoNext was trained on more than one million heart-rhythm and imaging records to detect structural heart disease. The study reported internal and external evaluation and a controlled comparison with cardiologists. In a separate trial, the earlier ValveNet classifier was used to select 100 patients for echocardiography. EchoNext was later applied to those patients in a post hoc analysis. The authors released model weights and an annotated dataset.",
   "field": "medicine",
   "ai_technology": "EchoNext (deep learning model on 12-lead ECG)",
   "organization": "Columbia University; NewYork-Presbyterian Hospital",
@@ -13,17 +13,18 @@
   "paper_url": "https://doi.org/10.1038/s41586-025-09227-0",
   "relevance": {
     "impact": 5,
-    "validation": 4,
+    "validation": 2,
     "novelty": 4
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Internal/external diagnostic validation, a controlled cardiologist comparison and prospective clinical-trial screening of patients without previous cardiac imaging.",
-    "unknown": "Abstract and publication metadata reviewed. No claim of mortality reduction, universal clinical generalization or independent replication is made.",
-    "ai_role": "A deep-learning model estimated structural-heart-disease risk from electrocardiograms to guide imaging-based screening.",
+    "tested": "Held-out evaluation and reader comparison for EchoNext, plus a post hoc reanalysis of patients recruited through ValveNet.",
+    "unknown": "Prospective screening and patient outcomes when EchoNext itself guides care.",
+    "ai_role": "EchoNext estimated structural heart disease risk from electrocardiograms.",
     "evidence_urls": [
-      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI%3A%2210.1038%2Fs41586-025-09227-0%22&resultType=core&format=json"
+      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI%3A%2210.1038%2Fs41586-025-09227-0%22&resultType=core&format=json",
+      "https://www.nature.com/articles/s41586-025-09227-0"
     ],
-    "test_type": "prospective or independent check"
+    "test_type": "retrospective or benchmark"
   }
 }

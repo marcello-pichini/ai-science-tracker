@@ -1,7 +1,7 @@
 {
   "id": "2023-12-lars-deep-learning-fdg-pet-ct-lymphoma",
   "title": "Deep learning classifies FDG-PET-CT scans of lymphoma patients across two centres",
-  "summary": "A ResNet34-based model (LARS) was trained on 16,583 FDG-PET-CT scans from 5072 lymphoma patients at Memorial Sloan Kettering to separate Deauville 1-3 from 4-5, using 80% for training and 20% for testing. In the internal test set (3325 scans) AUC was 0.949 for LARS-avg, and in an external set of 1000 scans from the Medical University of Vienna AUC was 0.953, accuracy 0.907, sensitivity 0.874 and specificity 0.949. The analysis is retrospective and the tool classifies scans rather than replacing clinical assessment.",
+  "summary": "LARS classified FDG-PET-CT scans of lymphoma patients as Deauville 1–3 or 4–5. The 16,583 Memorial Sloan Kettering scans from 5,072 patients included 13,258 scans from 4,060 patients for training and tuning and 3,325 from 1,012 patients for internal testing. LARS-avg achieved AUC 0.949 internally and 0.953 on 1,000 external scans from 503 Medical University of Vienna patients. External accuracy was 0.907, sensitivity 0.874 and specificity 0.949. The study was retrospective.",
   "field": "medicine",
   "ai_technology": "ResNet34-based deep-learning classifier (LARS) on PET-CT maximum intensity projections and 3D data",
   "organization": "Memorial Sloan Kettering Cancer Center; Chalmers University of Technology",
@@ -18,17 +18,18 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Internal test (3325 scans) and external test (1000 scans) of Deauville classification.",
-    "unknown": "Prospective workflow performance and effect on reader time or outcomes; full text not reviewed.",
+    "tested": "Retrospective internal test on 3,325 scans from 1,012 patients and external test on 1,000 scans from 503 patients.",
+    "unknown": "Prospective workflow performance and effects on reader time or clinical outcomes.",
     "ai_role": "A deep-learning model classified scans as Deauville 1-3 or 4-5.",
     "evidence_urls": [
       "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/s2589-7500(23)00203-0%22&resultType=core&format=json",
-      "https://api.openalex.org/works/doi:10.1016/s2589-7500(23)00203-0"
+      "https://api.openalex.org/works/doi:10.1016/s2589-7500(23)00203-0",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC10972536/"
     ],
     "test_type": "retrospective or benchmark"
   },
   "source_review": {
-    "date": "2026-11-26",
-    "scope": "Abstract read from Europe PMC metadata for this DOI. Author affiliations and publisher full text not accessed. Author affiliations from OpenAlex metadata."
+    "date": "2026-12-04",
+    "scope": "Original paper Methods and Results checked for the reported analysis."
   }
 }
