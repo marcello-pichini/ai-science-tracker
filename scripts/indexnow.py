@@ -33,6 +33,8 @@ def substantive(text):
 
 def notification_content(text):
     text = re.sub(r' data-page-snapshot="[0-9a-f]+"', '', text)
+    # A menu or footer edit rewrites every page without changing what any page says.
+    text = re.sub(r'<(header|footer) class="\1">.*?</\1>', '', text, flags=re.S)
     # Only local stylesheet/script versions, never query parameters on cited sources.
     text = re.sub(r'(\b(?:href|src)="(?!//)[.\w/-]+\.(?:css|js))\?v=[0-9a-f]+"', r'\1"', text)
     # The generated home lead in each language displays the same three catalog totals.

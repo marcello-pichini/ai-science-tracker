@@ -45,6 +45,15 @@ class IndexNowTest(unittest.TestCase):
         new = old.replace('ab12', 'cd34').replace('191', '192')
         self.assertEqual(indexnow.notification_content(old), indexnow.notification_content(new))
 
+    def test_shared_header_and_footer_are_ignored_but_main_is_not(self):
+        page = ('<header class="header"><nav><a href="/">Home</a></nav></header>'
+                '<main><header><h1>Result</h1></header></main>'
+                '<footer class="footer"><a href="/about.html">About</a></footer>')
+        chrome = page.replace('Home</a>', 'Home</a><a href="/new.html">New</a>').replace('About', 'Contact')
+        self.assertEqual(indexnow.notification_content(page), indexnow.notification_content(chrome))
+        self.assertNotEqual(indexnow.notification_content(page),
+                            indexnow.notification_content(page.replace('Result', 'Other')))
+
     def test_shared_homepage_totals_preserve_date_and_wording(self):
         for lead in ('<b>5548 discoveries</b> in 12 fields and 3117 organizations since 2020',
                      '<b>5548 scoperte</b> in 12 campi e 3117 organizzazioni dal 2020'):
