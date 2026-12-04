@@ -1,4 +1,6 @@
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -24,15 +26,34 @@ class SiteLayoutTests(unittest.TestCase):
                          r'href="\.\./assets/i18n\.css\?v=[a-f0-9]{12}"')
 
     def test_indexnow_uses_public_paths_across_the_move(self):
-        old = '100644 blob old\told.html\n100644 blob same\tshare/same.html\n'
-        new = ('100644 blob new\tsite/old.html\n100644 blob same\tsite/share/same.html\n'
-               '100644 blob home\tsite/it/index.html\n100644 blob four\tsite/404.html\n'
-               '100644 blob elsewhere\tdocs/other.html\n')
-        def git(*args):
-            if args[0] == 'ls-tree':
-                return {'old': old, 'new': new}[args[-1]].replace('\n', '\0')
-            return '<p>Previous</p>' if args[-1].startswith('old:') else '<p>Updated</p>'
-        with patch('indexnow.git', side_effect=git):
-            self.assertEqual(changed_urls('old', 'new'), [
+        with tempfile.TemporaryDirectory() as directory, patch('indexnow.ROOT', Path(directory)):
+            root = Path(directory)
+            def git(*args):
+                return subprocess.check_output(['git', *args], cwd=root, text=True).strip()
+
+            def sitemap(*paths):
+                return '<urlset>' + ''.join(
+                    f'<url><loc>https://aisciencetracker.org/{path}</loc></url>' for path in paths) + '</urlset>'
+
+            git('init', '-q')
+            (root / 'share').mkdir()
+            (root / 'share/same.html').write_text('<p>Stable</p>')
+            (root / 'old.html').write_text('<p>Previous</p>')
+            (root / 'sitemap.xml').write_text(sitemap('old.html', 'share/same.html'))
+            git('add', '.')
+            old = git('write-tree')
+            site = root / 'site'
+            site.mkdir()
+            for name in ('share', 'old.html', 'sitemap.xml'):
+                (root / name).rename(site / name)
+            (site / 'old.html').write_text('<p>Updated</p>')
+            (site / 'it').mkdir()
+            (site / 'it/index.html').write_text('<p>Home</p>')
+            (site / '404.html').write_text('<p>Missing</p>')
+            (site / 'sitemap.xml').write_text(sitemap('it/', 'old.html', 'share/same.html'))
+            (root / 'docs').mkdir()
+            (root / 'docs/other.html').write_text('<p>Outside the site</p>')
+            git('add', '-A')
+            self.assertEqual(changed_urls(old, git('write-tree')), [
                 'https://aisciencetracker.org/it/', 'https://aisciencetracker.org/old.html'
             ])

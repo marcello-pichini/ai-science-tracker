@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
-"""Notify IndexNow (Bing, Yandex, Seznam, Naver) of pages changed between two commits.
+"""Notify IndexNow of public pages changed between two deployed Git snapshots.
 
 Usage: indexnow.py BASE_SHA HEAD_SHA   (the key file <key>.txt sits in the site root)
 """
-import json, re, subprocess, sys, urllib.request
+import json
+import re
+import subprocess
+import sys
+import urllib.request
+import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import quote, unquote, urljoin
 
 from site_paths import site_root
 
 ROOT = Path(__file__).resolve().parent.parent
 HOST = 'aisciencetracker.org'
+ORIGIN = f'https://{HOST}/'
 KEY = next(p.stem for p in site_root(ROOT).glob('*.txt') if re.fullmatch(r'[0-9a-f]{32}', p.stem))
 
 
@@ -18,50 +26,131 @@ def git(*args):
 
 
 def substantive(text):
-    # Regeneration rewrites every page's snapshot hash and catalog counts; those alone are not worth a recrawl.
-    text = re.sub(r'data-page-snapshot="[0-9a-f]+"|\?v=[0-9a-f]+', '', text)  # asset cache-busting hashes too
+    # Historical sitemap digest, persisted in data/page-lastmod.json by generate_share.py.
+    text = re.sub(r'data-page-snapshot="[0-9a-f]+"|\?v=[0-9a-f]+', '', text)
     return re.sub(r'\d+', '0', text)
 
 
-def html_blobs(revision):
-    files = {}
+def notification_content(text):
+    text = re.sub(r' data-page-snapshot="[0-9a-f]+"', '', text)
+    # Only local stylesheet/script versions, never query parameters on cited sources.
+    text = re.sub(r'(\b(?:href|src)="(?!//)[.\w/-]+\.(?:css|js))\?v=[0-9a-f]+"', r'\1"', text)
+    # The generated home lead in each language displays the same three catalog totals.
+    # Keep its date, wording, and all numbers elsewhere (including profile-specific counts).
+    text = re.sub(
+        r'(<p class="lead" id="lead"><b>)[\d,]+'
+        r'( (?:discoveries|scoperte|Entdeckungen|découvertes|descubrimientos)</b> [^\d<]+ )[\d,]+'
+        r'( [^\d<]+ )[\d,]+( (?:organizations|organizzazioni|Organisationen|organisations|organizaciones)\b)',
+        r'\1#\2#\3#\4', text)
+    return re.sub(r'(<p class="lead">)[\d,]+( discoveries</p>)', r'\1#\2', text)
+
+
+def snapshot(revision):
+    blobs = {}
     for entry in git('ls-tree', '-rz', revision).split('\0'):
         if entry:
             info, path = entry.split('\t', 1)
-            if path.endswith('.html'):
-                files[path] = info.split()[-1]
-    prefix = 'site/' if any(path.startswith('site/') for path in files) else ''
-    return {path[len(prefix):]: (path, blob) for path, blob in files.items() if path.startswith(prefix)}
+            if path.endswith('.html') or path in ('site/sitemap.xml', 'sitemap.xml'):
+                blobs[path] = info.split()[-1]
+    prefix = 'site/' if 'site/sitemap.xml' in blobs else ''
+    sitemap = ET.fromstring(git('show', f'{revision}:{prefix}sitemap.xml'))
+    urls = {}
+    for loc in sitemap.findall('{*}url/{*}loc'):
+        url = loc.text
+        if url and url.startswith(ORIGIN):
+            path = unquote(url[len(ORIGIN):])
+            urls[path + 'index.html' if url.endswith('/') else path] = url
+    pages = {path[len(prefix):]: blob for path, blob in blobs.items()
+             if path.startswith(prefix) and path.endswith('.html')}
+    return pages, urls
+
+
+class PageHead(HTMLParser):
+    def __init__(self, text, address):
+        super().__init__()
+        self.address = address
+        self.canonical = None
+        self.refresh = None
+        self.noindex = False
+        self.feed(text.partition('</head>')[0])
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == 'link' and 'canonical' in (attrs.get('rel') or '').lower().split():
+            self.canonical = attrs.get('href')
+        if tag == 'meta':
+            content = attrs.get('content') or ''
+            if (attrs.get('http-equiv') or '').lower() == 'refresh':
+                target = re.search(r';\s*url\s*=\s*(.*)', content, re.I)
+                self.refresh = urljoin(self.address, target[1].strip(' \'"')) if target else self.address
+            if (attrs.get('name') or '').lower() in ('robots', 'bingbot'):
+                self.noindex |= bool({'none', 'noindex'}.intersection(re.split(r'[,\s]+', content.lower())))
+
+
+def read_blob(batch, blob):
+    if not blob:
+        return ''
+    batch.stdin.write(blob.encode() + b'\n')
+    batch.stdin.flush()
+    header = batch.stdout.readline().split()
+    if len(header) != 3 or header[1] != b'blob':
+        raise ValueError(f'Cannot read Git blob {blob}')
+    content = batch.stdout.read(int(header[2]))
+    if batch.stdout.read(1) != b'\n':
+        raise ValueError(f'Incomplete Git blob {blob}')
+    return content.decode('utf-8')
 
 
 def changed_urls(base, head):
-    previous = html_blobs(base)
-    urls = []
-    for path, (filename, blob) in html_blobs(head).items():
-        old_filename, old_blob = previous.get(path, (None, None))
-        if path == '404.html' or blob == old_blob:
-            continue
-        new = git('show', f'{head}:{filename}')
-        if 'http-equiv="refresh"' in new[:2000]:
-            continue  # redirect stubs are not indexable
-        if old_filename and substantive(git('show', f'{base}:{old_filename}')) == substantive(new):
-            continue
-        path = re.sub(r'(^|/)index\.html$', r'\1', path)
-        urls.append(f'https://{HOST}/{path}')
-    return sorted(set(urls))
+    before, old_urls = snapshot(base)
+    after, new_urls = snapshot(head)
+    urls = set()
+    # Catalog releases can rewrite thousands of files. Stream just the changed blobs
+    # through one git process, keeping only the current pair of pages in memory.
+    with subprocess.Popen(['git', 'cat-file', '--batch'], cwd=ROOT,
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as batch:
+        for path in before.keys() | after.keys():
+            old_blob, new_blob = before.get(path), after.get(path)
+            old_url, new_url = old_urls.get(path), new_urls.get(path)
+            if path.split('/')[-1] == '404.html' or (not old_blob and not new_url):
+                continue
+            if old_blob == new_blob and old_url == new_url:
+                continue
+            old, new = read_blob(batch, old_blob), read_blob(batch, new_blob)
+            if old_url == new_url and notification_content(old) == notification_content(new):
+                continue
+            address = ORIGIN + quote(path)
+            new_head = PageHead(new, address)
+            if new_blob and new_url and not new_head.noindex and new_head.refresh is None:
+                urls.add(new_url)
+            if old_url:
+                urls.add(old_url)
+            elif old_blob and (not new_blob or new_head.refresh is not None):
+                # Even an unlisted, noindex organization page may have public links.
+                # Notify its former address when retired, never the target on its behalf.
+                old_head = PageHead(old, address)
+                if old_head.refresh is None and old_head.canonical == address:
+                    urls.add(address)
+                elif old_head.refresh is not None and old_head.refresh != new_head.refresh:
+                    urls.add(address)
+    return sorted(urls)
 
 
 def main(base, head):
-    urls = changed_urls(base, head)[:10000]  # IndexNow limit per request
+    urls = changed_urls(base, head)
     if not urls:
         print('No changed pages.')
         return
-    body = json.dumps({'host': HOST, 'key': KEY, 'keyLocation': f'https://{HOST}/{KEY}.txt',
-                       'urlList': urls}).encode()
-    req = urllib.request.Request('https://www.bing.com/indexnow', body,
-                                 {'Content-Type': 'application/json; charset=utf-8'})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        print(f'IndexNow: {len(urls)} URLs, HTTP {r.status}')
+    for start in range(0, len(urls), 10000):
+        batch = urls[start:start + 10000]
+        body = json.dumps({'host': HOST, 'key': KEY, 'keyLocation': f'{ORIGIN}{KEY}.txt',
+                           'urlList': batch}).encode()
+        req = urllib.request.Request('https://www.bing.com/indexnow', body,
+                                     {'Content-Type': 'application/json; charset=utf-8'})
+        with urllib.request.urlopen(req, timeout=30) as response:
+            if response.status not in (200, 202):
+                raise RuntimeError(f'Unexpected IndexNow response: HTTP {response.status}')
+            print(f'IndexNow: batch {start // 10000 + 1}, {len(batch)} URLs, HTTP {response.status}')
 
 
 if __name__ == '__main__':

@@ -1,5 +1,5 @@
 """Validate the data files against schema/*.schema.json with a small stdlib checker.
-shortcut: supports only the keywords the schemas use (type, enum, pattern, min/max, minLength, required, properties,
+shortcut: supports only the keywords the schemas use (type, enum, pattern, min/max, minLength, maxLength, required, properties,
 additionalProperties, items); switch to the jsonschema package if the schemas grow."""
 import json
 import re
@@ -22,6 +22,8 @@ def errors(value, schema, path='$'):
     if isinstance(value, str):
         if 'pattern' in schema and not re.search(schema['pattern'], value):
             out.append(f'{path}: does not match {schema["pattern"]}')
+        if 'maxLength' in schema and len(value) > schema['maxLength']:
+            out.append(f'{path}: too long')
         if len(value) < schema.get('minLength', 0):
             out.append(f'{path}: too short')
     if isinstance(value, (int, float)) and not isinstance(value, bool):
