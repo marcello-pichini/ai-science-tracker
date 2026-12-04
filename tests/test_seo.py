@@ -143,6 +143,16 @@ class GeneratedSeoTest(unittest.TestCase):
         types = [json.loads(b).get('mainEntity', {}).get('@type') for b in blocks]
         self.assertIn('Article', types)
 
+    def test_vulnerability_dataset_identifies_its_creator(self):
+        for folder in (SITE, *(SITE / lang for lang in LOCALES)):
+            page = folder / 'security.html'
+            with self.subTest(page=page.relative_to(SITE)):
+                blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', head(page), re.S)
+                dataset = next(data for data in map(json.loads, blocks) if data.get('@type') == 'Dataset')
+                creator = dataset['creator']
+                self.assertIn(creator.get('@type'), ('Person', 'Organization'))
+                self.assertTrue(creator['name'].strip())
+
     def test_discovery_summaries_carry_no_reviewer_vocabulary(self):
         # Summaries become meta descriptions, og:description and JSON-LD abstracts; editorial review wording does not belong there.
         # Case-sensitive: lower-case "admission" and "admitted" are ordinary hospital vocabulary.
