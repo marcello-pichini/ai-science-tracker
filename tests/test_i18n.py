@@ -248,6 +248,15 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
         lead = page.split('id="lead">', 1)[1].split('</p>', 1)[0]
         self.assertNotIn('Chart heights', lead)
 
+    def test_recent_discoveries_link_to_the_public_atom_feed(self):
+        for lang in ('en', *LOCALES):
+            with self.subTest(lang=lang):
+                folder = SITE if lang == 'en' else SITE / lang
+                page = (folder / 'index.html').read_text()
+                card = page.split('class="hero-live"', 1)[1].split('</aside>', 1)[0]
+                href = 'feed.xml' if lang == 'en' else '../feed.xml'
+                self.assertIn(f'<a href="{href}" type="application/atom+xml">', card)
+
     def test_linkedin_company_profile_is_on_every_edition(self):
         url = 'https://www.linkedin.com/company/aisciencetracker/'
         link = f'<a href="{url}" rel="me noopener">LinkedIn</a>'
