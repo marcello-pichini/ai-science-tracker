@@ -1588,7 +1588,9 @@ def hero_pulse_html(items):
         '<aside class="hero-live" aria-labelledby="hero-live-title">'
         '<h2 id="hero-live-title">Recently added</h2>'
         '<p class="hero-kicker">Four entries most recently added to this catalog, and how many entries each publication year holds.</p>'
+        '<div class="hero-latest">'
         f'<ol class="hero-latest" data-i18n-skip>{entries}</ol>'
+        '<a href="feed.xml" type="application/atom+xml">Follow via Atom</a></div>'
         f'{figure}</aside>\n'
         f'{PULSE_END}'
     )
