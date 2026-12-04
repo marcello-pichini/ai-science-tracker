@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS mcp_daily (
+  day TEXT PRIMARY KEY,
+  tools_succeeded INTEGER NOT NULL DEFAULT 0,
+  tools_failed INTEGER NOT NULL DEFAULT 0,
+  discovery_messages INTEGER NOT NULL DEFAULT 0,
+  known_monitor_requests INTEGER NOT NULL DEFAULT 0,
+  tools_unclassified INTEGER NOT NULL DEFAULT 0
+) STRICT, WITHOUT ROWID;
