@@ -26,7 +26,17 @@ npm test
 npm run dev
 ```
 
-With a Cloudflare account authorized for the project's zone and using Workers Free, run `npm run deploy` to deploy the Worker and its custom subdomain. The Worker has no storage bindings, model calls or paid feature dependencies.
+With a Cloudflare account authorized for the project's zone, run `npm run deploy` to deploy the Worker and its custom subdomain. Before the first deploy, apply the checked-in D1 migration with `npx wrangler d1 migrations apply ai-science-tracker-mcp-metrics --remote`.
+
+## Daily MCP counters
+
+Open **Cloudflare → D1 → ai-science-tracker-mcp-metrics → Console** and run this query. Days are UTC and collection starts when the Worker with the binding is deployed.
+
+```sql
+SELECT * FROM mcp_daily ORDER BY day DESC LIMIT 30;
+```
+
+The Worker counts `initialize`, `server/discover` and `tools/list` as discovery. A `tools/call` succeeds when its matching JSON-RPC reply contains tool content and no MCP error flag. HTTP rejections handled by the MCP transport and JSON-RPC or tool errors count as failures. A missing or unreadable terminal reply counts as unclassified. Malformed inputs without an identifiable RPC request, other methods and requests rejected by the Worker's origin or rate-limit checks are outside these counters. Requests from recognized monitor and directory user agents enter only the monitor counter, once per POST. Client-reported user agents leave unidentified monitoring traffic possible. Each measured request increments one daily D1 row atomically. D1 write errors appear in Workers Logs. The current UTC day is partial.
 
 ## MCP Registry listing
 
@@ -39,4 +49,4 @@ mcp-publisher publish
 
 ## Privacy
 
-The server is read-only and has no accounts, cookies or storage. It runs on Cloudflare Workers, which receives each request; the client IP address is used only by Cloudflare's rate limiter, to cap requests per client per minute. The project does not log tool arguments or keep IP addresses itself. Workers Logs (`[observability]` in `wrangler.toml`) keeps Cloudflare's invocation records (time, status, errors, request metadata) for Cloudflare's short retention period, used only to diagnose failures; nothing is sent to third parties other than Cloudflare as hosting processor. Tool calls read only the public catalog files on aisciencetracker.org. The website's own privacy note is in the footer of every page. Questions or objections: [open an issue](https://github.com/marcello-pichini/ai-science-tracker/issues).
+The tools expose read-only public data. The service has no accounts or cookies. Cloudflare Workers receives each request and uses the client IP address for its rate limiter. Workers Logs keeps Cloudflare's invocation records for its short retention period. D1 stores the UTC date and numeric counters. The Worker uses the user agent in memory to recognize known monitors. The counters contain no arguments, replies, request IDs, IP addresses or raw user agents. Questions or objections: [open an issue](https://github.com/marcello-pichini/ai-science-tracker/issues).

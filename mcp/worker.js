@@ -1,6 +1,7 @@
 import { McpServer, createMcpHandler } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import registryEntry from './server.json' with { type: 'json' }
+import { serveMeasuredMcp } from './telemetry.js'
 
 const site = 'https://aisciencetracker.org'
 const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
@@ -652,7 +653,8 @@ function createServer() {
 }
 
 // Serves the 2026-07-28 stateless revision and, for 2025-era clients, the same tools statelessly.
-const mcpHandler = createMcpHandler(createServer, { maxRequestBodySize: 16 * 1024 })
+const maxRequestBodySize = 16 * 1024
+const mcpHandler = createMcpHandler(createServer, { maxRequestBodySize })
 
 export default {
   // GitHub drops most hourly cron slots for this repo, so the Cloudflare cron in wrangler.toml starts the Open problems refresh.
@@ -665,7 +667,7 @@ export default {
     })
     if (response.status !== 204) throw new Error(`Open problems dispatch failed: ${response.status} ${await response.text()}`)
   },
-  async fetch(request, env = {}) {
+  async fetch(request, env = {}, ctx) {
     const url = new URL(request.url)
     // MCP Server Card (SEP-2127) at the reserved <streamable-http-url>/server-card location, readable from browsers.
     if (url.pathname === '/mcp/server-card' && request.method === 'GET') {
@@ -703,19 +705,7 @@ export default {
       return new Response('Too many requests', { status: 429, headers: { 'Retry-After': '60' } })
     }
 
-    // One log line per JSON-RPC message, counted in Workers Observability to tell real tool use from registry pings (no IP).
-    // A body without Content-Length (chunked) is not read here: its size is unknown until it is all in memory.
-    const size = request.headers.get('Content-Length')
-    if (size && Number(size) <= 16 * 1024) {
-      try {
-        for (const m of [await request.clone().json()].flat()) {
-          const p = m?.params ?? {}
-          console.log(JSON.stringify({ rpc: m?.method, tool: p.name, client: p.clientInfo?.name ?? p._meta?.clientInfo?.name, ua: request.headers.get('User-Agent') }))
-        }
-      } catch {}
-    }
-
-    return mcpHandler.fetch(request)
+    return serveMeasuredMcp(mcpHandler, request, env.MCP_METRICS, ctx, maxRequestBodySize)
   },
 }
 
