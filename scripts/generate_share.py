@@ -97,6 +97,22 @@ def score(d):
     return min(round((r['impact'] + r['validation'] + r['novelty']) / 3 * 20), (r['validation'] + 1) * 20)
 
 
+CITE_GUIDANCE = ('For a scientific claim, cite the original source linked in the entry. For a catalog entry, its evidence '
+                 'classification, a count or a comparison across entries, cite AI Science Tracker with the entry or page URL '
+                 'and the catalog date given after "As of".')
+
+
+def snapshot_date(items):
+    """The catalog snapshot date: the newest addition, so counts quoted elsewhere can be dated."""
+    return max(d['added_date'] for d in items)
+
+
+def count_sentence(items):
+    """One dated count sentence, reused by the homepage, llms.txt and llms-full.txt."""
+    return (f'As of {snapshot_date(items)}, {SITE} lists {len(items)} catalog entries in '
+            f'{len({d["field"] for d in items})} fields, each linked to its original source.')
+
+
 def nice_date(iso):
     d = datetime.date.fromisoformat(iso)
     return f'{d.day} {d:%b %Y}'
@@ -662,12 +678,42 @@ def collection_summary(rows, title, by_year=False):
             f'each link opens the full {dimension} collection.</p><ul>{"".join(links)}</ul></details></section>')
 
 
+NOTABLE_LIMIT = 10
+
+
+def first_sentence(text, limit=220):
+    """The summary's opening sentence, or '' when it is too long to quote whole (a clipped line can cut a number)."""
+    sentence = SENTENCE_END.split(text.strip(), maxsplit=1)[0]
+    return sentence if len(sentence) <= limit else ''
+
+
+def notable_results(rows, question, plain=None):
+    """Answer-first block for hub pages: the highest editorial relevance entries, newest first on ties."""
+    if len(rows) < 5:
+        return ''
+    records = (plain or {}).get('records', {})
+    ranked = sorted(sorted(rows, key=lambda d: d['id']), key=lambda d: (score(d), d['publication_date']), reverse=True)
+    items = []
+    for d in ranked[:NOTABLE_LIMIT]:
+        line = records.get(d['id'], {}).get('headline') or first_sentence(d['summary'])
+        def stop(text):
+            return text.strip().rstrip('.') + '.'
+        items.append(f'<li><a href="share/{quote(d["id"])}.html">{esc(d["title"].strip().rstrip("."))}</a>. '
+                     f'{esc(nice_date(d["publication_date"]))} · {esc(stop(lead_org(d["organization"])))} {esc(stop(line)) + " " if line else ""}'
+                     f'Evidence level: {esc(evidence_levels.level(d)[1])}.</li>')
+    return (f'<section class="prosa" aria-labelledby="notable-results"><h2 id="notable-results">{esc(question)}</h2>'
+            f'<p>Editorial selection: the {len(items)} entries in this collection with the highest editorial relevance score shown on their pages, '
+            'a coarse judgment of impact, validation and novelty, not an evidence grade. Each line restates its record; '
+            'follow the link for the original source and limits.</p>'
+            f'<ol>{"".join(items)}</ol></section>')
+
+
 def collection_paths(stem, count):
     return [f'profiles/{stem}{f"-page-{page}" if page > 1 else ""}.html'
             for page in range(1, (count + COLLECTION_PAGE_SIZE - 1) // COLLECTION_PAGE_SIZE + 1)]
 
 
-def write_profile_pages(items, models, archived=()):
+def write_profile_pages(items, models, archived=(), plain=None):
     """Static, indexable organization and model-family profiles. Organization
     pages omit model releases: profile.html maps labs to Epoch organizations with an alias list
     that lives only in its script, and copying it here would let the two drift."""
@@ -807,7 +853,7 @@ def write_profile_pages(items, models, archived=()):
                        'Read the AlphaFold evidence dossier</a>.</p>')
         emit(fam['name'], fam['name'], f'{plural(len(rows), "discovery", "discoveries")} name this family, {years(rows)}, across {len({d["field"] for d in rows})} scientific fields. Links are name-based family associations; exact versions and causal attribution are not verified.',
              description,
-             rows, f'profiles/family-{quote(fam["id"])}.html', f'profile.html?family={quote(fam["id"])}', releases_table(rel), before=dossier + family_affiliations(rows) + family_summary(rows, fam['name']),
+             rows, f'profiles/family-{quote(fam["id"])}.html', f'profile.html?family={quote(fam["id"])}', releases_table(rel), before=notable_results(rows, f'Highest-rated entries naming {fam["name"]}', plain) + dossier + family_affiliations(rows) + family_summary(rows, fam['name']),
              head_title=f'{fam["name"]}: {plural(len(rows), "scientific discovery", "scientific discoveries")}')
     for fid, ids in discovery_links(archived).items():
         if ids and fid not in active_families:
@@ -848,6 +894,10 @@ def write_profile_pages(items, models, archived=()):
                 'A lower bound constrains the possible value. The exact number remains a separate question.</dd>'
                 '</dl><p>Follow the linked records for sources and the limits of each check.</p></section>'
             ) + overview
+        # The curated mathematics block already asks this question; the ranked list then follows it.
+        question = f'What has AI helped discover in {field}?'
+        overview = (overview.replace('</section>', '</section>' + notable_results(rows, 'Highest-rated entries', plain), 1)
+                    if question in overview else notable_results(rows, question, plain) + overview)
         topics = {DOSSIER_IDS[d['id']][0] for d in rows if d['id'] in DOSSIER_IDS}
         if field in DOSSIERS:
             topics.add(field)
@@ -862,7 +912,7 @@ def write_profile_pages(items, models, archived=()):
     for year, rows in sorted(by_year.items(), reverse=True):
         emit_collection(year, f'AI discoveries in {year}', f'{plural(len(rows), "discovery", "discoveries")} announced in {year}',
                         f'{plural(len(rows), "scientific discovery", "scientific discoveries")} made with AI and announced in {year}, each linked to its original source.',
-                        rows, f'year-{year}', f'/?year={year}', collection_summary(rows, f'AI discoveries in {year}', by_year=True),
+                        rows, f'year-{year}', f'/?year={year}', notable_results(rows, f'What did AI help discover in {year}?', plain) + collection_summary(rows, f'AI discoveries in {year}', by_year=True),
                         hub_title(f'{len(rows):,} AI research discoveries in {year}'))
     topics = ''.join(f'<li><a href="profiles/field-{slug(f)}.html">{esc(f)}</a> ({len(r)})</li>' for f, r in sorted(by_field.items(), key=lambda kv: (-len(kv[1]), kv[0])))
     yearly = ''.join(f'<li><a href="profiles/year-{y}.html">{y}</a> ({len(r)})</li>' for y, r in sorted(by_year.items(), reverse=True))
@@ -1065,6 +1115,8 @@ def write_llms_txt(items, models, overview):
 
 > A catalog of {len(items)} entries about scientific results enabled by AI across {fields} fields and {orgs} organizations since 2020. Each entry links to an original paper, preprint or institutional announcement. Entry counts are not counts of independent findings: methodological contributions can overlap other entries, and one entry can describe several related results. Figures are reported by the sources and are not independently verified; relevance scores are coarse editorial judgments, not evidence grades.
 
+{count_sentence(items)}
+
 Purpose: an open, source-linked record of AI-enabled science, open research questions and public software vulnerabilities, for researchers and software that need source-linked data. Every record keeps its original source link and a stable ID; the limits stated under Notes apply.
 
 The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT. Vulnerability records retain their [source-specific terms]({BASE}docs/vulnerability-sources.md); derived fields and counts are CC BY 4.0. Epoch AI model data is CC BY 4.0. The separate SWE-bench selection (data/swe-bench.json) is CC BY-NC 4.0, for noncommercial reuse only; it is not covered by the catalog CC BY 4.0 grant. Additional numerical benchmarks (data/benchmarks/) retain per-component CC BY 4.0, CC BY-SA 4.0, MIT or Apache-2.0 terms; see docs/public-benchmarks.md. CharXiv adapted data is CC BY-SA 4.0. These components are excluded from the blanket catalog license and catalog Hugging Face export. When citing a scientific claim, cite the original source linked on each entry, not this catalog.
@@ -1114,6 +1166,7 @@ The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); s
 
 ## Notes
 - Most recent catalog addition: {newest}. This is not a last-review date.
+- How to cite: {CITE_GUIDANCE}
 - The collection is manual and not exhaustive; most sources are the announcing organizations' own pages.
 - Repository: https://github.com/marcello-pichini/ai-science-tracker
 ''')
@@ -1133,8 +1186,8 @@ The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); s
         for d in sorted(items, key=lambda d: (d['publication_date'], d['id']), reverse=True))
     (site_root(ROOT) / 'llms-full.txt').write_text(
         f'# {SITE}: full catalog\n\n> All {len(items)} active entries, newest first. Figures are reported by the sources '
-        'and are not independently verified; cite the linked original source, not this catalog. '
-        f'Licensed CC BY 4.0 (attribute "{SITE}" with a link). Structured data: {BASE}data/discoveries.json\n' + entries)
+        'and are not independently verified. ' + CITE_GUIDANCE + ' '
+        f'Licensed CC BY 4.0 (attribute "{SITE}" with a link). Structured data: {BASE}data/discoveries.json\n\n' + count_sentence(items) + '\n' + entries)
 
 
 def write_sitemap(items, models, archived=(), vuln_pages=()):
@@ -1424,7 +1477,7 @@ def write_openapi(discoveries, preview, dataset):
         'info': {'title': f'{SITE} static API', 'version': 'v1',
                  'description': f'Read-only JSON files: {discoveries} AI-enabled scientific discoveries and a preview of {preview} '
                                 f'of the {dataset} vulnerabilities in the global vulnerability dataset (full files on Hugging Face). '
-                                'No authentication. Figures are reported by the linked sources; cite the original source of a claim.',
+                                'No authentication. Figures are reported by the linked sources. ' + CITE_GUIDANCE,
                  'license': {'name': 'CC BY 4.0', 'url': 'https://creativecommons.org/licenses/by/4.0/'}},
         'servers': [{'url': BASE.rstrip('/')}],
         # Public, no auth: an explicit empty requirement lets API importers (e.g. Jentic) accept the spec.
@@ -1813,7 +1866,8 @@ def write_home_browse(items, latest=50):
     newest = ''.join(f'<li><a href="share/{esc(d["id"])}.html">{esc(d["title"])}</a></li>' for d in rows[:latest])
     section = (f'{BROWSE_START}\n  <section class="sez" aria-labelledby="t-browse"><div class="wrap prosa">\n'
                f'    <h2 id="t-browse">All entries by year</h2>\n'
-               f'    <p>Each year page links every one of its entries; {len(items)} in total.</p>\n'
+               f'    <p>{count_sentence(items)}</p>\n'
+               '    <p>Each year page links every one of its entries.</p>\n'
                f'    <h3>By year</h3><p>{by_year}</p>\n'
                f'    <p>By field: {fields}.</p>\n'
                '    <p><a href="profiles/catalog-evidence.html">Compare catalog coverage and evidence by year and field</a> · '
@@ -1866,7 +1920,7 @@ def main():
         render_cards(items + archived, args.force, args.reuse_images)
     write_discovery_pages(items, models, not args.no_images, plain=plain)
     write_discovery_pages(archived, models, not args.no_images, archived=True, related_items=items)
-    write_profile_pages(items, models, archived)
+    write_profile_pages(items, models, archived, plain=plain)
     write_catalog_evidence(items)
     vuln_pages = write_vulnerability_pages(overview, preview)
     write_llms_txt(items, models, overview)

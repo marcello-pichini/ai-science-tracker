@@ -1,3 +1,4 @@
+import re
 import csv
 import importlib.util
 import json
@@ -363,10 +364,40 @@ class SharePageTests(unittest.TestCase):
                     self.assertNotIn('noindex', page)
                     for other in set(paths) - {path}:
                         self.assertIn(f'href="../{other}"', page)
+                    # The first page's notable-results block links top entries from every page; check the paged list only.
+                    listed = re.sub(r'<section[^>]*notable-results.*?</section>', '', page, flags=re.S)
                     for position, row in enumerate(reversed(rows)):
-                        self.assertEqual(f'href="../share/{row["id"]}.html"' in page, index == position // 2)
+                        self.assertEqual(f'href="../share/{row["id"]}.html"' in listed, index == position // 2)
             g.write_profile_pages(rows[:2], models)
             self.assertFalse(list((g.ROOT / 'profiles').glob('*-page-*.html')))
+
+    def test_hub_pages_open_with_a_ranked_notable_results_block(self):
+        g = self.generator
+        rows = [dict(self.record, id=f'test-{i:02d}', publication_date=f'2025-01-{i:02d}', field='medicine',
+                     relevance={'impact': i % 5 + 1, 'novelty': 1, 'validation': 1}) for i in range(1, 13)]
+        plain = {'records': {'test-04': {'headline': 'Plain headline for test four'}}}
+        g.write_profile_pages(rows, {'families': []}, plain=plain)
+        for path, question in (('profiles/year-2025.html', 'What did AI help discover in 2025?'),
+                               ('profiles/field-medicine.html', 'What has AI helped discover in medicine?')):
+            page = (g.ROOT / path).read_text()
+            block = re.search(r'<section[^>]*notable-results.*?</section>', page, re.S)[0]
+            self.assertIn(question, block)
+            self.assertLess(page.index('notable-results'), page.index('Collection overview'))
+            ids = re.findall(r'href="\.\./share/(test-\d+)\.html"', block)
+            self.assertEqual(len(ids), g.NOTABLE_LIMIT)
+            self.assertEqual(ids[0], 'test-09')  # highest relevance, newest on ties
+            self.assertTrue(set(ids) <= {r['id'] for r in rows})
+            self.assertIn('Plain headline for test four', block)
+            self.assertIn('Editorial selection', block)
+        g.write_profile_pages(rows[:4], {'families': []})
+        self.assertNotIn('notable-results', (g.ROOT / 'profiles/year-2025.html').read_text())
+
+    def test_machine_readable_files_say_when_to_cite_the_catalog(self):
+        g = self.generator
+        self.assertNotIn('not this catalog', g.CITE_GUIDANCE)
+        self.assertIn('cite AI Science Tracker', g.CITE_GUIDANCE)
+        sentence = g.count_sentence([dict(self.record, added_date='2026-12-04')])
+        self.assertTrue(sentence.startswith('As of 2026-12-04, AI Science Tracker lists 1 catalog entries'))
 
     def test_legacy_organization_urls_redirect_to_current_profiles(self):
         g = self.generator
