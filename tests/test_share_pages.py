@@ -520,6 +520,12 @@ class SharePageTests(unittest.TestCase):
                 self.assertEqual(page.get('citation'), expected)
                 self.assertEqual(page['mainEntity'].get('citation'), expected)
                 self.assertNotIn('sameAs', page['mainEntity'])
+        doi = 'https://doi.org/10.1000/xyz'
+        record = dict(self.record, source_type='paper', source_url=doi, paper_url='')
+        page = json.loads(self.generator.discovery_jsonld(record).split('\n')[1])
+        self.assertEqual(page['citation'], {'@type': 'ScholarlyArticle', 'identifier': doi, 'url': doi})
+        self.assertEqual(page['creator']['@id'], 'https://aisciencetracker.org/#maintainer')
+        self.assertIn('https://www.wikidata.org/wiki/Q142372940', page['publisher']['sameAs'])
 
     def test_llms_txt_counts_come_from_the_data(self):
         g = self.generator

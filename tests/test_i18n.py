@@ -263,7 +263,8 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
         same_as = ('"sameAs":["https://github.com/marcello-pichini/ai-science-tracker",'
                    '"https://doi.org/10.5281/zenodo.24217686",'
                    '"https://huggingface.co/datasets/marcello-pichini/ai-science-tracker",'
-                   f'"{url}"]')
+                   f'"{url}","https://www.wikidata.org/wiki/Q142372940",'
+                   '"https://www.kaggle.com/datasets/marcellopichini/ai-science-tracker-ai-enabled-discoveries"]')
         footers = [SITE / page for page in PAGES]
         footers += [SITE / 'materials-dossier.html', SITE / 'mathematics-dossier.html']
         for lang in LOCALES:
