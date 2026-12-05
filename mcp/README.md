@@ -26,7 +26,7 @@ npm test
 npm run dev
 ```
 
-With a Cloudflare account authorized for the project's zone, run `npm run deploy` to deploy the Worker and its custom subdomain. Before the first deploy, apply the checked-in D1 migration with `npx wrangler d1 migrations apply ai-science-tracker-mcp-metrics --remote`.
+With a Cloudflare account authorized for the project's zone, run `npm run deploy` to deploy the Worker and its custom subdomain. Apply any pending D1 migrations first with `npx wrangler d1 migrations apply ai-science-tracker-mcp-metrics --remote`.
 
 ## Daily MCP counters
 
@@ -36,7 +36,19 @@ Open **Cloudflare → D1 → ai-science-tracker-mcp-metrics → Console** and ru
 SELECT * FROM mcp_daily ORDER BY day DESC LIMIT 30;
 ```
 
-The Worker counts `initialize`, `server/discover` and `tools/list` as discovery. A `tools/call` succeeds when its matching JSON-RPC reply contains tool content and no MCP error flag. HTTP rejections handled by the MCP transport and JSON-RPC or tool errors count as failures. A missing or unreadable terminal reply counts as unclassified. Malformed inputs without an identifiable RPC request, other methods and requests rejected by the Worker's origin or rate-limit checks are outside these counters. Requests from recognized monitor and directory user agents enter only the monitor counter, once per POST. Client-reported user agents leave unidentified monitoring traffic possible. Each measured request increments one daily D1 row atomically. D1 write errors appear in Workers Logs. The current UTC day is partial.
+The Worker counts `initialize`, `server/discover` and `tools/list` as discovery. A `tools/call` succeeds when its matching JSON-RPC reply contains tool content and no MCP error flag. HTTP rejections handled by the MCP transport and JSON-RPC or tool errors count as failures. A missing or unreadable terminal reply counts as unclassified. Malformed inputs without an identifiable RPC request, other methods and requests rejected by the Worker's origin or rate-limit checks are outside these counters. Requests from recognized monitor and directory user agents, and VerifyMCP probe calls to its made-up `__verifymcp_*__` tools, enter only the monitor counter, once per POST. Client-reported user agents leave unidentified monitoring traffic possible. Each measured request increments one daily D1 row atomically. D1 write errors appear in Workers Logs. The current UTC day is partial.
+
+In Workers Logs, filter for `event = "mcp_tool_failure"` to inspect measured failures. Each event includes the registered tool name (or `unknown`) and an error code. Codes are numeric JSON-RPC errors, `NO_SEARCHABLE_TERMS`, `NOT_FOUND`, `UPSTREAM_UNAVAILABLE`, `TOOL_ERROR` for an uncoded tool error, or `HTTP_<status>` when the transport gives no numeric code.
+
+The same D1 database stores daily tool outcomes by client family:
+
+```sql
+SELECT day, client_family, tool, succeeded, failed, unclassified
+FROM mcp_tool_daily
+ORDER BY day DESC, client_family, succeeded DESC, tool;
+```
+
+The Worker maps self-reported HTTP user agents to `claude` (Claude-User), `codex` (codex-mcp-client), `openai`, `pi_desktop`, or `other` before writing to D1. Client families describe reported software and can be wrong or missing. Tool names are limited to registered tools and the `unknown` bucket. Discovery and recognized monitor requests do not enter these rows. The totals and the per-tool counts for each measured request are written in one transaction. The breakdown starts at deployment and captures tool names rather than query topics or unique users.
 
 ## MCP Registry listing
 
@@ -49,4 +61,4 @@ mcp-publisher publish
 
 ## Privacy
 
-The tools expose read-only public data. The service has no accounts or cookies. Cloudflare Workers receives each request and uses the client IP address for its rate limiter. Workers Logs keeps Cloudflare's invocation records for its short retention period. D1 stores the UTC date and numeric counters. The Worker uses the user agent in memory to recognize known monitors. The counters contain no arguments, replies, request IDs, IP addresses or raw user agents. Questions or objections: [open an issue](https://github.com/marcello-pichini/ai-science-tracker/issues).
+The tools expose read-only public data. The service has no accounts or cookies. Cloudflare Workers receives each request and uses the client IP address for its rate limiter. Workers Logs keeps Cloudflare's invocation records for its short retention period. D1 stores UTC dates, fixed client and tool labels, and numeric counters. The Worker uses the user agent in memory to recognize known monitors and client families. The D1 counters and the application fields in failure events contain no arguments, replies, request IDs, IP addresses or raw user agents. Questions or objections: [open an issue](https://github.com/marcello-pichini/ai-science-tracker/issues).
