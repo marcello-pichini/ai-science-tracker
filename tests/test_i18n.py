@@ -94,7 +94,12 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
         for lang in ('en', *LOCALES):
             prefix = '' if lang == 'en' else f'{lang}/'
             directory = (SITE / prefix / 'dossiers.html').read_text().split('<main>', 1)[1].split('</main>', 1)[0]
-            self.assertEqual(re.findall(r'href="([a-z-]+)-dossier\.html"', directory), list(pages))
+            linked = re.findall(r'href="([a-z-]+)-dossier\.html"', directory)
+            self.assertEqual([slug for slug in linked if slug in pages], list(pages))
+            for slug in ('ai-crop-monitoring', 'ai-wildlife-monitoring', 'ai-clean-energy',
+                         'ai-autonomous-materials-labs', 'ai-cultural-heritage'):
+                target = ('' if lang == 'en' else '../') + slug + '-dossier.html'
+                self.assertIn(f'href="{target}" hreflang="en"', directory)
             for slug in (slug for slug in pages if slug not in existing):
                 page = f'{slug}-dossier.html'
                 with self.subTest(language=lang, dossier=slug):
@@ -145,9 +150,9 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
         for lang in ('en', *LOCALES):
             prefix = '' if lang == 'en' else f'{lang}/'
             main = (SITE / prefix / 'dossiers.html').read_text().split('<main>', 1)[1].split('</main>', 1)[0]
-            cards = re.findall(r'<img class="dossier-thumb" src="(/assets/dossiers/[^"]+)"([^>]*)>\s*<h3><a href="([^"]+)"', main)
+            cards = re.findall(r'<img class="dossier-thumb" src="(/assets/(?:dossiers|editorial)/[^"]+)"([^>]*)>\s*<h3><a href="([^"]+)"', main)
             with self.subTest(language=lang):
-                self.assertEqual(len(cards), 11)
+                self.assertEqual(len(cards), 16)
                 self.assertEqual(len(cards), main.count('<article'))
                 for image, attrs, page in cards:
                     self.assertTrue(image.endswith('.webp'))
@@ -155,7 +160,7 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
                     self.assertIn('alt=""', attrs)
                     self.assertTrue((SITE / image.lstrip('/')).is_file())
                     target = (SITE / prefix / page).read_text()
-                    social_image = image.removesuffix('.webp') + '.jpg'
+                    social_image = image if image.startswith('/assets/editorial/') else image.removesuffix('.webp') + '.jpg'
                     self.assertIn(f'property="og:image" content="https://aisciencetracker.org{social_image}"', target)
 
     def test_each_dossier_has_a_contextual_route_an_update_date_and_a_cover(self):

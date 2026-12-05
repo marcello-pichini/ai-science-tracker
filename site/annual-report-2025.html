@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>AI Science in 2025: Annual Report · AI Science Tracker</title>
+<meta name="description" content="An annual review of 835 AI Science Tracker records dated 2025, with 2024 comparisons, evidence categories, and a reproducible catalog snapshot.">
+<link rel="canonical" href="https://aisciencetracker.org/annual-report-2025.html">
+<meta property="og:title" content="AI Science in 2025: Annual Report · AI Science Tracker">
+<meta property="og:description" content="An annual review of 835 AI Science Tracker records dated 2025, with 2024 comparisons, evidence categories, and a reproducible catalog snapshot.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/editorial/annual-report-2025.webp">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/editorial/annual-report-2025.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cyanotype illustration of a report sheet with panels of charts.">
+<meta name="twitter:image:alt" content="Cyanotype illustration of a report sheet with panels of charts.">
+<meta name="twitter:title" content="AI Science in 2025: Annual Report · AI Science Tracker">
+<meta name="twitter:description" content="An annual review of 835 AI Science Tracker records dated 2025, with 2024 comparisons, evidence categories, and a reproducible catalog snapshot.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/annual-report-2025.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=ffc83e3465b3"><link rel="stylesheet" href="assets/i18n.css?v=f2a45d4c3cad">
+<meta property="og:locale" content="en_GB">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://aisciencetracker.org/annual-report-2025.html#report","headline":"AI Science in 2025: Annual Report","description":"An annual review of 835 AI Science Tracker records dated 2025, with 2024 comparisons, evidence categories, and a reproducible catalog snapshot.","url":"https://aisciencetracker.org/annual-report-2025.html","inLanguage":"en","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/annual-report-2025.html"},"isPartOf":{"@type":"CollectionPage","@id":"https://aisciencetracker.org/reports.html"},"temporalCoverage":"2025-01-01/2025-12-31","dateModified":"2026-12-05","image":{"@type":"ImageObject","url":"https://aisciencetracker.org/assets/editorial/annual-report-2025.webp","width":1200,"height":630},"author":{"@type":"Organization","@id":"https://aisciencetracker.org/#organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","@id":"https://aisciencetracker.org/#organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"isBasedOn":"https://github.com/marcello-pichini/ai-science-tracker/blob/0e2e67c4f52c8af12292652c1789c73c157fb4f3/data/discoveries.json","license":"https://creativecommons.org/licenses/by/4.0/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AI Science Tracker","item":"https://aisciencetracker.org/"},{"@type":"ListItem","position":2,"name":"Reports","item":"https://aisciencetracker.org/reports.html"},{"@type":"ListItem","position":3,"name":"AI Science in 2025: Annual Report","item":"https://aisciencetracker.org/annual-report-2025.html"}]}]}
+</script>
+</head>
+<body class="static-page">
+<header class="header">
+  <div class="wrap">
+    <a class="marchio" href="/" aria-label="AI Science Tracker, home page">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Close menu</p><nav class="menu" id="site-nav" aria-label="Site sections"><a href="/">Discoveries</a><a href="models.html">Models</a><a href="security.html">Vulnerabilities</a><details class="nav-group"><summary>Open problems</summary><div class="nav-group-links"><a href="research-problems.html">Research questions</a><a href="open-problems.html">Math Attack</a></div></details><details class="nav-group"><summary>Analysis</summary><div class="nav-group-links"><a href="dossiers.html">Dossiers</a><a href="articles.html">Articles</a><a href="reports.html">Reports</a><a href="insights.html">Insight Dashboard</a></div></details><a href="dataset.html">Data &amp; MCP</a><details class="nav-group"><summary>About</summary><div class="nav-group-links"><a href="methodology.html">Methodology</a><a href="about.html">People behind</a><a href="contributors.html">Contributors</a><a href="featured.html">Featured in</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Choose language"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">EN</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Language"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English" aria-current="true">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<main>
+  <section class="banda banda-bassa" aria-labelledby="report-title"><div class="wrap">
+    <p class="report-kicker">Annual report · 2025</p>
+    <h1 id="report-title">AI Science in 2025</h1>
+    <p class="lead">An annual review of 835 AI Science Tracker records dated 2025. This is a retrospective catalog analysis, not a census of AI-enabled research.</p>
+  </div></section>
+  <article class="sez" aria-labelledby="report-title">
+    <div class="wrap prosa">
+      <p><a href="reports.html" class="dossier-breadcrumb">Reports</a></p>
+      <p class="nota">Source window: <time datetime="2025-01-01">1 Jan</time> to <time datetime="2025-12-31">31 Dec 2025</time> · Snapshot: <time datetime="2026-12-05">5 Dec 2026</time></p>
+      <figure class="editorial-figure">
+        <img class="dossier-thumb" src="assets/editorial/annual-report-2025.webp" srcset="assets/editorial/annual-report-2025-600.webp 600w, assets/editorial/annual-report-2025.webp 1200w" sizes="(max-width: 720px) calc(100vw - 4rem), 650px" alt="Cyanotype illustration of a report sheet with panels of charts." width="1200" height="630" decoding="async">
+        <figcaption>Concept illustration, not a chart of the report’s data.</figcaption>
+      </figure>
+      <h2 id="summary">Executive summary</h2>
+      <dl class="report-highlights">
+        <div><dt>2025-dated catalog records</dt><dd>835</dd></div>
+        <div><dt>Medicine and biology</dt><dd>605 <small>(72.5%)</small></dd></div>
+        <div><dt>Peer-reviewed source status</dt><dd>754 <small>(90.3%)</small></dd></div>
+        <div><dt>Direct tests reported</dt><dd>310 <small>(37.1%)</small></dd></div>
+      </dl>
+      <p>The December snapshot contains 123 more records dated 2025 than records dated 2024. Medicine and biology account for most of the difference, yet their combined share scarcely moved. Roughly nine in ten records in both cohorts carry the peer-reviewed label. The dominant test category in both years is retrospective evaluation or benchmarking. Taken together, these figures describe which results the Tracker collected and how their sources reported testing them. They do not show a growth rate for scientific output, adoption of AI by labs, or independent verification of the claims.</p>
+      <nav class="report-agenda" aria-label="Report agenda">
+        <p><strong>Agenda</strong></p>
+        <ol>
+          <li><a href="#coverage">Annual coverage</a></li>
+          <li><a href="#fields">Field concentration</a></li>
+          <li><a href="#publication">Publication status</a></li>
+          <li><a href="#testing">Reported tests</a></li>
+          <li><a href="#methodology">Methodology annex</a></li>
+        </ol>
+      </nav>
+
+      <p class="report-kicker">01 · Annual coverage</p>
+      <h2 id="coverage">The snapshot contains 123 more records dated 2025 than 2024</h2>
+      <p>Each cohort uses a full calendar year as its date window and draws from the same frozen file, with one entry per catalog ID. The 835 records dated 2025 compare with 712 dated 2024. Both cohorts contain entries from all 12 fields. Entries can represent a single reported finding or a bundle of results from one source. This is why the unit is a catalog record rather than a paper, experiment or independent discovery.</p>
+      <figure class="report-chart">
+<figcaption>Source-dated catalog records, 2024 and 2025. Shared scale: 0 to 900 records.</figcaption>
+<ul class="report-bars">
+<li class="report-bar"><span class="report-label">2024</span><span class="report-track" aria-hidden="true"><span class="report-fill" style="--report-fill:79.1%"></span></span><strong class="report-value">712</strong></li>
+<li class="report-bar"><span class="report-label">2025</span><span class="report-track" aria-hidden="true"><span class="report-fill" style="--report-fill:92.8%"></span></span><strong class="report-value">835</strong></li>
+</ul>
+</figure>
+      <div class="tabella-scorre" tabindex="0" role="region" aria-label="Annual cohorts in the 5 December 2026 snapshot">
+<table class="tab-rilasci"><caption>Annual cohorts in the 5 December 2026 snapshot</caption><thead><tr><th scope="col">Source year</th><th scope="col">Catalog records</th><th scope="col">Fields represented</th><th scope="col">Intake in 2026</th></tr></thead>
+<tbody>
+<tr><th scope="row">2024</th><td>712</td><td>12</td><td>11 to 26 November</td></tr>
+<tr><th scope="row">2025</th><td>835</td><td>12</td><td>11 to 26 November</td></tr>
+</tbody></table></div>
+      <p>Using one file avoids a comparison between snapshots taken during different stages of collection. It does not make the annual cohorts a systematic sample, or make their coverage equal. Their sizes can change as older work is added. The <a href="report-catalog-publication-trends.html">publication and intake report</a> explains the distinction in the full catalog. The 2026 calendar year was not complete on the snapshot date and is not used as an annual comparator here.</p>
+
+      <p class="report-kicker">02 · Field concentration</p>
+      <h2 id="fields">Medicine and biology make up 72.5% of the 2025 cohort</h2>
+      <p>Medicine accounts for 462 records and biology for 143, together 605 of the 835 dated 2025. They accounted for 514 of 712, or 72.2%, in 2024. The two fields contribute 91 of the 123 additional records in the 2025 cohort. The similar shares explain how the coverage can expand in count while remaining similarly concentrated by field. The ten other fields together account for 230 records in 2025 and 198 in 2024. Materials is the largest of those fields in 2025, at 59 records.</p>
+      <figure class="report-chart">
+<figcaption>Share of all 835 source-dated records in 2025, by field. Scale: 0% to 100%.</figcaption>
+<ul class="report-bars">
+<li class="report-bar"><span class="report-label">Medicine</span><span class="report-track" aria-hidden="true"><span class="report-fill" style="--report-fill:55.3%"></span></span><strong class="report-value">55.3%</strong></li>
+<li class="report-bar"><span class="report-label">Biology</span><span class="report-track" aria-hidden="true"><span class="report-fill" style="--report-fill:17.1%"></span></span><strong class="report-value">17.1%</strong></li>
+<li class="report-bar"><span class="report-label">All other fields</span><span class="report-track" aria-hidden="true"><span class="report-fill" style="--report-fill:27.5%"></span></span><strong class="report-value">27.5%</strong></li>
+</ul>
+</figure>
+      <div class="tabella-scorre" tabindex="0" role="region" aria-label="All 12 catalog fields, sorted by 2025 count">
+<table class="tab-rilasci"><caption>All 12 catalog fields, sorted by 2025 count</caption><thead><tr><th scope="col">Category</th><th scope="col">2024 records</th><th scope="col">2024 share (n = 712)</th><th scope="col">2025 records</th><th scope="col">2025 share (n = 835)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Medicine</th><td>388</td><td>54.5%</td><td>462</td><td>55.3%</td></tr>
+<tr><th scope="row">Biology</th><td>126</td><td>17.7%</td><td>143</td><td>17.1%</td></tr>
+<tr><th scope="row">Materials</th><td>47</td><td>6.6%</td><td>59</td><td>7.1%</td></tr>
+<tr><th scope="row">Chemistry</th><td>48</td><td>6.7%</td><td>35</td><td>4.2%</td></tr>
+<tr><th scope="row">Computer science</th><td>30</td><td>4.2%</td><td>33</td><td>4.0%</td></tr>
+<tr><th scope="row">Multidisciplinary</th><td>10</td><td>1.4%</td><td>27</td><td>3.2%</td></tr>
+<tr><th scope="row">Physics</th><td>23</td><td>3.2%</td><td>26</td><td>3.1%</td></tr>
+<tr><th scope="row">Climate</th><td>15</td><td>2.1%</td><td>18</td><td>2.2%</td></tr>
+<tr><th scope="row">Astronomy</th><td>13</td><td>1.8%</td><td>13</td><td>1.6%</td></tr>
+<tr><th scope="row">Mathematics</th><td>4</td><td>0.6%</td><td>8</td><td>1.0%</td></tr>
+<tr><th scope="row">Other</th><td>5</td><td>0.7%</td><td>7</td><td>0.8%</td></tr>
+<tr><th scope="row">Humanities</th><td>3</td><td>0.4%</td><td>4</td><td>0.5%</td></tr>
+</tbody></table></div>
+      <p>A record is counted once under its catalog field. Some studies touch more than one discipline; the entry’s primary assignment does not describe all its applications. The <a href="report-medicine-biology-evidence.html">medicine and biology evidence comparison</a> shows how to read this coverage alongside reported tests. A larger catalog field is not evidence that AI is more widely used or more effective in that discipline.</p>
+
+      <p class="report-kicker">03 · Publication status</p>
+      <h2 id="publication">About nine in ten records in either year cite a peer-reviewed source</h2>
+      <p>In the 2025 cohort, 754 records are tagged as peer-reviewed papers and 63 as preprints. Eleven are announcement only; status is not reported for seven. The peer-reviewed shares are 90.3% in 2025 and 90.7% in 2024. This is how the catalog tags the represented source. It does not establish the outcome of a later replication, and it does not mean all preprints were later published or all announcements have no accompanying paper.</p>
+      <figure class="report-chart">
+<figcaption>Source status recorded for all 835 records in 2025. Scale: 0% to 100%.</figcaption>
+<ul class="report-bars">
+<li class="report-bar"><span class="report-label">Peer-reviewed paper</span><span class="report-track" aria-hidden="true"><span class="report-fill" style="--report-fill:90.3%"></span></span><strong class="report-value">90.3%</strong></li>
+<li class="report-bar"><span class="report-label">Preprint</span><span class="report-track" aria-hidden="true"><span class="report-fill" style="--report-fill:7.5%"></span></span><strong class="report-value">7.5%</strong></li>
+<li class="report-bar"><span class="report-label">Announcement only</span><span class="report-track" aria-hidden="true"><span class="report-fill" style="--report-fill:1.3%"></span></span><strong class="report-value">1.3%</strong></li>
+<li class="report-bar"><span class="report-label">Not reported</span><span class="report-track" aria-hidden="true"><span class="report-fill" style="--report-fill:0.8%"></span></span><strong class="report-value">0.8%</strong></li>
+</ul>
+</figure>
+      <div class="tabella-scorre" tabindex="0" role="region" aria-label="Publication status by source year">
+<table class="tab-rilasci"><caption>Publication status by source year</caption><thead><tr><th scope="col">Category</th><th scope="col">2024 records</th><th scope="col">2024 share (n = 712)</th><th scope="col">2025 records</th><th scope="col">2025 share (n = 835)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Peer-reviewed paper</th><td>646</td><td>90.7%</td><td>754</td><td>90.3%</td></tr>
+<tr><th scope="row">Preprint</th><td>50</td><td>7.0%</td><td>63</td><td>7.5%</td></tr>
+<tr><th scope="row">Announcement only</th><td>3</td><td>0.4%</td><td>11</td><td>1.3%</td></tr>
+<tr><th scope="row">Not reported</th><td>13</td><td>1.8%</td><td>7</td><td>0.8%</td></tr>
+</tbody></table></div>
+      <p>These proportions also reflect how the sources were collected. Retrospective coverage can favor papers already available when the catalog was assembled. A reader interested in whether a result was checked on new data should consult the test type separately, regardless of its publication label.</p>
+
+      <p class="report-kicker">04 · Reported tests</p>
+      <h2 id="testing">Retrospective evaluations and benchmarks are the largest test category</h2>
+      <p>Of the 835 records dated 2025, 489 are tagged retrospective or benchmark and 310 direct test. These two categories account for 799 records, or 95.7%. Twenty-nine source records report a prospective or independent check, and seven have no reported test classification. None was tagged replication or operational use in this cohort. That last zero is a property of the tags in this snapshot, not a finding that there were no replications or deployed systems.</p>
+      <figure class="report-chart">
+<figcaption>Reported test type for all 835 records in 2025. Scale: 0% to 100%.</figcaption>
+<ul class="report-bars">
+<li class="report-bar"><span class="report-label">Retrospective or benchmark</span><span class="report-track" aria-hidden="true"><span class="report-fill" style="--report-fill:58.6%"></span></span><strong class="report-value">58.6%</strong></li>
+<li class="report-bar"><span class="report-label">Direct test</span><span class="report-track" aria-hidden="true"><span class="report-fill" style="--report-fill:37.1%"></span></span><strong class="report-value">37.1%</strong></li>
+<li class="report-bar"><span class="report-label">Prospective or independent</span><span class="report-track" aria-hidden="true"><span class="report-fill" style="--report-fill:3.5%"></span></span><strong class="report-value">3.5%</strong></li>
+<li class="report-bar"><span class="report-label">Replication or operational use</span><span class="report-track" aria-hidden="true"><span class="report-fill" style="--report-fill:0.0%"></span></span><strong class="report-value">0.0%</strong></li>
+<li class="report-bar"><span class="report-label">Not reported</span><span class="report-track" aria-hidden="true"><span class="report-fill" style="--report-fill:0.8%"></span></span><strong class="report-value">0.8%</strong></li>
+</ul>
+</figure>
+      <div class="tabella-scorre" tabindex="0" role="region" aria-label="Reported test type by source year">
+<table class="tab-rilasci"><caption>Reported test type by source year</caption><thead><tr><th scope="col">Category</th><th scope="col">2024 records</th><th scope="col">2024 share (n = 712)</th><th scope="col">2025 records</th><th scope="col">2025 share (n = 835)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Retrospective or benchmark</th><td>427</td><td>60.0%</td><td>489</td><td>58.6%</td></tr>
+<tr><th scope="row">Direct test</th><td>270</td><td>37.9%</td><td>310</td><td>37.1%</td></tr>
+<tr><th scope="row">Prospective or independent</th><td>12</td><td>1.7%</td><td>29</td><td>3.5%</td></tr>
+<tr><th scope="row">Replication or operational use</th><td>1</td><td>0.1%</td><td>0</td><td>0.0%</td></tr>
+<tr><th scope="row">Not reported</th><td>2</td><td>0.3%</td><td>7</td><td>0.8%</td></tr>
+</tbody></table></div>
+      <p>The peer-reviewed subset shows why publication status cannot stand in for the strength of a test: 459 of 754 entries dated 2025 are still retrospective or benchmark, while 24 fall in the prospective or independent category. That combined label does not let us infer that all 24 were checked by an independent team. For individual decisions, open the original source and identify the comparator, the measurement and what the authors did not test.</p>
+      <div class="tabella-scorre" tabindex="0" role="region" aria-label="Test type among records tagged with a peer-reviewed source">
+<table class="tab-rilasci"><caption>Test type among records tagged with a peer-reviewed source</caption><thead><tr><th scope="col">Reported test type</th><th scope="col">2024 count (n = 646)</th><th scope="col">2025 count (n = 754)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Retrospective or benchmark</th><td>396</td><td>459</td></tr>
+<tr><th scope="row">Direct test</th><td>237</td><td>268</td></tr>
+<tr><th scope="row">Prospective or independent</th><td>10</td><td>24</td></tr>
+<tr><th scope="row">Replication or operational use</th><td>1</td><td>0</td></tr>
+<tr><th scope="row">Not reported</th><td>2</td><td>3</td></tr>
+</tbody></table></div>
+
+      <p class="report-kicker">05 · Methodology annex</p>
+      <h2 id="methodology">The publication window is not when the records were added</h2>
+      <p>Both annual cohorts in this snapshot were entered between 11 and 26 November 2026. On 22 November alone, 384 records dated 2025 were added, as were 317 dated 2024. Those dates describe catalog intake, not when scientists published. A report using the live dataset can therefore return different counts for a closed year. Use the frozen file to reproduce this edition.</p>
+      <figure class="report-chart">
+<figcaption>Share of each annual cohort added on 22 November 2026. Scale: 0% to 100%.</figcaption>
+<ul class="report-bars">
+<li class="report-bar"><span class="report-label">2024-dated cohort</span><span class="report-track" aria-hidden="true"><span class="report-fill" style="--report-fill:44.5%"></span></span><strong class="report-value">44.5%</strong></li>
+<li class="report-bar"><span class="report-label">2025-dated cohort</span><span class="report-track" aria-hidden="true"><span class="report-fill" style="--report-fill:46.0%"></span></span><strong class="report-value">46.0%</strong></li>
+</ul>
+</figure>
+      <div class="tabella-scorre" tabindex="0" role="region" aria-label="Source-year cohorts by intake date in November 2026">
+<table class="tab-rilasci"><caption>Source-year cohorts by intake date in November 2026</caption><thead><tr><th scope="col">Source year</th><th scope="col">On 22 November</th><th scope="col">On other days</th><th scope="col">Total</th><th scope="col">Share on 22 November</th></tr></thead>
+<tbody>
+<tr><th scope="row">2024</th><td>317</td><td>395</td><td>712</td><td>44.5%</td></tr>
+<tr><th scope="row">2025</th><td>384</td><td>451</td><td>835</td><td>46.0%</td></tr>
+</tbody></table></div>
+      <ul>
+        <li><strong>Snapshot.</strong> <a href="https://github.com/marcello-pichini/ai-science-tracker/blob/0e2e67c4f52c8af12292652c1789c73c157fb4f3/data/discoveries.json">Pinned source file</a> · <a href="https://raw.githubusercontent.com/marcello-pichini/ai-science-tracker/0e2e67c4f52c8af12292652c1789c73c157fb4f3/data/discoveries.json">Download JSON</a>. The file has 5,579 unique active catalog IDs. SHA-256: <code>a6ebd48b279bfff5067a268a9e5af5664ba8843e522253958f5d3bdf4ae3319d</code>.</li>
+        <li><strong>Window.</strong> Filter on each record’s stored <code>publication_date</code> from 1 January to 31 December inclusive for the selected year. Do not filter by <code>added_date</code> for the annual counts.</li>
+        <li><strong>Units.</strong> Count each ID once per cohort. Group by the stored <code>field</code>, <code>evidence.publication_status</code> and <code>evidence.test_type</code>. The peer-reviewed test table conditions on the peer-reviewed source label. All other shares use the cohort totals and are rounded to one decimal; displayed shares may not sum to 100%.</li>
+        <li><strong>Scope.</strong> Discovery catalog only. The model inventory, vulnerabilities, open research questions and Math Attack are separate collections. Counts are not proof of scientific quality, unique papers or reproducibility. See the <a href="methodology.html">catalog methodology</a> for selection criteria and evidence annotation, and <a href="dataset.html#dataset-citation">dataset and citation details</a> for reuse.</li>
+      </ul>
+      <p>Reproduce the aggregate counts with the <a href="https://github.com/marcello-pichini/ai-science-tracker/blob/main/scripts/report_analysis.py">report analysis script</a>: <code>python3 scripts/report_analysis.py annual-2025 discoveries.json</code>. Use the downloaded snapshot above rather than the live file. The <a href="https://github.com/marcello-pichini/ai-science-tracker/blob/0e2e67c4f52c8af12292652c1789c73c157fb4f3/docs/discovery-schema.md">pinned discovery schema</a> defines the stored fields.</p>
+      <p>Read the <a href="quarterly-report-2026-q3.html">Q3 2026 report</a> for a separate, shorter publication window and the <a href="insights.html#by-year">Insight Dashboard</a> for the current catalog series. The dashboard is rolling data; it should not be used to update the figures in this edition. Find other editions in the <a href="reports.html">report archive</a>.</p>
+      <p>Cite: AI Science Tracker (2026), <cite>AI Science in 2025: Annual Report</cite>, 5 December 2026 snapshot. <a href="annual-report-2025.html">Report permalink</a>.</p>
+    </div>
+  </article>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <div>
+        <h2>Explore</h2>
+        <ul>
+          <li><a href="search.html">Search all collections</a></li>
+          <li><a href="insights.html">Insight Dashboard</a></li>
+          <li><a href="open-problems.html">Math attack</a></li>
+          <li><a href="profiles/index.html">Organizations and model families</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Use the data</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">Dataset and API</a></li>
+          <li><a href="dataset.html#mcp">Connect via MCP</a></li>
+          <li><a href="dataset.html#dataset-citation">Cite the catalog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contribute</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">Suggest a discovery</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">Report a correction</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <p class="footer-report-note">GitHub reports are public.</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="about.html">About</a>
+      <a href="methodology.html">Methodology</a>
+      <a href="guide.html">Guide</a>
+      <a href="contributors.html">Contributors</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>Privacy</summary>
+        <p>Privacy: this site sets no cookies. A language choice is stored only in this browser and is not sent to a server. The site uses Cloudflare Web Analytics for aggregate visit statistics (page, referrer, browser, IP address) under legitimate interest (GDPR Art. 6(1)(f)). Cloudflare acts as our processor and may process data in the United States under the EU-US Data Privacy Framework. To object or exercise your rights, <a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">open an issue</a>.</p>
+      </details>
+    </div>
+    <p class="footer-note">Each entry links to an original source. Figures are reported by sources and have not been independently verified.</p>
+  </div>
+</footer>
+</body>
+</html>
