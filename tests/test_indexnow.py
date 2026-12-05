@@ -27,7 +27,15 @@ def sitemap(*paths):
 class IndexNowTest(unittest.TestCase):
     def test_persisted_sitemap_fingerprint_is_compatible(self):
         page = '<link href="styles.css?v=ab12"><main data-page-snapshot="12ab"><td>31,969</td>'
-        self.assertEqual(indexnow.substantive(page), '<link href="styles.css"><main ><td>0,0</td>')
+        self.assertEqual(indexnow.substantive(page), '<link href="styles.css"><main ><td>0,0</td>')  # digests in data/page-lastmod.json
+
+    def test_menu_and_related_rotation_do_not_count_as_page_changes(self):
+        body = '<main><h1>Result</h1></main>'
+        menu = '<header class="header"><a href="/">Home</a></header>'
+        related = '<section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><ul>{}</ul></div></section>'
+        self.assertEqual(indexnow.substantive(menu + body), indexnow.substantive(menu.replace('Home', 'New') + body))
+        self.assertEqual(indexnow.notification_content(body + related.format('<li>A</li>')),
+                         indexnow.notification_content(body + related.format('<li>B</li>')))
 
     def test_material_numbers_survive_build_noise_filter(self):
         for old, new in (
