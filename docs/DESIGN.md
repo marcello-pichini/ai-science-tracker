@@ -48,7 +48,7 @@ Every page has the same frame, in this order: shared `<head>` (charset, viewport
 - Editorial covers use a local WebP at 1200×630 for social metadata, a 600-pixel source for smaller screens, and explicit dimensions to prevent layout shift. Illustrative curves are not study data. Reports link a pinned catalog snapshot and explain the denominator, timestamp, and limits.
 
 - Discovery link: `index.html#discovery=ID`. Shareable (social preview) link: `share/ID.html`, generated. Profiles: `profile.html?org=NAME` and `profile.html?family=ID`. Filters live in the query string of `index.html`.
-- Generated files (`insights.html`, `share/`, `og/`, `api/`, `feed.xml`, `data/*.csv`, `sitemap.xml`, `llms.txt`, `data/models.json`) are never edited by hand: change the generator and rerun it.
+- Generated files (`insights.html`, `daily-report.html`, `share/`, `og/`, `api/`, `feed.xml`, `data/*.csv`, `sitemap.xml`, `llms.txt`, `data/models.json`) are never edited by hand: change the generator and rerun it.
 
 ## Before you finish
 

@@ -1969,6 +1969,8 @@ def main():
     write_plain_home(items, plain)
     from generate_insights import write_insights
     write_insights(items, models, plain, root=ROOT)
+    from generate_daily_report import write_daily_report
+    write_daily_report(items, root=ROOT)
     sys.path.insert(0, str(Path(__file__).resolve().parent / 'claims'))
     from generate_claims import build as write_claims
     write_claims(ROOT)

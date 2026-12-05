@@ -14,7 +14,7 @@ STORIES = (
     'forecast-verification.html', 'article-reading-ai-science-evidence.html',
     'quarterly-report-2026-q3.html', 'report-medicine-biology-evidence.html',
     'report-catalog-publication-trends.html', 'annual-report-2025.html',
-    'report-weekly-2026-12-05.html',
+    'report-weekly-2026-12-05.html', 'daily-report.html',
 )
 FEATURE_DOSSIERS = (
     'ai-crop-monitoring-dossier.html', 'ai-wildlife-monitoring-dossier.html', 'ai-clean-energy-dossier.html',
@@ -93,12 +93,13 @@ class EditorialTest(unittest.TestCase):
         for route in FEATURE_DOSSIERS:
             self.assertIn(f'href="{route}"', dossiers)
 
-    def test_report_archive_is_grouped_and_has_no_daily_edition(self):
+    def test_report_archive_is_grouped_and_links_the_rolling_daily_edition(self):
         archive = (SITE / 'reports.html').read_text()
-        for section in ('annual', 'quarterly', 'weekly', 'research-briefs'):
+        for section in ('annual', 'quarterly', 'weekly', 'daily', 'research-briefs'):
             self.assertIn(f'id="{section}"', archive)
             self.assertIn(f'href="#{section}"', archive)
-        self.assertNotIn('report-daily', archive)
+        self.assertIn('href="daily-report.html"', archive)
+        self.assertNotIn('report-daily-', archive)
         self.assertFalse(list(SITE.glob('report-daily-*.html')))
         for page in ('annual-report-2025.html', 'quarterly-report-2026-q3.html'):
             brief = (SITE / page).read_text()
