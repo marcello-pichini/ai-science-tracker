@@ -396,6 +396,7 @@ class SharePageTests(unittest.TestCase):
         g = self.generator
         self.assertNotIn('not this catalog', g.CITE_GUIDANCE)
         self.assertIn('cite AI Science Tracker', g.CITE_GUIDANCE)
+        self.assertIn('via AI Science Tracker', g.CITE_GUIDANCE)
         sentence = g.count_sentence([dict(self.record, added_date='2026-12-04')])
         self.assertTrue(sentence.startswith('As of 2026-12-04, AI Science Tracker lists 1 catalog entries'))
 
