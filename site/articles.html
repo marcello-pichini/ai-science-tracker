@@ -76,29 +76,30 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   return prefix + '/' + search;
 };
 try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
-<title>Articles · AI Science Tracker</title>
-<meta name="description" content="Read AI Science Tracker’s methods notes on how researchers test AI-enabled findings, what they compare them with and where the evidence ends.">
+<title>AI Science Articles and Methods Guides · AI Science Tracker</title>
+<meta name="description" content="Practical guides to reading AI research, from statistical validation of exoplanets to what counts as a weather forecast test.">
 <link rel="canonical" href="https://aisciencetracker.org/articles.html">
-<meta property="og:title" content="Articles · AI Science Tracker">
-<meta property="og:description" content="Read AI Science Tracker’s methods notes on how researchers test AI-enabled findings, what they compare them with and where the evidence ends.">
+<meta property="og:title" content="AI Science Articles and Methods Guides · AI Science Tracker">
+<meta property="og:description" content="Practical guides to reading AI research, from statistical validation of exoplanets to what counts as a weather forecast test.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://aisciencetracker.org/og/default.png">
+<meta property="og:image" content="https://aisciencetracker.org/assets/editorial/evidence-reading.webp">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/editorial/evidence-reading.webp">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Preview card: AI Science Tracker, scientific discoveries enabled by AI, tracked from official announcements since 2020.">
-<meta name="twitter:image:alt" content="Preview card: AI Science Tracker, scientific discoveries enabled by AI, tracked from official announcements since 2020.">
-<meta name="twitter:title" content="Articles · AI Science Tracker">
-<meta name="twitter:description" content="Read AI Science Tracker’s methods notes on how researchers test AI-enabled findings, what they compare them with and where the evidence ends.">
+<meta property="og:image:alt" content="Illustration pairing a transit light curve with a materials measurement plot.">
+<meta name="twitter:image:alt" content="Illustration pairing a transit light curve with a materials measurement plot.">
+<meta name="twitter:title" content="AI Science Articles and Methods Guides · AI Science Tracker">
+<meta name="twitter:description" content="Practical guides to reading AI research, from statistical validation of exoplanets to what counts as a weather forecast test.">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://aisciencetracker.org/articles.html">
 <meta property="og:site_name" content="AI Science Tracker">
 <meta name="theme-color" content="#12367e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=008ff2a92d71"><link rel="stylesheet" href="assets/i18n.css?v=6d731b553d46">
+<link rel="stylesheet" href="styles.css?v=2c2bb44eea05"><link rel="stylesheet" href="assets/i18n.css?v=f2a45d4c3cad">
 <meta property="og:locale" content="en_GB">
 <script type="application/ld+json">
-{"@context":"https://schema.org","url":"https://aisciencetracker.org/articles.html","description":"Read AI Science Tracker’s methods notes on how researchers test AI-enabled findings, what they compare them with and where the evidence ends.","@type":"CollectionPage","name":"Articles","inLanguage":"en"}
+{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://aisciencetracker.org/articles.html","url":"https://aisciencetracker.org/articles.html","name":"AI Science Articles and Methods Guides","description":"Practical guides to reading AI research, from statistical validation of exoplanets to what counts as a weather forecast test.","inLanguage":"en","isPartOf":{"@id":"https://aisciencetracker.org/#website"},"image":"https://aisciencetracker.org/assets/editorial/evidence-reading.webp","mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"name":"How to Read AI Science Evidence","url":"https://aisciencetracker.org/article-reading-ai-science-evidence.html"},{"@type":"ListItem","position":2,"name":"How AI Weather Forecasts Are Verified","url":"https://aisciencetracker.org/forecast-verification.html"}]}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AI Science Tracker","item":"https://aisciencetracker.org/"},{"@type":"ListItem","position":2,"name":"Articles","item":"https://aisciencetracker.org/articles.html"}]}]}
 </script>
 </head>
 <body class="static-page">
@@ -184,20 +185,38 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 </header>
 
 <main>
-  <section class="banda banda-bassa">
+  <section class="banda banda-bassa" aria-labelledby="articles-title">
     <div class="wrap">
-      <h1>Articles</h1>
-      <p class="lead">How to read the evidence behind AI-enabled science.</p>
+      <h1 id="articles-title">AI Science Articles and Methods Guides</h1>
+      <p class="lead">Read past the headline. These guides explain how AI-enabled findings are tested, what the comparisons mean, and when the evidence stops short of the claim.</p>
     </div>
   </section>
   <section class="sez" aria-labelledby="methods-notes">
+    <div class="wrap">
+      <h2 id="methods-notes">Methods guides</h2>
+      <div class="dossier-grid">
+        <article class="pannello">
+          <img class="dossier-thumb" src="assets/editorial/evidence-reading.webp" srcset="assets/editorial/evidence-reading-600.webp 600w, assets/editorial/evidence-reading.webp 1200w" sizes="(max-width: 600px) calc(100vw - 4rem), (max-width: 1200px) 43vw, 510px" alt="" width="1200" height="630" decoding="async">
+          <h3><a href="article-reading-ai-science-evidence.html">How to Read AI Science Evidence</a></h3>
+          <p>Why did one ExoMiner paper report 301 planets while NASA later said 370? Start there, then compare a materials experiment and use a five-question checklist to inspect your next claim.</p>
+        </article>
+        <article class="pannello">
+          <img class="dossier-thumb" src="assets/editorial/forecast-verification.webp" srcset="assets/editorial/forecast-verification-600.webp 600w, assets/editorial/forecast-verification.webp 1200w" sizes="(max-width: 600px) calc(100vw - 4rem), (max-width: 1200px) 43vw, 510px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+          <h3><a href="forecast-verification.html">How AI Weather Forecasts Are Verified</a></h3>
+          <p>ClimateBench, GraphCast and GenCast show how changing the reference data changes what a forecast score tells you.</p>
+          <p>Marcello Pichini</p>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="sez" aria-labelledby="explore-evidence">
     <div class="wrap prosa">
-      <h2 id="methods-notes">Methods notes</h2>
-      <article>
-        <h3><a href="forecast-verification.html">How AI Weather Forecasts Are Verified</a></h3>
-        <p>ClimateBench, GraphCast and GenCast show how the choice of verification data changes what an AI forecast evaluation can tell us.</p>
-        <p>Marcello Pichini</p>
-      </article>
+      <h2 id="explore-evidence">Explore the evidence</h2>
+      <ul>
+        <li><a href="dossiers.html">Evidence dossiers</a> compare what multiple studies measured on one topic.</li>
+        <li><a href="reports.html">Research reports</a> document dated snapshots with their methods and limits.</li>
+        <li><a href="insights.html">Insight Dashboard</a> visualizes the current catalog and links directly to each chart.</li>
+      </ul>
     </div>
   </section>
 </main>

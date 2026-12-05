@@ -29,10 +29,14 @@ ROOT = Path(__file__).resolve().parents[1]
 PATH = 'insights.html'
 URL = gs.BASE + PATH
 TITLE = 'Insight Dashboard'
-LEAD = ('Explore seven views of how AI is used in science. Each chart has a shareable link, '
-        'a data table and a note on what the catalog can and cannot tell us.')
-DESCRIPTION = ('Seven charts from the AI Science Tracker catalog: AI labs, landmark results, subjects, organizations, '
-               'kinds of AI, models and years, each with its caveat.')
+SEARCH_TITLE = 'Insight Dashboard: AI Research Charts'
+LEAD = ('Explore AI-enabled research through seven charts: the topics scientists study, the methods they '
+        'report and how selected results were tested. Every chart has a data table and a link you can share.')
+DESCRIPTION = ('Seven charts on AI in science: research topics, labs, model families and publication trends. '
+               'Check the data and evidence notes, and share each chart.')
+DASHBOARD_IMAGE = 'assets/editorial/dashboard.webp'
+DASHBOARD_IMAGE_SMALL = 'assets/editorial/dashboard-600.webp'
+DASHBOARD_IMAGE_ALT = 'Cyanotype illustration of charts on a scientific atlas grid'
 ASSISTANT_FAMILIES = ['gpt4', 'claude', 'gemini', 'gpt5', 'gpt6']
 SCIENCE_FAMILIES = ['alphafold', 'esm', 'rfdiffusion', 'alphafold3']
 TOPIC_LIMIT = 12
@@ -146,8 +150,8 @@ class Context:
         self.plain = plain or {}
         self.n = len(items)
         self.by_id = {d['id']: d for d in items}
-        dates = [d.get('added_date') for d in items if d.get('added_date')]
-        self.as_of = gs.nice_date(max(dates)) if dates else 'not available'
+        self.latest_addition = max((d['added_date'] for d in items if d.get('added_date')), default=None)
+        self.as_of = gs.nice_date(self.latest_addition) if self.latest_addition else 'not available'
 
     def source_line(self, extra=''):
         return (f'Source: AI Science Tracker · {num(self.n)} entries · data as of {self.as_of} · CC BY 4.0'
@@ -174,6 +178,7 @@ def section(ctx, number, slug, label, tag, title, sub, chart, data, note, source
             f'<div class="insight-chart">{chart}</div>\n{data}\n'
             f'<p class="insight-note"><b>How to read this:</b> {esc(note)}</p>\n'
             f'<p class="insight-source">{esc(ctx.source_line(source_extra))}</p>\n'
+            '<p class="insight-index-back"><a href="#charts">Back to all charts</a></p>\n'
             '</article></div></section>')
 
 
@@ -526,10 +531,47 @@ CHARTS = (
 
 
 def chart_index():
-    cards = ''.join(f'<li><a href="#{slug}"><b>{esc(title)}</b><small>{esc(subtitle)}</small></a></li>'
-                    for slug, title, subtitle, _ in CHARTS)
-    return ('<nav class="sez" aria-label="Jump to a chart"><div class="wrap">'
+    cards = ''.join(
+        f'<li><a href="#{slug}"><span class="insight-index-number" aria-hidden="true">{index:02}</span>'
+        f'<span class="insight-index-copy"><b>{esc(title)}</b><small>{esc(subtitle)}</small></span></a></li>'
+        for index, (slug, title, subtitle, _) in enumerate(CHARTS, 1)
+    )
+    return ('<nav class="sez" id="charts" aria-labelledby="chart-index-label"><div class="wrap">'
+            '<p id="chart-index-label" class="insight-index-heading sez-tit">Explore the charts</p>'
             '<ul class="insight-index">' + cards + '</ul></div></nav>')
+
+
+def dashboard_jsonld(custom_image):
+    """Describe only the visible chart index; the dashboard is not a separate dataset."""
+    charts = [
+        {'@type': 'ListItem', 'position': index,
+         'item': {'@type': 'WebPageElement', 'url': f'{URL}#{slug}', 'name': name, 'description': description}}
+        for index, (slug, name, description, _) in enumerate(CHARTS, 1)
+    ]
+    data = {'@context': 'https://schema.org/', '@type': 'WebPage', 'name': TITLE, 'description': DESCRIPTION,
+            'url': URL, 'inLanguage': 'en', 'license': gs.LICENSE_URL, 'creator': gs.CREATOR,
+            'publisher': gs.PUBLISHER, 'isPartOf': {'@id': gs.DATASET_ID}, 'breadcrumb': gs.breadcrumb(TITLE, PATH),
+            'mainEntity': {'@type': 'ItemList', 'name': 'Explore the charts', 'itemListElement': charts}}
+    if custom_image:
+        data['primaryImageOfPage'] = {'@type': 'ImageObject', 'url': gs.BASE + DASHBOARD_IMAGE}
+    return gs.jsonld(data)
+
+
+def banner(ctx, custom_image, small_image):
+    snapshot = (f'<p class="insight-snapshot">Latest catalog addition: '
+                f'<time datetime="{esc(ctx.latest_addition)}">{esc(ctx.as_of)}</time></p>'
+                if ctx.latest_addition else '')
+    sources = (f' srcset="{DASHBOARD_IMAGE_SMALL} 600w, {DASHBOARD_IMAGE} 1200w" '
+               'sizes="(max-width: 720px) 100vw, (max-width: 1325px) 40vw, 530px"' if small_image else '')
+    art = (f'<img class="insight-hero-art" src="{DASHBOARD_IMAGE}" alt="" width="1200" height="630"'
+           f'{sources} fetchpriority="high" decoding="async">' if custom_image else '')
+    image_class = ' has-image' if art else ''
+    return ('<section class="banda banda-bassa" aria-labelledby="titolo-pagina"><div class="wrap">\n'
+            f'<div class="insight-hero{image_class}"><div class="insight-hero-copy">\n'
+            f'{snapshot}\n<h1 id="titolo-pagina">{TITLE}</h1>\n<p class="lead">{LEAD}</p>\n'
+            '<p class="security-tasks insight-hero-links"><a href="#charts">Explore the charts</a> · '
+            '<a href="dossiers.html">Read evidence dossiers</a> · <a href="reports.html">Browse reports</a></p>\n'
+            f'</div>{art}</div>\n{banner_tiles(ctx)}\n</div></section>')
 
 
 def banner_tiles(ctx):
@@ -556,11 +598,18 @@ def render(items, models, plain, root=ROOT):
     ctx = Context(items, models, plain)
     header, footer = gs.site_frame()
     header = header.replace('<a href="insights.html">', '<a href="insights.html" aria-current="page">', 1)
-    desc = DESCRIPTION
+    site = site_root(root)
+    custom_image = (site / DASHBOARD_IMAGE).is_file()
+    small_image = custom_image and (site / DASHBOARD_IMAGE_SMALL).is_file()
+    image_url = gs.BASE + (DASHBOARD_IMAGE if custom_image else 'og/default.png')
     head = gs.PAGE.split('<body', 1)[0].replace('content="article"', 'content="website"')
-    head = head.format_map(_Defaults(title=esc(TITLE), site=gs.SITE, desc=esc(desc), base=gs.BASE, path=PATH,
-                                     img='default', imgalt=esc(gs.DEFAULT_ALT),
-                                     jsonld=gs.profile_jsonld(TITLE, desc, PATH, page_type='WebPage')))
+    head = head.replace('{base}og/{img}.png', '{image_url}')
+    head = head.replace('<meta name="twitter:image:alt"', '<meta name="twitter:image" content="{image_url}">\n'
+                        '<meta name="twitter:image:alt"')
+    head = head.format_map(_Defaults(title=esc(SEARCH_TITLE), site=gs.SITE, desc=esc(DESCRIPTION), base=gs.BASE,
+                                     path=PATH, image_url=esc(image_url),
+                                     imgalt=esc(DASHBOARD_IMAGE_ALT if custom_image else gs.DEFAULT_ALT),
+                                     jsonld=dashboard_jsonld(custom_image)))
     css = site_root(root) / 'styles.css'
     if css.is_file():
         head = head.replace('href="styles.css"', f'href="styles.css?v={hashlib.sha256(css.read_bytes()).hexdigest()[:12]}"')
@@ -573,8 +622,7 @@ def render(items, models, plain, root=ROOT):
     head = head.replace('</head>', f'<script src="{script}" defer></script>\n</head>')
     sections = '\n'.join(build(ctx) for _slug, _title, _subtitle, build in CHARTS)
     page = (f'{head}<body class="static-page">\n{header}\n\n'
-            '<section class="banda banda-bassa" aria-labelledby="titolo-pagina">\n  <div class="wrap">\n'
-            f'    <h1 id="titolo-pagina">{TITLE}</h1>\n    <p class="lead">{LEAD}</p>\n    {banner_tiles(ctx)}\n    <p class="security-tasks"><a href="quarterly-report-2026-q3.html">Quarterly report: AI science in Q3 2026</a></p>\n  </div>\n</section>\n\n'
+            f'{banner(ctx, custom_image, small_image)}\n\n'
             f'<main>\n{chart_index()}\n{sections}\n{closing()}\n</main>\n\n{footer}\n</body>\n</html>\n')
     return '\n'.join(line.rstrip() for line in gs.fit_title(page).splitlines()) + '\n'
 

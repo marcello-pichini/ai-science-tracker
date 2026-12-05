@@ -82,11 +82,12 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:title" content="How AI Weather Forecasts Are Verified · AI Science Tracker">
 <meta property="og:description" content="ClimateBench, GraphCast and GenCast show how the choice of verification data changes what an AI forecast evaluation can tell us.">
 <meta property="og:type" content="article">
-<meta property="og:image" content="https://aisciencetracker.org/og/default.png">
+<meta property="og:image" content="https://aisciencetracker.org/assets/editorial/forecast-verification.webp">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/editorial/forecast-verification.webp">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Preview card: AI Science Tracker, scientific discoveries enabled by AI, tracked from official announcements since 2020.">
-<meta name="twitter:image:alt" content="Preview card: AI Science Tracker, scientific discoveries enabled by AI, tracked from official announcements since 2020.">
+<meta property="og:image:alt" content="Illustration of a weather map with contour lines and a storm track.">
+<meta name="twitter:image:alt" content="Illustration of a weather map with contour lines and a storm track.">
 <meta name="twitter:title" content="How AI Weather Forecasts Are Verified · AI Science Tracker">
 <meta name="twitter:description" content="ClimateBench, GraphCast and GenCast show how the choice of verification data changes what an AI forecast evaluation can tell us.">
 <meta name="twitter:card" content="summary_large_image">
@@ -95,10 +96,10 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta name="theme-color" content="#12367e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=008ff2a92d71"><link rel="stylesheet" href="assets/i18n.css?v=6d731b553d46">
+<link rel="stylesheet" href="styles.css?v=2c2bb44eea05"><link rel="stylesheet" href="assets/i18n.css?v=f2a45d4c3cad">
 <meta property="og:locale" content="en_GB">
 <script type="application/ld+json">
-{"@context":"https://schema.org","url":"https://aisciencetracker.org/forecast-verification.html","description":"ClimateBench, GraphCast and GenCast show how the choice of verification data changes what an AI forecast evaluation can tell us.","@type":"Article","headline":"How AI Weather Forecasts Are Verified","inLanguage":"en","author":{"@type":"Person","name":"Marcello Pichini"},"publisher":{"@type":"Organization","name":"AI Science Tracker"}}
+{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://aisciencetracker.org/forecast-verification.html#article","headline":"How AI Weather Forecasts Are Verified","description":"ClimateBench, GraphCast and GenCast show how the choice of verification data changes what an AI forecast evaluation can tell us.","url":"https://aisciencetracker.org/forecast-verification.html","inLanguage":"en","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/forecast-verification.html"},"image":{"@type":"ImageObject","url":"https://aisciencetracker.org/assets/editorial/forecast-verification.webp","width":1200,"height":630},"author":{"@type":"Person","name":"Marcello Pichini","url":"https://aisciencetracker.org/about.html"},"publisher":{"@type":"Organization","@id":"https://aisciencetracker.org/#organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"isPartOf":{"@type":"CollectionPage","@id":"https://aisciencetracker.org/articles.html"},"dateModified":"2026-12-05"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AI Science Tracker","item":"https://aisciencetracker.org/"},{"@type":"ListItem","position":2,"name":"Articles","item":"https://aisciencetracker.org/articles.html"},{"@type":"ListItem","position":3,"name":"How AI Weather Forecasts Are Verified","item":"https://aisciencetracker.org/forecast-verification.html"}]}]}
 </script>
 </head>
 <body class="static-page">
@@ -193,12 +194,18 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <article class="sez" aria-labelledby="forecast-examples">
     <div class="wrap prosa">
       <p><a href="articles.html" class="dossier-breadcrumb">Articles</a></p>
+      <figure class="editorial-figure">
+        <img class="dossier-thumb" src="assets/editorial/forecast-verification.webp" srcset="assets/editorial/forecast-verification-600.webp 600w, assets/editorial/forecast-verification.webp 1200w" sizes="(max-width: 720px) calc(100vw - 4rem), 650px" alt="Illustration of a weather map with contour lines and a storm track." width="1200" height="630" decoding="async">
+        <figcaption>Illustrative map, not a forecast or a verification dataset.</figcaption>
+      </figure>
       <h2 id="forecast-examples">Three ways to check a forecast</h2>
       <p>A temperature map can come from a climate simulator, a reconstruction of past weather, or a forecast. Two maps can show the same variable on the same grid and still answer different questions. In AI Science Tracker, we want readers to know where the reference values came from, which forecast served as the comparison, and how the test cases were separated from training.</p>
       <p><strong>ClimateBench.</strong> The benchmark asks how closely an emulator can reproduce selected outputs of the Norwegian Earth System Model, NorESM2. The authors set aside one emissions scenario, SSP2-4.5, for testing. For a predicted temperature map, the reference is the average of three NorESM2 simulations under that scenario. Agreement measures how well the emulator reproduces the simulator&#39;s response to a scenario withheld from training. Checking agreement with measured temperatures would require a different reference. <a href="https://doi.org/10.1029/2021MS002954">ClimateBench paper</a> · <a href="https://zenodo.org/records/5196512">Dataset</a></p>
       <p><strong>GraphCast.</strong> The researchers compared GraphCast with ECMWF&#39;s operational high-resolution forecast, HRES. For the main weather scores, they checked GraphCast against ERA5, a reanalysis that combines observations with a weather model to reconstruct past atmospheric conditions. They checked HRES against HRES-fc0, ECMWF&#39;s operational analysis. Like ERA5, it blends observations with a model, and it is the starting state of HRES forecasts launched at the time being predicted. For tropical cyclones, they measured both systems&#39; track position errors against IBTrACS, an observation-based product that brings together agencies&#39; best estimates of storm tracks. A thermometer reading at a weather station would be an example of a direct observation. <a href="https://doi.org/10.1126/science.adi2336">GraphCast paper</a> · <a href="https://www.ncei.noaa.gov/products/international-best-track-archive">NOAA&#39;s IBTrACS archive</a></p>
       <p><strong>GenCast.</strong> The forecast comparator was ECMWF&#39;s ensemble system, ENS. In the main 2019 evaluation, the researchers scored GenCast against ERA5 and ENS against HRES-fc0. For the cyclone position comparison, IBTrACS identified named storms common to both systems. The researchers measured position errors against storm tracks extracted from the respective analyses. <a href="https://doi.org/10.1038/s41586-024-08252-9">GenCast paper</a></p>
       <p>A held-out year or scenario tells us what the developers kept out of training. Whether another team repeated the evaluation, and whether anyone checked the predictions against direct measurements, are separate questions. Each calls for its own evidence.</p>
+      <h2 id="forecast-next">Read the evidence behind another claim</h2>
+      <p>Use the checklist in <a href="article-reading-ai-science-evidence.html">How to Read AI Science Evidence</a> to compare a forecast evaluation with a materials experiment, or read the <a href="floods-dossier.html">flood forecasting evidence dossier</a> for more examples of what forecast lead times measure.</p>
       <p><em>We thank Chris Womack for suggesting that we distinguish the source of the verification data from the independence of the evaluation.</em></p>
     </div>
   </article>

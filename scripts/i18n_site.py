@@ -57,7 +57,11 @@ STANDALONE_PAGES = ('featured.html',)
 OWN_ROUTE_PAGES = NEW_DOSSIER_PAGES + STANDALONE_PAGES
 PAGES = SHARED_PAGES + OWN_ROUTE_PAGES
 SITEMAP_PAGES = tuple(page for page in PAGES if page != '404.html')
-EDITORIAL_PAGES = ('articles.html', 'forecast-verification.html', 'quarterly-report-2026-q3.html', 'about.html', 'reports.html')
+EDITORIAL_PAGES = (
+    'articles.html', 'forecast-verification.html', 'article-reading-ai-science-evidence.html',
+    'quarterly-report-2026-q3.html', 'about.html', 'reports.html',
+    'report-medicine-biology-evidence.html', 'report-catalog-publication-trends.html',
+)
 SITE_FOOTER = re.compile(r'<footer class="footer">.*?</footer>', re.S)
 
 ASSET_PREFIXES = ('assets/', 'data/', 'share/', 'profiles/', 'api/', 'og/', 'docs/', 'schema/')
@@ -848,6 +852,28 @@ def retarget_head(page_html: str, page: str, lang: str) -> str:
         page_html = page_html.replace(f'<link rel="canonical" href="{english}">', f'<link rel="canonical" href="{local}">')
         page_html = page_html.replace(f'<meta property="og:url" content="{english}">', f'<meta property="og:url" content="{local}">')
         page_html = page_html.replace('"inLanguage":"en"', f'"inLanguage":"{meta["html"]}"')
+        if page == 'dossiers.html':
+            # The collection JSON-LD must describe the language edition a crawler actually sees.
+            heading = re.search(r'<h1[^>]*>([^<]+)</h1>', page_html)
+            description = re.search(r'<meta name="description" content="([^"]*)">', page_html)
+            def local_collection(match):
+                value = json.loads(match[1])
+                if value.get('@type') != 'CollectionPage':
+                    return match[0]
+                value['url'] = local
+                value['inLanguage'] = meta['html']
+                if heading:
+                    value['name'] = html.unescape(heading[1])
+                if description:
+                    value['description'] = html.unescape(description[1])
+                trail = value.get('breadcrumb', {}).get('itemListElement', [])
+                if len(trail) == 2:
+                    trail[0]['item'] = BASE + lang + '/'
+                    trail[1]['name'], trail[1]['item'] = value['name'], local
+                payload = json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+                return '<script type="application/ld+json">' + payload + '</script>'
+            page_html = re.sub(r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
+                               local_collection, page_html, flags=re.S)
         page_html = page_html.replace(
             f'<meta property="og:locale" content="{LOCALE_META["en"]["og"]}">',
             f'<meta property="og:locale" content="{meta["og"]}">')
