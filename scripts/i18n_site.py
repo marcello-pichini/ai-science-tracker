@@ -52,7 +52,10 @@ NEW_DOSSIER_PAGES = (
     'astronomy-dossier.html', 'floods-dossier.html', 'vulnerabilities-dossier.html',
     'model-releases-dossier.html', 'open-problems-dossier.html', 'math-attack-dossier.html',
 )
-PAGES = SHARED_PAGES + NEW_DOSSIER_PAGES
+# Standalone pages carry their own language route, so adding one does not rewrite every page's chrome.
+STANDALONE_PAGES = ('featured.html',)
+OWN_ROUTE_PAGES = NEW_DOSSIER_PAGES + STANDALONE_PAGES
+PAGES = SHARED_PAGES + OWN_ROUTE_PAGES
 SITEMAP_PAGES = tuple(page for page in PAGES if page != '404.html')
 EDITORIAL_PAGES = ('articles.html', 'forecast-verification.html', 'quarterly-report-2026-q3.html')
 SITE_FOOTER = re.compile(r'<footer class="footer">.*?</footer>', re.S)
@@ -206,7 +209,7 @@ def set_switcher_hrefs(text: str, page: str = 'index.html') -> str:
     def repl(match: re.Match) -> str:
         block = match.group(0)
         for code in ('en',) + LOCALES:
-            href = home_href(code) + (page if page in NEW_DOSSIER_PAGES else '')
+            href = home_href(code) + (page if page in OWN_ROUTE_PAGES else '')
             block = re.sub(
                 rf'href="[^"]*"(\s[^>]*\bdata-lang="{code}")',
                 f'href="{href}"\\1', block, count=1)
@@ -459,7 +462,8 @@ def install_english_chrome(root: Path | None = None) -> None:
     stylesheet = hashlib.sha256((site / 'styles.css').read_bytes()).hexdigest()[:12]
     for page in PAGES + EDITORIAL_PAGES:
         # The embedded routes only affect a visitor’s current page.
-        routes = PAGES if page in NEW_DOSSIER_PAGES else SHARED_PAGES
+        routes = (SHARED_PAGES + NEW_DOSSIER_PAGES if page in NEW_DOSSIER_PAGES
+                  else SHARED_PAGES + (page,) if page in STANDALONE_PAGES else SHARED_PAGES)
         switcher = switcher_html(routes)
         path = site / page
         if not path.exists():
@@ -946,7 +950,7 @@ def write_locale_pages(root: Path | None = None, strict: bool = True) -> None:
                 continue
             has_dossier_copy = 'dossier' in page or page in (
                 'guide.html', 'models.html', 'model-progress.html', 'security.html', 'methodology.html',
-                'contributors.html',
+                'contributors.html', 'featured.html',
             )
             text, missing = translate_document(text, dossier_table if has_dossier_copy else merged, kept)
             if missing:

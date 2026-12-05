@@ -1103,6 +1103,7 @@ The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); s
 - [sitemap.xml]({BASE}sitemap.xml): every static page
 - [dataset.html]({BASE}dataset.html): downloads (JSON, CSV), schemas and the read-only static API at {BASE}api/v1/index.json
 - [contributors.html]({BASE}contributors.html): maintainer, contributors and how to contribute
+- [featured.html]({BASE}featured.html): independent publications that have cited the catalog
 - [feed.xml]({BASE}feed.xml): Atom feed of discovery additions
 - Each discovery has its own page at {BASE}share/ID.html
 - [llms-full.txt]({BASE}llms-full.txt): every entry as plain text (ID, title, dates, field, organization, evidence type, summary, source), several megabytes
@@ -1145,7 +1146,7 @@ def write_sitemap(items, models, archived=(), vuln_pages=()):
     # kept in data/page-lastmod.json; dossiers with an explicit editorial update date use that date.
     # search.html is a translated editorial page. profile.html and 404.html are noindex.
     # Localized copies exist only for translated editorial pages, not for share/ or profiles/.
-    urls = ['index.html', 'models.html', 'methodology.html', 'guide.html', 'security.html', 'search.html', 'dataset.html', 'contributors.html', 'contact.html', 'claims.html', 'open-problems.html', 'research-problems.html', 'model-progress.html', 'dossiers.html', 'alphafold-dossier.html', 'antibiotic-dossier.html']
+    urls = ['index.html', 'models.html', 'methodology.html', 'guide.html', 'security.html', 'search.html', 'dataset.html', 'contributors.html', 'featured.html', 'contact.html', 'claims.html', 'open-problems.html', 'research-problems.html', 'model-progress.html', 'dossiers.html', 'alphafold-dossier.html', 'antibiotic-dossier.html']
     from i18n_site import EDITORIAL_PAGES, LOCALES, NEW_DOSSIER_PAGES, SITEMAP_PAGES, dossier_modified_date, public_url
 
     urls.extend(NEW_DOSSIER_PAGES)
