@@ -97,9 +97,9 @@ def score(d):
     return min(round((r['impact'] + r['validation'] + r['novelty']) / 3 * 20), (r['validation'] + 1) * 20)
 
 
-CITE_GUIDANCE = ('For a scientific claim, cite the original source linked in the entry. For a catalog entry, its evidence '
-                 'classification, a count or a comparison across entries, cite AI Science Tracker with the entry or page URL '
-                 'and the catalog date given after "As of".')
+CITE_GUIDANCE = ('For a scientific claim, cite the original source linked in the entry. For an evidence classification, '
+                 'a count or a comparison across entries, cite AI Science Tracker with the entry or page URL and the '
+                 'catalog date given after "As of".')
 
 
 def snapshot_date(items):
@@ -1119,7 +1119,7 @@ def write_llms_txt(items, models, overview):
 
 Purpose: an open, source-linked record of AI-enabled science, open research questions and public software vulnerabilities, for researchers and software that need source-linked data. Every record keeps its original source link and a stable ID; the limits stated under Notes apply.
 
-The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT. Vulnerability records retain their [source-specific terms]({BASE}docs/vulnerability-sources.md); derived fields and counts are CC BY 4.0. Epoch AI model data is CC BY 4.0. The separate SWE-bench selection (data/swe-bench.json) is CC BY-NC 4.0, for noncommercial reuse only; it is not covered by the catalog CC BY 4.0 grant. Additional numerical benchmarks (data/benchmarks/) retain per-component CC BY 4.0, CC BY-SA 4.0, MIT or Apache-2.0 terms; see docs/public-benchmarks.md. CharXiv adapted data is CC BY-SA 4.0. These components are excluded from the blanket catalog license and catalog Hugging Face export. When citing a scientific claim, cite the original source linked on each entry, not this catalog.
+The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT. Vulnerability records retain their [source-specific terms]({BASE}docs/vulnerability-sources.md); derived fields and counts are CC BY 4.0. Epoch AI model data is CC BY 4.0. The separate SWE-bench selection (data/swe-bench.json) is CC BY-NC 4.0, for noncommercial reuse only; it is not covered by the catalog CC BY 4.0 grant. Additional numerical benchmarks (data/benchmarks/) retain per-component CC BY 4.0, CC BY-SA 4.0, MIT or Apache-2.0 terms; see docs/public-benchmarks.md. CharXiv adapted data is CC BY-SA 4.0. These components are excluded from the blanket catalog license and catalog Hugging Face export. When citing a scientific claim, cite the original source linked on each entry.
 
 ## Browse
 - [Discoveries]({BASE}): filters, charts and the full list
