@@ -547,6 +547,10 @@ def related_section(d, candidates, families):
             f'<ul>{links}</ul></div></section>')
 
 
+def has_retraction(record):
+    return any(event['kind'] == 'retraction' for event in record.get('follow_up', ()))
+
+
 def write_discovery_pages(items, models, images, archived=False, related_items=None, plain=None):
     """Each page is a full, self-canonical page in the shared frame, indexable without
     JavaScript, replacing the earlier noindex/meta-refresh stub."""
@@ -615,7 +619,9 @@ def write_discovery_pages(items, models, images, archived=False, related_items=N
                        else '<h2 class="vis-nascosto">Discovery</h2>')
         page = PAGE.format(title=esc(d['title']), site=SITE, desc=esc(describe(d['summary'], lead=d['title'])), base=BASE,
                            path=f'share/{d["id"]}.html', img=d['id'] if has_image else 'default',
-                           imgalt=esc(f'Preview card: {d["title"]}') if has_image else DEFAULT_ALT, jsonld=('' if archived else json_alternate('discoveries', d['id'])) + discovery_jsonld(d, d['id'] if has_image else 'default'),
+                           imgalt=esc(f'Preview card: {d["title"]}') if has_image else DEFAULT_ALT,
+                           jsonld=(json_alternate('discoveries', d['id']) if not archived or has_retraction(d) else '')
+                           + discovery_jsonld(d, d['id'] if has_image else 'default'),
                            # Without plain text the meter follows the finding, so each page opens with its own words.
                            h2=(short if has_plain else '') + specialists, after='' if has_plain else short, more=more, extra=related_section(d, candidates, families_by_discovery),
                            header=header, footer=footer, lead=lead,
@@ -931,6 +937,10 @@ def write_profile_pages(items, models, archived=(), plain=None):
     fams = ''.join(f'<li><a href="profiles/family-{quote(f["id"])}.html">{esc(f["name"])}</a> ({len(f["discoveries"])})</li>' for f in sorted(models['families'], key=lambda f: (-len(f['discoveries']), f['name'])) if f['discoveries'])
     unknown_links = ''.join(f'<li><a href="profiles/org-{slug(n)}.html">{esc(n)}</a> ({len(rows)})</li>' for n, rows in unknown_groups.items())
     directory = f'<h2>Fields</h2><ul class="elenco-profili">{topics}</ul><h2>Years</h2><ul class="elenco-profili">{yearly}</ul><h2>Organizations</h2><ul class="elenco-profili">{labs}</ul><h2>Unknown affiliation</h2><p>These entries do not establish an institution; original author and source labels are preserved.</p><ul class="elenco-profili">{unknown_links}</ul><h2>Model families</h2><ul class="elenco-profili">{fams}</ul>'
+    retractions = ''.join(f'<li><a href="share/{quote(row["id"])}.html">{esc(row["title"])}</a></li>'
+                          for row in archived if has_retraction(row))
+    if retractions:
+        directory += f'<h2>Archived retractions</h2><ul class="elenco-profili">{retractions}</ul>'
     page = PAGE.format(after="", title='AI discoveries by field, year, lab and model family', site=SITE, desc='Browse source-linked AI scientific discoveries by discipline, publication year, organization and model family.', base=BASE,
                        path='profiles/index.html', img='default', imgalt=DEFAULT_ALT, header=header, footer=footer,
                        jsonld=profile_jsonld('AI discoveries by field, year, lab and model family', 'Browse source-linked AI scientific discoveries by discipline, publication year, organization and model family.', 'profiles/index.html'),
@@ -1333,7 +1343,8 @@ def stamp_dataset_jsonld(items):
 def write_api(items, preview, overview, models=None, archived=(), manifest=None):
     """Read-only static API: api/v1/index.json plus one JSON file per record (vulnerabilities: the site preview only;
     the full global dataset is on Hugging Face, Kaggle and in GitHub releases). The full lists stay in data/*.json."""
-    for kind, rows in (('discoveries', items), ('vulnerabilities', preview)):
+    retracted = [record for record in archived if has_retraction(record)]
+    for kind, rows in (('discoveries', [*items, *retracted]), ('vulnerabilities', preview)):
         out = ROOT / 'api/v1' / kind
         out.mkdir(parents=True, exist_ok=True)
         for r in rows:
@@ -1502,7 +1513,7 @@ def write_openapi(discoveries, preview, dataset):
             '/api/v1/years/{year}.json': get('Compact rows for one publication year', {'type': 'object'},
                                             'year', 'Four-digit publication year', '^[0-9]{4}$'),
             '/data/discoveries.json': get('Every active discovery', {'$ref': f'{BASE}schema/discoveries.schema.json'}),
-            '/api/v1/discoveries/{id}.json': get('One discovery', {'$ref': f'{BASE}schema/discoveries.schema.json#/items'}, 'id'),
+            '/api/v1/discoveries/{id}.json': get('One active discovery or archived retraction', {'$ref': f'{BASE}schema/discoveries.schema.json#/items'}, 'id'),
             '/data/vulnerabilities-preview.json': get('Preview: known exploited and recent critical vulnerabilities, slim rows', {'type': 'array'}),
             '/data/vulnerabilities-overview.json': get('Totals, charts, categories and sources of the global vulnerability dataset', {'type': 'object'}),
             '/api/v1/vulnerabilities/{id}.json': get('One preview vulnerability by CVE, GHSA or other ID', {'type': 'object'}, 'id',

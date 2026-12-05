@@ -2,7 +2,7 @@
 
 `data/discoveries.json` is an array of records. Text is in English; source titles may be translated. IDs are stable and may retain historical slugs.
 
-`data/archived-discoveries.json` uses the same record schema for entries excluded from the active catalog after editorial review. Its summaries explain the exclusion. Archived IDs must be unique and absent from the active array; their historical share pages remain available, but they do not contribute to discovery counts, profiles, model-family associations, feeds, CSV exports or the active API.
+`data/archived-discoveries.json` uses the same record schema for entries excluded from the active catalog after editorial review. Its summaries explain the exclusion. Archived IDs are unique and absent from active counts, profiles, model-family associations, feeds, CSV exports and API lists. Historical share pages retain their URLs. An archived record with a sourced `retraction` event also retains its individual API URL so existing integrations can see the notice.
 
 | Field | Type | Description |
 | --- | --- | --- |

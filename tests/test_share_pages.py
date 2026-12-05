@@ -268,6 +268,22 @@ class SharePageTests(unittest.TestCase):
                 g.write_api([self.record], [], OVERVIEW)
         self.assertTrue(old.exists())
 
+    def test_archived_retraction_keeps_its_individual_api_url(self):
+        g = self.generator
+        retracted = dict(self.record, id='retracted', summary='Archived: publisher retraction.', follow_up=[{
+            'id': 'publisher-retraction', 'kind': 'retraction', 'date': '2026-11-01',
+            'date_precision': 'day', 'note': 'The journal retracted the paper.',
+            'source_urls': ['https://example.org/retraction'], 'recorded_date': '2026-11-02',
+        }])
+        other_archive = dict(self.record, id='archived')
+        g.write_api([dict(self.record, field='medicine')], [], OVERVIEW, archived=[retracted, other_archive])
+        api = g.ROOT / 'api/v1'
+        self.assertEqual(json.loads((api / 'discoveries/retracted.json').read_text()), retracted)
+        self.assertFalse((api / 'discoveries/archived.json').exists())
+        self.assertEqual(json.loads((api / 'index.json').read_text())['counts']['discoveries'], 1)
+        for name in ('latest.json', 'fields/medicine.json'):
+            self.assertNotIn('retracted', (api / name).read_text())
+
     def test_card_hashes_detect_content_and_styles_changes(self):
         g = self.generator
         (g.ROOT / 'styles.css').write_text('style')
