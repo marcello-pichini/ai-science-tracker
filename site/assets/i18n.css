@@ -47,16 +47,6 @@
 }
 .nav-group-links { display:grid; gap:2px; }
 .nav-group-links a { border-radius:8px; }
-/* Dashboard index and sharing controls reuse the site palette. */
-.insight-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.6rem;list-style:none;padding:0}
-.insight-index a{display:block;height:100%;padding:.75rem 1rem;border:1px solid var(--line);border-radius:var(--r);background:var(--sheet)}
-.insight-index small{display:block;color:var(--muted)}
-.insight-share{flex-wrap:wrap}
-.insight-index a:focus-visible,.insight-share button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.insight-share button{font:600 .875rem var(--font);padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--sheet);color:var(--ink);cursor:pointer}
-.insight-share button:hover{border-color:var(--accent);color:var(--accent)}
-.insight-share [role=status]:not(:empty){flex-basis:100%;font-size:.875rem}
-@media print{.insight-index,.insight-share{display:none}}
 @media (min-width:1080px) {
   .nav-group-links {
     position:absolute; top:calc(100% + 6px); right:0; z-index:46; min-width:12rem;
@@ -170,4 +160,17 @@
   .hero-bar { animation:none; fill:var(--ink); }
   .hero-bar-now { fill:var(--ink-2); }
   .catalog-jumps a.hero-action { color:var(--ink); background:none; border:1px solid var(--ink); }
+}
+
+/* Selective accents for the three useful entry points; the active pill still uses the shared state. */
+:root { --nav-lilac:#ded8ff; }
+#site-nav > a[href$="dataset.html"]:not([aria-current]) {
+  color:var(--sole);
+  box-shadow:inset 0 0 0 1px var(--prussia-line);
+}
+#site-nav > .nav-group:has(> .nav-group-links > a[href$="research-problems.html"]) > summary {
+  color:var(--menta);
+}
+#site-nav > .nav-group:has(> .nav-group-links > a[href$="dossiers.html"]) > summary {
+  color:var(--nav-lilac);
 }

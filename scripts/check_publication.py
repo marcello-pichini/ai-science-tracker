@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGES = ('index.html', 'models.html', 'model-progress.html', 'security.html',
          'dataset.html', 'methodology.html', 'profiles/index.html')
 # Checked when present in the snapshot: other templates, one locale home and the agent-facing files.
-EXTRA_PAGES = ('search.html', 'insights.html', 'guide.html', 'dossiers.html', 'it/index.html')
+EXTRA_PAGES = ('search.html', 'insights.html', 'reports.html', 'daily-report.html', 'guide.html', 'dossiers.html', 'it/index.html')
 EXTRA_FILES = ('robots.txt', 'sitemap.xml', 'feed.xml', 'llms.txt', 'api/v1/index.json', 'api/v1/latest.json')
 MCP_URL = 'https://mcp.aisciencetracker.org/mcp'
 DATA = ('discoveries.json', 'vulnerabilities-overview.json', 'models.json',
