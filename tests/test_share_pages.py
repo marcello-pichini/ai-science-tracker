@@ -339,6 +339,48 @@ class SharePageTests(unittest.TestCase):
         g.write_sitemap([self.record], {'families': []})
         self.assertEqual(dates, [n.text for n in ET.fromstring((g.ROOT / 'sitemap.xml').read_text()).findall('s:url/s:lastmod', ns)])
 
+    def test_sitemap_tracks_each_locale_without_resetting_inherited_dates(self):
+        g = self.generator
+        sitemap = g.ROOT / 'sitemap.xml'
+        italian = g.ROOT / 'it/index.html'
+        french = g.ROOT / 'fr/index.html'
+
+        def rebuild(day):
+            now = g.datetime.datetime(2026, 12, day, tzinfo=g.datetime.timezone.utc)
+            with patch.object(g, 'datetime', wraps=g.datetime) as clock:
+                clock.datetime.now.return_value = now
+                g.write_sitemap([self.record], {'families': []})
+            return {row.findtext('{*}loc'): row.findtext('{*}lastmod')
+                    for row in ET.parse(sitemap).findall('{*}url')}
+
+        rebuild(1)  # Legacy English history with no locale files.
+        italian.parent.mkdir()
+        french.parent.mkdir()
+        italian.write_text('<main>Scoperte scientifiche.</main>')
+        french.write_text('<main>Découvertes scientifiques.</main>')
+        initial = rebuild(2)
+        for url in (g.BASE, g.BASE + 'it/', g.BASE + 'fr/'):
+            self.assertEqual(initial[url], '2026-12-01')
+
+        italian.write_text('<main>Scoperte scientifiche con fonti.</main>')
+        updated = rebuild(3)
+        self.assertEqual(updated, initial | {g.BASE + 'it/': '2026-12-03'})
+        italian.unlink()
+        self.assertEqual(rebuild(4), updated)
+
+    def test_sitemap_honors_the_dossier_date_in_each_edition(self):
+        g = self.generator
+        for prefix, day in (('', 1), ('it/', 2)):
+            file = g.ROOT / f'{prefix}antibiotic-dossier.html'
+            file.parent.mkdir(exist_ok=True)
+            file.write_text(f'<time class="dossier-updated" datetime="2026-12-0{day}">Study date</time>')
+        g.write_sitemap([self.record], {'families': []})
+        rows = ET.parse(g.ROOT / 'sitemap.xml').findall('{*}url')
+        dates = {row.findtext('{*}loc'): row.findtext('{*}lastmod') for row in rows}
+        self.assertEqual(dates[g.BASE + 'antibiotic-dossier.html'], '2026-12-01')
+        self.assertEqual(dates[g.BASE + 'it/antibiotic-dossier.html'], '2026-12-02')
+        self.assertEqual(dates[g.BASE + 'fr/antibiotic-dossier.html'], '2026-12-01')
+
     def test_static_profiles_are_indexable_and_sitemap_uses_them(self):
         g = self.generator
         models = {'families': [{'id': 'fam-x', 'name': 'Fam X', 'discoveries': ['test-discovery']}], 'models': [{'name': 'M1', 'date': '2024-01-02', 'family': 'fam-x', 'link': 'https://example.org', 'access': 'API'}]}
@@ -407,6 +449,32 @@ class SharePageTests(unittest.TestCase):
             self.assertIn('Editorial selection', block)
         g.write_profile_pages(rows[:4], {'families': []})
         self.assertNotIn('notable-results', (g.ROOT / 'profiles/year-2025.html').read_text())
+
+    def test_selected_hubs_explain_evidence_before_the_ranked_list(self):
+        g = self.generator
+        year_ids = ('2023-12-funsearch', '2023-11-gnome', '2023-10-ercolano-prime-lettere')
+        astronomy_ids = ('2025-04-urania-detectors', '2026-03-raven-tess-planets',
+                         '2026-11-pcfnet-guided-spectroscopy-confirms-four-protoclusters-at-redshift-3-33-4')
+        groups = (('2023', 'mathematics', year_ids), ('2026', 'astronomy', astronomy_ids))
+        rows = []
+        for year, field, selected in groups:
+            record_ids = [*selected, *(f'{field}-{n}' for n in range(3))]
+            rows.extend(dict(self.record, id=record_id, publication_date=f'{year}-01-{i:02d}', field=field)
+                        for i, record_id in enumerate(record_ids, 1))
+        g.write_profile_pages(rows, {'families': []})
+        for filename, selected, caveat in (('year-2023.html', year_ids, 'automatic way to evaluate them'),
+                                             ('field-astronomy.html', astronomy_ids, 'The designs were simulated')):
+            with self.subTest(filename=filename):
+                page = (g.ROOT / 'profiles' / filename).read_text()
+                section = page.split('id="notable-results"', 1)[1].split('<ol>', 1)[0]
+                self.assertIn(caveat, section)
+                for record_id in selected:
+                    self.assertIn(f'href="../share/{record_id}.html"', section)
+        self.assertNotIn('The designs were simulated', (g.ROOT / 'profiles/year-2026.html').read_text())
+        g.write_profile_pages([row for row in rows if row['id'] != year_ids[0]], {'families': []})
+        page = (g.ROOT / 'profiles/year-2023.html').read_text()
+        self.assertNotIn('automatic way to evaluate them', page)
+        self.assertNotIn(f'href="../share/{year_ids[0]}.html"', page)
 
     def test_machine_readable_files_say_when_to_cite_the_catalog(self):
         g = self.generator

@@ -70,7 +70,7 @@ globalThis.CatalogSearch = {
     const scientific = discoveries.map(r => ({id:r.id, title:r.title, href:site('share/' + encodeURIComponent(r.id) + '.html'),
       explorer:this.home() + '#discovery=' + encodeURIComponent(r.id),
       fields:{'Organization aliases':globalThis.CatalogEntities?.organization(r.organization).label, Title:r.title, Identifier:r.id, Summary:r.summary, Field:r.field, Organization:r.organization, Technology:r.ai_technology,
-        DOI:citations.records?.[r.id]?.doi, 'Model family':(familyNames.get(r.id) || []).join(' · '),
+        DOI:r.doi ?? citations.records?.[r.id]?.doi, 'Model family':(familyNames.get(r.id) || []).join(' · '),
         Sources:[r.source_url, r.paper_url, ...(r.evidence?.evidence_urls || [])].join(' '),
         'AI contribution':r.evidence?.ai_role, 'Test and limits':[r.evidence?.tested, r.evidence?.unknown].join(' ')}}));
     // Vulnerabilities: the site preview of the global dataset (known exploited and recent critical).
@@ -162,11 +162,12 @@ if (typeof document !== 'undefined') {
         render([{title:tr('Scientific discoveries'),unit:tr('catalog entries'),total:index.record_count,records}], value, true);
       }, options);
     }
-    return CatalogData.run(['discoveries','vulnerabilities-preview','models','model-progress','entity-aliases','citations'], loaded => {
+    return CatalogData.run(['catalog-search','models','model-progress','entity-aliases'], loaded => {
       if (collections?.snapshot !== loaded.snapshot) {
         CatalogEntities.configure(loaded.data['entity-aliases']);
-        collections = {snapshot:loaded.snapshot, groups:CatalogSearch.collections(loaded.data.discoveries,
-          loaded.data['vulnerabilities-preview'], loaded.data.models, loaded.data['model-progress'], loaded.data.citations)};
+        const {discoveries, vulnerabilities} = loaded.data['catalog-search'];
+        collections = {snapshot:loaded.snapshot, groups:CatalogSearch.collections(discoveries, vulnerabilities,
+          loaded.data.models, loaded.data['model-progress'])};
       }
       shownSnapshot = loaded.snapshot;
       render(collections.groups, value);

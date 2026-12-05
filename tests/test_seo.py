@@ -8,7 +8,10 @@ import html
 import json
 import re
 import unittest
+import xml.etree.ElementTree as ET
+from datetime import date
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'site'
@@ -126,15 +129,45 @@ class GeneratedSeoTest(unittest.TestCase):
 
     def test_sitemap_lists_only_indexable_pages(self):
         base = 'https://aisciencetracker.org/'
-        bad = []
-        for url in re.findall(r'<loc>([^<]+)</loc>', (SITE / 'sitemap.xml').read_text(encoding='utf-8')):
-            rel = url.removeprefix(base) or 'index.html'
-            if rel.endswith('/'):
-                rel += 'index.html'
-            path = SITE / rel
-            if path.suffix == '.html' and path.is_file() and not indexable(head(path)):
-                bad.append(rel)
-        self.assertEqual(bad[:20], [])
+        urls = set()
+        alternates = {}
+        for entry in ET.parse(SITE / 'sitemap.xml').findall('{*}url'):
+            url = entry.findtext('{*}loc')
+            modified = entry.findtext('{*}lastmod')
+            self.assertTrue(url.startswith(base), url)
+            self.assertNotIn(url, urls)
+            urls.add(url)
+            self.assertEqual(date.fromisoformat(modified).isoformat(), modified, url)
+            parts = urlsplit(url)
+            self.assertFalse(parts.query or parts.fragment, url)
+            rel = unquote(parts.path.lstrip('/'))
+            path = SITE / (rel + 'index.html' if url.endswith('/') else rel)
+            text = path.read_text(encoding='utf-8').partition('</head>')[0]
+            self.assertTrue(indexable(text), url)
+            self.assertEqual(re.findall(r'<link rel="canonical" href="([^"]+)">', text), [url])
+            links = re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">', text)
+            sitemap_links = [(link.attrib['hreflang'], link.attrib['href'])
+                             for link in entry.findall('{http://www.w3.org/1999/xhtml}link')]
+            self.assertCountEqual(links, sitemap_links, url)
+            if links:
+                self.assertEqual(len(dict(links)), len(links), url)
+                alternates[url] = dict(links)
+        for url, links in alternates.items():
+            self.assertEqual(set(links), {'en', *LOCALES, 'x-default'}, url)
+            self.assertIn(url, links.values())
+            self.assertEqual(links['en'], links['x-default'], url)
+            for target in links.values():
+                self.assertEqual(alternates.get(target), links, (url, target))
+
+    def test_model_collection_schema_uses_each_language_url(self):
+        for locale in LOCALES:
+            expected = f'https://aisciencetracker.org/{locale}/models.html'
+            text = head(SITE / locale / 'models.html')
+            blocks = [json.loads(raw) for raw in re.findall(r'<script type="application/ld\+json">([^<]+)</script>', text)]
+            collection = next(block for block in blocks if block['@type'] == 'CollectionPage')
+            self.assertEqual(collection['url'], expected)
+            self.assertEqual(collection['inLanguage'], locale)
+            self.assertEqual(collection['breadcrumb']['itemListElement'][-1]['item'], expected)
 
     def test_every_family_profile_has_an_incoming_link(self):
         linked = set()

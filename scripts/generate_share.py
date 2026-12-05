@@ -695,6 +695,30 @@ def collection_summary(rows, title, by_year=False):
 
 
 NOTABLE_LIMIT = 10
+COLLECTION_LEADS = {
+    'year-2023': (
+        'In 2023, AI helped find mathematical constructions, predict crystal structures and read letters inside an unopened scroll.',
+        (
+            ('2023-12-funsearch', 'FunSearch and cap sets',
+             'A language model proposed programs that found larger cap sets in some dimensions. The problems needed an automatic way to evaluate them.'),
+            ('2023-11-gnome', 'GNoME crystal predictions',
+             'A graph neural network predicted crystal structures. Other labs synthesized some of them, and most predicted stable structures had still to be made.'),
+            ('2023-10-ercolano-prime-lettere', 'Vesuvius Challenge scroll reading',
+             'A model trained on crack patterns helped reveal a word in an unopened scroll. Papyrologists assessed the faint letters, and other readings remained possible.'),
+        ),
+    ),
+    'field-astronomy': (
+        'In astronomy, AI has helped design instruments, assess planet candidates and choose targets for follow-up observations.',
+        (
+            ('2025-04-urania-detectors', 'Urania detector designs',
+             'An optimization method inspired by machine learning searched for gravitational-wave detector layouts. The designs were simulated and had not been built.'),
+            ('2026-03-raven-tess-planets', 'RAVEN planet validation',
+             'Machine learning separated possible transiting planets from false positives before statistical validation. More than 2,000 candidates still needed validation.'),
+            ('2026-11-pcfnet-guided-spectroscopy-confirms-four-protoclusters-at-redshift-3-33-4', 'PCFNet protocluster follow-up',
+             'The team used model predictions to choose regions for spectroscopy, which confirmed four protoclusters. Follow-up covered four of 121 candidate regions.'),
+        ),
+    ),
+}
 
 
 def first_sentence(text, limit=220):
@@ -703,7 +727,7 @@ def first_sentence(text, limit=220):
     return sentence if len(sentence) <= limit else ''
 
 
-def notable_results(rows, question, plain=None):
+def notable_results(rows, question, plain=None, collection=None):
     """Answer-first block for hub pages: the highest editorial relevance entries, newest first on ties."""
     if len(rows) < 5:
         return ''
@@ -717,7 +741,14 @@ def notable_results(rows, question, plain=None):
         items.append(f'<li><a href="share/{quote(d["id"])}.html">{esc(d["title"].strip().rstrip("."))}</a>. '
                      f'{esc(nice_date(d["publication_date"]))} · {esc(stop(lead_org(d["organization"])))} {esc(stop(line)) + " " if line else ""}'
                      f'Evidence level: {esc(evidence_levels.level(d)[1])}.</li>')
-    return (f'<section class="prosa" aria-labelledby="notable-results"><h2 id="notable-results">{esc(question)}</h2>'
+    intro = ''
+    if collection in COLLECTION_LEADS:
+        answer, examples = COLLECTION_LEADS[collection]
+        if {record_id for record_id, _, _ in examples} <= {d['id'] for d in rows}:
+            source_links = ''.join(f'<li><a href="share/{quote(record_id)}.html">{esc(label)}</a>. {esc(note)}</li>'
+                                   for record_id, label, note in examples)
+            intro = f'<p>{esc(answer)}</p><ul>{source_links}</ul>'
+    return (f'<section class="prosa" aria-labelledby="notable-results"><h2 id="notable-results">{esc(question)}</h2>{intro}'
             f'<p>Editorial selection: the {len(items)} entries in this collection with the highest editorial relevance score shown on their pages, '
             'a coarse judgment of impact, validation and novelty, not an evidence grade. Each line restates its record; '
             'follow the link for the original source and limits.</p>'
@@ -913,7 +944,7 @@ def write_profile_pages(items, models, archived=(), plain=None):
         # The curated mathematics block already asks this question; the ranked list then follows it.
         question = f'What has AI helped discover in {field}?'
         overview = (overview.replace('</section>', '</section>' + notable_results(rows, 'Highest-rated entries', plain), 1)
-                    if question in overview else notable_results(rows, question, plain) + overview)
+                    if question in overview else notable_results(rows, question, plain, collection=f'field-{field}') + overview)
         topics = {DOSSIER_IDS[d['id']][0] for d in rows if d['id'] in DOSSIER_IDS}
         if field in DOSSIERS:
             topics.add(field)
@@ -928,7 +959,9 @@ def write_profile_pages(items, models, archived=(), plain=None):
     for year, rows in sorted(by_year.items(), reverse=True):
         emit_collection(year, f'AI discoveries in {year}', f'{plural(len(rows), "discovery", "discoveries")} announced in {year}',
                         f'{plural(len(rows), "scientific discovery", "scientific discoveries")} made with AI and announced in {year}, each linked to its original source.',
-                        rows, f'year-{year}', f'/?year={year}', notable_results(rows, f'What did AI help discover in {year}?', plain) + collection_summary(rows, f'AI discoveries in {year}', by_year=True),
+                        rows, f'year-{year}', f'/?year={year}',
+                        notable_results(rows, f'What did AI help discover in {year}?', plain, collection=f'year-{year}')
+                        + collection_summary(rows, f'AI discoveries in {year}', by_year=True),
                         hub_title(f'{len(rows):,} AI research discoveries in {year}'))
     topics = ''.join(f'<li><a href="profiles/field-{slug(f)}.html">{esc(f)}</a> ({len(r)})</li>' for f, r in sorted(by_field.items(), key=lambda kv: (-len(kv[1]), kv[0])))
     yearly = ''.join(f'<li><a href="profiles/year-{y}.html">{y}</a> ({len(r)})</li>' for y, r in sorted(by_year.items(), reverse=True))
@@ -1249,27 +1282,44 @@ def write_sitemap(items, models, archived=(), vuln_pages=()):
     state = json.loads(state_path.read_text()) if state_path.is_file() else {}
     today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     dates = {}
+
+    def page_modified(path, fallback='', seed=None):
+        known = state.get(path, '')
+        old_digest, _, old_date = known.partition(' ')
+        file = site_root(ROOT) / path
+        if not file.is_file():
+            if old_date:
+                dates[path] = known
+            return old_date or fallback
+        text = file.read_text(encoding='utf-8')
+        digest = hashlib.sha256(substantive(text).encode()).hexdigest()[:16]
+        if old_date:
+            observed = old_date if digest == old_digest else today
+        else:
+            observed = seed or today
+        updated = dossier_modified_date(text) if path.endswith('-dossier.html') else ''
+        if path in records:
+            updated = record_modified(records[path])  # same as the page's dateModified and visible date
+        # New locale entries retain their explicit dossier date even in a partial build.
+        dates[path] = f'{digest} {updated if seed is not None and updated else observed}'
+        return updated or observed
+
     rows = []
     seen = set()
     for url in urls:
         block = alternates(url) if url in SITEMAP_PAGES else ''
-        lastmod = ''
-        if (site_root(ROOT) / url).is_file():
-            text = (site_root(ROOT) / url).read_text(encoding='utf-8')
-            digest = hashlib.sha256(substantive(text).encode()).hexdigest()[:16]
-            known = state.get(url, '').split(' ')
-            dates[url] = f'{digest} {known[1] if known[0] == digest and len(known) == 2 else today}'
-            updated = dossier_modified_date(text) if url.endswith('-dossier.html') else None
-            if url.startswith('share/'):
-                updated = record_modified(records[url])  # same date as the page's dateModified and visible date
-            lastmod = f'<lastmod>{updated or dates[url].split(" ")[1]}</lastmod>'
-        targets = [public_url(url, 'en')] if url in SITEMAP_PAGES else [BASE + url]
+        english_date = page_modified(url)
+        targets = [(BASE + url, english_date)]
         if url in SITEMAP_PAGES:
-            targets += [public_url(url, code) for code in LOCALES]
-        for loc in targets:
+            # This date was emitted for every locale before their individual digests were stored.
+            seed = state.get(url, '').partition(' ')[2] or english_date
+            targets = [(public_url(url, 'en'), english_date)]
+            targets += [(public_url(url, code), page_modified(f'{code}/{url}', english_date, seed)) for code in LOCALES]
+        for loc, modified in targets:
             if loc in seen or (loc.endswith('/index.html') and url != 'profiles/index.html'):  # the directory hub's canonical keeps index.html
                 continue
             seen.add(loc)
+            lastmod = f'<lastmod>{modified}</lastmod>' if modified else ''
             rows.append(f'<url><loc>{esc(loc)}</loc>{lastmod}{block}</url>\n')
     state_path.parent.mkdir(exist_ok=True)
     state_path.write_text(json.dumps(dates, indent=0, sort_keys=True) + '\n')
@@ -1998,7 +2048,6 @@ def main():
     write_catalog_evidence(items)
     vuln_pages = write_vulnerability_pages(overview, preview)
     write_llms_txt(items, models, overview)
-    write_sitemap(items, models, archived, vuln_pages)
     write_feed(items)
     write_exports(items)
     stamp_dataset_jsonld(items)
@@ -2007,6 +2056,7 @@ def main():
     write_api(items, preview, overview, models, archived, manifest=manifest)
     stamp_pages(ROOT, manifest['snapshot_sha256'])
     write_locale_pages(ROOT)
+    write_sitemap(items, models, archived, vuln_pages)
     print(f'{len(items)} share pages, profile pages, sitemap.xml, feed.xml and robots.txt written')
 
 

@@ -14,7 +14,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'site'
 sys.path.insert(0, str(ROOT / 'scripts'))
-from dataset_manifest import build_manifest, stamp_pages, write_component_jsonld, write_discovery_list
+from dataset_manifest import build_manifest, stamp_pages, write_component_jsonld, write_manifest
 from validate_review_patch import validate_review_patch
 from entities import organization
 
@@ -215,10 +215,9 @@ const html=fs.readFileSync('site/model-progress.html','utf8');assert.match(html,
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             shutil.copytree(ROOT / 'data', root / 'data')
-            write_discovery_list(root)
-            first = build_manifest(root)
+            first = write_manifest(root)
             self.assertEqual(first, build_manifest(root))
-            self.assertEqual(set(first['components']), {'discoveries','discoveries-list','archived-discoveries','vulnerabilities-preview','vulnerabilities-overview','models','model-progress','swe-bench','citations','entity-aliases','discoveries-csv','catalog-summary','research-problems','open-problems','benchmark-registry'} | {'benchmark-' + source['id'] for source in json.loads((root / 'data/benchmarks/index.json').read_text())['sources']})
+            self.assertEqual(set(first['components']), {'discoveries','discoveries-list','archived-discoveries','vulnerabilities-preview','vulnerabilities-overview','models','model-progress','swe-bench','citations','entity-aliases','discoveries-csv','catalog-search','catalog-summary','research-problems','open-problems','benchmark-registry'} | {'benchmark-' + source['id'] for source in json.loads((root / 'data/benchmarks/index.json').read_text())['sources']})
             for key, component in first['components'].items():
                 raw = (root / component['path']).read_bytes()
                 self.assertEqual(component['sha256'], hashlib.sha256(raw).hexdigest())

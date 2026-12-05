@@ -854,7 +854,7 @@ def retarget_head(page_html: str, page: str, lang: str) -> str:
         page_html = page_html.replace(f'<link rel="canonical" href="{english}">', f'<link rel="canonical" href="{local}">')
         page_html = page_html.replace(f'<meta property="og:url" content="{english}">', f'<meta property="og:url" content="{local}">')
         page_html = page_html.replace('"inLanguage":"en"', f'"inLanguage":"{meta["html"]}"')
-        if page == 'dossiers.html':
+        if page in {'dossiers.html', 'models.html'}:
             # The collection JSON-LD must describe the language edition a crawler actually sees.
             heading = re.search(r'<h1[^>]*>([^<]+)</h1>', page_html)
             description = re.search(r'<meta name="description" content="([^"]*)">', page_html)

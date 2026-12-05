@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-page-snapshot="80d26af96a21309594e89667ce07867aad243bd1b3445bf7914b5e0c1e52ac81">
+<html lang="en" data-page-snapshot="93286c3c579e1d62c8cae922d567bd77007c9435089f2c0115c507adb032eac5">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -557,9 +557,9 @@ CatalogUI.afterPrint = () => {
   printState = null;
 };
 
-CatalogData.run(['models', 'discoveries', 'entity-aliases'], loaded => {
+CatalogData.run(['models', 'discoveries-list', 'entity-aliases'], loaded => {
   CatalogEntities.configure(loaded.data['entity-aliases']);
-  const d = loaded.data.models, sc = loaded.data.discoveries;
+  const d = loaded.data.models, sc = loaded.data['discoveries-list'];
   D = d;
   discoveries = {}; perFam = {}; famNome = {};
   sc.forEach(s => discoveries[s.id] = s);
@@ -576,7 +576,8 @@ CatalogData.run(['models', 'discoveries', 'entity-aliases'], loaded => {
   ["q", "lab", "anno"].forEach(id => $(id).value = state[id]); $("solo").checked = state.solo;
   nuvola(); grafici(); families(); render();
   if (location.hash.startsWith("#fam-")) document.getElementById(location.hash.slice(1))?.scrollIntoView();
-}, {clear:() => {
+}, {clear:state => {
+  if (state === 'loading') return;
   D = null; discoveries = {}; perFam = {}; famNome = {}; pts = []; nuvSvg = null;
   primaVolta = true; printState = null; mostrati = 60;
   CatalogEntities.configure({organizations:[], systems:[]});

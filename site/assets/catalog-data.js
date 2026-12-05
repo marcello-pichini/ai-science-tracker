@@ -23,6 +23,7 @@ globalThis.AST_t ||= (en, vars) => {
   function validateData(id, value) {
     const arrays = ['discoveries', 'discoveries-list', 'archived-discoveries', 'vulnerabilities-preview'];
     if (arrays.includes(id) && !Array.isArray(value)) throw Error('Invalid record collection');
+    if (id === 'catalog-search' && (!Array.isArray(value?.discoveries) || !Array.isArray(value?.vulnerabilities))) throw Error('Invalid search collections');
     if (['models','model-progress'].includes(id) && !Array.isArray(value?.models)) throw Error('Invalid model collection');
     if (id === 'models' && !Array.isArray(value.families)) throw Error('Invalid model families');
     if (id === 'swe-bench' && !Array.isArray(value?.records)) throw Error('Invalid evaluation collection');
@@ -127,7 +128,7 @@ globalThis.AST_t ||= (en, vars) => {
       const target = document.documentElement, status = panel();
       target.dataset.loadState = 'loading'; delete target.dataset.snapshotSha256; delete target.dataset.componentSha256;
       disableControls();
-      options.clear?.();
+      options.clear?.('loading');
       status.textContent = tr('Loading a consistent data snapshot…');
       let loaded;
       try {
@@ -145,7 +146,7 @@ globalThis.AST_t ||= (en, vars) => {
         disableControls();
         target.dataset.loadState = 'failed';
         delete target.dataset.snapshotSha256; delete target.dataset.componentSha256;
-        options.clear?.(); status.replaceChildren();
+        options.clear?.('failed'); status.replaceChildren();
         const message = document.createElement('p');
         message.textContent = tr('A consistent data snapshot could not be loaded. ') + (error.message?.startsWith('Secure SHA-256') ? error.message + ' ' : '') + tr('Your query is preserved; retry or use the static pages and downloads.');
         const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = tr('Retry');

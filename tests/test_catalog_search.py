@@ -1,4 +1,5 @@
 """Literal retrieval must disclose matches and preserve independent counting units."""
+import gzip
 import subprocess
 import unittest
 from pathlib import Path
@@ -7,6 +8,26 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CatalogSearchTests(unittest.TestCase):
+    def test_compact_search_preserves_all_searchable_fields_and_reduces_transfer(self):
+        compact = ROOT / 'data/catalog-search.json'
+        self.assertTrue(compact.is_file(), 'The search view needs its generated, snapshot-bound data')
+        original_bytes = sum(len(gzip.compress((ROOT / f'data/{name}.json').read_bytes()))
+                             for name in ('discoveries', 'vulnerabilities-preview', 'citations'))
+        self.assertLess(len(gzip.compress(compact.read_bytes())), original_bytes * 0.9)
+
+        result = subprocess.run(['node', '-e', """
+require('./site/assets/catalog-search.js');
+require('./site/assets/catalog-entities.js');
+const assert = require('node:assert/strict');
+const data = name => require('./data/' + name + '.json');
+CatalogEntities.configure(data('entity-aliases'));
+const models = data('models'), progress = data('model-progress');
+const full = CatalogSearch.collections(data('discoveries'), data('vulnerabilities-preview'), models, progress, data('citations'));
+const compact = data('catalog-search');
+assert.deepEqual(CatalogSearch.collections(compact.discoveries, compact.vulnerabilities, models, progress), full);
+"""], cwd=ROOT, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_normalization_match_reasons_and_missing_values(self):
         result = subprocess.run(['node', '-e', """
 require('./site/assets/catalog-search.js');

@@ -25,6 +25,7 @@ COMPONENTS = {
 # Evidence prose the home page list omits; the page fetches it per record from api/v1/discoveries/ID.json.
 LIST_OMITTED_EVIDENCE = ('ai_role', 'tested', 'unknown', 'evidence_urls')
 LIST_PATH = 'data/discoveries-list.json'
+SEARCH_PATH = 'data/catalog-search.json'
 
 
 def record_bytes(record):
@@ -51,6 +52,27 @@ def write_discovery_list(root):
     raw = discovery_list_bytes(json.loads((root / 'data/discoveries.json').read_bytes()))
     (root / LIST_PATH).write_bytes(raw)
     return raw
+
+
+def write_search_collection(root):
+    root = Path(root)
+    source = root / 'data'
+    citations = json.loads((source / 'citations.json').read_bytes())['records']
+    discoveries = []
+    for record in json.loads((source / 'discoveries.json').read_bytes()):
+        row = {key: record[key] for key in
+               ('id', 'title', 'summary', 'field', 'organization', 'ai_technology', 'source_url', 'paper_url')
+               if key in record}
+        doi = citations.get(record['id'], {}).get('doi')
+        if doi is not None:
+            row['doi'] = doi
+        evidence = record.get('evidence') or {}
+        if evidence:
+            row['evidence'] = {key: evidence[key] for key in LIST_OMITTED_EVIDENCE if key in evidence}
+        discoveries.append(row)
+    vulnerabilities = [{key: record[key] for key in ('id', 'title', 'products', 'category', 'classes', 'advisory')
+                        if key in record} for record in json.loads((source / 'vulnerabilities-preview.json').read_bytes())]
+    (root / SEARCH_PATH).write_bytes(canonical({'discoveries': discoveries, 'vulnerabilities': vulnerabilities}) + b'\n')
 
 
 def canonical(value):
@@ -169,6 +191,15 @@ def build_manifest(root):
         sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw),
         coverage='Same entries as the scientific discoveries component without the evidence prose fields ' + ', '.join(LIST_OMITTED_EVIDENCE)
                  + '; record_sha256 is the first 16 hex digits of the SHA-256 of api/v1/discoveries/ID.json.')
+    raw = (root / SEARCH_PATH).read_bytes()
+    components['catalog-search'] = {'path': SEARCH_PATH, 'label': 'Catalog search fields',
+        'sha256': hashlib.sha256(raw).hexdigest(), 'bytes': len(raw),
+        'count': components['discoveries']['count'] + components['vulnerabilities-preview']['count'],
+        'unit': 'active scientific entries and preview vulnerabilities, counted separately in search',
+        'dates': {}, 'source_urls': ['https://aisciencetracker.org/search.html'],
+        'license': 'Scientific catalog CC BY 4.0, OpenAlex CC0, vulnerability sources retain their terms',
+        'coverage': 'Only fields used by site search from discoveries, the vulnerability preview and citation DOIs.',
+        'catalog_doi': None, 'doi_note': 'Cite the underlying collection and sources.', 'release_url': RELEASES}
     for key in ('discoveries',):
         path = f'data/{key}.csv'
         raw = (root / path).read_bytes()
@@ -188,6 +219,7 @@ def build_manifest(root):
 
 def write_manifest(root):
     write_discovery_list(root)
+    write_search_collection(root)
     value = build_manifest(root)
     out = Path(root) / 'api/v1/manifest.json'
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -43,6 +43,7 @@ function page(name, hash = "", archived = [], staticPages = [], storage = new Ma
   const history = {replaceState(_, __, url) {location.href = new URL(url, location).href;}};
   const addEventListener = (name, fn, capture = false) => (listeners[name] ||= []).push({fn, capture});
   let failure;
+  let loading;
   let requestedComponents = [];
   const pending = {then() {return this;}, catch(fn) {failure = fn; return this;}};
   let loaded;
@@ -50,7 +51,7 @@ function page(name, hash = "", archived = [], staticPages = [], storage = new Ma
   const context = vm.createContext({document, location, history, URL, URLSearchParams, Intl,
     localStorage:{getItem:key=>storage.get(key), setItem:(key,value)=>storage.set(key,value)},
     matchMedia:() => ({matches:true}), innerWidth:1280, addEventListener, setTimeout:fn => timers.push(fn),
-    window:{addEventListener}, Promise, CatalogData:{run(ids, render, options) {requestedComponents = ids; loaded = render; failure = () => options.clear?.(); return pending;}}, fetch:url => {
+    window:{addEventListener}, Promise, CatalogData:{run(ids, render, options) {requestedComponents = ids; loaded = render; loading = () => options.clear?.('loading'); failure = () => options.clear?.('failed'); return pending;}}, fetch:url => {
       requested.push(url);
       if (url.startsWith('profiles/family-') || url.startsWith('profiles/org-')) return Promise.resolve({ok:staticPages.includes(url)});
       return url === 'data/archived-discoveries.json' ? Promise.resolve({ok:true, json:() => Promise.resolve(archived)}) : pending;
@@ -62,7 +63,11 @@ function page(name, hash = "", archived = [], staticPages = [], storage = new Ma
   vm.runInContext([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1], context);
   const run = code => vm.runInContext(code, context);
   const dispatch = (type, event) => [...(listeners[type] || [])].forEach(x => x.fn(event));
-  return {run, dispatch, list, location, history, redirects, requested, get requestedComponents(){return requestedComponents;}, flushTimers:() => timers.splice(0).forEach(fn => fn()), load:(records, models = null, citations = null) => loaded({data:{vulnerabilities:records, discoveries:name === 'models.html' ? models : records, 'discoveries-list':records, models:name === 'models.html' ? records : models, citations, 'archived-discoveries':archived, 'entity-aliases':JSON.parse(fs.readFileSync('data/entity-aliases.json','utf8'))}}), fail:() => failure(new Error("Network error"))};
+  return {run, dispatch, list, location, history, redirects, requested, get requestedComponents(){return requestedComponents;}, flushTimers:() => timers.splice(0).forEach(fn => fn()), load:(records, models = null, citations = null) => {
+    const discoveries = name === 'models.html' ? models : records;
+    loaded({data:{vulnerabilities:records, discoveries, 'discoveries-list':discoveries, models:name === 'models.html' ? records : models,
+      citations, 'archived-discoveries':archived, 'entity-aliases':JSON.parse(fs.readFileSync('data/entity-aliases.json','utf8'))}});
+  }, start:() => loading(), fail:() => failure(new Error("Network error"))};
 }
 const records = Array.from({length:90}, (_, i) => ({id:'d'+i, title:'Discovery '+i,
  summary:'Summary', ai_technology:'AI', field:i === 89 ? 'biology' : 'medicine',
@@ -76,6 +81,24 @@ class BrowserRegressionTests(unittest.TestCase):
     def run_js(self, code):
         result = subprocess.run(['node', '-e', HARNESS + code], cwd=ROOT, text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_models_requests_compact_discovery_rows(self):
+        self.run_js("""
+const models = page('models.html');
+assert.deepEqual([...models.requestedComponents], ['models', 'discoveries-list', 'entity-aliases']);
+""")
+
+    def test_models_preserves_static_rows_and_lead_while_loading(self):
+        self.run_js("""
+const models = page('models.html');
+models.run(`$('lead').textContent = 'Published model releases'; $('lista').innerHTML = '<tr id="mod-example"></tr>'`);
+models.start();
+assert.equal(models.run("$('lead').textContent"), 'Published model releases');
+assert.equal(models.list.childNodes.length, 1);
+models.fail();
+assert.equal(models.run("$('lead').textContent"), 'No validated catalog snapshot loaded.');
+assert.equal(models.list.childNodes.length, 0);
+""")
 
     def test_source_status_round_trips_counts_exports_and_reset(self):
         self.run_js(r'''
