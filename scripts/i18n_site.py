@@ -57,7 +57,7 @@ STANDALONE_PAGES = ('featured.html',)
 OWN_ROUTE_PAGES = NEW_DOSSIER_PAGES + STANDALONE_PAGES
 PAGES = SHARED_PAGES + OWN_ROUTE_PAGES
 SITEMAP_PAGES = tuple(page for page in PAGES if page != '404.html')
-EDITORIAL_PAGES = ('articles.html', 'forecast-verification.html', 'quarterly-report-2026-q3.html', 'about.html')
+EDITORIAL_PAGES = ('articles.html', 'forecast-verification.html', 'quarterly-report-2026-q3.html', 'about.html', 'reports.html')
 SITE_FOOTER = re.compile(r'<footer class="footer">.*?</footer>', re.S)
 
 ASSET_PREFIXES = ('assets/', 'data/', 'share/', 'profiles/', 'api/', 'og/', 'docs/', 'schema/')
@@ -296,15 +296,16 @@ def switcher_html(pages: tuple[str, ...]) -> str:
         'if(i<0){items[0].focus();e.preventDefault();return;}'
         'e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}'
         'var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");'
-        'var more=document.getElementById("nav-more");'
-        'if(more){document.addEventListener("click",function(e){if(more.open&&!more.contains(e.target))more.open=false;});'
-        'more.addEventListener("keydown",function(e){if(e.key==="Escape"&&more.open){'
-        'e.stopPropagation();more.open=false;more.querySelector("summary").focus();}});}'
+        'var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];'
+        'groups.forEach(function(group){'
+        'document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});'
+        'group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){'
+        'e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});'
         'var closeLabel=document.getElementById("nav-label-close");'
         'if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");'
         'var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");'
         'siteNav.classList.toggle("is-open",!!open);'
-        'if(!open&&more)more.open=false;'
+        'if(!open)groups.forEach(function(group){group.open=false;});'
         'if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};'
         'navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});'
         'document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});'
@@ -340,18 +341,29 @@ def refresh_chrome(text: str, switcher: str, page: str) -> str:
     text = replace_switcher(text, switcher)
 
     def nav_repl(match: re.Match) -> str:
-        current = re.search(r'<a href="([^"]+)" aria-current="page">', match.group(0))
-        active = current[1] if current else page
+        active = '/' if page == 'index.html' else page
 
         def link(href: str, label: str) -> str:
             state = ' aria-current="page"' if active == href else ''
             return f'<a href="{href}"{state}>{label}</a>'
 
-        # Five sections only; everything else is reached from these hubs and the footer.
-        primary = (('/', 'Discoveries'), ('models.html', 'Models'), ('security.html', 'Vulnerabilities'),
-                   ('research-problems.html', 'Open problems'), ('dossiers.html', 'Analysis'))
-        return ('<nav class="menu" id="site-nav" aria-label="Site sections">'
-                + ''.join(link(*item) for item in primary) + '</nav>')
+        def group(label, entries):
+            links = ''.join(link(*entry) for entry in entries)
+            return (f'<details class="nav-group"><summary>{label}</summary>'
+                    f'<div class="nav-group-links">{links}</div></details>')
+
+        # Disclosure links stay usable without JavaScript and use normal Tab navigation.
+        links = (
+            link('/', 'Discoveries') + link('models.html', 'Models') + link('security.html', 'Vulnerabilities')
+            + group('Open problems', (('research-problems.html', 'Research questions'),
+                                      ('open-problems.html', 'Math Attack')))
+            + group('Analysis', (('dossiers.html', 'Dossiers'), ('articles.html', 'Articles'),
+                                  ('reports.html', 'Reports'), ('insights.html', 'Insight Dashboard')))
+            + link('dataset.html', 'Data &amp; MCP')
+            + group('About', (('methodology.html', 'Methodology'), ('about.html', 'People behind'),
+                               ('contributors.html', 'Contributors'), ('featured.html', 'Featured in')))
+        )
+        return '<nav class="menu" id="site-nav" aria-label="Site sections">' + links + '</nav>'
 
     text = re.sub(
         r'<nav class="menu"(?: id="site-nav")? aria-label="Site sections">.*?</nav>',

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate insights.html: six static charts about the catalog, each with a data table.
+"""Generate the Insight Dashboard: seven static charts with data tables and permalinks.
 
 Every figure is plain HTML and CSS produced from data/discoveries.json, data/models.json and
 data/plain-language.json (nothing is typed by hand except the editorial rules below), so the
@@ -28,9 +28,9 @@ from site_paths import site_root
 ROOT = Path(__file__).resolve().parents[1]
 PATH = 'insights.html'
 URL = gs.BASE + PATH
-TITLE = 'Insights: how AI is used in science'
-LEAD = ('What does the catalog say about how AI is used in science? '
-        '<b>Seven charts you can read in a minute and share</b>, each with its caveat.')
+TITLE = 'Insight Dashboard'
+LEAD = ('Explore seven views of how AI is used in science. Each chart has a shareable link, '
+        'a data table and a note on what the catalog can and cannot tell us.')
 DESCRIPTION = ('Seven charts from the AI Science Tracker catalog: AI labs, landmark results, subjects, organizations, '
                'kinds of AI, models and years, each with its caveat.')
 ASSISTANT_FAMILIES = ['gpt4', 'claude', 'gemini', 'gpt5', 'gpt6']
@@ -158,18 +158,23 @@ def share_links(slug, text):
     url = f'{URL}#{slug}'
     x = 'https://x.com/intent/post?' + urlencode({'text': text, 'url': url})
     linkedin = 'https://www.linkedin.com/sharing/share-offsite/?url=' + quote(url, safe='')
-    return (f'<p class="insight-share"><a href="{esc(x)}" target="_blank" rel="noopener">Share on X</a>'
-            f'<a href="{esc(linkedin)}" target="_blank" rel="noopener">Share on LinkedIn</a></p>')
+    return (f'<div class="insight-share" data-insight-share>'
+            f'<button type="button" data-copy-chart hidden aria-label="Copy chart link: {esc(text)}">Copy chart link</button>'
+            f'<a href="{esc(url)}" data-chart-permalink aria-label="Chart permalink: {esc(text)}">Permalink</a>'
+            f'<a href="{esc(x)}" target="_blank" rel="noopener">Share on X</a>'
+            f'<a href="{esc(linkedin)}" target="_blank" rel="noopener">Share on LinkedIn</a>'
+            '<span data-share-status role="status"></span></div>')
 
 
 def section(ctx, number, slug, label, tag, title, sub, chart, data, note, source_extra=''):
     return (f'<section class="sez" id="{slug}" aria-labelledby="{slug}-t"><div class="wrap"><article class="insight-card">\n'
             f'<p class="insight-kicker">{number} · {esc(label)} <span class="etich insight-tag">{esc(tag)}</span></p>\n'
             f'<h2 id="{slug}-t">{esc(title)}</h2>\n<p class="insight-sub">{esc(sub)}</p>\n'
+            f'{share_links(slug, title)}\n'
             f'<div class="insight-chart">{chart}</div>\n{data}\n'
             f'<p class="insight-note"><b>How to read this:</b> {esc(note)}</p>\n'
             f'<p class="insight-source">{esc(ctx.source_line(source_extra))}</p>\n'
-            f'{share_links(slug, title)}\n</article></div></section>')
+            '</article></div></section>')
 
 
 def labs(ctx):
@@ -508,6 +513,25 @@ def by_year(ctx):
                    'The current year is incomplete. Counts are catalog entries, not all of science.')
 
 
+# Keep the public fragment URLs stable: published shares point to these charts.
+CHARTS = (
+    ('labs', 'AI labs', 'Model links by scientific field', labs),
+    ('landmarks', 'Landmark results and claims', 'Selected entries and how they were tested', landmarks),
+    ('topics', 'Research topics', 'Subjects mentioned in titles and summaries', topics),
+    ('who', 'Organizations', 'Institutions named in the catalog', who),
+    ('kind-of-ai', 'Types of AI', 'Reported methods by research field', kind_of_ai),
+    ('which-models', 'Model families over time', 'General-purpose and science-specific models', models_section),
+    ('by-year', 'Publication trends', 'Catalog entries by year and source type', by_year),
+)
+
+
+def chart_index():
+    cards = ''.join(f'<li><a href="#{slug}"><b>{esc(title)}</b><small>{esc(subtitle)}</small></a></li>'
+                    for slug, title, subtitle, _ in CHARTS)
+    return ('<nav class="sez" aria-label="Jump to a chart"><div class="wrap">'
+            '<ul class="insight-index">' + cards + '</ul></div></nav>')
+
+
 def banner_tiles(ctx):
     steps = [level_of(d) for d in ctx.items]
     new_test, independent = sum(s >= 2 for s in steps), sum(s >= 3 for s in steps)
@@ -521,7 +545,7 @@ def banner_tiles(ctx):
 def closing():
     return ('<section class="sez" aria-labelledby="reuse-t"><div class="wrap"><div class="pannello">\n'
             '<h2 id="reuse-t" class="sez-tit">Use these charts</h2>\n'
-            '<p>You may reuse and adapt these charts under CC BY 4.0: credit “AI Science Tracker” and link to this page. '
+            '<p>You may reuse and adapt these charts under CC BY 4.0: credit “AI Science Tracker” and include the chart permalink. '
             'Model release data comes from <a href="https://epoch.ai/data/ai-models">Epoch AI</a>, also CC BY 4.0.</p>\n'
             '<p>Figures describe what original sources report and have not been independently verified. '
             '<a href="./">Browse the full catalog</a> to see every entry and its source.</p>\n'
@@ -531,7 +555,7 @@ def closing():
 def render(items, models, plain, root=ROOT):
     ctx = Context(items, models, plain)
     header, footer = gs.site_frame()
-    header = header.replace('<a href="dossiers.html">', '<a href="dossiers.html" aria-current="page">', 1)  # Insights sits under Analysis
+    header = header.replace('<a href="insights.html">', '<a href="insights.html" aria-current="page">', 1)
     desc = DESCRIPTION
     head = gs.PAGE.split('<body', 1)[0].replace('content="article"', 'content="website"')
     head = head.format_map(_Defaults(title=esc(TITLE), site=gs.SITE, desc=esc(desc), base=gs.BASE, path=PATH,
@@ -542,11 +566,16 @@ def render(items, models, plain, root=ROOT):
         head = head.replace('href="styles.css"', f'href="styles.css?v={hashlib.sha256(css.read_bytes()).hexdigest()[:12]}"')
     i18n = site_root(root) / 'assets' / 'i18n.css'
     head = head.replace('__I18N_CSS__', 'assets/i18n.css' + (f'?v={hashlib.sha256(i18n.read_bytes()).hexdigest()[:12]}' if i18n.is_file() else ''))
-    sections = '\n'.join((labs(ctx), landmarks(ctx), topics(ctx), who(ctx), kind_of_ai(ctx), models_section(ctx), by_year(ctx)))
+    share_script = site_root(root) / 'assets' / 'insight-share.js'
+    script = 'assets/insight-share.js'
+    if share_script.is_file():
+        script += f'?v={hashlib.sha256(share_script.read_bytes()).hexdigest()[:12]}'
+    head = head.replace('</head>', f'<script src="{script}" defer></script>\n</head>')
+    sections = '\n'.join(build(ctx) for _slug, _title, _subtitle, build in CHARTS)
     page = (f'{head}<body class="static-page">\n{header}\n\n'
             '<section class="banda banda-bassa" aria-labelledby="titolo-pagina">\n  <div class="wrap">\n'
-            f'    <h1 id="titolo-pagina">Insights</h1>\n    <p class="lead">{LEAD}</p>\n    {banner_tiles(ctx)}\n    <p class="security-tasks"><a href="quarterly-report-2026-q3.html">Quarterly report: AI science in Q3 2026</a></p>\n  </div>\n</section>\n\n'
-            f'<main>\n{sections}\n{closing()}\n</main>\n\n{footer}\n</body>\n</html>\n')
+            f'    <h1 id="titolo-pagina">{TITLE}</h1>\n    <p class="lead">{LEAD}</p>\n    {banner_tiles(ctx)}\n    <p class="security-tasks"><a href="quarterly-report-2026-q3.html">Quarterly report: AI science in Q3 2026</a></p>\n  </div>\n</section>\n\n'
+            f'<main>\n{chart_index()}\n{sections}\n{closing()}\n</main>\n\n{footer}\n</body>\n</html>\n')
     return '\n'.join(line.rstrip() for line in gs.fit_title(page).splitlines()) + '\n'
 
 

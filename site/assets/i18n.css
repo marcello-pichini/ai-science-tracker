@@ -30,25 +30,35 @@
 }
 
 /* Secondary site sections use the same colors and spacing as the language menu. */
-.nav-more { position:relative; }
-.nav-more summary {
+.nav-group { position:relative; }
+.nav-group summary {
   list-style:none; display:flex; align-items:center; gap:8px; cursor:pointer;
   color:var(--on-prussia-2); padding:8px 10px; border-radius:999px;
   font-size:.9375rem; font-weight:600;
 }
-.nav-more summary::-webkit-details-marker { display:none; }
-.nav-more summary::after {
+.nav-group summary::-webkit-details-marker { display:none; }
+.nav-group summary::after {
   content:""; width:.4em; height:.4em; border:solid currentColor; border-width:0 1px 1px 0;
   transform:translateY(-25%) rotate(45deg);
 }
-.nav-more[open] summary::after { transform:translateY(25%) rotate(225deg); }
-.nav-more summary:hover, .nav-more[open] summary, .nav-more:has([aria-current="page"]) summary {
+.nav-group[open] summary::after { transform:translateY(25%) rotate(225deg); }
+.nav-group summary:hover, .nav-group[open] summary, .nav-group:has([aria-current="page"]) summary {
   color:var(--on-prussia); background:var(--prussia-line);
 }
-.nav-more-links { display:grid; gap:2px; }
-.nav-more-links a { border-radius:8px; }
+.nav-group-links { display:grid; gap:2px; }
+.nav-group-links a { border-radius:8px; }
+/* Dashboard index and sharing controls reuse the site palette. */
+.insight-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.6rem;list-style:none;padding:0}
+.insight-index a{display:block;height:100%;padding:.75rem 1rem;border:1px solid var(--line);border-radius:var(--r);background:var(--sheet)}
+.insight-index small{display:block;color:var(--muted)}
+.insight-share{flex-wrap:wrap}
+.insight-index a:focus-visible,.insight-share button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.insight-share button{font:600 .875rem var(--font);padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--sheet);color:var(--ink);cursor:pointer}
+.insight-share button:hover{border-color:var(--accent);color:var(--accent)}
+.insight-share [role=status]:not(:empty){flex-basis:100%;font-size:.875rem}
+@media print{.insight-index,.insight-share{display:none}}
 @media (min-width:1080px) {
-  .nav-more-links {
+  .nav-group-links {
     position:absolute; top:calc(100% + 6px); right:0; z-index:46; min-width:12rem;
     padding:6px; background:var(--prussia); border:1px solid var(--prussia-line); border-radius:12px;
   }
@@ -68,7 +78,7 @@
     max-height:calc(100dvh - 64px); overflow-y:auto;
   }
   .js #site-nav.is-open a { border-radius:10px; }
-  .nav-more-links { padding-inline-start:12px; }
+  .nav-group-links { padding-inline-start:12px; }
 }
 @media (max-width:520px) {
   .marchio span { display:inline; }
@@ -90,11 +100,11 @@
 @media (min-width:1080px) {
   .marchio { white-space:nowrap; }
   #site-nav { gap:2px; }
-  #site-nav a { padding:8px 5px; }
+  #site-nav :is(a,summary) { padding:8px 5px; }
 }
 @media (min-width:1200px) {
   #site-nav { gap:6px; }
-  #site-nav a { padding:8px 10px; }
+  #site-nav :is(a,summary) { padding:8px 10px; }
 }
 
 /* Homepage: copy on the left, a living-catalog card in the space beside it. */

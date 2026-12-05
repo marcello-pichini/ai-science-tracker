@@ -97,7 +97,7 @@ class ResearchProblems(unittest.TestCase):
         self.assertIn('https://aisciencetracker.org/research-problems.html', page)
         self.assertIn('open-problems.csv', page)
         self.assertIn('without warranty', page)
-        self.assertIn('aria-current="page">Open problems</a>', page)
+        self.assertIn('aria-current="page">Research questions</a>', page)
 
     def _rows(self, root, doi='10.1234/a#b?c'):
         src = root / 'b.csv'
