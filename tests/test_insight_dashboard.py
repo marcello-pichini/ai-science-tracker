@@ -1,7 +1,9 @@
+import json
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -17,12 +19,52 @@ class InsightDashboardTests(unittest.TestCase):
     def test_index_links_to_every_chart_without_changing_public_urls(self):
         page = gi.render([], {}, {})
         self.assertIn('<h1 id="titolo-pagina">Insight Dashboard</h1>', page)
-        self.assertIn('<title>Insight Dashboard · AI Science Tracker</title>', page)
+        self.assertIn('<title>Insight Dashboard: AI Research Charts · AI Science Tracker</title>', page)
         self.assertIn('rel="canonical" href="https://aisciencetracker.org/insights.html"', page)
-        index = re.search(r'<nav class="sez" aria-label="Jump to a chart">(.*?)</nav>', page, re.S)
+        index = re.search(r'<nav class="sez" id="charts" aria-labelledby="chart-index-label">(.*?)</nav>', page, re.S)
         self.assertIsNotNone(index)
         self.assertEqual(re.findall(r'href="#([^"]+)"', index[1]), SLUGS)
         self.assertEqual(re.findall(r'<section class="sez" id="([^"]+)"', page), SLUGS)
+        self.assertEqual(page.count('<a href="#charts">Back to all charts</a>'), len(SLUGS))
+        for route in ('reports.html', 'dossiers.html'):
+            self.assertIn(f'href="{route}"', page.split('<main>', 1)[0])
+
+    def test_metadata_only_lists_visible_charts_and_the_available_preview(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            fallback = gi.render([], {}, {}, root=root)
+            self.assertIn('property="og:image" content="https://aisciencetracker.org/og/default.png"', fallback)
+            self.assertNotIn('class="insight-hero-art"', fallback)
+
+            image = root / gi.DASHBOARD_IMAGE
+            image.parent.mkdir(parents=True)
+            image.touch()  # Test the generator's presence check; asset dimensions are checked separately.
+            single = gi.render([], {}, {}, root=root)
+            self.assertNotIn('srcset="assets/editorial/dashboard-600.webp', single)
+            (root / gi.DASHBOARD_IMAGE_SMALL).touch()
+            page = gi.render([], {}, {}, root=root)
+
+        image_url = f'https://aisciencetracker.org/{gi.DASHBOARD_IMAGE}'
+        self.assertIn(f'property="og:image" content="{image_url}"', page)
+        self.assertIn(f'name="twitter:image" content="{image_url}"', page)
+        self.assertIn(f'src="{gi.DASHBOARD_IMAGE}" alt="" width="1200" height="630"', page)
+        self.assertIn(f'srcset="{gi.DASHBOARD_IMAGE_SMALL} 600w, {gi.DASHBOARD_IMAGE} 1200w"', page)
+        self.assertIn('sizes="(max-width: 720px) 100vw, (max-width: 1325px) 40vw, 530px"', page)
+        data = json.loads(re.search(r'<script type="application/ld\+json">\s*(.*?)</script>', page, re.S)[1])
+        self.assertEqual(data['@type'], 'WebPage')
+        self.assertEqual(data['primaryImageOfPage']['url'], image_url)
+        self.assertEqual([item['item']['url'] for item in data['mainEntity']['itemListElement']],
+                         [f'{gi.URL}#{slug}' for slug in SLUGS])
+        self.assertNotIn('dateModified', data)
+
+    def test_snapshot_is_the_latest_catalog_addition_not_the_generation_date(self):
+        rows = [{'id': 'older', 'title': 'Older entry', 'publication_date': '2025-06-03', 'added_date': '2026-05-06',
+                 'field': 'medicine', 'organization': 'Stanford University'},
+                {'id': 'newer', 'title': 'Newer entry', 'publication_date': '2025-01-03', 'added_date': '2026-06-07',
+                 'field': 'biology', 'organization': 'Stanford University'}]
+        page = gi.render(rows, {}, {})
+        self.assertIn('Latest catalog addition: <time datetime="2026-06-07">7 Jun 2026</time>', page)
+        self.assertIn('data as of 7 Jun 2026', page)
 
     def test_each_chart_has_an_ordinary_permalink_and_an_announceable_copy_action(self):
         page = gi.render([], {}, {})
