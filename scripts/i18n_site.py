@@ -57,7 +57,7 @@ STANDALONE_PAGES = ('featured.html',)
 OWN_ROUTE_PAGES = NEW_DOSSIER_PAGES + STANDALONE_PAGES
 PAGES = SHARED_PAGES + OWN_ROUTE_PAGES
 SITEMAP_PAGES = tuple(page for page in PAGES if page != '404.html')
-EDITORIAL_PAGES = ('articles.html', 'forecast-verification.html', 'quarterly-report-2026-q3.html')
+EDITORIAL_PAGES = ('articles.html', 'forecast-verification.html', 'quarterly-report-2026-q3.html', 'about.html')
 SITE_FOOTER = re.compile(r'<footer class="footer">.*?</footer>', re.S)
 
 ASSET_PREFIXES = ('assets/', 'data/', 'share/', 'profiles/', 'api/', 'og/', 'docs/', 'schema/')
@@ -346,16 +346,11 @@ def refresh_chrome(text: str, switcher: str, page: str) -> str:
             state = ' aria-current="page"' if active == href else ''
             return f'<a href="{href}"{state}>{label}</a>'
 
+        # Five sections only; everything else is reached from these hubs and the footer.
         primary = (('/', 'Discoveries'), ('models.html', 'Models'), ('security.html', 'Vulnerabilities'),
-                   ('research-problems.html', 'Open problems'), ('open-problems.html', 'Math attack'))
-        secondary = (('articles.html', 'Articles'), ('dossiers.html', 'Dossiers'),
-                     ('insights.html', 'Insights'), ('methodology.html', 'Methodology'),
-                     ('guide.html', 'Guide'), ('search.html', 'Search'),
-                     ('contributors.html', 'Contributors'))
+                   ('research-problems.html', 'Open problems'), ('dossiers.html', 'Analysis'))
         return ('<nav class="menu" id="site-nav" aria-label="Site sections">'
-                + ''.join(link(*item) for item in primary)
-                + '<details class="nav-more" id="nav-more"><summary>More</summary><div class="nav-more-links">'
-                + ''.join(link(*item) for item in secondary) + '</div></details></nav>')
+                + ''.join(link(*item) for item in primary) + '</nav>')
 
     text = re.sub(
         r'<nav class="menu"(?: id="site-nav")? aria-label="Site sections">.*?</nav>',
