@@ -459,7 +459,7 @@ def build(root=ROOT):
     page = re.sub(r'(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*', lambda m: m.group(1) + esc(TITLE), page)
     page = page.replace(f'{SITE}contact.html', f'{SITE}open-problems.html')
     # Math attack sits under the Open problems section.
-    page = page.replace('<a href="research-problems.html">', '<a href="research-problems.html" aria-current="page">', 1)
+    page = page.replace('<a href="open-problems.html">', '<a href="open-problems.html" aria-current="page">', 1)
     import generate_share as gs
     ld = gs.jsonld({'@context': 'https://schema.org/', '@type': 'CollectionPage', 'name': NAME, 'description': DESCRIPTION,
                     'url': SITE + 'open-problems.html', 'inLanguage': 'en', 'dateModified': d['updated'],
