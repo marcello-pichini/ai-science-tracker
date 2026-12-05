@@ -25,16 +25,22 @@ def git(*args):
     return subprocess.run(['git', *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
 
 
+def without_chrome(text):
+    # A menu or footer edit rewrites every page without changing what any page says.
+    return re.sub(r'<(header|footer) class="\1">.*?</\1>', '', text, flags=re.S)
+
+
 def substantive(text):
-    # Historical sitemap digest, persisted in data/page-lastmod.json by generate_share.py.
-    text = re.sub(r'data-page-snapshot="[0-9a-f]+"|\?v=[0-9a-f]+', '', text)
+    # Sitemap digest, persisted in data/page-lastmod.json by generate_share.py.
+    text = re.sub(r'data-page-snapshot="[0-9a-f]+"|\?v=[0-9a-f]+', '', without_chrome(text))
     return re.sub(r'\d+', '0', text)
 
 
 def notification_content(text):
-    text = re.sub(r' data-page-snapshot="[0-9a-f]+"', '', text)
-    # A menu or footer edit rewrites every page without changing what any page says.
-    text = re.sub(r'<(header|footer) class="\1">.*?</\1>', '', text, flags=re.S)
+    text = re.sub(r' data-page-snapshot="[0-9a-f]+"', '', without_chrome(text))
+    # Related links on a discovery page rotate as the catalog grows; the record itself did not change.
+    text = re.sub(r'<section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2>.*?</section>',
+                  '', text, flags=re.S)
     # Only local stylesheet/script versions, never query parameters on cited sources.
     text = re.sub(r'(\b(?:href|src)="(?!//)[.\w/-]+\.(?:css|js))\?v=[0-9a-f]+"', r'\1"', text)
     # The generated home lead in each language displays the same three catalog totals.
