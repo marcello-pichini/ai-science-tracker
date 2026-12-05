@@ -300,6 +300,7 @@ PAGE = """<!doctype html>
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image:alt" content="{imgalt}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AISciTracker">
 <meta name="theme-color" content="#12367e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -338,7 +339,8 @@ PUBLISHER = {'@type': 'Organization', '@id': BASE + '#organization', 'name': SIT
              'sameAs': ['https://github.com/marcello-pichini/ai-science-tracker', 'https://doi.org/10.5281/zenodo.24217686',
                         'https://huggingface.co/datasets/marcello-pichini/ai-science-tracker',
                         'https://www.linkedin.com/company/aisciencetracker/', 'https://www.wikidata.org/wiki/Q142372940',
-                        'https://www.kaggle.com/datasets/marcellopichini/ai-science-tracker-ai-enabled-discoveries']}
+                        'https://www.kaggle.com/datasets/marcellopichini/ai-science-tracker-ai-enabled-discoveries',
+                        'https://x.com/AISciTracker', 'https://www.youtube.com/@aisciencetracker']}
 LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/'
 DATASET_ID = BASE + 'dataset.html#scientific-dataset'
 SECURITY_DATASET_ID = BASE + 'dataset.html#security-dataset'
