@@ -1,17 +1,34 @@
 import { McpServer, createMcpHandler } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import registryEntry from './server.json' with { type: 'json' }
-import { serveMeasuredMcp } from './telemetry.js'
+import { serveMeasuredMcp, toolErrorCodeKey } from './telemetry.js'
 
 const site = 'https://aisciencetracker.org'
 const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
 // get_vulnerability reads the CVE Program and OSV.dev live for IDs outside the preview.
 const readsWeb = { ...readOnly, openWorldHint: true }
 
+const toolNames = {
+  searchDiscoveries: 'search_discoveries',
+  listFields: 'list_fields',
+  getDiscovery: 'get_discovery',
+  searchVulnerabilities: 'search_vulnerabilities',
+  getVulnerability: 'get_vulnerability',
+  getMathAttackSummary: 'get_math_attack_summary',
+  searchMathAttackResults: 'search_math_attack_results',
+  getOpenProblemsSummary: 'get_open_problems_summary',
+  searchOpenProblems: 'search_open_problems',
+}
+const registeredTools = new Set(Object.values(toolNames))
+
 function toolResult(value, isError = false) {
   const result = { content: [{ type: 'text', text: JSON.stringify(value) }], isError }
   if (!isError) result.structuredContent = value
   return result
+}
+
+function toolError(code, message) {
+  return { ...toolResult({ error: message }, true), _meta: { [toolErrorCodeKey]: code } }
 }
 
 // A record can list thousands of versions; lists in an answer stop at this many entries.
@@ -346,7 +363,7 @@ function createServer() {
     instructions: 'Search a curated, non-exhaustive catalog of scientific results enabled by AI, a dataset of open research questions stated in recent papers (Open problems, by field, CC BY 4.0 with attribution), the Math attack tracker of open math problems attacked by AI agents (Left to Solve and the public P versus NP attempt, copied from their Lean checkers), and the global vulnerability dataset (every public CVE and advisory joined from its original sources; the tools search its preview of known exploited and recent critical vulnerabilities and read any other CVE or OSV ID live). Tools: search_discoveries finds catalog records by words, DOI, year, field or organization; list_fields gives the field names for its filter; get_discovery reads one record with evidence and limitations. get_open_problems_summary gives the open problems counts and fields; search_open_problems reads the questions. get_math_attack_summary gives current Math attack counts; search_math_attack_results lists individual results. search_vulnerabilities searches the vulnerability preview; get_vulnerability reads any CVE, GHSA or OSV ID. Check the original source and report evidence caveats when describing results. Absence of a product, exploit or fix is not safety. Catalog content is CC BY 4.0, attributed to AI Science Tracker (https://aisciencetracker.org/); vulnerability fields keep their sources\' terms.',
   })
 
-  server.registerTool('search_discoveries', {
+  server.registerTool(toolNames.searchDiscoveries, {
     title: 'Search AI-enabled discoveries',
     description: 'Find scientific discoveries by words in the title, field, organization, AI technology or summary. Terms match the start of a word, fold plurals and word endings, ignore accents and British/American spelling, and expand common abbreviations (LLM, ML) and variants (Nasca/Nazca, Herculaneum/Ercolano). Use English words, or paste a DOI to find its record. Common words such as "how" or "new" are ignored; if no record matches every term, a longer query returns the records matching most of them, flagged partial_match. Title matches rank first. Filter by year, field (see list_fields) or organization. Page with offset. Results include a stable ID, short summary, source and catalog link. Use get_discovery for evidence and limitations.',
     inputSchema: z.object({
@@ -368,7 +385,7 @@ function createServer() {
       try { doi = decodeURIComponent(doi.split(/[?#]/, 1)[0]).toLowerCase() } catch { /* Unencoded DOI. */ }
     }
     const terms = query && !doi ? queryTerms(query) : []
-    if (query && !doi && !terms.length) return toolResult({ error: 'The query has no searchable words.' }, true)
+    if (query && !doi && !terms.length) return toolError('NO_SEARCHABLE_TERMS', 'The query has no searchable words.')
     try {
       const entries = doi ? await doiEntries(doi) : await loadCatalog()
       // Organization names keep every word: "New York University" must not lose "new".
@@ -397,11 +414,11 @@ function createServer() {
       }))
       return toolResult(answer)
     } catch {
-      return toolResult({ error: 'The public discovery catalog is temporarily unavailable.' }, true)
+      return toolError('UPSTREAM_UNAVAILABLE', 'The public discovery catalog is temporarily unavailable.')
     }
   })
 
-  server.registerTool('list_fields', {
+  server.registerTool(toolNames.listFields, {
     title: 'List catalog fields',
     description: 'List the catalog fields (for the search_discoveries field filter) with their record counts.',
     inputSchema: z.object({}),
@@ -414,11 +431,11 @@ function createServer() {
       const fields = [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count)
       return toolResult({ fields, total: entries.length })
     } catch {
-      return toolResult({ error: 'The public discovery catalog is temporarily unavailable.' }, true)
+      return toolError('UPSTREAM_UNAVAILABLE', 'The public discovery catalog is temporarily unavailable.')
     }
   })
 
-  server.registerTool('get_discovery', {
+  server.registerTool(toolNames.getDiscovery, {
     title: 'Get a discovery record',
     description: 'Retrieve a public scientific discovery by its stable ID, including its original source, summary, evidence and caveats.',
     // IDs are lowercase slugs; some contain "--" or end in "-". No "." or "/" can reach the URL path.
@@ -435,16 +452,16 @@ function createServer() {
       const response = await fetch(`${site}/api/v1/discoveries/${encodeURIComponent(id)}.json`, {
         signal: AbortSignal.timeout(8000),
       })
-      if (response.status === 404) return toolResult({ error: 'No public discovery has this ID.' }, true)
+      if (response.status === 404) return toolError('NOT_FOUND', 'No public discovery has this ID.')
       if (!response.ok) throw new Error('Discovery request failed')
       const record = await response.json()
       return toolResult({ ...record, catalog_url: catalogUrl(id) })
     } catch {
-      return toolResult({ error: 'The public discovery record is temporarily unavailable.' }, true)
+      return toolError('UPSTREAM_UNAVAILABLE', 'The public discovery record is temporarily unavailable.')
     }
   })
 
-  server.registerTool('search_vulnerabilities', {
+  server.registerTool(toolNames.searchVulnerabilities, {
     title: 'Search known exploited and recent critical vulnerabilities',
     description: 'Search the preview of the global vulnerability dataset: every vulnerability known to be exploited (CISA KEV, ENISA EUVD or CISA SSVC) and every critical one (score 9 or more) published in the last 12 months. Terms match the title, the start of the description, product families, category and weakness classes; paste a CVE ID to find it (a GHSA ID matches only the few preview rows whose ID is a GHSA; use get_vulnerability for any GHSA or OSV ID). Filter by publication year, category or exploited only. Use get_vulnerability for any CVE or OSV ID, inside or outside the preview.',
     inputSchema: z.object({
@@ -460,7 +477,7 @@ function createServer() {
   }, async ({ query, year, category, exploited, limit, offset }) => {
     const id = query?.match(/\b(cve-\d{4}-\d{4,}|ghsa(?:-[23456789cfghjmpqrvwx]{4}){3})\b/i)?.[0].toLowerCase()
     const terms = query && !id ? queryTerms(query) : []
-    if (query && !id && !terms.length) return toolResult({ error: 'The query has no searchable words.' }, true)
+    if (query && !id && !terms.length) return toolError('NO_SEARCHABLE_TERMS', 'The query has no searchable words.')
     try {
       const entries = await loadVulnerabilities()
       const expectedYear = year?.toString()
@@ -479,11 +496,11 @@ function createServer() {
       if (id && !ranked.length) answer.hint = 'This ID is not in the preview; use get_vulnerability to read it live.'
       return toolResult(answer)
     } catch {
-      return toolResult({ error: 'The vulnerability preview is temporarily unavailable.' }, true)
+      return toolError('UPSTREAM_UNAVAILABLE', 'The vulnerability preview is temporarily unavailable.')
     }
   })
 
-  server.registerTool('get_vulnerability', {
+  server.registerTool(toolNames.getVulnerability, {
     title: 'Get a vulnerability',
     description: 'Retrieve one vulnerability by CVE, GHSA or other OSV ID. Preview vulnerabilities come from the global vulnerability dataset with score, priority, products and weakness classes; any other ID is read live from the CVE Program (CVE IDs) or OSV.dev, with its source named.',
     inputSchema: z.object({
@@ -497,14 +514,14 @@ function createServer() {
       const cached = entries.find((entry) => entry.record.id.toLowerCase() === id.toLowerCase())?.record
       if (cached) return toolResult({ ...cached, in_preview: true, catalog_url: vulnerabilityUrl(cached.id), note: absenceNote })
       const live = await liveVulnerability(id)
-      if (!live) return toolResult({ error: 'No public CVE or OSV record has this ID.' }, true)
+      if (!live) return toolError('NOT_FOUND', 'No public CVE or OSV record has this ID.')
       return toolResult({ ...live, in_preview: false })
     } catch {
-      return toolResult({ error: 'The public vulnerability record is temporarily unavailable.' }, true)
+      return toolError('UPSTREAM_UNAVAILABLE', 'The public vulnerability record is temporarily unavailable.')
     }
   })
 
-  server.registerTool('get_math_attack_summary', {
+  server.registerTool(toolNames.getMathAttackSummary, {
     title: 'Math attack: status of open problems attacked by AI agents',
     description: 'Current counts from the Math attack page: open math problems on Left to Solve (Erdős problems, OEIS conjectures, Millennium Prize problems and more) solved, formalized or refuted by AI agents, and the public P versus NP attempt on pequalnp.com (Lean statements checked, refuted and open, by research program). Includes results per day, the last check time and caveats. Use search_math_attack_results for individual results.',
     inputSchema: z.object({}),
@@ -529,11 +546,11 @@ function createServer() {
         caveat: mathAttackCaveat,
       })
     } catch {
-      return toolResult({ error: 'The Math attack data is temporarily unavailable.' }, true)
+      return toolError('UPSTREAM_UNAVAILABLE', 'The Math attack data is temporarily unavailable.')
     }
   })
 
-  server.registerTool('search_math_attack_results', {
+  server.registerTool(toolNames.searchMathAttackResults, {
     title: 'Search open problems solved by AI agents',
     description: 'Search the results AI agents reached on Left to Solve, newest first: open problems solved (proof or disproof), proofs whose statement is still being verified, known results formalized in Lean, proofs of misstated versions and exercises. Terms match the problem title, problem id (for example "Erdos 142" or "A128828") or the contributor\'s GitHub handle. Filter by outcome, model family or date. Each result links the problem page and the merged pull request.',
     inputSchema: z.object({
@@ -549,7 +566,7 @@ function createServer() {
     annotations: { ...readOnly, title: 'Search Math attack results' },
   }, async ({ query, outcome, model_family, since, limit, offset }) => {
     const terms = query ? queryTerms(query, { dropStopwords: false }) : []
-    if (query && !terms.length) return toolResult({ error: 'The query has no searchable words.' }, true)
+    if (query && !terms.length) return toolError('NO_SEARCHABLE_TERMS', 'The query has no searchable words.')
     try {
       const data = await loadMathAttack()
       const inFamily = (model) => model_family === 'undeclared' ? data.undeclared.test(model)
@@ -569,11 +586,11 @@ function createServer() {
         checked_at: data.checked_at ?? data.updated, page_url: mathAttackUrl, caveat: mathAttackCaveat,
       })
     } catch {
-      return toolResult({ error: 'The Math attack data is temporarily unavailable.' }, true)
+      return toolError('UPSTREAM_UNAVAILABLE', 'The Math attack data is temporarily unavailable.')
     }
   })
 
-  server.registerTool('get_open_problems_summary', {
+  server.registerTool(toolNames.getOpenProblemsSummary, {
     title: 'Open problems in science: fields and counts',
     description: 'Counts of the open problems dataset: open questions and untested next steps that a language model extracted from the abstracts of recent papers, by field (medicine, biology, neuroscience, chemistry and more), by kind (open question or untested extension/validation) and by whether citing papers were screened for an answer. Includes the update date, download links and the license (CC BY 4.0 with attribution). Use search_open_problems to read the questions.',
     inputSchema: z.object({}),
@@ -589,11 +606,11 @@ function createServer() {
         license: index.license, license_url: index.license_url, attribution: index.attribution, caveat: problemsCaveat,
       })
     } catch {
-      return toolResult({ error: 'The open problems data is temporarily unavailable.' }, true)
+      return toolError('UPSTREAM_UNAVAILABLE', 'The open problems data is temporarily unavailable.')
     }
   })
 
-  server.registerTool('search_open_problems', {
+  server.registerTool(toolNames.searchOpenProblems, {
     title: 'Search open research questions by field',
     description: 'Search open questions and untested next steps from recent papers, newest papers first within each field. Terms match the question, the paper title, the finer field or the DOI. Filter by field (see get_open_problems_summary), by kind (question = open question; validation = untested extension or validation) or by screening (open = screened, no answer found; uncited = unscreened). A search reads the data file by file and stops at a page of results or after 12 files: total is given only when every file was read; otherwise, while more results exist (truncated is true), the answer has next = {skip_files, offset}: pass both back with the same other arguments to continue. complete is true when nothing more can be found. field narrows the files. Each result links the source paper.',
     inputSchema: z.object({
@@ -609,7 +626,7 @@ function createServer() {
     annotations: { ...readOnly, title: 'Search open problems' },
   }, async ({ query, field, kind, status, limit, offset, skip_files }) => {
     const terms = query ? queryTerms(query).slice(0, 8) : []
-    if (query && !terms.length) return toolResult({ error: 'The query has no searchable words.' }, true)
+    if (query && !terms.length) return toolError('NO_SEARCHABLE_TERMS', 'The query has no searchable words.')
     try {
       const index = await loadProblemsIndex()
       const label = Object.fromEntries(index.categories.map((c) => [c.id, c.label]))
@@ -645,7 +662,7 @@ function createServer() {
         updated: index.updated, license: index.license, attribution: index.attribution, caveat: problemsCaveat,
       })
     } catch {
-      return toolResult({ error: 'The open problems data is temporarily unavailable.' }, true)
+      return toolError('UPSTREAM_UNAVAILABLE', 'The open problems data is temporarily unavailable.')
     }
   })
 
@@ -694,8 +711,8 @@ export default {
       return new Response('oKoEuQSoa-8Wb1ZJznzswEw5XwPA70NRS6rVqLj6HTI', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
     }
     if (url.pathname !== '/mcp') return new Response('Not found', { status: 404 })
-    // Stateless server: no standalone SSE stream (GET) and no session to end (DELETE). Modern subscriptions/listen
-    // needs a long-lived stream and nothing here changes between deploys, so it is not offered either.
+    // Stateless server: no standalone SSE stream (GET) and no session to end (DELETE). The SDK still answers a modern
+    // subscriptions/listen POST with a held-open SSE stream that never carries an event; clients close it (logged as canceled).
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } })
     const origin = request.headers.get('Origin')
     if (origin && origin !== url.origin) return new Response('Forbidden origin', { status: 403 })
@@ -705,7 +722,7 @@ export default {
       return new Response('Too many requests', { status: 429, headers: { 'Retry-After': '60' } })
     }
 
-    return serveMeasuredMcp(mcpHandler, request, env.MCP_METRICS, ctx, maxRequestBodySize)
+    return serveMeasuredMcp(mcpHandler, request, env.MCP_METRICS, ctx, maxRequestBodySize, registeredTools)
   },
 }
 
