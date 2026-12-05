@@ -5,7 +5,9 @@ Use the pinned files linked from the reports, not the rolling snapshot:
 
     python3 scripts/report_analysis.py medicine-biology NEW_SNAPSHOT.json
     python3 scripts/report_analysis.py publication-trends NEW_SNAPSHOT.json
+    python3 scripts/report_analysis.py annual-2025 NEW_SNAPSHOT.json
     python3 scripts/report_analysis.py q3-2026 Q3_SNAPSHOT.json
+    python3 scripts/report_analysis.py weekly-2026-12-05 NEW_SNAPSHOT.json
 
 Only aggregates are emitted; no titles, summaries or individual records.
 """
@@ -65,27 +67,71 @@ def publication_trends(rows):
     }
 
 
+def status_by_test(rows):
+    return {
+        status: evidence_counts(
+            [row for row in rows if evidence(row, "publication_status") == status], "test_type")
+        for status in sorted({evidence(row, "publication_status") for row in rows})
+    }
+
+
 def q3_2026(rows):
     quarter = [row for row in rows if "2026-07-01" <= row["publication_date"] <= "2026-09-30"]
-    by_status = {}
-    for status in sorted({evidence(row, "publication_status") for row in quarter}):
-        by_status[status] = evidence_counts(
-            [row for row in quarter if evidence(row, "publication_status") == status], "test_type")
     return {
         "records": len(quarter),
         "fields": counts(quarter, "field"),
         "publication_months": dict(Counter(row["publication_date"][:7] for row in quarter)),
         "publication_status": evidence_counts(quarter, "publication_status"),
         "test_type": evidence_counts(quarter, "test_type"),
-        "publication_status_and_test_type": by_status,
+        "publication_status_and_test_type": status_by_test(quarter),
         "intake_date_range": [min(row["added_date"] for row in quarter),
                               max(row["added_date"] for row in quarter)],
     }
 
 
+def intake_report(rows, start, end):
+    active = [row for row in rows if start <= row["added_date"] <= end]
+    date_counts = counts(active, "added_date")
+    return {
+        "records": len(active),
+        "fields": counts(active, "field"),
+        "intake_days": date_counts,
+        "source_days": counts(active, "publication_date"),
+        "publication_status": evidence_counts(active, "publication_status"),
+        "test_type": evidence_counts(active, "test_type"),
+        "publication_status_and_test_type": status_by_test(active),
+        "window": {"start": start, "end": end, "field": "added_date", "inclusive": True},
+    }
+
+
+def annual_2025(rows):
+    years = {}
+    for year in ("2024", "2025"):
+        cohort = [row for row in rows if row["publication_date"].startswith(year + "-")]
+        years[year] = {
+            "records": len(cohort),
+            "fields": counts(cohort, "field"),
+            "publication_months": dict(Counter(row["publication_date"][:7] for row in cohort)),
+            "publication_status": evidence_counts(cohort, "publication_status"),
+            "test_type": evidence_counts(cohort, "test_type"),
+            "publication_status_and_test_type": status_by_test(cohort),
+            "intake_date_range": [min(row["added_date"] for row in cohort),
+                                  max(row["added_date"] for row in cohort)],
+            "added_on_2026_11_22": sum(row["added_date"] == "2026-11-22" for row in cohort),
+        }
+    return {"publication_years": years}
+
+
 def main():
+    analyze = {
+        "medicine-biology": medicine_biology,
+        "publication-trends": publication_trends,
+        "q3-2026": q3_2026,
+        "annual-2025": annual_2025,
+        "weekly-2026-12-05": lambda rows: intake_report(rows, "2026-11-29", "2026-12-05"),
+    }
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("report", choices=("medicine-biology", "publication-trends", "q3-2026"))
+    parser.add_argument("report", choices=tuple(analyze))
     parser.add_argument("catalog", type=Path)
     args = parser.parse_args()
     raw = args.catalog.read_bytes()
@@ -96,8 +142,6 @@ def main():
     rows = json.loads(raw)
     if len(rows) != len({row["id"] for row in rows}):
         parser.error("Catalog record IDs are not unique.")
-    analyze = {"medicine-biology": medicine_biology, "publication-trends": publication_trends,
-               "q3-2026": q3_2026}
     print(json.dumps({"snapshot_sha256": digest, "snapshot_records": len(rows),
                       "aggregate": analyze[args.report](rows)}, indent=2, sort_keys=True))
 

@@ -13,7 +13,12 @@ BASE = 'https://aisciencetracker.org/'
 STORIES = (
     'forecast-verification.html', 'article-reading-ai-science-evidence.html',
     'quarterly-report-2026-q3.html', 'report-medicine-biology-evidence.html',
-    'report-catalog-publication-trends.html',
+    'report-catalog-publication-trends.html', 'annual-report-2025.html',
+    'report-weekly-2026-12-05.html',
+)
+FEATURE_DOSSIERS = (
+    'ai-crop-monitoring-dossier.html', 'ai-wildlife-monitoring-dossier.html', 'ai-clean-energy-dossier.html',
+    'ai-autonomous-materials-labs-dossier.html', 'ai-cultural-heritage-dossier.html',
 )
 HUBS = ('dossiers.html', 'insights.html', 'articles.html', 'reports.html')
 
@@ -44,7 +49,7 @@ class EditorialTest(unittest.TestCase):
         sitemap = ElementTree.parse(SITE / 'sitemap.xml')
         listed = {entry.text for entry in sitemap.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
         descriptions, titles = set(), set()
-        for route in (*HUBS, *STORIES):
+        for route in (*HUBS, *STORIES, *FEATURE_DOSSIERS):
             with self.subTest(route=route):
                 site = (SITE / route).read_text()
                 head = Head(site)
@@ -84,6 +89,23 @@ class EditorialTest(unittest.TestCase):
             self.assertIn(f'href="{route}"', articles.split('<main>', 1)[1])
         for route in STORIES[2:]:
             self.assertIn(f'href="{route}"', reports.split('<main>', 1)[1])
+        dossiers = (SITE / 'dossiers.html').read_text().split('<main>', 1)[1]
+        for route in FEATURE_DOSSIERS:
+            self.assertIn(f'href="{route}"', dossiers)
+
+    def test_report_archive_is_grouped_and_has_no_daily_edition(self):
+        archive = (SITE / 'reports.html').read_text()
+        for section in ('annual', 'quarterly', 'weekly', 'research-briefs'):
+            self.assertIn(f'id="{section}"', archive)
+            self.assertIn(f'href="#{section}"', archive)
+        self.assertNotIn('report-daily', archive)
+        self.assertFalse(list(SITE.glob('report-daily-*.html')))
+        for page in ('annual-report-2025.html', 'quarterly-report-2026-q3.html'):
+            brief = (SITE / page).read_text()
+            self.assertIn('report-highlights', brief)
+            self.assertIn('report-agenda', brief)
+            self.assertGreaterEqual(brief.count('class="report-chart"'), 2)
+            self.assertIn('report_analysis.py', brief)
 
     def test_local_dossiers_structured_data_matches_the_canonical_locale(self):
         for code in ('it', 'de', 'fr', 'es'):

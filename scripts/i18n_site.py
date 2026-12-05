@@ -61,6 +61,9 @@ EDITORIAL_PAGES = (
     'articles.html', 'forecast-verification.html', 'article-reading-ai-science-evidence.html',
     'quarterly-report-2026-q3.html', 'about.html', 'reports.html',
     'report-medicine-biology-evidence.html', 'report-catalog-publication-trends.html',
+    'annual-report-2025.html', 'report-weekly-2026-12-05.html',
+    'ai-crop-monitoring-dossier.html', 'ai-wildlife-monitoring-dossier.html', 'ai-clean-energy-dossier.html',
+    'ai-autonomous-materials-labs-dossier.html', 'ai-cultural-heritage-dossier.html',
 )
 SITE_FOOTER = re.compile(r'<footer class="footer">.*?</footer>', re.S)
 
