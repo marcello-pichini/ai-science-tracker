@@ -36,7 +36,7 @@ DESCRIPTION = ('Seven charts on AI in science: research topics, labs, model fami
                'Check the data and evidence notes, and share each chart.')
 DASHBOARD_IMAGE = 'assets/editorial/dashboard.webp'
 DASHBOARD_IMAGE_SMALL = 'assets/editorial/dashboard-600.webp'
-DASHBOARD_IMAGE_ALT = 'Cyanotype illustration of charts on a scientific atlas grid'
+DASHBOARD_IMAGE_ALT = 'Engraving: observatory instrument and concentric measurement dials'
 ASSISTANT_FAMILIES = ['gpt4', 'claude', 'gemini', 'gpt5', 'gpt6']
 SCIENCE_FAMILIES = ['alphafold', 'esm', 'rfdiffusion', 'alphafold3']
 TOPIC_LIMIT = 12

@@ -26,7 +26,7 @@ DESCRIPTION = ('Follow the latest dated additions to the AI Science Tracker disc
                'with a seven-day intake chart, reported tests and selected source-linked entries.')
 COVER = 'assets/editorial/daily-report.webp'
 COVER_SMALL = 'assets/editorial/daily-report-600.webp'
-COVER_ALT = 'Cyanotype illustration of a dated research log and a row of chart marks'
+COVER_ALT = 'Engraving: a research notebook open at first light'
 TEST_TYPES = tuple((key, label) for key, (_, label) in evidence_levels.LEVELS.items())
 
 # The site-wide catalog is not an editorial whitelist. Feature only records in
