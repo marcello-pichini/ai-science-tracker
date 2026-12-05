@@ -26,6 +26,7 @@ import datetime
 import html
 import hashlib
 import json
+import math
 import os
 import re
 import unicodedata
@@ -34,6 +35,7 @@ import subprocess
 import sys
 import tempfile
 from collections import Counter
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlencode, urlsplit
 
@@ -1831,6 +1833,52 @@ def eci_example_html(progress):
     )
 
 
+MODEL_ACCESS = {'Open weights (unrestricted)': 'Open weights', 'Open weights (restricted use)': 'Open weights, restricted use',
+                'Open weights (non-commercial)': 'Open weights, non-commercial', 'Limited access': 'Access limited'}
+MODEL_DOMAIN = {'Video': 'video', 'Audio': 'audio'}
+MONTHS_GB = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec']
+
+
+def _gb_number(value, digits=1):
+    # Intl.NumberFormat rounds the shortest decimal form half away from zero (32.5 -> 33), unlike Python's format().
+    text = f'{Decimal(repr(float(value))).quantize(Decimal(1).scaleb(-digits), ROUND_HALF_UP):,}'
+    return text.rstrip('0').rstrip('.') if '.' in text else text
+
+
+def model_rows_html(models):
+    """Static release rows for site/models.html, matching render() so crawlers without JavaScript see the table."""
+    linked = {f['id']: (f['name'], len(f.get('discoveries', []))) for f in models['families']}
+    rows = []
+    for m in models['models']:
+        esc = lambda s: html.escape(str(s or ''))
+        anchor = 'mod-' + re.sub(r'[^\w]+', '-', unicodedata.normalize('NFKD', m['name'].lower()), flags=re.A).strip('-')
+        name = esc(m['name'])
+        if re.match(r'https?://', m.get('link') or ''):
+            name = f'<a href="{esc(m["link"])}" rel="noopener">{name}</a>'
+        frontier = ('<span class="frontiera" title="Among models with the highest compute at release, according to Epoch AI">frontier</span>'
+                    if m.get('frontier') else '')
+        domain = ', '.join(MODEL_DOMAIN.get(x.strip(), x.strip()) for x in (m.get('domain') or '').split(',') if x.strip())
+        y, mo, d = m['date'].split('-')
+        p = m.get('parameters') or 0
+        params = ('' if not p else f'{_gb_number(p / 1e12)} trillion' if p >= 1e12
+                  else f'{_gb_number(p / 1e9, 0 if p >= 1e10 else 1)} billion' if p >= 1e9
+                  else f'{_gb_number(p / 1e6, 0)} million' if p >= 1e6 else _gb_number(p, 3))
+        c = float(m.get('compute_flop') or 0)
+        compute = ''
+        if c > 0:
+            e = math.floor(math.log10(c))
+            compute = f'{_gb_number(c / 10 ** e)}×10<sup>{e}</sup>'
+        fam_name, count = linked.get(m.get('family'), ('', 0))
+        badge = f'<a class="badge" href="#fam-{esc(m["family"])}">{esc(fam_name)}: {count}</a>' if count else ''
+        rows.append(f'<tr id="{esc(anchor)}"><td><span class="nome">{name}</span>{frontier}<span class="sub2">{esc(domain)}</span></td>'
+                    f'<td data-l="Lab">{esc(m["organization"])}</td>'
+                    f'<td data-l="Date"><time datetime="{esc(m["date"])}">{int(d)} {MONTHS_GB[int(mo) - 1]} {y}</time></td>'
+                    f'<td class="num" data-l="Parameters">{esc(params)}</td><td class="num" data-l="Compute">{compute}</td>'
+                    f'<td data-l="Access">{esc(MODEL_ACCESS.get(m["access"], m["access"]))}</td><td>{badge}</td></tr>')
+    # data-i18n-skip: model names and lab labels are data, not interface copy to translate.
+    return '<tbody id="lista" data-i18n-skip>' + ''.join(rows) + '</tbody>'
+
+
 def write_page_summaries(items, models):
     summaries = {
         'index.html': (f'<b>{len(items)} discoveries</b> in {len({d["field"] for d in items})} fields and '
@@ -1844,6 +1892,11 @@ def write_page_summaries(items, models):
         if path.exists():
             path.write_text(re.sub(r'(<p class="lead" id="lead">).*?(</p>)',
                                    lambda m: m[1] + summary + m[2], path.read_text(), flags=re.S))
+
+    models_page = site_root(ROOT) / 'models.html'
+    if models_page.exists():
+        models_page.write_text(re.sub(r'<tbody id="lista"[^>]*>.*?</tbody>',
+                                      lambda m: model_rows_html(models), models_page.read_text(), flags=re.S))
 
     progress_page = site_root(ROOT) / 'model-progress.html'
     if progress_page.exists():

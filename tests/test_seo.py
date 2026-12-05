@@ -46,6 +46,14 @@ class GeneratedSeoTest(unittest.TestCase):
         heavy = [f'{p.relative_to(SITE)} {p.stat().st_size}' for p in paths if p.stat().st_size > MAX_BYTES]
         self.assertEqual(heavy, [])
 
+    def test_model_release_rows_are_in_the_initial_html(self):
+        models = json.loads((ROOT / 'data/models.json').read_text())['models']
+        for page in ('models.html', 'it/models.html'):
+            body = (SITE / page).read_text()
+            rows = re.search(r'<tbody id="lista"[^>]*>(.*?)</tbody>', body, re.S)[1]
+            self.assertEqual(rows.count('<tr id="mod-'), len(models), page)
+            self.assertIn(html.escape(models[0]['name']), rows, page)
+
     def test_agent_slices_cover_the_catalog_and_stay_small(self):
         ids = {d['id'] for d in json.loads((ROOT / 'data/discoveries.json').read_text())}
         api = ROOT / 'api/v1'

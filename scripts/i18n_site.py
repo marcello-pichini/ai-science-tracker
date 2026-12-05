@@ -701,7 +701,7 @@ def translate_document(page_html: str, table: dict, kept: set[str]) -> tuple[str
     protected = protect(r'<script\b[^>]*>.*?</script>', page_html, vault)
     protected = protect(r'<style\b[^>]*>.*?</style>', protected, vault)
     protected = protect(
-        r'<(nav|ol|ul|div)\b[^>]*\bdata-i18n-skip\b[^>]*>.*?</\1>', protected, vault)
+        r'<(nav|ol|ul|div|tbody)\b[^>]*\bdata-i18n-skip\b[^>]*>.*?</\1>', protected, vault)
     protected = translate_leaves(protected, table, kept, missing)
     protected = translate_marked(protected, table, kept, missing)
     protected = translate_attributes(protected, table, kept, missing)
