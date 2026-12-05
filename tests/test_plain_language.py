@@ -48,11 +48,13 @@ class PlainLanguageTests(unittest.TestCase):
         for part in ('The short version', 'In plain words', 'Plain &amp; simple.', 'Why it matters', 'It matters.',
                      'What we still do not know', 'Not known yet.', 'How tested is it?', 'evidence-meter', '<h2>For specialists</h2>'):
             self.assertIn(part, text)
+        self.assertLess(text.index('The short version'), text.index('class="sommario"'))  # plain text stays on top
 
     def test_record_without_plain_text_renders_meter_and_share_row_only(self):
         text = self.page({'records': {}})
         self.assertIn('<section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2>', text)
         self.assertEqual(text.count('How tested is it?'), 1)
+        self.assertLess(text.index('class="sommario"'), text.index('class="plain-short"'))  # finding first
         self.assertNotIn('The short version', text)
         self.assertIn('Share on X', text)
         for part in ('In plain words', 'Why it matters', 'For specialists'):

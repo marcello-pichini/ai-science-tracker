@@ -318,7 +318,7 @@ PAGE = """<!doctype html>
 
 <main>
   <section class="sez"><div class="wrap">
-    {h2}<div class="piatto">{article}</div>
+    {h2}<div class="piatto">{article}</div>{after}
     <p class="sez-sub">{more}</p>
   </div></section>{extra}
 </main>
@@ -329,13 +329,14 @@ PAGE = """<!doctype html>
 """
 
 
-CREATOR = {'@type': 'Person', 'name': 'Marcello Pichini', 'url': 'https://github.com/marcello-pichini',
+CREATOR = {'@type': 'Person', '@id': BASE + '#maintainer', 'name': 'Marcello Pichini', 'url': 'https://github.com/marcello-pichini',
            'sameAs': ['https://orcid.org/0009-0007-4958-371X']}
 PUBLISHER = {'@type': 'Organization', '@id': BASE + '#organization', 'name': SITE, 'url': BASE,
              'logo': BASE + 'assets/logo.png', 'publishingPrinciples': BASE + 'methodology.html',
              'sameAs': ['https://github.com/marcello-pichini/ai-science-tracker', 'https://doi.org/10.5281/zenodo.24217686',
                         'https://huggingface.co/datasets/marcello-pichini/ai-science-tracker',
-                        'https://www.linkedin.com/company/aisciencetracker/']}
+                        'https://www.linkedin.com/company/aisciencetracker/', 'https://www.wikidata.org/wiki/Q142372940',
+                        'https://www.kaggle.com/datasets/marcellopichini/ai-science-tracker-ai-enabled-discoveries']}
 LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/'
 DATASET_ID = BASE + 'dataset.html#scientific-dataset'
 SECURITY_DATASET_ID = BASE + 'dataset.html#security-dataset'
@@ -403,6 +404,9 @@ def discovery_jsonld(d, image='default'):
             'about': {'@type': 'Thing', 'name': d['title']}, 'isBasedOn': d['source_url']}
     paper = d['paper_url'] or (d['source_url'] if d['source_type'] == 'paper' else None)
     if paper:
+        # A DOI names the paper unambiguously; only the identifier is emitted, never invented authors or titles.
+        if paper.lower().startswith(('https://doi.org/', 'http://doi.org/', 'https://dx.doi.org/')):
+            paper = {'@type': 'ScholarlyArticle', 'identifier': paper, 'url': paper}
         data['citation'] = paper
         work['citation'] = paper
     return jsonld(data)
@@ -602,12 +606,14 @@ def write_discovery_pages(items, models, images, archived=False, related_items=N
         if archived:
             lead = f'Archived catalog entry &middot; {lead}'
         short = '' if archived else plain_short_version(d, plain or {}, has_image)
-        specialists = ('<h2>For specialists</h2>' if plain_text(plain or {}, d['id']) and not archived
+        has_plain = bool(plain_text(plain or {}, d['id']))
+        specialists = ('<h2>For specialists</h2>' if has_plain and not archived
                        else '<h2 class="vis-nascosto">Discovery</h2>')
         page = PAGE.format(title=esc(d['title']), site=SITE, desc=esc(describe(d['summary'], lead=d['title'])), base=BASE,
                            path=f'share/{d["id"]}.html', img=d['id'] if has_image else 'default',
                            imgalt=esc(f'Preview card: {d["title"]}') if has_image else DEFAULT_ALT, jsonld=('' if archived else json_alternate('discoveries', d['id'])) + discovery_jsonld(d, d['id'] if has_image else 'default'),
-                           h2=short + specialists, more=more, extra=related_section(d, candidates, families_by_discovery),
+                           # Without plain text the meter follows the finding, so each page opens with its own words.
+                           h2=(short if has_plain else '') + specialists, after='' if has_plain else short, more=more, extra=related_section(d, candidates, families_by_discovery),
                            header=header, footer=footer, lead=lead,
                            article=article if archived else cite_inside(article, f'<p><b>Cite this entry:</b> {esc(ui[d["id"]]["reference"])}</p>'))
         page = page.replace(f'<title>{esc(d["title"])} · {SITE}</title>',
@@ -762,7 +768,7 @@ def write_profile_pages(items, models, archived=(), plain=None):
         desc = clip(desc, 160)
         purpose = 'the timeline' if label == 'interactive profile' else 'charts and filters'
         more = f'<a href="{interactive}">Open the {label}</a> for {purpose}, or <a href="profiles/index.html">browse all organizations and model families</a>.'
-        page = PAGE.format(title=esc(title), site=SITE, desc=esc(desc), base=BASE, path=path, img='default', imgalt=DEFAULT_ALT,
+        page = PAGE.format(after="", title=esc(title), site=SITE, desc=esc(desc), base=BASE, path=path, img='default', imgalt=DEFAULT_ALT,
                            header=header, footer=footer, lead=lead, article=articles, more=more, extra=extra,
                            h2=before + '<h2 class="vis-nascosto">Discoveries</h2>', jsonld=profile_jsonld(title, desc, path, organization))
         if head_title and len(head_title) <= 60:
@@ -921,7 +927,7 @@ def write_profile_pages(items, models, archived=(), plain=None):
     fams = ''.join(f'<li><a href="profiles/family-{quote(f["id"])}.html">{esc(f["name"])}</a> ({len(f["discoveries"])})</li>' for f in sorted(models['families'], key=lambda f: (-len(f['discoveries']), f['name'])) if f['discoveries'])
     unknown_links = ''.join(f'<li><a href="profiles/org-{slug(n)}.html">{esc(n)}</a> ({len(rows)})</li>' for n, rows in unknown_groups.items())
     directory = f'<h2>Fields</h2><ul class="elenco-profili">{topics}</ul><h2>Years</h2><ul class="elenco-profili">{yearly}</ul><h2>Organizations</h2><ul class="elenco-profili">{labs}</ul><h2>Unknown affiliation</h2><p>These entries do not establish an institution; original author and source labels are preserved.</p><ul class="elenco-profili">{unknown_links}</ul><h2>Model families</h2><ul class="elenco-profili">{fams}</ul>'
-    page = PAGE.format(title='AI discoveries by field, year, lab and model family', site=SITE, desc='Browse source-linked AI scientific discoveries by discipline, publication year, organization and model family.', base=BASE,
+    page = PAGE.format(after="", title='AI discoveries by field, year, lab and model family', site=SITE, desc='Browse source-linked AI scientific discoveries by discipline, publication year, organization and model family.', base=BASE,
                        path='profiles/index.html', img='default', imgalt=DEFAULT_ALT, header=header, footer=footer,
                        jsonld=profile_jsonld('AI discoveries by field, year, lab and model family', 'Browse source-linked AI scientific discoveries by discipline, publication year, organization and model family.', 'profiles/index.html'),
                        lead=f'{len(by_org) - len(unknown_groups)} organizations and {len([f for f in models["families"] if f["discoveries"]])} model families', article=directory,
@@ -941,7 +947,7 @@ def write_profile_pages(items, models, archived=(), plain=None):
 def write_collection_page(title, description, path, article, lead, more, security=False, page_type='CollectionPage', search_title=None, alternate=''):
     """Use the existing static frame for generated evidence and security collections."""
     header, footer = site_frame()
-    page = PAGE.format(title=esc(title), site=SITE, desc=esc(description), base=BASE, path=path,
+    page = PAGE.format(after="", title=esc(title), site=SITE, desc=esc(description), base=BASE, path=path,
                        img='default', imgalt=DEFAULT_ALT, header=header, footer=footer,
                        lead=lead, article=article, more=more, extra='', h2='',
                        jsonld=alternate + profile_jsonld(title, description, path, security=security, page_type=page_type))
