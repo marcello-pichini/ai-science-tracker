@@ -1,7 +1,7 @@
 {
   "id": "2020-03-mammography-ai-challenge-radiologists",
   "title": "Combining AI algorithms with radiologists improves mammography specificity",
-  "summary": "An international crowdsourced challenge (over 1,100 participants, 126 teams, 44 countries) tested AI on screening mammograms from 144,231 US and 166,578 Swedish examinations. The best single algorithm did not beat radiologists (US AUC 0.858), but an ensemble of top algorithms combined with US radiologists' recall decisions reached AUC 0.942 and 92.0% specificity at the same sensitivity. The study is retrospective, uses challenge data and does not report recall rates.",
+  "summary": "An international challenge tested AI on 144,231 US and 166,578 Swedish screening mammography examinations. The best standalone algorithm did not outperform radiologists in the US evaluation (AUC 0.858). Combining an AI ensemble with US radiologists’ recall decisions reached AUC 0.942 and 92.0% specificity at the same sensitivity. Specificity also improved against Swedish first readers. The study estimated that US recalls could fall from 9.5% to 8.0%, a result that requires confirmation in clinical use.",
   "field": "medicine",
   "ai_technology": "Ensemble of crowdsourced deep-learning mammography algorithms combined with radiologist recall",
   "organization": "Sage Bionetworks; and DREAM challenge collaborators, with US and Swedish screening programmes",
@@ -18,12 +18,26 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "A crowdsourced challenge of 126 teams was tested on 144,231 US and 166,578 Swedish screening examinations, with an ensemble of top algorithms combined with US radiologists' recall decisions compared on AUC and specificity.",
-    "unknown": "The study is retrospective, no single algorithm beat radiologists, the ensemble was evaluated only against US radiologists, and recall rates are not reported.",
+    "tested": "A 126-team challenge used 144,231 US and 166,578 Swedish examinations. The authors tested a combination of the top-model ensemble and single-reader recall assessments in both countries, and compared it with double-reading consensus in Sweden.",
+    "unknown": "The evaluation used existing screening data. The ensemble improved specificity against single readings in both cohorts. It did not outperform Swedish double-reading consensus, and the projected drop in US recalls was not tested in clinical practice.",
     "ai_role": "Algorithms produced cancer risk scores; an ensemble of top algorithms was combined with radiologist recall decisions.",
     "evidence_urls": [
-      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1001/jamanetworkopen.2020.0265&resultType=core&format=json"
+      "https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2761795",
+      "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=7052735&retmode=xml"
     ],
     "test_type": "retrospective or benchmark"
-  }
+  },
+  "follow_up": [
+    {
+      "id": "dream-mammography-affiliations-correction",
+      "kind": "correction",
+      "date": "2020-03-30",
+      "date_precision": "day",
+      "note": "The journal corrected two author affiliations in the mammography challenge report. The notice concerns Francisco Albiol and Luis Caballero.",
+      "source_urls": [
+        "https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2763471"
+      ],
+      "recorded_date": "2026-12-05"
+    }
+  ]
 }

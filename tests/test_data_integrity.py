@@ -13,6 +13,23 @@ from fetch_citations import doi_of
 RECORDS = json.loads((ROOT / 'data/discoveries.json').read_text())
 # Source-corrected dates keep the historical IDs used by existing links.
 CORRECTED_DATES = {
+    '2026-11-ml-polymer-semiconductor-mobility': '2026-09-18',
+    '2026-11-ml-bedside-score-invasive-pulmonary-aspergillosis': '2026-08-12',
+    '2026-11-dmuvl-diagnet-lymphadenopathy-us': '2026-09-30',
+    '2026-11-ai-guided-focus-ultrasound-aortic-stenosis': '2026-08-28',
+    '2026-10-a-transformer-based-deep-learning-model-for-predicting-1093-ehjdh-ztag160': '2026-11-05',
+    '2026-07-subtype-specific-artificial-intelligence-modelling-of-c-1093-ehjdh-ztag121': '2026-08-28',
+    '2026-06-ai-derived-cardiothoracic-structures-and-coronary-artery-calcification-v': '2026-11-04',
+    '2025-04-inferring-protein-from-transcript-abundances-using-convolutional-neural': '2025-02-27',
+    '2025-03-machine-learning-and-peptide-array-experiments-reveal-new-substrates-for-protein-modifying-enzymes': '2025-11-07',
+    '2023-11-early-detection-of-breast-cancer-in-mri-using-ai': '2024-10-30',
+    '2023-05-ml-alerts-epilepsy-surgery-referrals': '2023-04-27',
+    '2021-09-machine-learning-for-urodynamic-detection-of-detrusor-overactivity': '2021-10-28',
+    '2021-05-deep-epidemiological-modeling-by-black-box-knowledge-distillation-an-a': '2021-01-20',
+    '2021-03-scgnn-is-a-novel-graph-neural-network-framework-for-single-cell-rna-se': '2020-08-03',
+    '2020-12-ai-derived-symbolic-formula-improves-dark-matter-halo-overdensity-estimates-in-a-cosmological-simulation': '2020-06-19',
+    '2020-09-study-10-1021-acsnano-0c01899': '2020-10-26',
+    '2020-06-machine-learning-model-demonstrates-stunting-at-birth-and-systemic-inf': '2020-10-30',
     '2022-09-10-1007-s10815-025-03453-1': '2025-03-31',
     '2024-05-study-10-1080-14686996-2024-2346067': '2024-04-25',
     '2024-11-evolvepro': '2025-01-24',
