@@ -75,6 +75,8 @@ assert.ok(!ui.evidenceBlock({evidence:{tested:'Measured result'}}).includes('leg
 const history = ui.historyBlock({id:'a', follow_up:[{id:'x',kind:'publication',date:'2025',note:'<unsafe>',recorded_date:'2026-11-16',source_urls:['javascript:bad','https://example.org']}],relationships:[{type:'extends',target_id:'b',reason:'bounded',source_urls:[]}]});
 assert.ok(history.includes('&lt;unsafe&gt;') && !history.includes('javascript:'));
 assert.ok(history.includes('share/b.html') && history.includes('do not merge catalog counts'));
+const api = ui.historyBlock({id:'a', follow_up:[{id:'y',kind:'publication',date:'2025',note:'n',recorded_date:'2026-11-16',source_urls:['https://api.crossref.org/works/10.1234/abc','https://api.biorxiv.org/details/biorxiv/10.1101/2021.01.01.123456']}]});
+assert.ok(api.includes('href="https://doi.org/10.1234/abc"') && api.includes('href="https://doi.org/10.1101/2021.01.01.123456"') && !api.includes('api.'), 'API endpoints open the DOI page');
 process.stdout.write(JSON.stringify(ui.csvColumns));
 '''
         result = subprocess.run(['node', '-e', code], cwd=ROOT, capture_output=True, text=True, check=True)

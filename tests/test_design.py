@@ -109,6 +109,20 @@ class DesignTests(unittest.TestCase):
                 if page.name == 'dossiers.html':
                     self.assertIn('href="dossiers.html" aria-current="page"', menu)
 
+    def test_skip_link_is_the_first_focusable_element_and_targets_main(self):
+        for page in PAGES + [SITE / '404.html']:
+            text = page.read_text()
+            with self.subTest(page=page.name):
+                body = text.split('<body', 1)[1]
+                first = re.search(r'<(?:a|button|input|select|textarea|summary)\b[^>]*>', body).group(0)
+                self.assertEqual(first, '<a class="skip-link" href="#content">')
+                self.assertEqual(text.count('id="content"'), 1)
+                self.assertRegex(text, r'<main id="content" tabindex="-1"[ >]')
+        css = (SITE / 'assets' / 'i18n.css').read_text()
+        self.assertIn('.skip-link:focus', css)
+        self.assertIn('main#content:focus { outline:none; }', css)
+        self.assertEqual(COLOR.findall(re.search(r'\.skip-link \{[^}]*\}', css).group()), [])
+
     def test_no_hard_coded_colors_in_stylesheet(self):
         found = COLOR.findall(css_outside_root((SITE / 'styles.css').read_text()))
         # Shadows and the SVG-in-CSS data URIs are the only tolerated literals.

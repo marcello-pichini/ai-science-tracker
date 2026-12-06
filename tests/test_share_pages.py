@@ -232,6 +232,8 @@ class SharePageTests(unittest.TestCase):
             self.assertEqual(g.clip_title(title, 60 if 'unknown' not in title else 40), expected)
         self.assertEqual(g.clip_title('Deep learning detects pancreatic cancer on CT scans in a large cohort', 50),
                          'Deep learning detects pancreatic cancer on CT…')
+        self.assertEqual(g.clip_title('Study on the detection of water status of tomato (Solanum lycopersicum L.) by deep learning', 60),
+                         'Study on the detection of water status of tomato…')
 
     def test_models_lead_groups_the_catalog_total(self):
         g = self.generator
@@ -447,7 +449,10 @@ class SharePageTests(unittest.TestCase):
         self.assertIn('rel="canonical" href="https://aisciencetracker.org/profiles/org-org-co.html"', org)
         # A single-discovery organization page mostly repeats its discovery page.
         self.assertIn('<meta name="robots" content="noindex, follow">', org)
-        self.assertNotIn('noindex', (g.ROOT / 'profiles/family-fam-x.html').read_text())
+        family = (g.ROOT / 'profiles/family-fam-x.html').read_text()
+        self.assertNotIn('noindex', family)
+        self.assertIn('1 discovery names this family', family)
+        self.assertIn('across 1 scientific field.', family)
         g.write_sitemap([self.record], models)
         self.assertNotIn('profiles/org-org-co.html', (g.ROOT / 'sitemap.xml').read_text())
         self.assertIn('profile.html?org=Org%20%26%20Co', org)
@@ -534,6 +539,7 @@ class SharePageTests(unittest.TestCase):
         self.assertNotIn('not this catalog', g.CITE_GUIDANCE)
         self.assertIn('cite AI Science Tracker', g.CITE_GUIDANCE)
         self.assertIn('cite the original source', g.CITE_GUIDANCE)
+        self.assertIn('found it through AI Science Tracker (aisciencetracker.org), with a link to the entry page', g.CITE_GUIDANCE)
         sentence = g.count_sentence([dict(self.record, added_date='2026-12-04')])
         self.assertTrue(sentence.startswith('As of 2026-12-04, AI Science Tracker lists 1 catalog entries'))
 

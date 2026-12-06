@@ -174,3 +174,15 @@
 #site-nav > .nav-group:has(> .nav-group-links > a[href$="dossiers.html"]) > summary {
   color:var(--nav-lilac);
 }
+
+/* Skip link: the first focusable element of every page, off-screen until it receives focus. */
+.skip-link {
+  position:absolute; top:8px; left:var(--gut); z-index:60;
+  padding:8px 14px; border-radius:8px;
+  color:var(--prussia); background:var(--on-prussia); font:600 .9375rem var(--font); text-decoration:none;
+  transform:translateY(calc(-100% - 16px));
+}
+.skip-link:focus { transform:none; }
+/* The skip target takes focus only so the next Tab starts inside main; the region itself shows no ring. */
+main#content:focus { outline:none; }
+@media print { .skip-link { display:none; } }

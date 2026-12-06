@@ -82,6 +82,25 @@ class LocaleFormatTests(unittest.TestCase):
         legend, _ = i18n_site.translate_document('<fieldset><legend>Contact details</legend></fieldset>', table, set(), 'it')
         self.assertIn('<legend>Dati di contatto</legend>', legend)
 
+    def test_security_sources_table_translates_only_site_written_cells(self):
+        table = json.loads((ROOT / 'i18n' / 'messages' / 'de.json').read_text(encoding='utf-8'))
+        page = ('<div class="security-table" data-i18n-skip><table><caption>Sources joined in the dataset, with their terms and required notices.</caption>'
+                '<thead><tr><th scope="col">Source</th></tr></thead><tbody>'
+                '<tr><th scope="row"><a href="https://www.exploit-db.com/" rel="noopener">Exploit-DB</a></th><td>Reference only</td><td>Exploit IDs and links only; no titles or code.</td></tr>'
+                '<tr><th scope="row"><a href="https://nvd.nist.gov/" rel="noopener">NVD (NIST)</a></th><td>NVD terms of use</td><td>This product uses the NVD API but is not endorsed or certified by the NVD.</td></tr>'
+                '<tr><th scope="row"><a href="https://aisciencetracker.org/" rel="noopener">AI Science Tracker derived fields</a></th><td>CC BY 4.0</td>'
+                '<td>Product families, categories, primary severity, priority, summary and counts are ours, CC BY 4.0.</td></tr></tbody></table></div>')
+        out = i18n_site.localize_skipped_table_headings(page, table)
+        for cell in ('Reference only', 'Exploit IDs and links only; no titles or code.', 'AI Science Tracker derived fields',
+                     'Product families, categories, primary severity, priority, summary and counts are ours, CC BY 4.0.'):
+            self.assertNotIn(cell, out)
+            self.assertIn(table[cell], out)
+        self.assertIn('>Exploit-DB</a>', out)
+        self.assertIn('<td>NVD terms of use</td><td>This product uses the NVD API but is not endorsed or certified by the NVD.</td>', out)
+        for lang in i18n_site.LOCALES:
+            catalog = json.loads((ROOT / 'i18n' / 'messages' / f'{lang}.json').read_text(encoding='utf-8'))
+            self.assertLessEqual(i18n_site.SECURITY_OWN_CELLS, set(catalog), lang)
+
     def test_runtime_only_keys_and_french_colons(self):
         for lang in i18n_site.LOCALES:
             table = json.loads((ROOT / 'i18n' / 'messages' / f'{lang}.json').read_text(encoding='utf-8'))
@@ -105,6 +124,49 @@ class LocaleFormatTests(unittest.TestCase):
         self.assertEqual(text, 'l’<time datetime="2026-11-11">11 nov 2026</time>; <p>All’8 dic 2026</p>; il 18 dic')
         italian = json.loads((ROOT / 'i18n' / 'messages' / 'it.json').read_text(encoding='utf-8'))
         self.assertEqual([v for v in italian.values() if isinstance(v, str) and 'il {date}' in v], [])
+
+    def test_french_and_italian_elisions_use_the_typographic_apostrophe(self):
+        import re
+        dossiers = json.loads((ROOT / 'i18n' / 'dossiers.json').read_text(encoding='utf-8'))
+        for lang in ('fr', 'it'):
+            table = json.loads((ROOT / 'i18n' / 'messages' / f'{lang}.json').read_text(encoding='utf-8'))
+            values = [v for v in table.values() if isinstance(v, str)] + [v.get(lang, '') for v in dossiers.values()]
+            self.assertEqual([v for v in values if re.search(r"\w'\w", v)], [], lang)
+
+    def test_home_pulse_counts_and_field_labels_follow_the_locale(self):
+        import generate_share
+        items = [{'id': f'r{i}', 'title': 'T', 'field': 'medicine', 'publication_date': '2026-01-01'} for i in range(1234)]
+        pulse = generate_share.hero_pulse_html(items)
+        self.assertIn('>1,234</text>', pulse)
+        self.assertIn('<td>1,234</td>', pulse)
+        self.assertIn('2026: 1,234 catalog entries', pulse)
+        page = pulse + '<a href="profiles/year-2026.html">2026 (1,234)</a>'
+        for lang, grouped, field in (('fr', '1 234', 'médecine'), ('de', '1.234', 'Medizin'), ('it', '1234', 'medicina')):
+            table = json.loads((ROOT / 'i18n' / 'messages' / f'{lang}.json').read_text(encoding='utf-8'))
+            out = i18n_site.localize_home_pulse(page, lang, table)
+            self.assertIn(f'<span class="hero-field">{table["medicine"]}</span>', out)
+            self.assertEqual(table['medicine'], field)
+            self.assertIn(f'2026 ({grouped})</a>', out)
+
+    def test_locale_webpage_json_ld_uses_translated_text_and_local_url(self):
+        en = i18n_site.public_url('guide.html', 'en')
+        page = ('<script type="application/ld+json">\n' + json.dumps({
+            '@type': 'WebPage', 'name': 'Guide', 'description': 'Read the guide.', 'url': en, 'inLanguage': 'en',
+            'breadcrumb': {'itemListElement': [{'name': 'AI Science Tracker', 'item': i18n_site.BASE},
+                                               {'name': 'Guide', 'item': en}]}}) + '\n</script>')
+        table = {'Guide' + i18n_site.TITLE_SUFFIX: 'Guida' + i18n_site.TITLE_SUFFIX, 'Read the guide.': 'Leggi la guida.'}
+        out = i18n_site.retarget_head(page, 'guide.html', 'it', table)
+        data = json.loads(out.split('>', 1)[1].rsplit('<', 1)[0])
+        local = i18n_site.public_url('guide.html', 'it')
+        self.assertEqual((data['name'], data['description'], data['url'], data['inLanguage']),
+                         ('Guida', 'Leggi la guida.', local, 'it'))
+        self.assertEqual(data['breadcrumb']['itemListElement'][1], {'name': 'Guida', 'item': local})
+
+    def test_locale_404_declares_its_own_og_locale(self):
+        page = '<html lang="en"><meta property="og:locale" content="en_GB">'
+        for lang in ('it', 'de', 'fr', 'es'):
+            out = i18n_site.retarget_head(page, '404.html', lang)
+            self.assertIn(f'<meta property="og:locale" content="{i18n_site.LOCALE_META[lang]["og"]}">', out)
 
 
 if __name__ == '__main__':

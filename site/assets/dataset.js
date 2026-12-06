@@ -9,7 +9,9 @@
     const components = loaded.manifest.components;
     document.getElementById('dataset-components').innerHTML = Object.entries(components).filter(([id]) => !id.endsWith('-csv')).map(([id, component]) => {
       const csv = components[id + '-csv'];
-      const name = tr(component.label), root = globalThis.AST_SITE_ROOT || '';
+      // Benchmark labels read "Benchmark · our selection label": only the label after the dot is ours.
+      const cut = id.startsWith('benchmark-') ? component.label.indexOf(' · ') : -1;
+      const name = cut < 0 ? tr(component.label) : component.label.slice(0, cut + 3) + tr(component.label.slice(cut + 3)), root = globalThis.AST_SITE_ROOT || '';
       const source = component.source_urls.map((url, i) => `<a href="${esc(url)}" aria-label="${esc(tr('Source {n}', {n: i + 1}) + ', ' + name)}">${esc(tr('Source {n}', {n: i + 1}))}</a>`).join(' · ') || tr('Catalog source-label classification');
       const license = component.license_url ? `<a href="${esc(component.license_url)}">${esc(tr(component.license))}</a>` : esc(tr(component.license));
       const kind = component.path.endsWith('.csv') ? 'CSV' : 'JSON';

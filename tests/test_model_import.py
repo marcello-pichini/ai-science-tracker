@@ -23,6 +23,7 @@ class ModelImportTests(unittest.TestCase):
                 writer.writerows([
                     {'Model': 'Example', 'Organization': 'OpenAI', 'Publication date': '2025-01-01', 'Link': 'arxiv.org/abs/2501.14818'},
                     {'Model': 'Other', 'Organization': 'OpenAI', 'Publication date': '2025-01-02', 'Link': 'example.com/paper'},
+                    {'Model': 'Multi', 'Organization': 'OpenAI', 'Publication date': '2025-01-03', 'Link': 'https://a.example/x\n\nhttps://b.example/y'},
                 ])
             (root / 'data/discoveries.json').write_text('[]')
             subprocess.run(['python3', str(ROOT / 'scripts/generate_models.py')], cwd=root, check=True, capture_output=True)
@@ -32,6 +33,7 @@ class ModelImportTests(unittest.TestCase):
             links = {model['name']: model['link'] for model in data['models']}
             self.assertEqual(links['Example'], 'https://arxiv.org/abs/2501.14818')
             self.assertEqual(links['Other'], 'example.com/paper')
+            self.assertEqual(links['Multi'], 'https://a.example/x')
 
     def run_fixture(self, headers, row, fail_replace=False):
         with tempfile.TemporaryDirectory() as tmp:

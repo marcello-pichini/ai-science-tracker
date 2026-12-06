@@ -345,7 +345,7 @@ def build(root=ROOT):
   </div>
 </section>
 
-<main class="wrap prosa">
+<main id="content" tabindex="-1" class="wrap prosa">
   <section aria-labelledby="the-sites">
     <h2 id="the-sites">What the two sites do</h2>
     <div class="pannelli">

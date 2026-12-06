@@ -15,9 +15,50 @@ from i18n_site import (DETECT_FN, LOCALES, PAGES, catalog_errors, load_json, tra
 
 
 class LanguageCatalogTests(unittest.TestCase):
+    def test_skip_link_target_main_takes_focus_once(self):
+        from i18n_site import ensure_skip_link
+        page = ensure_skip_link('<header class="header"></header><main class="wrap">x</main>')
+        self.assertIn('<main id="content" tabindex="-1" class="wrap">', page)
+        self.assertEqual(ensure_skip_link(page), page)
+
     def test_every_locale_covers_the_english_catalog(self):
         errors = catalog_errors(ROOT)
         self.assertEqual(errors, [], '\n'.join(errors[:12]))
+
+    def test_share_link_text_must_be_a_title_kept_english_or_marked(self):
+        import tempfile, i18n_site
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'site').mkdir(); (root / 'data').mkdir()
+            (root / 'data' / 'discoveries.json').write_text(json.dumps([{'title': 'Exact record title'}]))
+            (root / 'site' / 'methodology.html').write_text(
+                '<p><a href="share/a.html">Exact record title</a> <a href="share/b.html">online-retail bidding</a> '
+                '<a href="share/c.html"><span data-i18n>pancreatic cancer drug synergies</span></a></p>')
+            errors = i18n_site.locked_link_errors(root)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("'online-retail bidding'", errors[0])
+
+    def test_profile_meta_templates_fit_search_snippets(self):
+        templates = ('{count} tracked from {name}, with a timeline, sources, evidence limits and model releases.',
+                     '{count} linked by name to the {name} model family, with sources, evidence limits and model releases.')
+        for lang in ('en', *LOCALES):
+            table = load_json(MESSAGES / f'{lang}.json')
+            for template in templates:
+                with self.subTest(lang=lang, template=template[:20]):
+                    one = table[template].replace('{count}', table['{n} AI-enabled scientific discovery'].replace('{n}', '1'))
+                    many = table[template].replace('{count}', table['{n} AI-enabled scientific discoveries'].replace('{n}', '123'))
+                    self.assertGreaterEqual(len(one.replace('{name}', 'Evo')), 110)
+                    self.assertLessEqual(len(many.replace('{name}', 'Google DeepMind')), 160)
+        profile = (SITE / 'profile.html').read_text()
+        for template in templates:
+            self.assertIn(f'tr("{template}"', profile)
+
+    def test_benchmark_selection_labels_and_attributions_are_catalog_keys(self):
+        from i18n_site import benchmark_message_keys
+        keys = benchmark_message_keys(ROOT)
+        self.assertIn('historical README results', keys)
+        self.assertIn('Sierra Research and τ-bench result submitters', keys)
+        self.assertNotIn('MMLU-Pro', keys)
 
     def test_discovery_overlays_are_objects_keyed_by_id(self):
         for lang in LOCALES:
@@ -93,7 +134,7 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
         sitemap_urls = {loc.text for loc in sitemap.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
         for lang in ('en', *LOCALES):
             prefix = '' if lang == 'en' else f'{lang}/'
-            directory = (SITE / prefix / 'dossiers.html').read_text().split('<main>', 1)[1].split('</main>', 1)[0]
+            directory = re.sub(r'<main\b[^>]*>', '<main>', (SITE / prefix / 'dossiers.html').read_text(), count=1).split('<main>', 1)[1].split('</main>', 1)[0]
             linked = re.findall(r'href="([a-z-]+)-dossier\.html"', directory)
             self.assertEqual([slug for slug in linked if slug in pages], list(pages))
             for slug in ('ai-crop-monitoring', 'ai-wildlife-monitoring', 'ai-clean-energy',
@@ -111,7 +152,7 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
                     for edition in ('en', *LOCALES):
                         edition_path = '' if edition == 'en' else f'{edition}/'
                         self.assertIn(f'hreflang="{edition}" href="https://aisciencetracker.org/{edition_path}{page}"', localized)
-                    main = localized.split('<main>', 1)[1].split('</main>', 1)[0]
+                    main = re.sub(r'<main\b[^>]*>', '<main>', localized, count=1).split('<main>', 1)[1].split('</main>', 1)[0]
                     case_list = re.search(r'<ul>(.*?)</ul>', main, re.S)[1]
                     anchors = re.findall(r'href="#([^"]+)"', case_list)
                     self.assertEqual(anchors, re.findall(r'<h3 id="([^"]+)"', main))
@@ -140,7 +181,7 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
                     self.assertEqual(breadcrumbs['itemListElement'][0]['item'],
                                      f'https://aisciencetracker.org/{prefix}dossiers.html')
                     self.assertEqual(breadcrumbs['itemListElement'][-1]['name'], article['headline'])
-                    main = document.split('<main>', 1)[1].split('</main>', 1)[0]
+                    main = re.sub(r'<main\b[^>]*>', '<main>', document, count=1).split('<main>', 1)[1].split('</main>', 1)[0]
                     self.assertIn('id="dossier-figure"', main)
                     self.assertIn('id="dossier-analysis"', main)
                     for target in re.findall(r'href="#([^"]+)"', main):
@@ -149,7 +190,7 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
     def test_dossier_list_shows_each_dossiers_cover(self):
         for lang in ('en', *LOCALES):
             prefix = '' if lang == 'en' else f'{lang}/'
-            main = (SITE / prefix / 'dossiers.html').read_text().split('<main>', 1)[1].split('</main>', 1)[0]
+            main = re.sub(r'<main\b[^>]*>', '<main>', (SITE / prefix / 'dossiers.html').read_text(), count=1).split('<main>', 1)[1].split('</main>', 1)[0]
             cards = re.findall(r'<img class="dossier-thumb" src="(/assets/(?:dossiers|editorial)/[^"]+)"([^>]*)>\s*<h3><a href="([^"]+)"', main)
             with self.subTest(language=lang):
                 self.assertEqual(len(cards), 16)
@@ -172,7 +213,7 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
         cover_by_page = {}
         for lang in ('en', *LOCALES):
             prefix = '' if lang == 'en' else f'{lang}/'
-            sections = [(SITE / prefix / page).read_text().split('<main>', 1)[1].split('</main>', 1)[0]
+            sections = [re.sub(r'<main\b[^>]*>', '<main>', (SITE / prefix / page).read_text(), count=1).split('<main>', 1)[1].split('</main>', 1)[0]
                         for page in ('guide.html', 'models.html', 'security.html')]
             contextual_links = set(re.findall(r'href="([^"?#]+)(?:#[^"]*)?"', ''.join(sections)))
             self.assertEqual(set(pages) - contextual_links, set(), lang)

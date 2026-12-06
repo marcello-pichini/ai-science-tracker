@@ -105,6 +105,14 @@ assert.ok(ui.sourceLinks({source_url: article, source_type: 'paper'}).includes('
 const doiVersions = ui.sourceLinks({source_url: 'https://doi.org/10.64898/2026.01.29.702616', source_type: 'paper', paper_url: article, evidence: {publication_status: 'Preprint'}});
 assert.ok(doiVersions.includes(article + '\\" rel=\\"noopener\\">Scientific article</a>'));
 assert.ok(!ui.sourceLinks({source_url: 'https://doi.org/10.1101/gad.123456', source_type: 'paper', evidence}).includes('Preprint'));
+for (const host of ['https://doi.org/10.21203/rs.3.rs-4768326/v1', 'https://doi.org/10.26434/chemrxiv-2024-vgvhk', 'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1', 'https://osf.io/preprints/psyarxiv/abcde', 'https://doi.org/10.20944/preprints202401.0001.v1'])
+  assert.ok(render(host, 'paper', article).includes('>Preprint</a>'), host);
+assert.ok(!render('https://osf.io/abcde/', 'paper').includes('Preprint'));
+for (const host of ['https://www.cambridge.org/engage/chemrxiv/article-details/68cc1a7323be8e43d6f4b2fb', 'https://preprints.jmir.org/preprint/81424', 'https://doi.org/10.2196/preprints.81424'])
+  assert.ok(render(host, 'paper', article).includes('>Preprint</a>'), host);
+assert.ok(!render('https://www.jmir.org/2026/1/e81424', 'paper').includes('Preprint'));
+const deposit = render('https://zenodo.org/records/24439715', 'paper', 'https://doi.org/10.5281/zenodo.24439715');
+assert.ok(!deposit.includes('Published article') && deposit.includes('Scientific article'), deposit);
 
 ''')
 

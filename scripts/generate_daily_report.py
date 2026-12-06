@@ -262,7 +262,7 @@ def render(items, root=ROOT):
         period = content = ''
         intro = '<p>No active catalog entries with usable intake dates are available in this snapshot.</p>'
     header, footer = gs.site_frame()
-    page = (f'{head_html(site, custom_image, dates)}<body class="static-page">\n{header}\n<main>\n'
+    page = (f'{head_html(site, custom_image, dates)}<body class="static-page">\n{header}\n<main id="content" tabindex="-1">\n'
             '<section class="banda banda-bassa" aria-labelledby="daily-title"><div class="wrap">\n'
             f'<h1 id="daily-title">{TITLE}</h1>\n'
             '<p class="lead">What was added to the discovery catalog, how it was tested, and what changed over the latest seven days.</p>'

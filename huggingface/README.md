@@ -45,7 +45,7 @@ Snapshot of the public catalog on {date}. The website and GitHub repository are 
 
 ## How records are selected
 
-Each record links an original source (usually the announcing organization's page or the paper) and a date. The catalog lists announcements: most sources are first-party, and an inclusion is not an independent replication. Editorial scores are the maintainer's judgment, described on the methodology page. Cite the original sources for scientific claims.
+Each record links an original source and a date. Most records link the paper or preprint; institutional announcements and blogs are a minority. An inclusion is not an independent replication. Editorial scores are the maintainer's judgment, described on the methodology page. Cite the original sources for scientific claims.
 
 ## Usage
 

@@ -27,7 +27,7 @@ class InsightDashboardTests(unittest.TestCase):
         self.assertEqual(re.findall(r'<section class="sez" id="([^"]+)"', page), SLUGS)
         self.assertEqual(page.count('<a href="#charts">Back to all charts</a>'), len(SLUGS))
         for route in ('reports.html', 'dossiers.html'):
-            self.assertIn(f'href="{route}"', page.split('<main>', 1)[0])
+            self.assertIn(f'href="{route}"', re.sub(r'<main\b[^>]*>', '<main>', page, count=1).split('<main>', 1)[0])
 
     def test_metadata_only_lists_visible_charts_and_the_available_preview(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -14,6 +14,8 @@ globalThis.AST_t ||= (en, vars) => {
   const date = value => value ? new Date(value.slice(0, 10) + 'T00:00:00Z').toLocaleDateString(dateLocale, {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}) : tr('Not reported');
   // Repository paths resolve from the site root, also on locale pages one folder down.
   const link = (url, label) => `<a href="${escape(/^(?:[a-z][\w+.-]*:|\/|#)/i.test(url) ? url : (globalThis.AST_SITE_ROOT || '') + url)}">${escape(label)}</a>`;
+  // Source names read "Benchmark · our selection label": the benchmark name stays, the label is ours.
+  const sourceName = name => { const i = String(name).indexOf(' · '); return i < 0 ? name : name.slice(0, i + 3) + tr(name.slice(i + 3)); };
   let registry = null, current = null;
   const snapshots = new Map();
   function updateURL() {
@@ -23,7 +25,7 @@ globalThis.AST_t ||= (en, vars) => {
     history.replaceState(null, '', url);
   }
   function details(record) {
-    return `<details class="source-details"><summary>${tr('Configuration and source values')}</summary>${Object.entries(record.details).map(([key,value]) => `<p><b>${escape(key)}:</b> ${escape(typeof value === 'object' && value !== null ? JSON.stringify(value) : value ?? tr('Not reported'))}</p>`).join('')}<p>${escape(tr('Record: {id}.', {id: record.id}))} ${link(record.source_url, tr('Original numerical source'))}.</p></details>`;
+    return `<details class="source-details"><summary>${tr('Configuration and source values')}</summary>${Object.entries(record.details).map(([key,value]) => `<p><b>${escape(key)}:</b> ${escape(typeof value === 'object' && value !== null ? JSON.stringify(value) : key === 'Organization' && typeof value === 'string' ? value.split(/,(?! )/).join(', ') : value ?? tr('Not reported'))}</p>`).join('')}<p>${escape(tr('Record: {id}.', {id: record.id}))} ${link(record.source_url, tr('Original numerical source'))}.</p></details>`;
   }
   function interval(record) {
     if (!record.interval) return '';
@@ -38,13 +40,13 @@ globalThis.AST_t ||= (en, vars) => {
     const units = [...new Set(rows.map(r => tr(r.unit)))].join(', ');
     el('metric-count').textContent = tr('{n} of {total} source observations shown · {units} · retrieved {date}. Source order retained; counts are not unique models.', {n: rows.length.toLocaleString(dateLocale), total: current.records.length.toLocaleString(dateLocale), units: units || tr('no matching observations'), date: date(current.retrieved_on)});
     el('metric-count-summary').textContent = tr('{n} source observations shown', {n: rows.length.toLocaleString(dateLocale)});
-    el('metric-results').innerHTML = `<caption>${escape(current.name)} — ${escape(group)}</caption><thead><tr><th scope="col">${tr('Exact source label and configuration')}</th><th scope="col">${tr('Source score')}</th><th scope="col">${tr('Source date')}</th></tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${escape(r.model)}${details(r)}</th><td>${number(r.value)} ${escape(tr(r.unit))}${interval(r)}<small>${escape(tr(r.direction))}</small></td><td>${date(r.date)}<small>${escape(tr(r.date_basis))}</small></td></tr>`).join('') || `<tr><td colspan="3">${tr('No source observations match this search.')}</td></tr>`}</tbody>`;
+    el('metric-results').innerHTML = `<caption>${escape(sourceName(current.name))} — ${escape(group)}</caption><thead><tr><th scope="col">${tr('Exact source label and configuration')}</th><th scope="col">${tr('Source score')}</th><th scope="col">${tr('Source date')}</th></tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${escape(r.model)}${details(r)}</th><td>${number(r.value)} ${escape(tr(r.unit))}${interval(r)}<small>${escape(tr(r.direction))}</small></td><td>${date(r.date)}<small>${escape(tr(r.date_basis))}</small></td></tr>`).join('') || `<tr><td colspan="3">${tr('No source observations match this search.')}</td></tr>`}</tbody>`;
   }
   function selectSource(preferredSlice, clearQuery = true) {
     if (!registry) return;
     const source = registry.sources.find(s => s.id === el('metric-source').value);
     current = snapshots.get(source.id);
-    el('metric-context').innerHTML = `<h3>${escape(source.name)}</h3><p>${escape(tr(source.scope))}</p><p>${escape(tr(source.selection))}</p><p><b>${tr('Maintenance:')}</b> ${escape(tr(source.maintenance))}</p>${source.source_status?.page_last_updated ? `<p><b>${tr('Source page notice:')}</b> ${date(source.source_status.page_last_updated)}. ${source.citation_url ? link(source.citation_url, tr('Research paper')) : ''}</p>` : ''}<p><b>${tr('Attribution:')}</b> ${escape(source.attribution)}. ${link(source.license_url, source.license)} · ${link(source.license_notice, tr('Full license notice'))} · ${link(source.path + '?v=' + source.sha256, tr('Download this attributed JSON'))} · ${link(source.source_url, tr('Original source'))}.</p>`;
+    el('metric-context').innerHTML = `<h3>${escape(sourceName(source.name))}</h3><p>${escape(tr(source.scope))}</p><p>${escape(tr(source.selection))}</p><p><b>${tr('Maintenance:')}</b> ${escape(tr(source.maintenance))}</p>${source.source_status?.page_last_updated ? `<p><b>${tr('Source page notice:')}</b> ${date(source.source_status.page_last_updated)}. ${source.citation_url ? link(source.citation_url, tr('Research paper')) : ''}</p>` : ''}<p><b>${tr('Attribution:')}</b> ${escape(tr(source.attribution))}. ${link(source.license_url, source.license)} · ${link(source.license_notice, tr('Full license notice'))} · ${link(source.path + '?v=' + source.sha256, tr('Download this attributed JSON'))} · ${link(source.source_url, tr('Original source'))}.</p>`;
     const groups = [...new Set(current.records.map(r => r.comparison_group))];
     el('metric-slice').innerHTML = groups.map(group => `<option value="${escape(group)}">${escape(group)}</option>`).join('');
     el('metric-slice').value = groups.includes(preferredSlice) ? preferredSlice : groups[0];
@@ -69,9 +71,9 @@ globalThis.AST_t ||= (en, vars) => {
       next.set(source.id, value);
     }
     registry = data; snapshots.clear(); next.forEach((value, id) => snapshots.set(id, value));
-    el('metric-source').innerHTML = registry.sources.map(s => `<option value="${escape(s.id)}">${escape(s.name)}</option>`).join('');
+    el('metric-source').innerHTML = registry.sources.map(s => `<option value="${escape(s.id)}">${escape(sourceName(s.name))}</option>`).join('');
     el('metric-source').disabled = false;
-    el('metric-directory').innerHTML = registry.sources.map(s => `<details class="source-details"><summary>${escape(s.name)} · ${escape(s.license)} · ${escape(tr('{n} observations', {n: s.record_count.toLocaleString(dateLocale)}))}</summary><p>${escape(tr(s.scope))}</p><p><b>${tr('Selection:')}</b> ${escape(tr(s.selection))}</p><p><b>${tr('Maintenance:')}</b> ${escape(tr(s.maintenance))}</p><p><b>${tr('Credit:')}</b> ${escape(s.attribution)}. ${link(s.license_url, s.license)} · ${link(s.license_notice, tr('License text'))} · ${link(s.path, tr('Attributed JSON'))} · ${link(s.source_url, tr('Original source'))}.</p></details>`).join('');
+    el('metric-directory').innerHTML = registry.sources.map(s => `<details class="source-details"><summary>${escape(sourceName(s.name))} · ${escape(s.license)} · ${escape(tr('{n} observations', {n: s.record_count.toLocaleString(dateLocale)}))}</summary><p>${escape(tr(s.scope))}</p><p><b>${tr('Selection:')}</b> ${escape(tr(s.selection))}</p><p><b>${tr('Maintenance:')}</b> ${escape(tr(s.maintenance))}</p><p><b>${tr('Credit:')}</b> ${escape(tr(s.attribution))}. ${link(s.license_url, s.license)} · ${link(s.license_notice, tr('License text'))} · ${link(s.path, tr('Attributed JSON'))} · ${link(s.source_url, tr('Original source'))}.</p></details>`).join('');
     const params = new URLSearchParams(location.search);
     el('metric-source').value = registry.sources.some(s => s.id === params.get('evidence')) ? params.get('evidence') : registry.sources[0].id;
     selectSource(params.get('evidence-slice'), false);

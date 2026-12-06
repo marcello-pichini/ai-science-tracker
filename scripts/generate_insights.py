@@ -623,7 +623,7 @@ def render(items, models, plain, root=ROOT):
     sections = '\n'.join(build(ctx) for _slug, _title, _subtitle, build in CHARTS)
     page = (f'{head}<body class="static-page">\n{header}\n\n'
             f'{banner(ctx, custom_image, small_image)}\n\n'
-            f'<main>\n{chart_index()}\n{sections}\n{closing()}\n</main>\n\n{footer}\n</body>\n</html>\n')
+            f'<main id="content" tabindex="-1">\n{chart_index()}\n{sections}\n{closing()}\n</main>\n\n{footer}\n</body>\n</html>\n')
     return '\n'.join(line.rstrip() for line in gs.fit_title(page).splitlines()) + '\n'
 
 

@@ -15,6 +15,7 @@ RECORDS = json.loads((ROOT / 'data/discoveries.json').read_text())
 CORRECTED_DATES = {
     '2020-04-machine-learning-guided-synthesis-yields-a-new-blue-emitting-perovskite-like-single-crystal': '2020-03-10',
     '2020-10-cstnet-reactive-flow-tomography': '2022-03-24',
+    '2022-09-automated-detection-of-enlarged-extraocular-muscle-in-graves-ophth': '2022-02-22',
     '2020-10-the-qubrics-machine-learning-survey-spectroscopically-identifies-224-new-bright-high-redshift-quasars': '2020-08-10',
     '2020-12-study-10-1039-d0sc06222g': '2020-05-26',
     '2021-02-machine-learning-and-ab-initio-screening-predict-60-stable-two-dimensional-ferroelectric-bimetal-phosphates': '2020-04-18',

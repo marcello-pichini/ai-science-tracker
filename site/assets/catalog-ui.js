@@ -45,7 +45,7 @@ globalThis.CatalogUI = {
     const asOf = checked ? this.t('as of {date}', {date: new Intl.DateTimeFormat(this.dateLocale || 'en-GB', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(c.checked + 'T12:00:00Z'))}) : this.t('snapshot date unavailable');
     const source = /^10\.\d{4,9}\/\S+$/.test(c.doi || '')
       ? `<a href="${esc('https://openalex.org/works?filter=doi:' + encodeURIComponent(c.doi))}" rel="noopener">${this.t('OpenAlex work metrics')}</a>` : 'OpenAlex';
-    return `<p>${this.t('Citations:')} ${band} ${this.t('of works of the same type, year and subfield')} (${source}, ${esc(c.cited_by.toLocaleString(this.dateLocale || 'en-GB'))} ${this.t('citations')}; ${asOf}). ${this.t('Attention, not a measure of correctness; not part of the score.')}</p>`;
+    return `<p>${this.t('Citations:')} ${band} ${this.t('of works of the same type, year and subfield')} (${source}, ${esc(c.cited_by.toLocaleString(this.dateLocale || 'en-GB'))} ${this.t(c.cited_by === 1 ? 'citation' : 'citations')}; ${asOf}). ${this.t('Attention, not a measure of correctness; not part of the score.')}</p>`;
   },
   // Same rule as scripts/evidence_levels.py abstract_only(): the review scope says the full text was not read and names no Methods reading.
   abstractOnly(record) {
@@ -63,10 +63,12 @@ globalThis.CatalogUI = {
     const esc = this.esc;
     const {source_url: source, paper_url: paper, source_type: type} = record;
     const publication = record.evidence?.publication_status;
-    const isPreprint = url => /^https?:\/\/(?:(?:www\.)?(?:arxiv\.org|biorxiv\.org|medrxiv\.org|researchsquare\.com|chemrxiv\.org|preprints\.org)\/|doi\.org\/(?:10\.48550\/arxiv\.|10\.(?:1101|64898)\/\d{4}\.\d{2}\.\d{2}\.))/i.test(url || '');
+    const isPreprint = url => /^https?:\/\/(?:(?:[\w-]+\.)*(?:arxiv\.org|biorxiv\.org|medrxiv\.org|researchsquare\.com|chemrxiv\.org|preprints\.org|preprints\.jmir\.org|ssrn\.com)\/|(?:www\.)?osf\.io\/preprints\/|(?:www\.)?cambridge\.org\/engage\/|(?:dx\.)?doi\.org\/(?:10\.48550\/arxiv\.|10\.(?:1101|64898)\/\d{4}\.\d{2}\.\d{2}\.|10\.21203\/rs\.|10\.26434\/chemrxiv|10\.2139\/ssrn\.|10\.20944\/preprints|10\.2196\/preprints\.|10\.31219\/osf\.))/i.test(url || '');
+    // A repository deposit is not the journal's published version, whatever the record's publication status.
+    const isDeposit = url => /^https?:\/\/(?:(?:[\w-]+\.)*zenodo\.org\/|(?:dx\.)?doi\.org\/10\.5281\/zenodo\.)/i.test(url || '');
     const scholarly = (url, other) => {
       if (isPreprint(url) || (publication === 'Preprint' && !isPreprint(other))) return this.t('Preprint');
-      if (publication === 'Peer-reviewed paper') return this.t('Published article');
+      if (publication === 'Peer-reviewed paper' && !isDeposit(url)) return this.t('Published article');
       return this.t('Scientific article');
     };
     const links = [];
@@ -203,7 +205,8 @@ globalThis.CatalogUI = {
   historyBlock(record) {
     if (!record.follow_up?.length && !record.relationships?.length && !record.follow_up_review) return '';
     const esc = this.esc;
-    const sources = (urls, label = this.t('Source')) => this.tellApart(this.httpUrls(urls).map(url => [url, label])).map(([url, text]) => `<a href="${esc(url)}" rel="noopener">${esc(text)}</a>`).join(' · ');
+    // DOI-bearing URLs (including Crossref and bioRxiv API endpoints) open the human DOI page.
+    const sources = (urls, label = this.t('Source')) => this.tellApart(this.uniqueLinks(this.httpUrls(urls).map(url => [this.doiLink(url), label]))).map(([url, text]) => `<a href="${esc(url)}" rel="noopener">${esc(text)}</a>`).join(' · ');
     const events = (record.follow_up || []).map(event => `<li id="event-${esc(record.id)}-${esc(event.id)}"><b>${esc(event.kind)}</b> · ${esc(this.contextDate(event.date))}: ${esc(event.note)} ${sources(event.source_urls, event.kind === 'correction' ? this.t('Correction notice') : undefined)}. ${this.t('Recorded {date}.', {date: esc(this.contextDate(event.recorded_date))})}</li>`).join('');
     const review = record.follow_up_review;
     const relationships = (record.relationships || []).map(link => `<li><a href="${this.sitePath('share/' + encodeURIComponent(link.target_id) + '.html')}">${esc(this.recordTitles?.[link.target_id]?.title || link.target_id)}</a>${this.recordTitles?.[link.target_id]?.archived ? ' (archived)' : ''} · ${esc(link.type)}: ${esc(link.reason)} ${sources(link.source_urls)}</li>`).join('');

@@ -38,5 +38,5 @@ If Python or shell is unavailable, fetch these instead (do not fetch the multi-m
 - Group by collection; for each item give date, title, organization and the tracker link. Use `get` before describing a record in detail.
 - Keep the catalog's caveats: figures are reported by the sources and not independently verified; relevance scores are editorial; entry counts are not counts of independent findings. Vulnerability records never count as scientific discoveries.
 - For a scientific claim, point to the original source (`source_url`, `paper_url`) in the record, not only the tracker.
-- The catalog is manual and not exhaustive: an empty result means "not in the tracker", not "does not exist".
+- The catalog is curated, source-linked and not exhaustive: an empty result means "not in the tracker", not "does not exist".
 - Attribution: catalog content CC BY 4.0 ("AI Science Tracker"); model data from Epoch AI, CC BY 4.0.

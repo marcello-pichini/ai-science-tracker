@@ -86,10 +86,10 @@ class EditorialTest(unittest.TestCase):
         articles = (SITE / 'articles.html').read_text()
         reports = (SITE / 'reports.html').read_text()
         for route in STORIES[:2]:
-            self.assertIn(f'href="{route}"', articles.split('<main>', 1)[1])
+            self.assertIn(f'href="{route}"', re.sub(r'<main\b[^>]*>', '<main>', articles, count=1).split('<main>', 1)[1])
         for route in STORIES[2:]:
-            self.assertIn(f'href="{route}"', reports.split('<main>', 1)[1])
-        dossiers = (SITE / 'dossiers.html').read_text().split('<main>', 1)[1]
+            self.assertIn(f'href="{route}"', re.sub(r'<main\b[^>]*>', '<main>', reports, count=1).split('<main>', 1)[1])
+        dossiers = re.sub(r'<main\b[^>]*>', '<main>', (SITE / 'dossiers.html').read_text(), count=1).split('<main>', 1)[1]
         for route in FEATURE_DOSSIERS:
             self.assertIn(f'href="{route}"', dossiers)
 

@@ -222,7 +222,7 @@ class InsightsTests(unittest.TestCase):
     def test_page_has_no_style_script_or_literal_colors_of_its_own(self):
         text = self.page()
         body = text.split('<body', 1)[1]
-        main = body.split('<main>', 1)[1].split('</main>', 1)[0]
+        main = re.sub(r'<main\b[^>]*>', '<main>', body, count=1).split('<main>', 1)[1].split('</main>', 1)[0]
         self.assertNotIn('<style', text)
         self.assertNotIn('<script', body)
         self.assertNotRegex(main, r'#[0-9a-fA-F]{3,8}\b|rgba?\(')

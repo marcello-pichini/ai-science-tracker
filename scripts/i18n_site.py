@@ -336,8 +336,21 @@ def replace_switcher(text: str, block: str) -> str:
     return text[:start] + block + text[end + len('</script>'):]
 
 
+SKIP_LINK = '<a class="skip-link" href="#content">Skip to content</a>'
+
+
+def ensure_skip_link(text: str) -> str:
+    """A skip link opens the header, so it is the first focusable element; it targets <main id="content" tabindex="-1">."""
+    if 'class="skip-link"' not in text:
+        text = text.replace('<header class="header">', '<header class="header">' + SKIP_LINK, 1)
+    text = re.sub(r'<main(?![^>]*\bid=)([^>]*)>', r'<main id="content"\1>', text, count=1)
+    # tabindex="-1" lets the skip link move keyboard focus into main, not only scroll.
+    return re.sub(r'<main id="content"(?![^>]*\btabindex=)', '<main id="content" tabindex="-1"', text, count=1)
+
+
 def refresh_chrome(text: str, switcher: str, page: str) -> str:
-    """Synchronize the language and section menus and the header stylesheet hash."""
+    """Synchronize the skip link, the language and section menus and the header stylesheet hash."""
+    text = ensure_skip_link(text)
     needle = 'try{var saved=null;try{saved=localStorage.getItem("ast-lang");}'
     if 'classList.add("js")' not in text and needle in text:
         text = text.replace(
@@ -648,15 +661,55 @@ def localize_vulnerability_categories(text: str, table: dict) -> str:
     return re.sub(r'(<li><a href="profiles/vulnerabilities-[^"]+\.html">)([^<]+)(</a>)', repl, text)
 
 
+# Cells of the security sources table written by the site, not by a source. Every other row cell
+# (source names, terms and required notices such as MITRE, NVD, CISA or ENISA) stays verbatim.
+SECURITY_OWN_CELLS = frozenset({
+    'AI Science Tracker derived fields',
+    'Product families, categories, primary severity, priority, summary and counts are ours, CC BY 4.0.',
+    'Each row keeps its original source name, licence and advisory link.',
+    'Repository links, unverified: they may be fake or malicious.',
+    'Exploit IDs and links only; no titles or code.',
+    'Advisory IDs and links only.',
+    'IDs and links only.',
+    'Reference only',
+    'Attribution requested',
+    'CC BY 4.0 or CC0, per source',
+    'SSVC decision points, CWE and affected products added to CVE records by CISA.',
+    'CISA KEV catalog, public domain dedication.',
+    'EPSS scores by FIRST (first.org/epss), with the score date.',
+    'GitHub Advisory Database, CC BY 4.0; advisory link kept on every row.',
+    'Module names and links from the Metasploit Framework, BSD-3-Clause.',
+    'Template paths and links from projectdiscovery/nuclei-templates, MIT.',
+    'Source: CIRCL Vulnerability-Lookup, CC BY 4.0; sightings as counts only.',
+    'Product lifecycle dates from endoflife.date, MIT.',
+})
+
+
 def localize_skipped_table_headings(text: str, table: dict) -> str:
-    """Caption and column headings of the generated security sources table, whose rows stay verbatim."""
+    """Caption, column headings and the site's own cells of the generated security sources table;
+    third-party source names, terms and notices stay verbatim."""
     def cell(match: re.Match) -> str:
         translated = table.get(html.unescape(match.group(2)))
         return match.group(1) + html.escape(translated, quote=False) + match.group(3) if isinstance(translated, str) else match.group(0)
 
+    def own(match: re.Match) -> str:
+        return cell(match) if html.unescape(match.group(2)) in SECURITY_OWN_CELLS else match.group(0)
+
     def head(match: re.Match) -> str:
         return re.sub(r'(<caption>|<th scope="col">)([^<]+)(</caption>|</th>)', cell, match.group(0))
-    return re.sub(r'<div class="security-table" data-i18n-skip><table><caption>.*?</thead>', head, text, flags=re.S)
+
+    def body(match: re.Match) -> str:
+        return re.sub(r'(<td>|<a [^>]*>)([^<]+)(</td>|</a>)', own, match.group(0))
+    text = re.sub(r'<div class="security-table" data-i18n-skip><table><caption>.*?</thead>', head, text, flags=re.S)
+    return re.sub(r'<div class="security-table" data-i18n-skip><table>.*?</tbody>', body, text, flags=re.S)
+
+
+def localize_home_pulse(text: str, lang: str, table: dict) -> str:
+    """Generated home blocks inside data-i18n-skip: field labels of the latest entries and the "By year" counts."""
+    text = re.sub(r'(<span class="hero-field">)([^<]+)(</span>)',
+                  lambda m: m[1] + html.escape(table.get(html.unescape(m[2])) or html.unescape(m[2]), quote=False) + m[3], text)
+    return re.sub(r'(<a href="profiles/year-\d{4}\.html">\d{4} \()(\d{1,3}(?:,\d{3})+)(\)</a>)',
+                  lambda m: m[1] + group_digits(m[2], lang) + m[3], text)
 
 
 def localize_number(num: str, lang: str | None) -> str:
@@ -978,7 +1031,10 @@ def refresh_embedded_detection(text: str, pages: tuple[str, ...]) -> str:
     return text
 
 
-def retarget_head(page_html: str, page: str, lang: str) -> str:
+TITLE_SUFFIX = ' · AI Science Tracker'
+
+
+def retarget_head(page_html: str, page: str, lang: str, table: dict | None = None) -> str:
     meta = LOCALE_META[lang]
     page_html = re.sub(r'<html lang="en"', f'<html lang="{meta["html"]}"', page_html, count=1)
     if page != '404.html':
@@ -987,36 +1043,46 @@ def retarget_head(page_html: str, page: str, lang: str) -> str:
         page_html = page_html.replace(f'<link rel="canonical" href="{english}">', f'<link rel="canonical" href="{local}">')
         page_html = page_html.replace(f'<meta property="og:url" content="{english}">', f'<meta property="og:url" content="{local}">')
         page_html = page_html.replace('"inLanguage":"en"', f'"inLanguage":"{meta["html"]}"')
-        if page in {'dossiers.html', 'models.html'}:
-            # The collection JSON-LD must describe the language edition a crawler actually sees.
-            heading = re.search(r'<h1[^>]*>([^<]+)</h1>', page_html)
-            description = re.search(r'<meta name="description" content="([^"]*)">', page_html)
-            def local_collection(match):
-                value = json.loads(match[1])
-                if value.get('@type') != 'CollectionPage':
-                    return match[0]
-                value['url'] = local
-                value['inLanguage'] = meta['html']
+        # Page JSON-LD must describe the language edition a crawler actually sees.
+        heading = re.search(r'<h1[^>]*>([^<]+)</h1>', page_html)
+        description = re.search(r'<meta name="description" content="([^"]*)">', page_html)
+        table = table or {}
+        def local_page(match):
+            value = json.loads(match[1])
+            kind = value.get('@type') if isinstance(value, dict) else None
+            if kind == 'CollectionPage' and page in {'dossiers.html', 'models.html'}:
                 if heading:
                     value['name'] = html.unescape(heading[1])
                 if description:
                     value['description'] = html.unescape(description[1])
-                trail = value.get('breadcrumb', {}).get('itemListElement', [])
-                if len(trail) == 2:
-                    trail[0]['item'] = BASE + lang + '/'
-                    trail[1]['name'], trail[1]['item'] = value['name'], local
-                payload = json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
-                return '<script type="application/ld+json">' + payload + '</script>'
-            page_html = re.sub(r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
-                               local_collection, page_html, flags=re.S)
-        page_html = page_html.replace(
-            f'<meta property="og:locale" content="{LOCALE_META["en"]["og"]}">',
-            f'<meta property="og:locale" content="{meta["og"]}">')
+            elif kind == 'WebPage' and value.get('url') == english:
+                title = table.get(value.get('name', '') + TITLE_SUFFIX) or table.get(value.get('name', ''))
+                if isinstance(title, str):
+                    value['name'] = title.removesuffix(TITLE_SUFFIX)
+                if isinstance(table.get(value.get('description')), str):
+                    value['description'] = table[value['description']]
+            else:
+                return match[0]
+            value['url'] = local
+            value['inLanguage'] = meta['html']
+            trail = value.get('breadcrumb', {}).get('itemListElement', [])
+            if len(trail) == 2:
+                trail[0]['item'] = BASE + lang + '/'
+                trail[1]['name'], trail[1]['item'] = value['name'], local
+            payload = json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+            return '<script type="application/ld+json">' + payload + '</script>'
+        page_html = re.sub(r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
+                           local_page, page_html, flags=re.S)
+    # Every translated page, 404 included, declares its own primary locale.
+    page_html = page_html.replace(
+        f'<meta property="og:locale" content="{LOCALE_META["en"]["og"]}">',
+        f'<meta property="og:locale" content="{meta["og"]}">')
     return page_html
 
 
 def benchmark_message_keys(root: Path) -> set[str]:
-    """Descriptive source strings that assets/public-benchmarks.js passes through tr(); names and credits stay as written."""
+    """Descriptive source strings that assets/public-benchmarks.js passes through tr(): the selection label after
+    " · " in a source name and the attribution sentence (third-party names inside it stay as written)."""
     folder = root / 'data' / 'benchmarks'
     keys: set[str] = set()
     if not folder.is_dir():
@@ -1024,7 +1090,9 @@ def benchmark_message_keys(root: Path) -> set[str]:
     for path in folder.glob('*.json'):
         data = json.loads(path.read_text(encoding='utf-8'))
         for source in data.get('sources', []):
-            keys.update(source[field] for field in ('scope', 'selection', 'maintenance') if isinstance(source.get(field), str))
+            keys.update(source[field] for field in ('scope', 'selection', 'maintenance', 'attribution') if isinstance(source.get(field), str))
+            if ' · ' in source.get('name', ''):
+                keys.add(source['name'].split(' · ', 1)[1])
         for record in data.get('records', []):
             keys.update(record[field] for field in ('direction', 'date_basis', 'unit', 'caution') if isinstance(record.get(field), str))
     return keys
@@ -1072,7 +1140,7 @@ def required_keys(root: Path | None = None) -> tuple[set[str], list[str]]:
     """English strings the catalogs must cover, plus prose that is still untranslated."""
     root = root or ROOT
     kept = keep_english()
-    needed = set(js_message_keys(root))
+    needed = set(js_message_keys(root)) | SECURITY_OWN_CELLS
     dossier_keys = load_json(DOSSIER_MESSAGES)
     missing_preview = []
     empty = {}
@@ -1105,10 +1173,35 @@ def sync_english_catalog(root: Path | None = None) -> int:
     return len(current)
 
 
+def locked_link_errors(root: Path | None = None) -> list[str]:
+    """Link text inside a share-page link is never translated: it must be the record's own title, a
+    string in keep-english.txt, or wrapped in <span data-i18n> so the translation pass picks it up."""
+    root = root or ROOT
+    titles = set()
+    for name in ('discoveries.json', 'archived-discoveries.json'):
+        path = root / 'data' / name
+        if path.exists():
+            titles.update(row.get('title', '') for row in json.loads(path.read_text(encoding='utf-8')))
+    kept = keep_english()
+    errors = []
+    for page in PAGES:
+        path = site_root(root) / page
+        if not path.exists():
+            continue
+        text = re.sub(r'<script\b[^>]*>.*?</script>', '', path.read_text(encoding='utf-8'), flags=re.S)
+        for match in re.finditer(r'<a\b[^>]*\bhref="(?:\.\./)?share/[^"]*"[^>]*>(.*?)</a>', text, re.S):
+            if 'data-i18n' in match.group(1):
+                continue
+            label = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', match.group(1)))).strip()
+            if label not in titles and should_translate(label, kept):
+                errors.append(f'{page}: share link text {label!r} is not a record title; mark it data-i18n or keep it English on purpose')
+    return errors
+
+
 def catalog_errors(root: Path | None = None) -> list[str]:
     root = root or ROOT
     english = load_json(MESSAGES / 'en.json')
-    errors = []
+    errors = locked_link_errors(root)
     needed, _ = required_keys(root)
     dossier_messages = load_json(DOSSIER_MESSAGES)
     for key in sorted(needed - set(english) - (set(dossier_messages) - js_message_keys(root))):
@@ -1165,6 +1258,8 @@ def write_locale_pages(root: Path | None = None, strict: bool = True) -> None:
             # Bare numbers such as stat tiles are not prose, so the catalogs never see them.
             text = re.sub(r'>(\d{1,3}(?:,\d{3})+)<', lambda m: '>' + group_digits(m.group(1), lang) + '<', text)
             text = localize_dates(text, lang)
+            if page == 'index.html':
+                text = localize_home_pulse(text, lang, merged)
             if page == 'security.html':
                 text = localize_vulnerability_categories(text, merged)
                 text = localize_skipped_table_headings(text, merged)
@@ -1172,7 +1267,7 @@ def write_locale_pages(root: Path | None = None, strict: bool = True) -> None:
                 problems.extend(f'{lang}/{page}: {item}' for item in missing[:8])
                 if len(missing) > 8:
                     problems.append(f'{lang}/{page}: {len(missing) - 8} more untranslated strings')
-            text = retarget_head(text, page, lang)
+            text = retarget_head(text, page, lang, dossier_table if has_dossier_copy else merged)
             text = mark_switcher(text, lang)
             text = mark_lang_code(text, lang)
             if page != '404.html':

@@ -70,7 +70,7 @@ def build(root=ROOT):
   </div>
 </section>
 
-<main class="wrap prosa">
+<main id="content" tabindex="-1" class="wrap prosa">
   <section aria-labelledby="how-it-works">
     <h2 id="how-it-works">How it works</h2>
     <ol>

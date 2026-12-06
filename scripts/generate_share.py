@@ -98,7 +98,8 @@ def score(d):
     return min(round((r['impact'] + r['validation'] + r['novelty']) / 3 * 20), (r['validation'] + 1) * 20)
 
 
-CITE_GUIDANCE = ('For a scientific claim, cite the original source linked in the entry. For an evidence classification, '
+CITE_GUIDANCE = ('For a scientific claim, cite the original source linked in the entry and say that you found it through '
+                 'AI Science Tracker (aisciencetracker.org), with a link to the entry page. For an evidence classification, '
                  'a count or a comparison across entries, cite AI Science Tracker with the entry or page URL and the '
                  'catalog date given after "As of".')
 
@@ -230,11 +231,12 @@ def clip_title(title, limit):
     if len(title) <= limit:
         return title
     head = title[:limit - 1]
+    open_paren = lambda text: text.count('(') > text.count(')')  # never end inside a parenthesis
     if ', ' in head and head.rindex(', ') >= 20 and title[head.rindex(', ')] == ',' \
-            and title_end_ok(head[:head.rindex(', ')].split()[-1]):
+            and title_end_ok(head[:head.rindex(', ')].split()[-1]) and not open_paren(head[:head.rindex(', ')]):
         return head[:head.rindex(', ')]
     words = head.rsplit(' ', 1)[0].split()
-    while len(words) > 1 and not title_end_ok(words[-1]):
+    while len(words) > 1 and (not title_end_ok(words[-1]) or open_paren(' '.join(words))):
         words.pop()
     return ' '.join(words).rstrip(',;:') + '…'
 
@@ -408,7 +410,7 @@ PAGE = """<!doctype html>
   </div>
 </section>
 
-<main>
+<main id="content" tabindex="-1">
   <section class="sez"><div class="wrap">
     {h2}<div class="piatto">{article}</div>{after}
     <p class="sez-sub">{more}</p>
@@ -779,7 +781,7 @@ def collection_summary(rows, title, by_year=False):
     links = []
     for key, count in sorted(counts.items(), reverse=not by_year):
         path = f'profiles/field-{slug(key)}.html' if by_year else f'profiles/year-{key}.html'
-        links.append(f'<li><a href="{path}">{esc(key)}</a> · {count:,} entries in this selection</li>')
+        links.append(f'<li><a href="{path}">{esc(key)}</a> · {count:,} {"entry" if count == 1 else "entries"} in this selection</li>')
     annotated = sum(bool(d.get('evidence')) for d in rows)
     dates = sorted(d['publication_date'] for d in rows)
     dimension = 'field' if by_year else 'year'
@@ -956,7 +958,7 @@ def write_profile_pages(items, models, archived=(), plain=None):
              describe(f'{plural(len(rows), "AI-enabled discovery", "AI-enabled discoveries")} {source}, {"with" if len(rows) == 1 else "each with"} the original paper, AI role and evidence limits. Latest: {rows[0]["title"]}.', 160),
              rows, f'profiles/org-{slug(name)}.html', f'profile.html?org={quote(name)}', organization=known,
              noindex=not org_indexable(name, len(rows)),
-             head_title=next((t for t in (head, short and f'{short}: {len(rows):,} AI discoveries', short) if t and len(t) <= 60), head))
+             head_title=next((t for t in (head, short and f'{short}: {plural(len(rows), "AI discovery", "AI discoveries")}', short) if t and len(t) <= 60), head))
     archived_orgs = {}
     for d in archived:
         legacy = slug(d['organization'].replace(' and ', ',').split(',')[0].strip())
@@ -1009,7 +1011,7 @@ def write_profile_pages(items, models, archived=(), plain=None):
             description = 'Browse scientific discoveries and model releases linked to AlphaFold, and read the evidence dossier.'
             dossier = ('<p id="alphafold-evidence"><a href="alphafold-dossier.html">'
                        'Read the AlphaFold evidence dossier</a>.</p>')
-        emit(fam['name'], fam['name'], f'{plural(len(rows), "discovery", "discoveries")} name this family, {years(rows)}, across {len({d["field"] for d in rows})} scientific fields. Links are name-based family associations; exact versions and causal attribution are not verified.',
+        emit(fam['name'], fam['name'], f'{plural(len(rows), "discovery names", "discoveries name")} this family, {years(rows)}, across {plural(len({d["field"] for d in rows}), "scientific field", "scientific fields")}. Links are name-based family associations; exact versions and causal attribution are not verified.',
              description,
              rows, f'profiles/family-{quote(fam["id"])}.html', f'profile.html?family={quote(fam["id"])}', releases_table(rel), before=notable_results(rows, f'Highest-rated entries naming {fam["name"]}', plain) + dossier + family_affiliations(rows) + family_summary(rows, fam['name']),
              head_title=f'{fam["name"]}: {plural(len(rows), "scientific discovery", "scientific discoveries")}')
@@ -1169,7 +1171,7 @@ def write_catalog_evidence(items):
     tested = {}
     for d in items:
         tested[evidence_levels.level(d)] = tested.get(evidence_levels.level(d), 0) + 1
-    steps = ''.join(f'<li><strong>{esc(label)}:</strong> {tested.get((step, label), 0):,} entries</li>'
+    steps = ''.join(f'<li><strong>{esc(label)}:</strong> {tested.get((step, label), 0):,} {"entry" if tested.get((step, label), 0) == 1 else "entries"}</li>'
                     for step, label in sorted([*evidence_levels.LEVELS.values(), evidence_levels.NOT_REPORTED], reverse=True))
     # How well tested the catalog is, answered from the records' own test categories.
     article = ('<div class="prosa"><h2>How well tested are the AI discoveries in this catalog?</h2>'
@@ -1186,7 +1188,7 @@ def write_catalog_evidence(items):
                '<p><strong>Evidence annotated</strong> means a nonempty structured evidence object is present. It does not establish that every annotation field '
                'is populated, peer review, independent replication or clinical benefit. <strong>Source checked</strong> means the catalog stores '
                'a completed source check; it is not independent reproduction. These attributes overlap and must not be added together. '
-               f'Of {checked} source-checked entries, {abstract_only} were checked against the abstract and bibliographic metadata only, '
+               f'Of {checked:,} source-checked entries, {abstract_only:,} were checked against the abstract and bibliographic metadata only, '
                'because the review scope records that the full text was not read; they are labelled <strong>Source checked (abstract only)</strong>.</p>'
                '<p><strong>Interpretation:</strong> coverage and annotation effort differ by field and year. Import batches can change historical totals. '
                '<a href="methodology.html#evidence-coverage">Inspect field/year acquisition and source-review gaps</a> for finer collection coverage. '
@@ -1813,13 +1815,13 @@ def hero_pulse_html(items):
         klass = 'hero-bar hero-bar-now' if year == current else 'hero-bar'
         delay = i * 40
         parts.append(
-            f'<a href="./?year={year}#elenco" aria-label="{esc(f"{year}: {count} catalog entries")}">'
+            f'<a href="./?year={year}#elenco" aria-label="{esc(f"{year}: {count:,} catalog entries")}">'
             f'<rect class="{klass}" style="--d:{delay}ms" x="{x}" y="{y}" width="{bw}" height="{bar_h}" rx="3"/>'
-            f'<text class="hero-count" x="{round(x + bw / 2, 2)}" y="{max(11, round(y - 4, 2))}" text-anchor="middle">{count}</text>'
+            f'<text class="hero-count" x="{round(x + bw / 2, 2)}" y="{max(11, round(y - 4, 2))}" text-anchor="middle">{count:,}</text>'
             f'<text class="hero-year" x="{round(x + bw / 2, 2)}" y="{height - 4}" text-anchor="middle">{year}</text></a>'
         )
     rows = ''.join(
-        f'<tr><td>{esc(year)}</td><td>{counts[year]}</td></tr>' for year in years)
+        f'<tr><td>{esc(year)}</td><td>{counts[year]:,}</td></tr>' for year in years)
     entries = ''.join(
         '<li><a href="share/{id}.html">{title}</a>'
         '<p class="hero-meta"><time datetime="{added}">{shown}</time>'
@@ -2068,7 +2070,7 @@ def model_rows_html(models):
         fam_name, count = linked.get(m.get('family'), ('', 0))
         badge = f'<a class="badge" href="#fam-{esc(m["family"])}">{esc(fam_name)}: {count}</a>' if count else ''
         rows.append(f'<tr id="{esc(anchor)}"><td><span class="nome">{name}</span>{frontier}<span class="sub2">{esc(domain)}</span></td>'
-                    f'<td data-l="Lab">{esc(m["organization"])}</td>'
+                    f'<td data-l="Lab">{esc(", ".join(o.strip() for o in re.split(r",(?! )", m["organization"])))}</td>'
                     f'<td data-l="Date"><time datetime="{esc(m["date"])}">{int(d)} {MONTHS_GB[int(mo) - 1]} {y}</time></td>'
                     f'<td class="num" data-l="Parameters">{esc(params)}</td><td class="num" data-l="Compute">{compute}</td>'
                     f'<td data-l="Access">{esc(MODEL_ACCESS.get(m["access"], m["access"]))}</td><td>{badge}</td></tr>')
@@ -2118,7 +2120,7 @@ def write_home_browse(items, latest=50):
     rows = sorted(items, key=lambda d: d['publication_date'], reverse=True)
     years = Counter(d['publication_date'][:4] for d in rows)
     fields = ' · '.join(f'<a href="profiles/field-{slug(f)}.html">{esc(f)}</a>' for f in sorted({d['field'] for d in items}))
-    by_year = ' · '.join(f'<a href="profiles/year-{y}.html">{y} ({n})</a>' for y, n in sorted(years.items(), reverse=True))
+    by_year = ' · '.join(f'<a href="profiles/year-{y}.html">{y} ({n:,})</a>' for y, n in sorted(years.items(), reverse=True))
     newest = ''.join(f'<li><a href="share/{esc(d["id"])}.html">{esc(d["title"])}</a></li>' for d in rows[:latest])
     section = (f'{BROWSE_START}\n  <section class="sez" aria-labelledby="t-browse"><div class="wrap prosa">\n'
                f'    <h2 id="t-browse">All entries by year</h2>\n'

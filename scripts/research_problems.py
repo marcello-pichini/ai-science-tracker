@@ -425,7 +425,7 @@ def build(root=ROOT):
   </div>
 </section>
 
-<main class="wrap prosa">
+<main id="content" tabindex="-1" class="wrap prosa">
   <section aria-labelledby="rp-what">
     <h2 id="rp-what">What this is</h2>
     <p>Each question paraphrases a gap in a recent paper. The original batches used abstracts found through <a href="https://europepmc.org/">Europe PMC</a>. Other batches also read preprints and journal articles.</p>

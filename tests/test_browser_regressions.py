@@ -554,6 +554,24 @@ p.run('grafici = originalCharts; grafici();');
 assert.ok(!p.run('$("charts").innerHTML').includes('NaN'));
 ''')
 
+    def test_models_lab_filter_lists_each_co_developing_lab(self):
+        self.run_js(r'''
+const p = page('models.html');
+p.run('nuvola = grafici = families = () => {};');
+const models = [{name:'Joint', organization:'Alibaba,Huazhong University', date:'2025-01-01', domain:'Language', family:''},
+  {name:'Solo', organization:'Alibaba', date:'2025-01-02', domain:'Language', family:''},
+  {name:'Lab', organization:'Nvidia,NERSC, Lawrence Berkeley National Laboratory', date:'2025-01-03', domain:'Language', family:''}];
+p.load({models, families:[], linked_discoveries:[], generated:'2026-11-14', source:{}}, []);
+const options = [...p.run('$("lab").innerHTML').matchAll(/<option>([^<]+)<\/option>/g)].map(m => m[1]);
+assert.deepEqual(options, ['Alibaba', 'Huazhong University', 'NERSC, Lawrence Berkeley National Laboratory', 'Nvidia']);
+p.run('state.lab = "Huazhong University"; render();');
+assert.deepEqual(p.list.childNodes.map(n => n.id), ['mod-joint']);
+p.run('state.lab = "Alibaba"; render();');
+assert.equal(p.list.childNodes.length, 2);
+p.run('state.lab = ""; render();');
+assert.ok(p.run('$("lista").childNodes.length') === 3);
+''')
+
     def test_models_snapshot_without_download_date_still_renders(self):
         self.run_js(r'''
 for (const downloaded of [undefined, '2026-11-13']) {
