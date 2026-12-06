@@ -257,6 +257,7 @@ main { padding:0 0 72px; }
   .tab-rilasci td { border:0; padding:2px 0; text-align:left!important; }
   .tab-rilasci td[data-l]:not(:empty)::before { content:attr(data-l) ": "; color:var(--muted); }
   .tab-rilasci td:empty { display:none; }
+  .tab-rilasci td.num { white-space:normal; overflow-wrap:anywhere; }
 }
 @media (max-width:520px) {
   .header .wrap { min-height:56px; }
@@ -335,6 +336,9 @@ main { padding:0 0 72px; }
 .chart-choice { margin:12px 0; font-size:.875rem; color:var(--on-prussia); }
 .chart-choice label { min-width:0; max-width:100%; }
 .chart-choice select { width:min(100%, 34ch); }
+/* A fieldset defaults to min-width:min-content, so a long localized option widens the contact form past 320 px. */
+form.pannello fieldset { min-width:0; }
+form.pannello select { max-width:100%; }
 .chart-choice button { font:inherit; padding:8px; border:1px solid var(--line-2); border-radius:var(--r); background:var(--sheet); color:var(--ink); cursor:pointer; }
 .coverage-note { max-width:78ch; color:var(--muted); font-size:.875rem; }
 @media print {

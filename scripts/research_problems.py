@@ -24,8 +24,8 @@ SITE = 'https://aisciencetracker.org/'
 MENU = 'Open problems'
 NAME = 'Open problems in science'
 TITLE = NAME + ' · AI Science Tracker'
-DESCRIPTION = ('Open research questions a language model extracted from recent papers, sorted by field; only some '
-               'were screened against later literature. Free CSV and JSON under CC BY 4.0.')
+DESCRIPTION = ('Questions and untested next steps a language model extracted from recent papers, by field; most are not '
+               'screened. Free CSV and JSON, CC BY 4.0.')
 LICENSE = 'CC BY 4.0'
 LICENSE_ID = 'CC-BY-4.0'
 LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/'
@@ -250,7 +250,7 @@ tags: [science, open-problems, research-questions, literature-mining]
 ---
 # Open problems in science
 
-{idx["total"]:,} open questions and untested extensions from recent papers, sorted into
+{idx["total"]:,} questions and untested extensions extracted from recent papers, sorted into
 {len(idx["categories"])} fields. Maintained by [AI Science Tracker](https://aisciencetracker.org/research-problems.html),
 updated {idx["updated"]}.
 
@@ -421,7 +421,7 @@ def build(root=ROOT):
     body = f'''<section class="banda banda-bassa" aria-labelledby="titolo-pagina">
   <div class="wrap">
     <h1 id="titolo-pagina">{NAME}</h1>
-    <p class="lead">{n(idx["total"])} open questions and untested next steps from recent papers, sorted into {len(idx["categories"])} fields. {n(st["open"])} were screened against later literature. Free to reuse under {LICENSE} with credit and a link. Each question links to the paper it comes from, so a researcher or an AI agent can check it against the source before relying on it.</p>
+    <p class="lead">{n(idx["total"])} questions and untested next steps extracted from recent papers, sorted into {len(idx["categories"])} fields. {n(st["open"])} were screened and no answer was found; {n(st["uncited"])} are not screened. Free to reuse under {LICENSE} with credit and a link. Each question links to the paper it comes from, so a researcher or an AI agent can check it against the source before relying on it.</p>
   </div>
 </section>
 

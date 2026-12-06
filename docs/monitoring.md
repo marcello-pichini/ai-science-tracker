@@ -54,7 +54,7 @@ publication automatically.
   Published versions created before this metadata change can be corrected by
   the record owner in Zenodo's Edit form, using component-specific rights or a
   custom mixed-license notice. Publishing a metadata correction retains the
-  version DOI. [GitHub metadata](https://help.zenodo.org/docs/github/describe-software/zenodo-json/) · [Mixed licenses](https://help.zenodo.org/docs/deposit/describe-records/licenses/) · [Editing records](https://help.zenodo.org/docs/deposit/manage-records/)
+  version DOI. [GitHub metadata](https://help.zenodo.org/docs/vcs/describe-software/zenodo-json/) · [Mixed licenses](https://help.zenodo.org/docs/deposit/describe-records/licenses/) · [Editing records](https://help.zenodo.org/docs/deposit/manage-records/)
 
 For a manual monitor run, provide `--release-metadata` with `tagName`,
 `publishedAt` and the resolved 40-character `targetSha`. Pass

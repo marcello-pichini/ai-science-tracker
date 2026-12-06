@@ -1,6 +1,7 @@
 /* Descriptive name-linked catalog subsets, never model effectiveness estimates. */
 const FamilyOutcomes = {
   testContext(record) {
+    if (globalThis.CatalogUI) return CatalogUI.evidenceValue(record, 'test_type');
     return !record.evidence?.test_type ? 'Not annotated in this catalog'
       : record.evidence.test_type === 'not reported' ? 'Test context unspecified in annotation' : record.evidence.test_type;
   },

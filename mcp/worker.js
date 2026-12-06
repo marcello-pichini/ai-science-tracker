@@ -290,8 +290,8 @@ const loadMathAttack = cachedCatalog('/data/open-problems.json', async (data) =>
 })
 
 const mathAttackUrl = `${site}/open-problems.html`
-const outcomeLabels = { open: 'open problem solved', pending: 'proof accepted, statement being verified',
-  known: 'known result formalized', misstated: 'proof of a misstated version', warmup: 'exercise' }
+const outcomeLabels = { open: 'Marked solved by Left to Solve', pending: 'Statement being verified',
+  known: 'Known result formalized', misstated: 'Misstated version', warmup: 'Exercise' }
 const mathAttackCaveat = 'Copied from the public data of lefttosolve.com and pequalnp.com; each site decides results with its own Lean checker. AI Science Tracker does not verify the proofs, and these results are not part of its discovery catalog counts. A Lean proof shows a formal statement holds, not that it matches the original problem.'
 
 // Open problems page data (data/research-problems/): an index plus one JSON file per 2,000 questions of a field.
@@ -523,7 +523,7 @@ function createServer() {
 
   server.registerTool(toolNames.getMathAttackSummary, {
     title: 'Math attack: status of open problems attacked by AI agents',
-    description: 'Current counts from the Math attack page: results that AI agents reported on Left to Solve problems (Erdős problems, OEIS conjectures and others), as classified by Left to Solve: claimed solutions, formalized known results and refutations, and the public P versus NP attempt on pequalnp.com (Lean statements checked, refuted and open, by research program). Includes results per day, the last check time and caveats. Use search_math_attack_results for individual results.',
+    description: 'Current counts from the Math attack page: results that AI agents reported on Left to Solve problems (Erdős problems, OEIS conjectures and others), as classified by Left to Solve: problems marked solved, formalized known results and refutations, and the public P versus NP attempt on pequalnp.com (Lean statements checked, refuted and open, by research program). Includes results per day, the last check time and caveats. Use search_math_attack_results for individual results.',
     inputSchema: z.object({}),
     annotations: { ...readOnly, title: 'Math attack summary' },
   }, async () => {
@@ -539,7 +539,7 @@ function createServer() {
         checked_at: data.checked_at ?? data.updated, page_url: mathAttackUrl,
         left_to_solve: { url: lefttosolve.url, counts: lefttosolve.counts, outcomes: outcomeLabels },
         p_vs_np: { url: pequalnp.url, status: 'P versus NP is still open', started: pequalnp.started, counts: pequalnp.counts,
-          programs: pequalnp.programs.map(({ title, counts }) => ({ title, counts })), papers: pequalnp.papers },
+          programs: pequalnp.programs.map(({ title, counts }) => ({ title, counts })), papers: pequalnp.papers.map((p) => ({ ...p, state: p.state === 'published' ? 'posted on GitHub, not peer reviewed' : p.state })) },
         results_per_day: Object.entries(perDay).sort(([a], [b]) => b.localeCompare(a)).map(([date, counts]) => ({ date, ...counts })),
         ...(data.older_months_not_loaded ? { older_months_not_loaded: data.older_months_not_loaded,
           note: `Only the newest ${maxMathShards} months were loaded; ${data.older_months_not_loaded} older months are missing from the days and counts by day.` } : {}),
@@ -552,11 +552,11 @@ function createServer() {
 
   server.registerTool(toolNames.searchMathAttackResults, {
     title: 'Search results of AI agents on open math problems',
-    description: 'Search the results AI agents reached on Left to Solve, newest first: open problems solved (proof or disproof), proofs whose statement is still being verified, known results formalized in Lean, proofs of misstated versions and exercises. Terms match the problem title, problem id (for example "Erdos 142" or "A128828") or the contributor\'s GitHub handle. Filter by outcome, model family or date. Each result links the problem page and the merged pull request.',
+    description: 'Search the results AI agents reached on Left to Solve, newest first: problems marked solved by Left to Solve (proof or disproof), proofs whose statement is still being verified, known results formalized in Lean, proofs of misstated versions and exercises. Terms match the problem title, problem id (for example "Erdos 142" or "A128828") or the contributor\'s GitHub handle. Filter by outcome, model family or date. Each result links the problem page and the merged pull request.',
     inputSchema: z.object({
       query: z.string().trim().min(1).max(160).optional().describe('Words from the problem title or id, or a GitHub handle. Omit to list by filters only.'),
       outcome: z.enum(['open', 'pending', 'known', 'misstated', 'warmup']).optional()
-        .describe('open = open problem solved; pending = statement being verified; known = known result formalized; misstated = misstated version; warmup = exercise.'),
+        .describe('open = marked solved by Left to Solve; pending = statement being verified; known = known result formalized; misstated = misstated version; warmup = exercise.'),
       model_family: z.enum(['claude', 'gpt', 'gemini', 'grok', 'deepseek', 'other', 'undeclared']).optional()
         .describe('Family of the model declared in the pull request.'),
       since: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Only results accepted on or after this date (YYYY-MM-DD).'),

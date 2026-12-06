@@ -14,7 +14,7 @@ python3 scripts/import_model_progress.py path/to/benchmark_data.zip --fetched-on
 
 The importer defaults to `data/models.json` and writes `data/model-progress.json`. `--catalog` and `--output` accept alternate paths. The retrieval date must reflect the actual download. The ZIP and raw CSV files remain private and must not be committed. No local input paths are written to the output. Attribution: [Epoch AI](https://epoch.ai/benchmarks), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Output retains the ZIP SHA-256 and the notable-model catalog's source CSV hash.
 
-The current counts and retrieval date appear on [Model Progress](../model-progress.html) and in the [component manifest](../api/v1/manifest.json). A repeated import against the same inputs is byte-identical. The daily refresh checks both source hashes and keeps the previous retrieval date when only the notable-model input changes. If progress cannot be rebuilt after the notable release catalog changes, both outputs keep their previous paired snapshot. The rolling chart and cadence window use the benchmark ZIP retrieval date.
+The current counts and retrieval date appear on [Model Progress](https://aisciencetracker.org/model-progress.html) and in the [component manifest](../api/v1/manifest.json). A repeated import against the same inputs is byte-identical. The daily refresh checks both source hashes and keeps the previous retrieval date when only the notable-model input changes. If progress cannot be rebuilt after the notable release catalog changes, both outputs keep their previous paired snapshot. The rolling chart and cadence window use the benchmark ZIP retrieval date.
 
 ## Identity and evidence
 

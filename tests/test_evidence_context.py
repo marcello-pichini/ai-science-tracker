@@ -24,7 +24,7 @@ class EvidenceContextTests(unittest.TestCase):
             with self.subTest(record=record['id']):
                 article = discovery_article(record, None, ui[record['id']])
                 visible_context = article.split('<details')[0]
-                self.assertIn('Source check:</b> Source checked' if record['verification_status'] == 'verified' else 'Source check:</b> Needs source check', visible_context)
+                self.assertIn('Editorial check:</b> Source checked' if record['verification_status'] == 'verified' else 'Editorial check:</b> Needs source check', visible_context)
                 for key in ('tested', 'unknown', 'ai_role'):
                     self.assertIn(esc(record['evidence'][key]), visible_context)
                 self.assertEqual(article.count(esc(record['evidence']['tested'])), 1)

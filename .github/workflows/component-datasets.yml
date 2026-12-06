@@ -98,11 +98,11 @@ jobs:
           rc=0
           result=$(kaggle datasets version -p export -m "AI Science Tracker dataset refresh" 2>&1) || rc=$?
           echo "$result"
-          if [ "$rc" -ne 0 ] || echo "$result" | grep -qiE '403|forbidden|unauthori|error|not found'; then
-            if echo "$result" | grep -qiE '403|forbidden|unauthori'; then
+          if [ "$rc" -ne 0 ] || echo "$result" | grep -iE 'error|\b(401|403)\b.{0,40}(forbidden|unauthori)|\b404\b.{0,40}not found|invalid dataset' | grep -qviE '^[[:space:]]*(warning|starting upload|upload successful|uploading)|%\|'; then
+            if echo "$result" | grep -qiE '\b403\b|forbidden|unauthori'; then
               exit 1
             fi
-            if echo "$result" | grep -qiE '404|not found|does not exist'; then
+            if echo "$result" | grep -qiE '\b404\b|not found|does not exist'; then
               kaggle datasets create -p export --public
             else
               exit 1

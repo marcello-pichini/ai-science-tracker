@@ -265,7 +265,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const manifest=JSON.parse(fs.readFileSync(0,'utf8')),table={innerHTML:'',replaceChildren(){this.innerHTML='';}};
 vm.runInNewContext(fs.readFileSync('site/assets/dataset.js','utf8'),{document:{getElementById:()=>table},CatalogData:{run(_ids,render){render({manifest});}}});
 for(const component of Object.values(manifest.components))assert.ok(table.innerHTML.includes(component.path+'?v='+component.sha256),component.path);
-assert.match(table.innerHTML,/catalog-summary\.csv\?v=[a-f0-9]{64}">CSV<\/a>/);
+assert.match(table.innerHTML,/catalog-summary\.csv\?v=[a-f0-9]{64}" aria-label="CSV, [^"]+">CSV<\/a>/);
 assert.ok(table.innerHTML.includes('overlapping year/field aggregate rows'));assert.ok(table.innerHTML.includes('never add the year and field'));
 assert.ok(table.innerHTML.includes('CC BY-SA 4.0'));assert.ok(table.innerHTML.includes('Per-component terms; no blanket catalog license'));
 '''

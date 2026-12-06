@@ -15,7 +15,7 @@ class EditorialCorrectionTests(unittest.TestCase):
                     '2026-11-physics-based-differentiable-imaging-detects-51-eridani-b-in-a-jwst-band-where-standard-processing-did-not'):
             self.assertNotIn(rid, active)
             self.assertIn(rid, archived)
-            self.assertTrue(archived[rid]['summary'].startswith('Archived from discovery counts:'))
+            self.assertTrue(archived[rid]['summary'].startswith('Not listed as a discovery:'))
 
     def test_kls_result_uses_resolving_version_date_and_confirmation_source(self):
         rows = json.loads((ROOT / 'data/discoveries.json').read_text())

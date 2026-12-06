@@ -14,6 +14,8 @@ globalThis.CatalogUI = {
   },
   leadOrganization(name) { return name.split(';')[0].trim(); },
   messages: null,
+  // Optional {id: {title, archived}} supplied by a host page that holds the whole catalog; links fall back to the id.
+  recordTitles: null,
   dateLocale: globalThis.AST_INTL_LOCALE || 'en-GB',
   t(en, vars) {
     const table = this.messages || globalThis.AST_MESSAGES;
@@ -43,7 +45,7 @@ globalThis.CatalogUI = {
     const asOf = checked ? this.t('as of {date}', {date: new Intl.DateTimeFormat(this.dateLocale || 'en-GB', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(c.checked + 'T12:00:00Z'))}) : this.t('snapshot date unavailable');
     const source = /^10\.\d{4,9}\/\S+$/.test(c.doi || '')
       ? `<a href="${esc('https://openalex.org/works?filter=doi:' + encodeURIComponent(c.doi))}" rel="noopener">${this.t('OpenAlex work metrics')}</a>` : 'OpenAlex';
-    return `<p>${this.t('Citations:')} ${band} ${this.t('of works of the same type, year and subfield')} (${source}, ${esc(c.cited_by)} ${this.t('citations')}; ${asOf}). ${this.t('Attention, not a measure of correctness; not part of the score.')}</p>`;
+    return `<p>${this.t('Citations:')} ${band} ${this.t('of works of the same type, year and subfield')} (${source}, ${esc(c.cited_by.toLocaleString(this.dateLocale || 'en-GB'))} ${this.t('citations')}; ${asOf}). ${this.t('Attention, not a measure of correctness; not part of the score.')}</p>`;
   },
   // Same rule as scripts/evidence_levels.py abstract_only(): the review scope says the full text was not read and names no Methods reading.
   abstractOnly(record) {
@@ -55,7 +57,7 @@ globalThis.CatalogUI = {
     return this.abstractOnly(record) ? this.t('Source checked (abstract only)') : this.t('Source checked');
   },
   sourceBadge(record) {
-    return `<p class="source-status"><b>${this.t('Source check:')}</b> ${this.sourceStatus(record)}. <span>${this.t('Not independent scientific confirmation.')}</span></p>`;
+    return `<p class="source-status"><b>${this.t('Editorial check:')}</b> ${this.sourceStatus(record)}. <span>${this.t('Not independent scientific confirmation.')}</span></p>`;
   },
   sourceLinks(record) {
     const esc = this.esc;
@@ -76,8 +78,37 @@ globalThis.CatalogUI = {
       links.push([source, label]);
     }
     if (paper && paper !== source) links.push([paper, scholarly(paper, type === 'paper' ? source : '')]);
-    return links.filter(([url]) => this.httpUrls([url]).length)
-      .map(([url, label]) => `<a href="${esc(this.doiLink(url))}" rel="noopener">${esc(label)}</a>`).join('');
+    // The same address is shown once; links that still share a label are told apart by where they lead.
+    const shown = this.uniqueLinks(links.filter(([url]) => this.httpUrls([url]).length));
+    this.tellApart(shown);
+    return shown.map(([url, label]) => `<a href="${esc(this.doiLink(url))}" rel="noopener">${esc(label)}</a>`).join('');
+  },
+  uniqueLinks(links) {
+    const key = url => this.doiLink(url).replace(/#.*$/, '').replace(/\/+$/, '').toLowerCase();
+    return links.filter(([url], index, all) => all.findIndex(([other]) => key(other) === key(url)) === index);
+  },
+  // Where a link leads: a file type, a version, or the host. Used only to tell equal labels apart.
+  linkWhere(url) {
+    const link = this.doiLink(url);
+    if (/\.pdf(?:$|[?#])|\/pdf\//i.test(link)) return 'PDF';
+    const host = ((link.match(/^https?:\/\/(?:www\.)?([^/]+)/i) || [])[1] || '').toLowerCase();
+    const version = link.match(/v(\d+)(?:[/?#]|$)/i);
+    if (version) return `${host === 'arxiv.org' ? 'arXiv ' : ''}v${version[1]}`;
+    if (host === 'arxiv.org') return /\/html\//i.test(link) ? 'arXiv HTML' : 'arXiv';
+    return {'doi.org': 'DOI', 'pubmed.ncbi.nlm.nih.gov': 'PubMed', 'pmc.ncbi.nlm.nih.gov': 'PMC', 'europepmc.org': 'Europe PMC'}[host] || host;
+  },
+  // Adds a suffix to every link whose label another link shares; a repeat after that is numbered.
+  tellApart(links) {
+    const count = label => links.filter(link => link[1] === label).length;
+    const duplicated = links.filter(link => count(link[1]) > 1).map(link => link[1]);
+    const used = {};
+    links.forEach(link => {
+      if (!duplicated.includes(link[1])) return;
+      const base = link[1], suffix = this.linkWhere(link[0]);
+      used[base + suffix] = (used[base + suffix] || 0) + 1;
+      link[1] = `${base} (${suffix}${used[base + suffix] > 1 ? ' ' + used[base + suffix] : ''})`;
+    });
+    return links;
   },
   // Publisher URLs move; the DOI they contain does not. The record keeps the original URL.
   doiLink(url) {
@@ -133,7 +164,7 @@ globalThis.CatalogUI = {
     if (!e) return '';
     const esc = this.esc;
     const rows = [['Publication status', e.publication_status], ['Test type', e.test_type], ['Tested', e.tested], ['Still unknown', e.unknown], ['AI role', e.ai_role]]
-      .map(([label, value]) => `<li><b>${this.t(label)}:</b> ${esc(label === 'Publication status' || label === 'Test type' ? this.t(String(value ?? '')) : value)}</li>`).join('');
+      .map(([label, value]) => `<li><b>${this.t('{label}:', {label: this.t(label)})}</b> ${esc(label === 'Publication status' || label === 'Test type' ? this.t(String(value ?? '')) : value)}</li>`).join('');
     const links = this.httpUrls(e.evidence_urls).map(url => `<a href="${esc(url)}" rel="noopener">${esc(url)}</a>`);
     const legacy = [e.publication_status, e.tested, e.unknown, e.ai_role].some(value => /^Not reported\.?$/.test(value));
     return `<p><b>${this.t('Evidence context')}</b> ${this.t('(descriptions follow the cited sources; test type is a catalog classification):')}</p>${includeRows ? `<ul class="evidence-context">${rows}</ul>` : ''}${links.length ? `<p>${this.t('Evidence sources:')} ${links.join(' · ')}</p>` : ''}${legacy ? `<p>${this.t('The legacy label “Not reported” does not distinguish information absent from reviewed material from information not assessed. It is not a scientific finding of absence.')}</p>` : ''}`;
@@ -143,7 +174,12 @@ globalThis.CatalogUI = {
     if (!value) return this.t('Not annotated in this catalog');
     if (key === 'test_type' && value === 'not reported') return this.t('Test context unspecified in annotation');
     if (key === 'publication_status' && value === 'Not reported') return this.t('Publication status unspecified in annotation');
-    if (key === 'test_type' || key === 'publication_status') return this.t(String(value));
+    const labels = {
+      'retrospective or benchmark': this.t('retrospective or benchmark'), 'direct test': this.t('direct test'),
+      'prospective or independent check': this.t('prospective or independent check'), 'replication or operational use': this.t('replication or operational use'),
+      'Peer-reviewed paper': this.t('Peer-reviewed paper'), 'Preprint': this.t('Preprint'), 'Announcement only': this.t('Announcement only')
+    };
+    if (key === 'test_type' || key === 'publication_status') return labels[value] || this.t(String(value));
     return value;
   },
   evidenceSummary(record) {
@@ -167,10 +203,10 @@ globalThis.CatalogUI = {
   historyBlock(record) {
     if (!record.follow_up?.length && !record.relationships?.length && !record.follow_up_review) return '';
     const esc = this.esc;
-    const sources = (urls, label = this.t('Source')) => this.httpUrls(urls).map(url => `<a href="${esc(url)}" rel="noopener">${esc(label)}</a>`).join(' · ');
+    const sources = (urls, label = this.t('Source')) => this.tellApart(this.httpUrls(urls).map(url => [url, label])).map(([url, text]) => `<a href="${esc(url)}" rel="noopener">${esc(text)}</a>`).join(' · ');
     const events = (record.follow_up || []).map(event => `<li id="event-${esc(record.id)}-${esc(event.id)}"><b>${esc(event.kind)}</b> · ${esc(this.contextDate(event.date))}: ${esc(event.note)} ${sources(event.source_urls, event.kind === 'correction' ? this.t('Correction notice') : undefined)}. ${this.t('Recorded {date}.', {date: esc(this.contextDate(event.recorded_date))})}</li>`).join('');
     const review = record.follow_up_review;
-    const relationships = (record.relationships || []).map(link => `<li><a href="${this.sitePath('share/' + encodeURIComponent(link.target_id) + '.html')}">${esc(link.target_id)}</a> · ${esc(link.type)}: ${esc(link.reason)} ${sources(link.source_urls)}</li>`).join('');
+    const relationships = (record.relationships || []).map(link => `<li><a href="${this.sitePath('share/' + encodeURIComponent(link.target_id) + '.html')}">${esc(this.recordTitles?.[link.target_id]?.title || link.target_id)}</a>${this.recordTitles?.[link.target_id]?.archived ? ' (archived)' : ''} · ${esc(link.type)}: ${esc(link.reason)} ${sources(link.source_urls)}</li>`).join('');
     return `<details class="source-details"><summary>${this.t('Follow-up and relationships')}</summary>${events ? `<ul>${events}</ul>` : `<p>${this.t('No follow-up recorded; this is not a claim that no follow-up exists.')}</p>`}${review ? `<p>${this.t('Follow-up checked {date} within scope: {scope}.', {date: esc(this.contextDate(review.date)), scope: esc(String(review.scope).replace(/[.\s]+$/, ''))})}</p>` : `<p>${this.t('Follow-up review scope and date are not recorded.')}</p>`}${relationships ? `<p>${this.t('Directed relationships from this entry; they do not merge catalog counts.')}</p><ul>${relationships}</ul>` : `<p>${this.t('No source-supported relationships recorded.')}</p>`}</details>`;
   },
   correctionUrl(record) {

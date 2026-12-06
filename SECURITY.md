@@ -1,6 +1,6 @@
 # Security policy
 
-AI Science Tracker is a static website, a read-only public dataset and a read-only MCP server (`https://mcp.aisciencetracker.org/mcp`). None of them hold accounts or credentials. The contact form is processed by Formspree; the site stores no personal data itself.
+AI Science Tracker is a static website, a read-only public dataset and a read-only MCP server (`https://mcp.aisciencetracker.org/mcp`). None of them hold accounts or credentials. The contact form is processed by Formspree; the site itself stores no personal data. Pages load the Cloudflare Web Analytics beacon, which collects cookieless, aggregate traffic statistics.
 
 ## Reporting a vulnerability
 

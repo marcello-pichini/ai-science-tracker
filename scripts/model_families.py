@@ -3,8 +3,8 @@ import re
 
 # Model families: ID, display name, Epoch model regex, discovery technology regex.
 FAMILIES = [
- ('alphafold','AlphaFold', r'^alphafold($| 2|-multimer)', r'alphafold(?! 3)'),
- ('alphafold3','AlphaFold 3', r'^alphafold 3', r'alphafold 3'),
+ ('alphafold','AlphaFold', r'^alphafold($| 2|-multimer)', r'alphafold(?![- ]?3)'),
+ ('alphafold3','AlphaFold 3', r'^alphafold 3', r'alphafold[- ]?3(?!\d)'),
  ('alphagenome','AlphaGenome', r'alphagenome', r'alphagenome'),
  ('alphamissense','AlphaMissense', r'alphamissense', r'alphamissense'),
  ('alphaproteo','AlphaProteo', r'alphaproteo', r'alphaproteo'),
@@ -32,7 +32,7 @@ FAMILIES = [
  ('coscientist','AI Co-Scientist', r'co-scientist', r'(?<!an ai )co-scientist'),
  ('gemini','Gemini', r'^gemini', r'gemini'),
  ('gpt4','GPT-4', r'^gpt-4', r'gpt-4(?!b)'),
- ('gpt5','GPT-5', r'^gpt-5', r'gpt-5'),
+ ('gpt5','GPT-5', r'^gpt-5', r'gpt[- ]?5(?!\d)'),
  ('gpt6','GPT-6', r'^gpt-6', r'gpt-6'),
  ('oserie','o1 / o3', r'^(o1|o3)\b', r'\bo1\b|\bo3\b'),
  ('codex','Codex', r'^codex|codex', r'\bcodex\b(?!\s+harness\b)'),

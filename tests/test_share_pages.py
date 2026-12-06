@@ -209,6 +209,56 @@ class SharePageTests(unittest.TestCase):
         g.write_discovery_pages([current, similar, other_field], {'families': []}, False)
         self.assertEqual(page, (g.ROOT / 'share/current.html').read_text())
 
+    def test_sentences_split_after_a_non_name_initial_and_titles_end_on_content_words(self):
+        g = self.generator
+        self.assertEqual(g.split_sentences('Using vitamin C. Results held. Phase I. Patients fared well.'),
+                         ['Using vitamin C.', 'Results held.', 'Phase I.', 'Patients fared well.'])
+        self.assertEqual(g.split_sentences('Mortimer B. Zuckerman Institute led it. Next.'), ['Mortimer B. Zuckerman Institute led it.', 'Next.'])
+        self.assertEqual(g.split_sentences('In Journal of Combinatorial Theory, Series A. The sources agree.'), ['In Journal of Combinatorial Theory, Series A.', 'The sources agree.'])
+        self.assertEqual(g.split_sentences('Smith et al. Reported it at St. Jude in the U.S. Food and Drug Administration files, e.g. FDA data. Next.'),
+                         ['Smith et al. Reported it at St. Jude in the U.S. Food and Drug Administration files, e.g. FDA data.', 'Next.'])
+        self.assertEqual(g.slug('Centre d’Épidémiologie, Instituto Mário Penna'), 'centre-d-epidemiologie-instituto-mario-penna')
+        clipped = g.clip_title('A multicenter explainable machine learning analysis of autoimmune disease cohorts across sites', 60)
+        self.assertLessEqual(len(clipped), 60)
+        self.assertEqual(clipped, 'A multicenter explainable machine learning analysis…')
+        # Never end on a function word, an initial, a short fragment or a dangling adverb before the ellipsis.
+        for title, expected in [
+                ('Machine-learning tool differentiates asthma and COPD more accurately than spirometry alone', 'Machine-learning tool differentiates asthma and COPD…'),
+                ('Longitudinal EHR machine learning identifies patients who may need rheumatology review', 'Longitudinal EHR machine learning identifies patients…'),
+                ('ProT-Diff: A Modularized and Efficient Strategy for De novo Generation of peptides', 'ProT-Diff: A Modularized and Efficient Strategy…'),
+                ('Machine learning-guided screening finds four micromolar E. coli inhibitors in a library', 'Machine learning-guided screening finds four micromolar…'),
+                ('Language models flagged missing evidence less often when prompts were long', 'Language models flagged missing evidence…'),
+                ('Graph network identifies previously unknown regulators of immune response genes', 'Graph network identifies…')]:
+            self.assertEqual(g.clip_title(title, 60 if 'unknown' not in title else 40), expected)
+        self.assertEqual(g.clip_title('Deep learning detects pancreatic cancer on CT scans in a large cohort', 50),
+                         'Deep learning detects pancreatic cancer on CT…')
+
+    def test_models_lead_groups_the_catalog_total(self):
+        g = self.generator
+        (g.ROOT / 'models.html').write_text('<p class="lead" id="lead">old</p><tbody id="lista"></tbody>')
+        items = [dict(self.record, id=f'r{i}') for i in range(1234)]
+        g.write_page_summaries(items, {'models': [], 'families': [], 'linked_discoveries': []})
+        self.assertIn('at least one of 1,234 catalog discoveries', (g.ROOT / 'models.html').read_text())
+
+    def test_organization_titles_use_a_complete_name_and_retired_slugs_need_a_shared_word(self):
+        g = self.generator
+        self.assertEqual(g.short_org_name('Istituto Nazionale di Oceanografia e di Geofisica Sperimentale (OGS)'), 'OGS')
+        self.assertEqual(g.short_org_name('University of Cape Town'), 'University of Cape Town')
+        self.assertEqual(g.distinctive_words('the-first-affiliated-hospital-of-sun-yat-sen-university'), {'sun', 'yat', 'sen'})
+        self.assertFalse(g.distinctive_words('university-hospital'))
+        self.assertFalse(g.distinctive_words('university-hospital') & g.distinctive_words('lmu-university-hospital-munich'))
+
+    def test_relationship_links_show_titles_and_mark_archived_targets(self):
+        g = self.generator
+        target = dict(self.record, id='target-record', title='Target <title>')
+        row = dict(self.record, relationships=[{'target_id': 'target-record', 'type': 'extends', 'reason': 'r', 'source_urls': []},
+                                               {'target_id': 'gone', 'type': 'extends', 'reason': 'r', 'source_urls': []}])
+        (g.ROOT / 'data').mkdir(exist_ok=True)
+        (g.ROOT / 'data/archived-discoveries.json').write_text(json.dumps([dict(self.record, id='gone', title='Old result')]))
+        details = g.run_catalog_ui([row, target])[row['id']]['details']
+        self.assertIn('>Target &lt;title&gt;</a> ·', details)
+        self.assertIn('>Old result</a> (archived)', details)
+
     def test_search_title_is_short_and_keeps_full_heading(self):
         g = self.generator
         long_title = 'An AI-assisted proof establishes a long and very specific combinatorial bound with optimal examples through order 52'
@@ -225,6 +275,9 @@ class SharePageTests(unittest.TestCase):
         self.assertIn(f'<meta property="og:title" content="{long_title}">', page)
         self.assertIn('<title>Latin-square imbalance bound</title>', (g.ROOT / 'share/override.html').read_text())
         self.assertIn('<title>Short result · AI in physics</title>', (g.ROOT / 'share/short.html').read_text())
+        clipped = g.search_title(dict(row, title='Deep learning finds new antibiotic candidate molecules for the treatment of resistant bacteria'))
+        self.assertLessEqual(len(clipped), g.TITLE_MAX)
+        self.assertNotIn(clipped.removesuffix('…').split()[-1].lower(), g.TITLE_FILLER)
 
     def test_skipping_image_rendering_preserves_existing_entry_previews(self):
         g = self.generator
@@ -500,6 +553,19 @@ class SharePageTests(unittest.TestCase):
         self.assertEqual(g.lead_org('First Lab AND Second Lab'), 'First Lab AND Second Lab')
         self.assertEqual(g.lead_org('First Lab, Second Lab'), 'First Lab, Second Lab')
 
+    def test_generic_legacy_fragments_redirect_to_the_directory_and_long_names_never_title_none(self):
+        g = self.generator
+        long_name = 'Institute of Remarkably Long Descriptive Naming for Computational Oceanography Studies'
+        self.record['organization'] = 'University Hospital, Bavarian Lab'
+        other = dict(self.record, id='long-name', organization=long_name)
+        g.write_profile_pages([self.record, other], {'families': []})
+        legacy = (g.ROOT / 'profiles/org-university-hospital.html').read_text()
+        self.assertIn('content="0; url=index.html"', legacy)
+        page = (g.ROOT / f'profiles/org-{g.slug(long_name)}.html').read_text()
+        title = __import__('re').search(r'<title>(.*?)</title>', page)[1]
+        self.assertNotIn('None', title)
+        self.assertLessEqual(len(title), 60)
+
     def test_archive_only_profiles_redirect_without_overwriting_active_profiles(self):
         g = self.generator
         active = dict(self.record, organization='Active Lab', ai_technology='Boltz', title='Active Boltz')
@@ -661,7 +727,8 @@ class SharePageTests(unittest.TestCase):
         g.write_profile_pages([dict(self.record, organization='Old Lab')], {'families': []})
         g.write_profile_pages([dict(self.record, organization='Corrected Lab')], {'families': []})
         old = (g.ROOT / 'profiles/org-old-lab.html').read_text()
-        self.assertIn('http-equiv="refresh" content="0; url=index.html"', old)
+        # The retired page follows its discovery to the organization it is now listed under.
+        self.assertIn('http-equiv="refresh" content="0; url=org-corrected-lab.html"', old)
         self.assertNotIn(self.record['title'], old)
         self.assertIn('A &lt;test&gt; &amp; result', (g.ROOT / 'profiles/org-corrected-lab.html').read_text())
 

@@ -25,9 +25,9 @@ SITE = 'https://aisciencetracker.org/'
 UA = 'AIScienceTracker/1.0 (+https://aisciencetracker.org/open-problems.html)'
 MENU = 'Math attack'
 NAME = 'Math attack: open problems attacked by AI'
-TITLE = NAME + ' · AI Science Tracker'
-DESCRIPTION = ('Open math problems settled, formalized or refuted by AI agents on Left to Solve and '
-               'the public P vs NP attempt, tracked every 3 hours from their Lean checkers.')
+TITLE = 'Math attack: AI agents on open problems · AI Science Tracker'
+DESCRIPTION = ('Open math problems marked solved, formalized or refuted by AI agents on Left to Solve and '
+               'the public P vs NP attempt, as read from their Lean checkers.')
 # Labels follow lefttosolve's own lib/outcome.ts, so nothing reads as more solved than the source says.
 OUTCOME = {'open': 'Marked solved by Left to Solve', 'pending': 'Statement being verified', 'known': 'Known result formalized',
            'misstated': 'Misstated version', 'warmup': 'Exercise'}
@@ -341,7 +341,7 @@ def build(root=ROOT):
     body = f'''<section class="banda banda-bassa" aria-labelledby="titolo-pagina">
   <div class="wrap">
     <h1 id="titolo-pagina">{NAME}</h1>
-    <p class="lead">A continuous record of open problems settled, formalized or refuted by AI agents on <a href="{lts["url"]}">Left to Solve</a> and the public <a href="{pnp["url"]}">P vs NP</a> attempt. A Lean proof checker, not a person, decides each result.</p>
+    <p class="lead">A continuous record of problems that AI agents proved, formalized or refuted in Lean on <a href="{lts["url"]}">Left to Solve</a> and the public <a href="{pnp["url"]}">P vs NP</a> attempt. A Lean proof checker, not a person, decides whether a proof is valid; whether the formal statement matches the original problem is checked separately, and some results are still being verified or misstated.</p>
   </div>
 </section>
 
@@ -469,7 +469,7 @@ def build(root=ROOT):
                                                                       {'@type': 'Thing', 'name': 'P versus NP problem'}],
                     # Dataset markup so Google Dataset Search can index the downloadable snapshot series.
                     'mainEntity': {'@type': 'Dataset', 'name': 'Open math problems attacked by AI agents (snapshots)',
-                                   'description': 'Snapshots, every 3 hours, of open math problems settled, formalized or refuted by AI agents '
+                                   'description': 'Snapshots, every 3 hours, of open math problems marked solved, formalized or refuted by AI agents '
                                                   'on Left to Solve and the public P vs NP attempt, as reported by their Lean checkers, with counts by result type.',
                                    'url': SITE + 'open-problems.html', 'dateModified': d['updated'],
                                    'conditionsOfAccess': 'Copied from public source data; each source keeps its own terms.', 'isAccessibleForFree': True,

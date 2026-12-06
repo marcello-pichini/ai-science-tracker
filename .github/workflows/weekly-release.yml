@@ -61,7 +61,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)"
-          last=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          last=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
           if [ -n "$last" ] && git diff --quiet "$last" HEAD -- data/; then
             echo "No data changes since $last; skipping."
             exit 0

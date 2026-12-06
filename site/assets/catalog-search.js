@@ -6,6 +6,9 @@ globalThis.AST_t ||= (en, vars) => {
   return s;
 };
 const tr = globalThis.AST_t;
+const count = n => Number(n).toLocaleString(globalThis.AST_INTL_LOCALE || 'en-GB');
+// Match reasons name the stored fields; the label is shown in the page language.
+const reasonLabel = label => ({'Organization aliases': tr('Organization aliases'), 'Title': tr('Title'), 'Identifier': tr('Identifier'), 'Summary': tr('Summary'), 'Field': tr('Field'), 'Organization': tr('Organization'), 'Technology': tr('Technology'), 'DOI': tr('DOI'), 'Model family': tr('Model family'), 'Sources': tr('Sources'), 'AI contribution': tr('AI contribution'), 'Test and limits': tr('Test and limits'), 'Product': tr('Product'), 'Category': tr('Category'), 'Weakness': tr('Weakness'), 'Name': tr('Name'), 'Family': tr('Family'), 'Domain': tr('Domain'), 'Source': tr('Source'), 'Lab': tr('Lab'), 'Evaluation configuration': tr('Evaluation configuration'), 'Catalog labels': tr('Catalog labels')})[label] || label;
 globalThis.CatalogSearch = {
   normalize(value) {
     return String(value ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -109,10 +112,10 @@ if (typeof document !== 'undefined') {
   const render = (groups, value, exact = false) => {
     output.innerHTML = groups.map((group, i) => {
       const matches = exact ? group.records.map(r => ({...r, reasons:['DOI']})) : CatalogSearch.results(group.records, value);
-      return `<section class="search-group" aria-labelledby="search-group-${i}"><h3 id="search-group-${i}">${esc(group.title)} · ${tr('{n} of {total}', {n: matches.length, total: group.total ?? group.records.length})}</h3><p class="nota">${esc(tr('Counting unit:'))} ${esc(group.unit)}.</p>` +
-        (matches.length ? `<ol>${matches.map(r => `<li><a href="${esc(r.href)}">${esc(r.title)}</a><p class="descr">${esc(tr('Matched:'))} ${esc(r.reasons.join(' · '))}${r.explorer ? ` · <a href="${esc(r.explorer)}" aria-label="${esc(tr('Open in explorer: {title}', {title: r.title}))}">${tr('Open in explorer')}</a>` : ''}</p></li>`).join('')}</ol>` : `<p>${tr('No matching records in this collection.')}</p>`) + '</section>';
+      return `<section class="search-group" aria-labelledby="search-group-${i}"><h3 id="search-group-${i}">${esc(group.title)} · ${tr('{n} of {total}', {n: count(matches.length), total: count(group.total ?? group.records.length)})}</h3><p class="nota">${esc(tr('Counting unit:'))} ${esc(group.unit)}.</p>` +
+        (matches.length ? `<ol>${matches.map(r => `<li><a href="${esc(r.href)}">${esc(r.title)}</a><p class="descr">${esc(tr('Matched:'))} ${esc(r.reasons.map(reasonLabel).join(' · '))}${r.explorer ? ` · <a href="${esc(r.explorer)}" aria-label="${esc(tr('Open in explorer: {title}', {title: r.title}))}">${tr('Open in explorer')}</a>` : ''}</p></li>`).join('')}</ol>` : `<p>${tr('No matching records in this collection.')}</p>`) + '</section>';
     }).join('');
-    status.textContent = exact ? tr('Scientific discoveries') + ' · ' + groups[0].records.length
+    status.textContent = exact ? tr('Scientific discoveries') + ' · ' + count(groups[0].records.length)
       : tr('Results for “{query}”. Counts are separate; model collections can overlap and must not be added together.', {query: value});
   };
   const updateLinks = () => {

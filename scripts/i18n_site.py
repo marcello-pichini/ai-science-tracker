@@ -32,12 +32,24 @@ DISCOVERIES = ROOT / 'i18n' / 'discoveries'
 KEEP_PATH = ROOT / 'i18n' / 'keep-english.txt'
 
 LOCALES = ('it', 'de', 'fr', 'es')
+# Thousands separator per locale, as Intl writes it (fr-FR uses a narrow no-break space).
+THOUSANDS = {'it': '.', 'de': '.', 'es': '.', 'fr': '\u202f'}
+# CLDR minimum grouping digits 2: Intl leaves four-digit numbers ungrouped in these languages ("5560", "12.345").
+MIN_GROUPING_2 = {'it', 'es'}
+# Short month names as Intl writes them for {day: numeric, month: short, year: numeric}; German adds a dot after the day.
+MONTHS = {
+    'it': ('gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'),
+    'de': ('Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'),
+    'fr': ('janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'),
+    'es': ('ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'),
+}
+STATIC_DATE = re.compile(r'<time datetime="(\d{4})-(\d\d)-(\d\d)">\d{1,2} [A-Za-z]{3,4} \d{4}</time>')
 LOCALE_META = {
-    'en': {'html': 'en', 'og': 'en_GB', 'intl': 'en-GB', 'label': 'EN', 'name': 'English'},
-    'it': {'html': 'it', 'og': 'it_IT', 'intl': 'it-IT', 'label': 'IT', 'name': 'Italiano'},
-    'de': {'html': 'de', 'og': 'de_DE', 'intl': 'de-DE', 'label': 'DE', 'name': 'Deutsch'},
-    'fr': {'html': 'fr', 'og': 'fr_FR', 'intl': 'fr-FR', 'label': 'FR', 'name': 'Français'},
-    'es': {'html': 'es', 'og': 'es_ES', 'intl': 'es-ES', 'label': 'ES', 'name': 'Español'},
+    'en': {'html': 'en', 'og': 'en_GB', 'intl': 'en-GB', 'label': 'EN', 'name': 'English', 'nav': 'Language'},
+    'it': {'html': 'it', 'og': 'it_IT', 'intl': 'it-IT', 'label': 'IT', 'name': 'Italiano', 'nav': 'Lingua'},
+    'de': {'html': 'de', 'og': 'de_DE', 'intl': 'de-DE', 'label': 'DE', 'name': 'Deutsch', 'nav': 'Sprache'},
+    'fr': {'html': 'fr', 'og': 'fr_FR', 'intl': 'fr-FR', 'label': 'FR', 'name': 'Français', 'nav': 'Langue'},
+    'es': {'html': 'es', 'og': 'es_ES', 'intl': 'es-ES', 'label': 'ES', 'name': 'Español', 'nav': 'Idioma'},
 }
 
 # Shared language routes embedded in the existing site chrome.
@@ -71,11 +83,12 @@ ASSET_PREFIXES = ('assets/', 'data/', 'share/', 'profiles/', 'api/', 'og/', 'doc
 # insights.html and open-problems.html are generated in English only, so language editions link to the root copy.
 ASSET_FILES = {'styles.css', 'feed.xml', 'sitemap.xml', 'llms.txt', 'llms-full.txt', 'robots.txt', 'insights.html', 'open-problems.html', 'research-problems.html', *EDITORIAL_PAGES}
 SKIP_TAGS = {'script', 'style'}
-NUMBER = re.compile(r'\d+(?:\.\d+)?')
+# A grouped number such as 5,560 is one {n}; lookup() regroups it for the locale. Digits glued to letters (NG1, DN1) stay literal.
+NUMBER = re.compile(r'(?<![\dA-Za-z])(?<!\d,)(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?')
 KEEP_LINE = re.compile(
     r'^(?:AI Science Tracker|CC BY(?:[-\w.]*)?(?: \d+(?:\.\d+)?)?|https?://\S+|10\.\d{4,9}/\S+)$'
 )
-TR_CALL = re.compile(r'''(?:\btr|\bthis\.t|\bAST_t)\(\s*(['"])(.*?)\1''', re.S)
+TR_CALL = re.compile(r'''(?:\btr|\brich(?:Links?)?|\bthis\.t|\bAST_t)\(\s*(['"])(.*?)\1''', re.S)
 
 DETECT_FN = r'''
 globalThis.astCleanPath = function (path) {
@@ -346,7 +359,7 @@ def refresh_chrome(text: str, switcher: str, page: str) -> str:
         # Disclosure links stay usable without JavaScript and use normal Tab navigation.
         links = (
             link('/', 'Discoveries') + link('models.html', 'Models') + link('security.html', 'Vulnerabilities')
-            + group('Open problems', (('research-problems.html', 'Research questions'),
+            + group('Open problems', (('research-problems.html', 'Open problems in science'),
                                       ('open-problems.html', 'Math attack')))
             + group('Analysis', (('dossiers.html', 'Dossiers'), ('articles.html', 'Articles'),
                                   ('reports.html', 'Reports'), ('insights.html', 'Insight Dashboard')))
@@ -560,7 +573,100 @@ def templatize(text: str) -> tuple[str, list[str]]:
     return NUMBER.sub('{n}', text), nums
 
 
-def lookup(text: str, table: dict) -> tuple[str, bool]:
+def short_date(year: str, month: str, day: str, lang: str) -> str:
+    name = MONTHS[lang][int(month) - 1]
+    return f'{int(day)}. {name} {year}' if lang == 'de' else f'{int(day)} {name} {year}'
+
+
+def localize_dates(text: str, lang: str) -> str:
+    """English short dates in static <time> elements follow the page language; the ISO attribute stays."""
+    def repl(match: re.Match) -> str:
+        year, month, day = match.groups()
+        return f'<time datetime="{year}-{month}-{day}">{short_date(year, month, day, lang)}</time>'
+    text = STATIC_DATE.sub(repl, text)
+    text = re.sub(r'<time datetime="(\d{4})-(\d\d)-(\d\d)">\1-\2-\3</time>', repl, text)
+    # An ISO date in plain paragraph text (the index "As of" sentence) reads as a locale date too.
+    text = re.sub(r'(<p>[^<]*?)(?<![\d-])(\d{4})-(\d\d)-(\d\d)(?![\d-])',
+                  lambda m: m.group(1) + short_date(m.group(2), m.group(3), m.group(4), lang), text)
+    if lang == 'it':  # Italian elides the article before "8" and "11": l’8 dic, l’11 nov
+        elided = {'il': 'l’', 'Il': 'L’', 'al': 'all’', 'Al': 'All’', 'dal': 'dall’', 'Dal': 'Dall’', 'del': 'dell’', 'nel': 'nell’', 'sul': 'sull’'}
+        text = re.sub(r'\b(il|Il|al|Al|dal|Dal|del|nel|sul) (<time[^>]*>)?(8|11) (?=gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic)',
+                      lambda m: elided[m.group(1)] + (m.group(2) or '') + m.group(3) + ' ', text)
+    return text
+
+
+def group_digits(whole: str, lang: str) -> str:
+    """Integer digits grouped as Intl.NumberFormat(lang) groups them by default."""
+    digits = whole.replace(',', '')
+    if lang in MIN_GROUPING_2 and len(digits) < 5:
+        return digits
+    return re.sub(r'\B(?=(?:\d{3})+$)', THOUSANDS[lang], digits)
+
+
+def localize_decimal(num: str, lang: str) -> str:
+    """5,560.5 as Intl writes it for the page language: locale grouping and a decimal comma."""
+    whole, _, frac = num.partition('.')
+    return group_digits(whole, lang) + (',' + frac if frac else '')
+
+
+def localize_static_values(text: str, lang: str, table: dict) -> str:
+    """Values in the skipped static tables, written as the page scripts write them: models.html
+    parameters and compute, the model-progress ECI example."""
+    def params(match: re.Match) -> str:
+        value = localize_decimal(match.group(2), lang)
+        if match.group(3):
+            value = table.get('{n} ' + match.group(3), '{n} ' + match.group(3)).replace('{n}', value)
+        return match.group(1) + value + '<'
+    text = re.sub(r'(data-l="Parameters">)(\d[\d,]*(?:\.\d+)?)(?: (million|billion|trillion))?<', params, text)
+    text = re.sub(r'(data-l="Compute">)(\d+\.\d+)(?=×10)', lambda m: m.group(1) + localize_decimal(m.group(2), lang), text)
+
+    def word(en: str) -> str:
+        value = table.get(en)
+        return value if isinstance(value, str) else en
+    # models.html static rows: domains, frontier badge, access and mobile labels as render() writes them.
+    text = re.sub(r'(<span class="sub2">)([^<]+)(</span>)',
+                  lambda m: m.group(1) + ', '.join(html.escape(word(html.unescape(x.strip())), quote=False)
+                                                   for x in m.group(2).split(',')) + m.group(3), text)
+    text = re.sub(r'<span class="frontiera" title="([^"$]+)">([^<$]+)</span>',
+                  lambda m: f'<span class="frontiera" title="{html.escape(word(html.unescape(m.group(1))))}">'
+                            f'{html.escape(word(m.group(2)), quote=False)}</span>', text)
+    text = re.sub(r'(data-l="Access">)([^<]+)<',
+                  lambda m: m.group(1) + html.escape(word(html.unescape(m.group(2))), quote=False) + '<', text)
+    text = re.sub(r'data-l="(Lab|Date|Parameters|Compute|Access)"', lambda m: f'data-l="{html.escape(word(m.group(1)))}"', text)
+    return re.sub(r'<td>(\d+\.\d+) \((\d+\.\d+)–(\d+\.\d+)\)</td>',
+                  lambda m: '<td>{} ({}–{})</td>'.format(*(localize_decimal(g, lang) for g in m.groups())), text)
+
+
+def localize_vulnerability_categories(text: str, table: dict) -> str:
+    """The generated category list on security.html is skipped by the leaf pass; use the same labels as the page script."""
+    def repl(match: re.Match) -> str:
+        name = html.unescape(match.group(2))
+        translated = table.get(name) or table.get(name[:1].lower() + name[1:])
+        if not isinstance(translated, str):
+            return match.group(0)
+        return match.group(1) + html.escape(translated[:1].upper() + translated[1:], quote=False) + match.group(3)
+    return re.sub(r'(<li><a href="profiles/vulnerabilities-[^"]+\.html">)([^<]+)(</a>)', repl, text)
+
+
+def localize_skipped_table_headings(text: str, table: dict) -> str:
+    """Caption and column headings of the generated security sources table, whose rows stay verbatim."""
+    def cell(match: re.Match) -> str:
+        translated = table.get(html.unescape(match.group(2)))
+        return match.group(1) + html.escape(translated, quote=False) + match.group(3) if isinstance(translated, str) else match.group(0)
+
+    def head(match: re.Match) -> str:
+        return re.sub(r'(<caption>|<th scope="col">)([^<]+)(</caption>|</th>)', cell, match.group(0))
+    return re.sub(r'<div class="security-table" data-i18n-skip><table><caption>.*?</thead>', head, text, flags=re.S)
+
+
+def localize_number(num: str, lang: str | None) -> str:
+    if ',' not in num or lang not in THOUSANDS:
+        return num
+    whole, dot, frac = num.partition('.')
+    return group_digits(whole, lang) + dot + frac
+
+
+def lookup(text: str, table: dict, lang: str | None = None) -> tuple[str, bool]:
     if text in table and isinstance(table[text], str):
         return table[text], True
     template, nums = templatize(text)
@@ -569,7 +675,7 @@ def lookup(text: str, table: dict) -> tuple[str, bool]:
         for num in nums:
             if '{n}' not in out:
                 return text, False
-            out = out.replace('{n}', num, 1)
+            out = out.replace('{n}', localize_number(num, lang), 1)
         return out, True
     return text, False
 
@@ -590,7 +696,7 @@ def restore(text: str, vault: list[str]) -> str:
 # names) use ⟦*⟧ and keep their original element.
 _STRUCT = r'p|li|h[1-4]|div|ul|ol|section|table|thead|tbody|tr|details|nav|form|figure|header|footer|main|article|script|style|blockquote|dl'
 _LEAF = re.compile(
-    rf'<(p|li|h[1-4]|figcaption|summary|button|label|dt|dd|caption|option|th|td|a|title|desc|text)\b([^>]*)>'
+    rf'<(p|li|h[1-4]|figcaption|summary|button|label|legend|dt|dd|caption|option|th|td|a|title|desc|text)\b([^>]*)>'
     rf'((?:[^<]|<(?!/?(?:{_STRUCT})\b))*?)</\1>',
     re.S)
 _INLINE = re.compile(r'<((?:a|b|strong|em|i|span|code|time|small|abbr))\b([^>]*)>(.*?)</\1>', re.S)
@@ -634,13 +740,39 @@ def _rebuild(translated: str, slots: list) -> str | None:
     return ''.join(out)
 
 
-def translate_leaves(text: str, table: dict, kept: set[str], missing: list[str]) -> str:
+def translate_label_text(inner: str, table: dict, kept: set[str], missing: list[str], lang: str | None) -> str:
+    """Text beside a form control (a label that also holds a select or input), outside nested elements."""
+    parts = re.split(r'(<[^>]+>)', inner)
+    depth = 0
+    for index, part in enumerate(parts):
+        if part.startswith('<'):
+            if part.startswith('</'):
+                depth -= 1
+            elif not part.endswith('/>') and not re.match(r'<(?:input|br|img|hr)\b', part, re.I):
+                depth += 1
+            continue
+        key = html.unescape(part).strip()
+        if depth or not key:
+            continue
+        translated, found = lookup(key, table, lang)
+        if found:
+            parts[index] = part.replace(part.strip(), html.escape(translated, quote=False), 1)
+        elif should_translate(key, kept):
+            missing.append(key)
+    return ''.join(parts)
+
+
+def translate_leaves(text: str, table: dict, kept: set[str], missing: list[str], lang: str | None = None) -> str:
     def repl(match: re.Match) -> str:
         tag, attrs, inner = match.group(1), match.group(2), match.group(3)
         key, slots = _marker_key(inner)
         if not key:
-            return match.group(0)
-        translated, found = lookup(key, table)
+            # A container with block-level or form children: translate the leaves nested inside it.
+            nested = translate_leaves(inner, table, kept, missing, lang) if '<' in inner else inner
+            if tag == 'label':
+                nested = translate_label_text(nested, table, kept, missing, lang)
+            return f'<{tag}{attrs}>{nested}</{tag}>' if nested != inner else match.group(0)
+        translated, found = lookup(key, table, lang)
         if not found:
             if should_translate(key, kept):
                 missing.append(key)
@@ -661,10 +793,10 @@ def translate_leaves(text: str, table: dict, kept: set[str], missing: list[str])
 _MARKED = re.compile(r'(<span\b[^>]*\bdata-i18n\b[^>]*>)([^<]*)(</span>)')
 
 
-def translate_marked(text: str, table: dict, kept: set[str], missing: list[str]) -> str:
+def translate_marked(text: str, table: dict, kept: set[str], missing: list[str], lang: str | None = None) -> str:
     def repl(match: re.Match) -> str:
         key = html.unescape(match.group(2)).strip()
-        translated, found = lookup(key, table)
+        translated, found = lookup(key, table, lang)
         if not found:
             if should_translate(key, kept):
                 missing.append(key)
@@ -674,7 +806,7 @@ def translate_marked(text: str, table: dict, kept: set[str], missing: list[str])
     return _MARKED.sub(repl, text)
 
 
-def translate_attributes(text: str, table: dict, kept: set[str], missing: list[str]) -> str:
+def translate_attributes(text: str, table: dict, kept: set[str], missing: list[str], lang: str | None = None) -> str:
     def repl(match: re.Match) -> str:
         space, name, eq, quote, raw = match.group(1), match.group(2), match.group(3), match.group(4), match.group(5)
         decoded = html.unescape(raw).strip()
@@ -684,7 +816,7 @@ def translate_attributes(text: str, table: dict, kept: set[str], missing: list[s
             or decoded in {'website', 'summary_large_image', 'article'}
         ):
             return match.group(0)
-        translated, found = lookup(decoded, table)
+        translated, found = lookup(decoded, table, lang)
         if not found:
             if should_translate(decoded, kept):
                 missing.append(decoded)
@@ -694,16 +826,16 @@ def translate_attributes(text: str, table: dict, kept: set[str], missing: list[s
     return _ATTR.sub(repl, text)
 
 
-def translate_document(page_html: str, table: dict, kept: set[str]) -> tuple[str, list[str]]:
+def translate_document(page_html: str, table: dict, kept: set[str], lang: str | None = None) -> tuple[str, list[str]]:
     vault: list[str] = []
     missing: list[str] = []
     protected = protect(r'<script\b[^>]*>.*?</script>', page_html, vault)
     protected = protect(r'<style\b[^>]*>.*?</style>', protected, vault)
     protected = protect(
         r'<(nav|ol|ul|div|tbody)\b[^>]*\bdata-i18n-skip\b[^>]*>.*?</\1>', protected, vault)
-    protected = translate_leaves(protected, table, kept, missing)
-    protected = translate_marked(protected, table, kept, missing)
-    protected = translate_attributes(protected, table, kept, missing)
+    protected = translate_leaves(protected, table, kept, missing, lang)
+    protected = translate_marked(protected, table, kept, missing, lang)
+    protected = translate_attributes(protected, table, kept, missing, lang)
     return restore(protected, vault), missing
 
 
@@ -763,6 +895,7 @@ def mark_lang_code(page_html: str, lang: str) -> str:
 def mark_switcher(page_html: str, lang: str) -> str:
     def repl(match: re.Match) -> str:
         block = match.group(0).replace(' aria-current="true"', '')
+        block = block.replace('aria-label="Language"', f'aria-label="{LOCALE_META[lang]["nav"]}"', 1)
         return block.replace(f'data-lang="{lang}"', f'data-lang="{lang}" aria-current="true"', 1)
     return re.sub(r'<nav class="menu" id="lang-switch".*?</nav>', repl, page_html, count=1, flags=re.S)
 
@@ -771,6 +904,21 @@ RUNTIME_FILE = 'runtime.js'
 
 
 DISCOVERIES_FILE = 'discoveries.js'  # translated summaries: megabytes that only the catalog home reads
+
+
+def summary_source(text: str) -> str:
+    """Fingerprint of the English summary a translation was written from."""
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()[:12]
+
+
+def current_translations(discoveries: dict, root: Path) -> dict:
+    """A translation written for an older English summary is left out, so the page shows the current English text."""
+    path = root / 'data' / 'discoveries.json'
+    if not path.exists():  # a page-only build without the catalog keeps the layer as it is
+        return {entry_id: {'summary': row['summary']} for entry_id, row in discoveries.items()}
+    english = {r['id']: r['summary'] for r in json.loads(path.read_text(encoding='utf-8'))}
+    return {entry_id: {'summary': row['summary']} for entry_id, row in discoveries.items()
+            if entry_id in english and row.get('source') == summary_source(english[entry_id])}
 
 
 def discoveries_script(discoveries: dict) -> str:
@@ -867,9 +1015,48 @@ def retarget_head(page_html: str, page: str, lang: str) -> str:
     return page_html
 
 
+def benchmark_message_keys(root: Path) -> set[str]:
+    """Descriptive source strings that assets/public-benchmarks.js passes through tr(); names and credits stay as written."""
+    folder = root / 'data' / 'benchmarks'
+    keys: set[str] = set()
+    if not folder.is_dir():
+        return keys
+    for path in folder.glob('*.json'):
+        data = json.loads(path.read_text(encoding='utf-8'))
+        for source in data.get('sources', []):
+            keys.update(source[field] for field in ('scope', 'selection', 'maintenance') if isinstance(source.get(field), str))
+        for record in data.get('records', []):
+            keys.update(record[field] for field in ('direction', 'date_basis', 'unit', 'caution') if isinstance(record.get(field), str))
+    return keys
+
+
+def manifest_message_keys(root: Path) -> set[str]:
+    """Texts that assets/dataset.js translates at runtime from the component manifest (not from a tr() call).
+
+    Benchmark components carry source-written names and scopes, so only their shared notes are translated."""
+    path = root / 'api' / 'v1' / 'manifest.json'
+    if not path.exists():
+        return set()
+    keys = set()
+    for component_id, component in json.loads(path.read_text(encoding='utf-8')).get('components', {}).items():
+        fields = ['unit', 'doi_note']
+        if not component_id.startswith('benchmark-'):
+            fields += ['label', 'coverage']
+        elif component_id == 'benchmark-registry':
+            fields += ['label', 'coverage']
+        else:
+            fields.append('coverage')  # benchmark names stay as the source wrote them; the scope sentence is ours
+        if not component.get('license_url'):
+            fields.append('license')
+        keys.update(component[field] for field in fields if isinstance(component.get(field), str))
+        keys.update(key.replace('_', ' ') for key in component.get('dates', {}))
+    keys.update(benchmark_message_keys(root))
+    return keys
+
+
 def js_message_keys(root: Path | None = None) -> set[str]:
     root = root or ROOT
-    keys = set()
+    keys = manifest_message_keys(root)
     source = site_root(root)
     files = list((source / 'assets').glob('*.js')) + [source / name for name in PAGES if (source / name).exists()]
     files.append(root / 'scripts' / 'i18n_site.py')
@@ -905,7 +1092,8 @@ def required_keys(root: Path | None = None) -> tuple[set[str], list[str]]:
 def sync_english_catalog(root: Path | None = None) -> int:
     root = root or ROOT
     needed, _ = required_keys(root)
-    needed -= set(load_json(DOSSIER_MESSAGES))
+    # Texts that scripts translate at runtime must live in the shared bundle, not only in the page-local dossier table.
+    needed -= set(load_json(DOSSIER_MESSAGES)) - js_message_keys(root)
     path = MESSAGES / 'en.json'
     current = load_json(path)
     for key in sorted(needed):
@@ -923,7 +1111,7 @@ def catalog_errors(root: Path | None = None) -> list[str]:
     errors = []
     needed, _ = required_keys(root)
     dossier_messages = load_json(DOSSIER_MESSAGES)
-    for key in sorted(needed - set(english) - set(dossier_messages)):
+    for key in sorted(needed - set(english) - (set(dossier_messages) - js_message_keys(root))):
         errors.append(f'en.json is missing {key!r}')
     for lang in LOCALES:
         for key, translations in dossier_messages.items():
@@ -959,7 +1147,7 @@ def write_locale_pages(root: Path | None = None, strict: bool = True) -> None:
         out_dir.mkdir(parents=True, exist_ok=True)
         runtime_body = runtime_script(lang, merged)
         (out_dir / RUNTIME_FILE).write_text(runtime_body, encoding='utf-8')
-        discoveries_body = discoveries_script(discoveries)
+        discoveries_body = discoveries_script(current_translations(discoveries, root))
         (out_dir / DISCOVERIES_FILE).write_text(discoveries_body, encoding='utf-8')
         for page in PAGES:
             source = site_root(root) / page
@@ -972,7 +1160,14 @@ def write_locale_pages(root: Path | None = None, strict: bool = True) -> None:
                 'guide.html', 'models.html', 'model-progress.html', 'security.html', 'methodology.html',
                 'contributors.html', 'featured.html',
             )
-            text, missing = translate_document(text, dossier_table if has_dossier_copy else merged, kept)
+            text, missing = translate_document(text, dossier_table if has_dossier_copy else merged, kept, lang)
+            text = localize_static_values(text, lang, merged)
+            # Bare numbers such as stat tiles are not prose, so the catalogs never see them.
+            text = re.sub(r'>(\d{1,3}(?:,\d{3})+)<', lambda m: '>' + group_digits(m.group(1), lang) + '<', text)
+            text = localize_dates(text, lang)
+            if page == 'security.html':
+                text = localize_vulnerability_categories(text, merged)
+                text = localize_skipped_table_headings(text, merged)
             if missing:
                 problems.extend(f'{lang}/{page}: {item}' for item in missing[:8])
                 if len(missing) > 8:

@@ -75,7 +75,7 @@ Methodology includes live annual tables for evidence-annotation coverage and pri
 
 Corrections and missing-result suggestions open public GitHub issue forms. They require GitHub sign-in, original sources and editorial review. They never change the catalog automatically. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to suggest, correct or review entries, and [Discussions](https://github.com/marcello-pichini/ai-science-tracker/discussions) for ideas.
 
-The shared UI helper is `assets/catalog-ui.js`. The test command also exercises its metric, disclosure and correction-link behavior using Node.js (no package installation needed).
+The shared UI helper is `site/assets/catalog-ui.js`. The test command also exercises its metric, disclosure and correction-link behavior using Node.js (no package installation needed).
 
 ## Attribution and hosting
 
@@ -83,9 +83,9 @@ Model data: [Epoch AI, Data on AI models](https://epoch.ai/data/ai-models), used
 
 Additional numerical benchmark evidence: [11 separately licensed source snapshots](docs/public-benchmarks.md), explored on the [model-progress page](https://aisciencetracker.org/model-progress.html#metrics-heading). Component downloads retain their own licenses, attribution, source revisions and change notices. CharXiv adapted numerical data is CC BY-SA 4.0; these benchmark files are excluded from the blanket catalog CC BY 4.0 grant and from the catalog Hugging Face export. The existing SWE-bench Verified selection remains CC BY-NC 4.0. METR public 50%/80% time horizons retain CC BY 4.0, versioned suites and 95% intervals; the daily check does not imply active upstream maintenance.
 
-Font: Schibsted Grotesk, distributed under the SIL Open Font License in `assets/fonts/OFL.txt`.
+Font: Schibsted Grotesk, distributed under the SIL Open Font License in `site/assets/fonts/OFL.txt`.
 
-A GitHub Actions workflow (`.github/workflows/check.yml`) runs the checks, assembles `site/` with `data/`, `api/` and `schema/`, and deploys the result to GitHub Pages. The site has no external JavaScript dependency. Published claims and editorial scores have the limitations described on the methodology page; coverage is incomplete.
+A GitHub Actions workflow (`.github/workflows/check.yml`) runs the checks, assembles `site/` with `data/`, `api/` and `schema/`, and deploys the result to GitHub Pages. The site loads no external JavaScript libraries; the only third-party script is the Cloudflare Web Analytics beacon on public pages, described in the privacy notes on the About page. Published claims and editorial scores have the limitations described on the methodology page; coverage is incomplete.
 
 ## Use it from an AI assistant
 

@@ -42,6 +42,26 @@ def generated_pages():
                 yield path, text
 
 
+def root_pages():
+    for path in sorted(SITE.glob('*.html')):
+        text = head(path)
+        if indexable(text):
+            yield path, text
+
+
+class RootPageSeoTest(unittest.TestCase):
+    def test_hand_written_root_pages_fit_search_snippets(self):
+        problems = []
+        for path, text in root_pages():
+            title = TITLE.search(text)
+            if title and len(html.unescape(title.group(1))) > TITLE_MAX:
+                problems.append(f'{path.name}: title {len(html.unescape(title.group(1)))}')
+            desc = DESC.search(text)
+            if desc and not DESC_MIN <= len(html.unescape(desc.group(1))) <= DESC_MAX:
+                problems.append(f'{path.name}: description {len(html.unescape(desc.group(1)))}')
+        self.assertEqual(problems, [])
+
+
 class GeneratedSeoTest(unittest.TestCase):
     def test_public_pages_stay_under_crawl_limit(self):
         paths = [*SITE.glob('*.html'), *(SITE / 'share').glob('*.html'), *(SITE / 'profiles').glob('*.html')]

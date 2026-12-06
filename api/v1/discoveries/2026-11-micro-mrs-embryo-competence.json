@@ -4,17 +4,16 @@
   "evidence": {
     "ai_role": "XGBoost (bovine, rabbit) and SVM (morphology-orthogonalized bovine) classifiers trained on micro-MRS spectral biomarkers produced the competence predictions, and SHAP attribution on those models identified the water-peak features that the paper reports as the informative signature.",
     "evidence_urls": [
-      "https://www.nature.com/articles/s41598-026-82215-0",
-      "https://www.nature.com/articles/s41598-026-82215-0_reference.pdf"
+      "https://www.nature.com/articles/s41598-026-82215-0"
     ],
     "publication_status": "Peer-reviewed paper",
     "test_type": "retrospective or benchmark",
     "tested": "Micro-MRS spectra were acquired from 120 bovine blastocysts and 276 rabbit blastocysts and each embryo's development was assessed after acquisition; classifiers were evaluated on a held-out bovine test set (XGBoost balanced accuracy 0.72, AUC 0.84; SVM on morphology-orthogonalized features 0.70, AUC 0.81) and by nested cross-validation in rabbits (balanced accuracy 0.70, mean AUC 0.75), each against a majority-class baseline.",
-    "unknown": "Whether these spectral predictions improve transfer outcomes, and whether they hold in human embryos, is not assessed in the paper; no pregnancy or live-birth endpoint and no external cohort are reported, and the reviewed version is the accepted manuscript, not the final version of record."
+    "unknown": "Whether these spectral predictions improve transfer outcomes, and whether they hold in human embryos, is not assessed in the paper; no pregnancy or live-birth endpoint and no external cohort are reported. The version described is the accepted manuscript, not the final version of record."
   },
   "field": "biology",
   "id": "2026-11-micro-mrs-embryo-competence",
-  "organization": "Annaida Technologies SA; University of Milan; Universitat Politecnica de Valencia; Everleap Fertility, IVI Institute; University of Melbourne",
+  "organization": "Annaida Technologies SA; University of Milan; Universitat Politecnica de Valencia; Everleap Fertility; IVI Institute; University of Melbourne",
   "paper_url": "",
   "publication_date": "2026-11-27",
   "relevance": {
@@ -28,7 +27,7 @@
   },
   "source_type": "paper",
   "source_url": "https://doi.org/10.1038/s41598-026-82215-0",
-  "summary": "A noninvasive nanoliter-scale magnetic resonance spectroscopy (micro-MRS) platform measured intracellular spectra of intact preimplantation blastocysts, and gradient-boosting and support-vector classifiers trained on the resulting spectral biomarkers predicted which embryos would go on to expand or hatch. On the bovine dataset (120 embryos) an XGBoost classifier reached balanced accuracy 0.72 and AUC 0.84 on the held-out test set against a majority-class baseline, and SHAP attribution ranked the left flank of the water peak, not a specific lipid metabolite, as the most influential feature. After a rank-one orthogonalization that removed the morphology-aligned direction (about 36% of biomarker variance), an SVM still reached balanced accuracy 0.70 and AUC 0.81, indicating information complementary to conventional morphological grading, for which reliable grades existed for only 78 of the 120 bovine embryos. In 276 rabbit embryos, whose lipid signals are an order of magnitude weaker, nested cross-validation gave balanced accuracy 0.70 and mean AUC 0.75. The study reports association and prediction within its own cohorts, not transfer outcomes: the models were evaluated on held-out splits and cross-validation folds of the data collected here, class imbalance was handled with SMOTE, confidence intervals on class-specific recall are wide (for example 0.36-0.92 for compromised bovine embryos), the species studied are cattle and rabbits rather than humans, and no pregnancy or live-birth endpoint was assessed. The version read is the accepted manuscript published early by Scientific Reports on 27 November 2026, subject to further edits before the final version of record.",
+  "summary": "A noninvasive nanoliter-scale magnetic resonance spectroscopy (micro-MRS) platform measured intracellular spectra of intact preimplantation blastocysts, and gradient-boosting and support-vector classifiers trained on the resulting spectral biomarkers predicted which embryos would go on to expand or hatch. On the bovine dataset (120 embryos) an XGBoost classifier reached balanced accuracy 0.72 and AUC 0.84 on the held-out test set against a majority-class baseline, and SHAP attribution ranked the left flank of the water peak, not a specific lipid metabolite, as the most influential feature. After removing the morphology-aligned direction (about 36% of biomarker variance), an SVM still reached balanced accuracy 0.70 and AUC 0.81, indicating information complementary to conventional morphological grading, for which reliable grades existed for only 78 of the 120 bovine embryos. In 276 rabbit embryos, whose lipid signals are an order of magnitude weaker, nested cross-validation gave balanced accuracy 0.70 and mean AUC 0.75. The study reports association and prediction within its own cohorts, not transfer outcomes. Evaluation used held-out splits and cross-validation folds of the data collected here, class imbalance was handled with SMOTE, confidence intervals on class-specific recall are wide (for example 0.36-0.92 for compromised bovine embryos), the species are cattle and rabbits rather than humans, and no pregnancy or live-birth endpoint was assessed. The version described is the accepted manuscript published early by Scientific Reports on 27 November 2026, subject to further edits before the final version of record.",
   "title": "Microscale MRS with machine learning predicts embryo developmental competence in cattle and rabbits",
   "verification_status": "verified"
 }

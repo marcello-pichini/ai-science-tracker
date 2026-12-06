@@ -197,3 +197,10 @@ assert.equal(ui.citationLine({citation:{...citation,cited_by:'<b>12</b>'}}), '')
 assert.equal(ui.citationLine({citation:{...citation,percentile:Infinity}}), '');
 assert.equal(ui.citationLine({citation:{...citation,cited_by:-1}}), '');
 """)
+
+    def test_links_with_the_same_label_are_told_apart(self):
+        self.run_js("""
+const links = [['https://arxiv.org/abs/2003.12140', 'Preprint'], ['https://arxiv.org/html/2003.12140v1', 'Preprint'], ['https://a.org/x.pdf', 'Source']];
+assert.deepEqual(ui.tellApart(links).map(l => l[1]), ['Preprint (arXiv)', 'Preprint (arXiv v1)', 'Source']);
+assert.deepEqual(ui.tellApart([['https://m.edu/a', 'Source'], ['https://m.edu/b', 'Source']]).map(l => l[1]), ['Source (m.edu)', 'Source (m.edu 2)']);
+""")

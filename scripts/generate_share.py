@@ -108,15 +108,42 @@ def snapshot_date(items):
     return max(d['added_date'] for d in items)
 
 
-def count_sentence(items):
-    """One dated count sentence, reused by the homepage, llms.txt and llms-full.txt."""
-    return (f'As of {snapshot_date(items)}, {SITE} lists {len(items)} catalog entries in '
+def count_sentence(items, grouped=True):
+    """One dated count sentence, reused by the homepage, llms.txt and llms-full.txt.
+
+    The locale catalogs key on a single {n}, so a grouped number is regrouped per language."""
+    count = f'{len(items):,}' if grouped else len(items)
+    return (f'As of {snapshot_date(items)}, {SITE} lists {count} catalog entries in '
             f'{len({d["field"] for d in items})} fields, each linked to its original source.')
 
 
 def nice_date(iso):
     d = datetime.date.fromisoformat(iso)
     return f'{d.day} {d:%b %Y}'
+
+
+# Field labels that read awkwardly after "AI in".
+FIELD_HEAD = {'other': 'other fields', 'multidisciplinary': 'multiple fields'}
+
+
+GENERIC_ORG_WORDS = {'university', 'hospital', 'institute', 'school', 'college', 'department', 'research',
+                     'center', 'centre', 'first', 'affiliated', 'the', 'of', 'and', 'for', 'national', 'state',
+                     'medical', 'medicine', 'science', 'sciences', 'technology', 'academy', 'laboratory',
+                     'faculty', 'general', 'clinical', 'foundation', 'health', 'international', 'central', 'federal',
+                     'cancer', 'heart', 'eye', 'child', 'children', 'people', 's', 'division', 'unit', 'section', 'program'}
+
+
+def distinctive_words(slug_text):
+    return {w for w in slug_text.split('-') if w and w not in GENERIC_ORG_WORDS}
+
+
+def short_org_name(name, limit=60):
+    """A complete form of an organization name that fits limit: the name, its shortest alias, or its
+    trailing acronym in parentheses. None when no complete form fits (the caller then clips)."""
+    if len(name) <= limit:
+        return name
+    forms = [*canonical_organization(name).get('aliases', []), *re.findall(r'\(([A-Z][A-Za-z0-9-]{1,9})\)$', name)]
+    return min((f for f in forms if len(f) <= limit), key=len, default=None)
 
 
 def hub_title(text):
@@ -128,7 +155,23 @@ def clip(text, n):
     return text if len(text) <= n else text[:n - 1].rsplit(' ', 1)[0].rstrip(',;:') + '…'
 
 
+# The second lookbehind keeps an initial such as "Mortimer B. Zuckerman" in one sentence.
 SENTENCE_END = re.compile(r'(?<=[.!?])\s+(?=[A-Z0-9“"(])')
+# A trailing initial is part of a name ("Mortimer B. Zuckerman", "J. R. R. Tolkien") only after a
+# capitalised name or another initial, so "vitamin C. Results" and "Phase I. Patients" still split.
+# Abbreviations that end in a full stop but rarely end a sentence in record summaries.
+_ABBREVIATION = re.compile(r'(?:\b(?:St|Dr|Inc|vs|sp|spp|et al)|\b(?:e\.g|i\.e|U\.S|U\.K))\.$')
+_NAME_INITIAL = re.compile(r"(?:\b[A-Z]\.|\b(?!(?:Phase|Type|Stage|Grade|Group|Class|Vitamin|Factor|Hepatitis|Arm|Cohort|Series|Section|Table|Figure|Part|Appendix|Compound|Model|Panel|Lot|Site|Trial)\b)[A-Z][a-z'’-]+) [A-Z]\.$")
+
+
+def split_sentences(text):
+    parts = []
+    for piece in SENTENCE_END.split(text.strip()):
+        if parts and (_NAME_INITIAL.search(parts[-1]) or _ABBREVIATION.search(parts[-1])):
+            parts[-1] += ' ' + piece
+        else:
+            parts.append(piece)
+    return parts
 
 
 DESC_MIN = 110  # meta description length limits
@@ -138,7 +181,7 @@ def describe(text, n=155, hard=160, lead=None):
     """Meta description made of whole sentences: as many as fit in n characters, or the first
     sentence alone when it fits in hard; only longer first sentences fall back to clip().
     A too-short result is prefixed with lead (usually the title) when given."""
-    parts = SENTENCE_END.split(text.strip())
+    parts = split_sentences(text)
     out = ''
     for part in parts:
         candidate = f'{out} {part}'.strip()
@@ -155,13 +198,54 @@ def describe(text, n=155, hard=160, lead=None):
     return out
 
 
+TITLE_FILLER = {'in', 'of', 'for', 'and', 'the', 'at', 'on', 'to', 'a', 'an', 'with', 'by', 'from', 'into', 'onto', 'between',
+                'among', 'across', 'over', 'under', 'via', 'through', 'during', 'after', 'before', 'as', 'or', 'but', 'nor',
+                'than', 'that', 'this', 'these', 'those', 'its', 'their', 'our', 'using', 'versus', 'vs', 'per', 'within',
+                'without', 'toward', 'towards', 'against', 'about', 'each', 'both', 'is', 'are', 'was', 'were', 'be', 'not',
+                'who', 'whom', 'whose', 'which', 'what', 'when', 'where', 'while', 'whether', 'if', 'because', 'although',
+                'though', 'since', 'unless', 'until', 'whereas', 'once', 'how', 'why', 'so', 'yet', 'then', 'up', 'down', 'out',
+                'off', 'upon', 'like', 'unlike', 'near', 'beyond', 'despite', 'throughout', 'plus', 'no', 'more', 'less', 'most',
+                'least', 'very', 'too', 'also', 'only', 'even', 'still', 'rather', 'much', 'many', 'few', 'fewer', 'several',
+                'some', 'any', 'all', 'other', 'another', 'such', 'same', 'often', 'just', 'almost', 'nearly', 'it', 'they',
+                'we', 'he', 'she', 'his', 'her', 'been', 'being', 'has', 'have', 'had', 'do', 'does', 'did', 'can', 'could',
+                'may', 'might', 'must', 'shall', 'should', 'will', 'would', 'one', 'two', 'three', 'four', 'five', 'six',
+                'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'}
+# Words ending in -ly that are nouns or adjectives, not dangling adverbs such as "previously" or "experimentally".
+TITLE_LY_WORDS = {'early', 'assembly', 'anomaly', 'supply', 'family', 'elderly', 'daily', 'weekly', 'monthly', 'yearly',
+                  'hourly', 'quarterly', 'friendly', 'acromegaly', 'italy', 'july', 'monopoly', 'reply', 'ally', 'rally',
+                  'costly', 'orderly', 'acly'}
+
+
+def title_end_ok(word):
+    """A clipped title may end on this word: no function word, initial, 1-2 character fragment or dangling -ly adverb."""
+    word = word.rstrip(',;:')
+    low = word.lower()
+    tail = low.rsplit('-', 1)[-1]
+    return not (low in TITLE_FILLER or re.fullmatch(r'\w\.', word) or (len(word) <= 2 and word not in ('AI', 'CT'))
+                or (tail.endswith('ly') and len(tail) > 4 and tail not in TITLE_LY_WORDS))
+
+
+def clip_title(title, limit):
+    """Clip at a comma or word boundary, backing off until the last word before the ellipsis can end a title."""
+    if len(title) <= limit:
+        return title
+    head = title[:limit - 1]
+    if ', ' in head and head.rindex(', ') >= 20 and title[head.rindex(', ')] == ',' \
+            and title_end_ok(head[:head.rindex(', ')].split()[-1]):
+        return head[:head.rindex(', ')]
+    words = head.rsplit(' ', 1)[0].split()
+    while len(words) > 1 and not title_end_ok(words[-1]):
+        words.pop()
+    return ' '.join(words).rstrip(',;:') + '…'
+
+
 def fit_title(page, limit=60):
     """Drop the site suffix, then clip, so search titles stay within limit characters."""
     def fix(m):
         title = html.unescape(m.group(1))
         if len(title) > limit:
             title = title.removesuffix(f' · {SITE}')
-        return f'<title>{esc(clip(title, limit))}</title>'
+        return f'<title>{esc(clip_title(title, limit))}</title>'
     return re.sub(r'<title>(.*?)</title>', fix, page, count=1, flags=re.S)
 
 
@@ -202,14 +286,20 @@ def run_catalog_ui(items):
     cites_path = ROOT / 'data/citations.json'
     snapshot = json.loads(cites_path.read_text()) if cites_path.exists() else {}
     cites = snapshot.get('records', {})
+    # Relationship links show the target's title; an archived target is marked as such.
+    archive_file = ROOT / 'data/archived-discoveries.json'
+    archived_rows = json.loads(archive_file.read_text()) if archive_file.exists() else []
+    archived_ids = {r['id'] for r in archived_rows}
+    titles = {r['id']: {'title': r['title'], 'archived': r['id'] in archived_ids} for r in [*archived_rows, *items]}
     items = [dict(r, citation=dict(cites[r['id']], checked=snapshot.get('checked'))) if r['id'] in cites else r for r in items]
     script = ("require(process.argv[1]);"
-              "const items = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
+              "const {items, titles} = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
+              "CatalogUI.recordTitles = titles;"
               "const out = {};"
               "for (const r of items) out[r.id] = {links: CatalogUI.sourceLinks(r), details: CatalogUI.sourceDetails(r), status: CatalogUI.sourceBadge(r), correction: CatalogUI.correctionUrl(r), reference: CatalogUI.reference(r)};"
               "process.stdout.write(JSON.stringify(out));")
     result = subprocess.run(['node', '-e', script, str(site_root(ROOT) / 'assets/catalog-ui.js')],
-                            input=json.dumps(items), capture_output=True, text=True, check=True)
+                            input=json.dumps({'items': items, 'titles': titles}), capture_output=True, text=True, check=True)
     return json.loads(result.stdout)
 
 
@@ -397,7 +487,7 @@ def discovery_jsonld(d, image='default'):
     # WebPage plus an Article for the catalog record (our summary). This is not the paper itself,
     # so it is not a ScholarlyArticle. datePublished is the source announcement date.
     url = f'{BASE}share/{d["id"]}.html'
-    work = {'@type': 'Article', 'name': d['title'], 'headline': clip(d['title'], 110), 'author': CREATOR, 'publisher': PUBLISHER, 'abstract': clip(d['summary'], 300),
+    work = {'@type': 'Article', 'name': d['title'], 'headline': clip_title(d['title'], 110), 'author': CREATOR, 'publisher': PUBLISHER, 'abstract': clip(d['summary'], 300),
             'datePublished': d['publication_date'], 'dateModified': record_modified(d), 'inLanguage': 'en', 'url': url, 'keywords': d['field'],
             'isBasedOn': d['source_url'], 'image': f'{BASE}og/{image}.png'}
     data = {'@context': 'https://schema.org/', '@type': 'WebPage', 'name': d['title'], 'description': clip(d['summary'], 300),
@@ -464,7 +554,7 @@ def discovery_article(d, fam, ui, link_title=False, archived=False):
     <div class="voce-footer">
       <span class="punteggio" title="Impact {d['relevance']['impact']}/5, validation {d['relevance']['validation']}/5, novelty {d['relevance']['novelty']}/5">Editorial relevance {p}<span class="metro" aria-hidden="true"><i style="width:{p}%"></i></span></span>
       <span class="etich">{esc(d['field'])}</span>
-      <span class="collegamenti">{ui['links']} <a class="correction-link" href="{esc(ui['correction'])}" rel="noopener">Suggest a correction</a></span>
+      <span class="collegamenti">{ui['links']} <a class="correction-link" href="{esc(ui['correction'])}" rel="noopener" aria-label="Suggest a correction: {esc(d['title'])}">Suggest a correction</a></span>
     </div>
     {ui['details']}
   </article>"""
@@ -478,13 +568,17 @@ which while when where also two three four five one all any per out who how what
 # Single-discovery organization pages mostly repeat their discovery page: keep them reachable but noindex.
 ORG_INDEX_MIN = 2
 VULN_TERMS_URL = 'https://github.com/marcello-pichini/ai-science-tracker/blob/main/docs/vulnerability-sources.md'
-NON_ORGANIZATION = re.compile(r'independent research', re.I)
+NON_ORGANIZATION = re.compile(r'independent research|^\d+-author', re.I)
+
+
+def non_organization(name):
+    """Placeholder, collaboration-size and unattributed labels are not institutions."""
+    return bool(NON_ORGANIZATION.search(name)) or canonical_organization(name)['kind'] == 'unknown affiliation'
 
 
 def org_indexable(name, count):
-    """Placeholder, independent and unattributed labels stay reachable but out of search and the sitemap."""
-    return (count >= ORG_INDEX_MIN and not NON_ORGANIZATION.search(name)
-            and canonical_organization(name)['kind'] != 'unknown affiliation')
+    """Non-organization labels and single-discovery pages stay reachable but out of search and the sitemap."""
+    return count >= ORG_INDEX_MIN and not non_organization(name)
 PROFILE_FULL_CARDS = 100
 COLLECTION_PAGE_SIZE = 1000
 RELATED_LIMIT = 5
@@ -500,7 +594,7 @@ def search_title(d, limit=TITLE_MAX):
     if len(d['title']) + len(suffix) <= limit:
         return d['title'] + suffix
     # Too long for the suffix: keep the title's own words rather than the field label.
-    return clip(d['title'], limit)
+    return clip_title(d['title'], limit)
 
 
 def topic_words(row):
@@ -587,13 +681,13 @@ def write_discovery_pages(items, models, images, archived=False, related_items=N
         seen[t] = seen.get(t, 0) + 1
     for d in items:
         if seen[titles[d['id']]] > 1 and not d.get('search_title'):
-            titles[d['id']] = clip(d['title'], budget - 7) + f' ({d["publication_date"][:4]})'
+            titles[d['id']] = clip_title(d['title'], budget - 7) + f' ({d["publication_date"][:4]})'
     seen = {}
     for t in titles.values():
         seen[t] = seen.get(t, 0) + 1
     for d in items:
         if seen[titles[d['id']]] > 1 and not d.get('search_title'):
-            titles[d['id']] = clip(d['title'], budget - 10) + f' ({d["publication_date"][:7]})'  # month separates same-year twins
+            titles[d['id']] = clip_title(d['title'], budget - 10) + f' ({d["publication_date"][:7]})'  # month separates same-year twins
     ui = run_catalog_ui(items)
     for d in items:
         has_image = images or (site_root(ROOT) / 'og' / f'{d["id"]}.png').is_file()
@@ -685,13 +779,13 @@ def collection_summary(rows, title, by_year=False):
     links = []
     for key, count in sorted(counts.items(), reverse=not by_year):
         path = f'profiles/field-{slug(key)}.html' if by_year else f'profiles/year-{key}.html'
-        links.append(f'<li><a href="{path}">{esc(key)}</a> · {count} entries in this selection</li>')
+        links.append(f'<li><a href="{path}">{esc(key)}</a> · {count:,} entries in this selection</li>')
     annotated = sum(bool(d.get('evidence')) for d in rows)
     dates = sorted(d['publication_date'] for d in rows)
     dimension = 'field' if by_year else 'year'
     return (f'<section class="prosa" aria-label="Collection overview"><h2>About {esc(title)}</h2>'
-            f'<p>This selection contains {len(rows)} catalog entries dated {nice_date(dates[0])} to {nice_date(dates[-1])}. '
-            f'{annotated} include structured evidence annotations describing reported tests, the AI contribution and remaining limits. '
+            f'<p>This selection contains {len(rows):,} catalog entries dated {nice_date(dates[0])} to {nice_date(dates[-1])}. '
+            f'{annotated:,} include structured evidence annotations describing reported tests, the AI contribution and remaining limits. '
             'Missing annotations mean those details have not been structured here, not that a study lacks evidence.</p>'
             '<p>Dates follow the catalog publication policy. Coverage is selected and incomplete; entries can overlap or describe several results. '
             'Counts do not measure independent discoveries, clinical benefit or worldwide research output. '
@@ -730,7 +824,7 @@ COLLECTION_LEADS = {
 
 def first_sentence(text, limit=220):
     """The summary's opening sentence, or '' when it is too long to quote whole (a clipped line can cut a number)."""
-    sentence = SENTENCE_END.split(text.strip(), maxsplit=1)[0]
+    sentence = split_sentences(text)[0]
     return sentence if len(sentence) <= limit else ''
 
 
@@ -756,7 +850,7 @@ def notable_results(rows, question, plain=None, collection=None):
                                    for record_id, label, note in examples)
             intro = f'<p>{esc(answer)}</p><ul>{source_links}</ul>'
     return (f'<section class="prosa" aria-labelledby="notable-results"><h2 id="notable-results">{esc(question)}</h2>{intro}'
-            f'<p>Editorial selection: the {len(items)} entries in this collection with the highest editorial relevance score shown on their pages, '
+            f'<p>Editorial selection: the {len(items):,} entries in this collection with the highest editorial relevance score shown on their pages, '
             'a coarse judgment of impact, validation and novelty, not an evidence grade. Each line restates its record; '
             'follow the link for the original source and limits.</p>'
             f'<ol>{"".join(items)}</ol></section>')
@@ -799,7 +893,7 @@ def write_profile_pages(items, models, archived=(), plain=None):
         return ys[0] if ys[0] == ys[-1] else f'{ys[0]} to {ys[-1]}'
 
     def plural(n, one, many):
-        return f'{n} {one if n == 1 else many}'
+        return f'{n:,} {one if n == 1 else many}'
 
     def emit(name, title, lead, desc, rows, path, interactive, extra='', organization=False, label='interactive profile', before='', noindex=False, head_title=None):
         # Full cards made field/year pages exceed 9 MB; older rows keep a crawlable link to their own page.
@@ -856,11 +950,13 @@ def write_profile_pages(items, models, archived=(), plain=None):
         assert slugs.setdefault(slug(name), name) == name, f'organization slug collision: {name}'
         known = canonical_organization(rows[0]['organization'])['kind'] != 'unknown affiliation'
         source = f'from {name}' if known else 'whose sources report no author affiliation'
-        head = f'{name}: {plural(len(rows), "AI science discovery", "AI science discoveries")}' if known else f'Unattributed AI science: {plural(len(rows), "discovery", "discoveries")}'
+        short = short_org_name(name) if known else name
+        head = f'{short or name}: {plural(len(rows), "AI science discovery", "AI science discoveries")}' if known else f'Unattributed AI science: {plural(len(rows), "discovery", "discoveries")}'
         emit(name, name, f'{plural(len(rows), "discovery", "discoveries")} from {years(rows)} where {name if known else "this label"} is the first-listed organization',
              describe(f'{plural(len(rows), "AI-enabled discovery", "AI-enabled discoveries")} {source}, {"with" if len(rows) == 1 else "each with"} the original paper, AI role and evidence limits. Latest: {rows[0]["title"]}.', 160),
              rows, f'profiles/org-{slug(name)}.html', f'profile.html?org={quote(name)}', organization=known,
-             noindex=not org_indexable(name, len(rows)), head_title=head)
+             noindex=not org_indexable(name, len(rows)),
+             head_title=next((t for t in (head, short and f'{short}: {len(rows):,} AI discoveries', short) if t and len(t) <= 60), head))
     archived_orgs = {}
     for d in archived:
         legacy = slug(d['organization'].replace(' and ', ',').split(',')[0].strip())
@@ -876,11 +972,16 @@ def write_profile_pages(items, models, archived=(), plain=None):
         if old not in slugs:
             archived_orgs.setdefault(old, set()).update(f'org-{new}.html' for new in targets)
 
+    redirected = set()
+
     def redirect(path, targets):
         # A speculative legacy alias cannot have existed as a file beyond this limit.
         if len(path.encode('utf-8')) > 255:
             return
         target = next(iter(targets)) if len(targets) == 1 else 'index.html'
+        # A generic fragment ("org-university-hospital") names no institution: send it to the directory.
+        if path.startswith('org-') and not distinctive_words(path[len('org-'):-len('.html')]):
+            target = 'index.html'
         canonical = BASE + (target[3:] if target.startswith('../') else f'profiles/{target}')
         title = 'Organization profile moved' if path.startswith('org-') else 'Model family profile moved'
         icon = next(line for line in PAGE.splitlines() if 'rel="icon"' in line)
@@ -891,6 +992,7 @@ def write_profile_pages(items, models, archived=(), plain=None):
 <body><p>This profile has moved to <a href="{target}">the preserved page</a>.</p></body></html>
 ''')
         pages.append(f'profiles/{path}')
+        redirected.add(path)
 
     for old, targets in sorted(archived_orgs.items()):
         redirect(f'org-{old}.html', targets)
@@ -920,7 +1022,8 @@ def write_profile_pages(items, models, archived=(), plain=None):
         by_field.setdefault(d['field'], []).append(d)
         by_year.setdefault(d['publication_date'][:4], []).append(d)
     for field, rows in sorted(by_field.items()):
-        title = f'AI discoveries in {field}'
+        field_name = FIELD_HEAD.get(field, field)
+        title = f'AI discoveries in {field_name}'
         overview = collection_summary(rows, title)
         if field == 'materials' and {'2023-11-gnome', '2023-11-a-lab', '2020-05-hob2-magnetocaloric-effect'} <= {d['id'] for d in rows}:
             title = 'AI materials discoveries: predictions and experiments'
@@ -951,7 +1054,7 @@ def write_profile_pages(items, models, archived=(), plain=None):
                 '</dl><p>Follow the linked records for sources and the limits of each check.</p></section>'
             ) + overview
         # The curated mathematics block already asks this question; the ranked list then follows it.
-        question = f'What has AI helped discover in {field}?'
+        question = f'What has AI helped discover in {field_name}?'
         overview = (overview.replace('</section>', '</section>' + notable_results(rows, 'Highest-rated entries', plain), 1)
                     if question in overview else notable_results(rows, question, plain, collection=f'field-{field}') + overview)
         topics = {DOSSIER_IDS[d['id']][0] for d in rows if d['id'] in DOSSIER_IDS}
@@ -962,9 +1065,9 @@ def write_profile_pages(items, models, archived=(), plain=None):
                                for topic in sorted(topics))
             overview = f'<p class="prosa">{links}.</p>' + overview
         emit_collection(field, title, f'{plural(len(rows), "discovery", "discoveries")} from {years(rows)}',
-                        f'{plural(len(rows), "scientific discovery", "scientific discoveries")} in {field} made with AI, {years(rows)}, each linked to its original source.',
+                        f'{plural(len(rows), "scientific discovery", "scientific discoveries")} in {field_name} made with AI, {years(rows)}, each linked to its original source.',
                         rows, f'field-{slug(field)}', f'/?field={quote(field)}', overview,
-                        hub_title(f'AI in {field}: {len(rows):,} discoveries') if title.startswith('AI discoveries in') else None)
+                        hub_title(f'AI in {field_name}: {len(rows):,} discoveries'))
     for year, rows in sorted(by_year.items(), reverse=True):
         emit_collection(year, f'AI discoveries in {year}', f'{plural(len(rows), "discovery", "discoveries")} announced in {year}',
                         f'{plural(len(rows), "scientific discovery", "scientific discoveries")} made with AI and announced in {year}, each linked to its original source.',
@@ -972,12 +1075,12 @@ def write_profile_pages(items, models, archived=(), plain=None):
                         notable_results(rows, f'What did AI help discover in {year}?', plain, collection=f'year-{year}')
                         + collection_summary(rows, f'AI discoveries in {year}', by_year=True),
                         hub_title(f'{len(rows):,} AI research discoveries in {year}'))
-    topics = ''.join(f'<li><a href="profiles/field-{slug(f)}.html">{esc(f)}</a> ({len(r)})</li>' for f, r in sorted(by_field.items(), key=lambda kv: (-len(kv[1]), kv[0])))
-    yearly = ''.join(f'<li><a href="profiles/year-{y}.html">{y}</a> ({len(r)})</li>' for y, r in sorted(by_year.items(), reverse=True))
+    topics = ''.join(f'<li><a href="profiles/field-{slug(f)}.html">{esc(f)}</a> ({len(r):,})</li>' for f, r in sorted(by_field.items(), key=lambda kv: (-len(kv[1]), kv[0])))
+    yearly = ''.join(f'<li><a href="profiles/year-{y}.html">{y}</a> ({len(r):,})</li>' for y, r in sorted(by_year.items(), reverse=True))
     unknown_groups = {n: rows for n, rows in by_org.items() if canonical_organization(rows[0]['organization'])['kind'] == 'unknown affiliation'}
-    labs = ''.join(f'<li><a href="profiles/org-{slug(n)}.html">{esc(n)}</a> ({len(r)})</li>' for n, r in sorted(by_org.items(), key=lambda kv: (-len(kv[1]), kv[0])) if n not in unknown_groups)
-    fams = ''.join(f'<li><a href="profiles/family-{quote(f["id"])}.html">{esc(f["name"])}</a> ({len(f["discoveries"])})</li>' for f in sorted(models['families'], key=lambda f: (-len(f['discoveries']), f['name'])) if f['discoveries'])
-    unknown_links = ''.join(f'<li><a href="profiles/org-{slug(n)}.html">{esc(n)}</a> ({len(rows)})</li>' for n, rows in unknown_groups.items())
+    labs = ''.join(f'<li><a href="profiles/org-{slug(n)}.html">{esc(n)}</a> ({len(r):,})</li>' for n, r in sorted(by_org.items(), key=lambda kv: (-len(kv[1]), kv[0])) if n not in unknown_groups)
+    fams = ''.join(f'<li><a href="profiles/family-{quote(f["id"])}.html">{esc(f["name"])}</a> ({len(f["discoveries"]):,})</li>' for f in sorted(models['families'], key=lambda f: (-len(f['discoveries']), f['name'])) if f['discoveries'])
+    unknown_links = ''.join(f'<li><a href="profiles/org-{slug(n)}.html">{esc(n)}</a> ({len(rows):,})</li>' for n, rows in unknown_groups.items())
     directory = f'<h2>Fields</h2><ul class="elenco-profili">{topics}</ul><h2>Years</h2><ul class="elenco-profili">{yearly}</ul><h2>Organizations</h2><ul class="elenco-profili">{labs}</ul><h2>Unknown affiliation</h2><p>These entries do not establish an institution; original author and source labels are preserved.</p><ul class="elenco-profili">{unknown_links}</ul><h2>Model families</h2><ul class="elenco-profili">{fams}</ul>'
     retractions = ''.join(f'<li><a href="share/{quote(row["id"])}.html">{esc(row["title"])}</a></li>'
                           for row in archived if has_retraction(row))
@@ -986,7 +1089,7 @@ def write_profile_pages(items, models, archived=(), plain=None):
     page = PAGE.format(after="", title='AI discoveries by field, year, lab and model family', site=SITE, desc='Browse source-linked AI scientific discoveries by discipline, publication year, organization and model family.', base=BASE,
                        path='profiles/index.html', img='default', imgalt=DEFAULT_ALT, header=header, footer=footer,
                        jsonld=profile_jsonld('AI discoveries by field, year, lab and model family', 'Browse source-linked AI scientific discoveries by discipline, publication year, organization and model family.', 'profiles/index.html'),
-                       lead=f'{len(by_org) - len(unknown_groups)} organizations and {len([f for f in models["families"] if f["discoveries"]])} model families', article=directory,
+                       lead=f'{len([n for n in by_org if not non_organization(n)]):,} organizations and {len([f for f in models["families"] if f["discoveries"]]):,} model families', article=directory,
                        more='<a href="profile.html">Open the interactive directory</a>.', extra='', h2='')
     (site_root(ROOT) / 'profiles/index.html').write_text('\n'.join(line.rstrip() for line in relocate(fit_title(page)).splitlines()) + '\n')
     pages.append('profiles/index.html')
@@ -994,9 +1097,33 @@ def write_profile_pages(items, models, archived=(), plain=None):
     for old in out.glob('*-page-*.html'):
         if re.fullmatch(r'(?:year-|field-).+-page-[0-9]+[.]html', old.name) and f'profiles/{old.name}' not in current:
             old.unlink()
+    lead_slugs = {d['id']: slug(lead_org(d['organization'])) for d in items}
+    real = {p[len('profiles/'):] for p in current if p.startswith('profiles/org-')} - redirected
+    stale = {}
     for old in out.glob('org-*.html'):
         if f'profiles/{old.name}' not in current:
-            redirect(old.name, {'index.html'})
+            # A retired profile keeps pointing at the organization its listed discoveries now belong to.
+            text = old.read_text(encoding='utf-8', errors='ignore')
+            moved = re.search(r'http-equiv="refresh" content="0; url=([^"]+)"', text)
+            leads = {lead_slugs[i] for i in re.findall(r'href="\.\./share/([^"#?]+)\.html"', text) if i in lead_slugs}
+            lead = next(iter(leads)) if len(leads) == 1 else None
+            # A generic fragment ("university-hospital") must share a distinctive word with the lead.
+            if lead and not (distinctive_words(old.stem[len('org-'):]) & distinctive_words(lead)):
+                lead = None
+            stale[old.name] = f'org-{lead}.html' if lead else moved.group(1) if moved else 'index.html'
+
+    def resolve(name):
+        for _ in range(10):  # follow earlier moves to a live profile, never through a loop
+            if name in real or name == 'index.html' or name.startswith('../share/'):
+                return name
+            if name in stale:
+                name = stale[name]
+            else:  # a generic current alias may point at an unrelated campus: stay neutral
+                return 'index.html'
+        return 'index.html'
+
+    for name in sorted(stale):
+        redirect(name, {resolve(stale[name])})
     return pages
 
 
@@ -1042,17 +1169,17 @@ def write_catalog_evidence(items):
     tested = {}
     for d in items:
         tested[evidence_levels.level(d)] = tested.get(evidence_levels.level(d), 0) + 1
-    steps = ''.join(f'<li><strong>{esc(label)}:</strong> {tested.get((step, label), 0)} entries</li>'
+    steps = ''.join(f'<li><strong>{esc(label)}:</strong> {tested.get((step, label), 0):,} entries</li>'
                     for step, label in sorted([*evidence_levels.LEVELS.values(), evidence_levels.NOT_REPORTED], reverse=True))
     # How well tested the catalog is, answered from the records' own test categories.
     article = ('<div class="prosa"><h2>How well tested are the AI discoveries in this catalog?</h2>'
-               f'<p>Each entry records the strongest test that its original source reports. Of {len(items)} active entries:</p>'
+               f'<p>Each entry records the strongest test that its original source reports. Of {len(items):,} active entries:</p>'
                f'<ul>{steps}</ul>'
                '<p>These levels describe what the sources report. This site does not rerun the studies, and a level does not measure '
                'importance. <a href="methodology.html">Read how entries are selected and classified</a>.</p></div>'
                '<div class="prosa"><h2>What does this catalog cover?</h2>'
-               f'<p>Of {len(items)} active entries, {annotated} contain a structured evidence annotation '
-               f'and {len(items) - annotated} do not. The tables compare the composition of the current catalog, '
+               f'<p>Of {len(items):,} active entries, {annotated:,} contain a structured evidence annotation '
+               f'and {len(items) - annotated:,} do not. The tables compare the composition of the current catalog, '
                'rather than the rate of scientific progress.</p>'
                '<p><strong>Counting unit:</strong> one active discovery record. Records can overlap and one record can describe several results. '
                'Archived discoveries, model releases and security cases are excluded. Year means the stored publication year, not the year the entry was added.</p>'
@@ -1079,7 +1206,7 @@ def write_catalog_evidence(items):
     write_collection_page('AI discoveries: catalog coverage and evidence',
                           'Compare AI Science Tracker entries by year and scientific field, with evidence annotation coverage, source-check counts and reproducible CSV data.',
                           'profiles/catalog-evidence.html', article,
-                          f'{len(items)} active catalog entries · descriptive coverage, not a census of science',
+                          f'{len(items):,} active catalog entries · descriptive coverage, not a census of science',
                           '<a href="dataset.html">Dataset, licenses and citation</a> · <a href="methodology.html">Methodology</a>')
 
 
@@ -1121,7 +1248,7 @@ def write_vulnerability_pages(overview, preview):
         '    <h3>Overview by product category</h3><p class="descr">Vulnerabilities per category, one page each.</p>'
         '<ul class="elenco-profili" data-i18n-skip>' + ''.join(  # category names are dataset values, kept in English
             f'<li><a href="profiles/vulnerabilities-{c["slug"]}.html">{esc(c["name"][0].upper() + c["name"][1:])}</a> · '
-            f'{c["total"]:,}</li>' for c in pages) + '</ul>'))
+            f'<span>{c["total"]:,}</span></li>' for c in pages) + '</ul>'))
     page = fill_marker(page, 'vuln-sources', '    ' + sources_table(overview['sources']))
     (site_root(ROOT) / 'security.html').write_text(page)
     by_category = {}
@@ -1167,11 +1294,11 @@ def write_vulnerability_pages(overview, preview):
 def write_llms_txt(items, models, overview):
     """llms.txt: a plain-text summary of the site. Counts come from the data so it never goes stale."""
     fields = len({d['field'] for d in items})
-    orgs = len({lead_org(d['organization']) for d in items if org_indexable(lead_org(d['organization']), ORG_INDEX_MIN)})
+    orgs = len({lead_org(d['organization']) for d in items if not non_organization(lead_org(d['organization']))})
     newest = max(d['added_date'] for d in items)
     by_field, by_year = Counter(d['field'] for d in items), Counter(d['publication_date'][:4] for d in items)
-    field_links = ', '.join(f'[{f} ({n})]({BASE}profiles/field-{slug(f)}.html)' for f, n in sorted(by_field.items()))
-    year_links = ', '.join(f'[{y} ({n})]({BASE}profiles/year-{y}.html)' for y, n in sorted(by_year.items(), reverse=True))
+    field_links = ', '.join(f'[{f} ({n:,})]({BASE}profiles/field-{slug(f)}.html)' for f, n in sorted(by_field.items()))
+    year_links = ', '.join(f'[{y} ({n:,})]({BASE}profiles/year-{y}.html)' for y, n in sorted(by_year.items(), reverse=True))
     insights_line = f'- [Insights]({BASE}insights.html): the whole catalog in plain-language charts\n' if (site_root(ROOT) / 'insights.html').is_file() else ''
     (site_root(ROOT) / 'llms.txt').write_text(f'''# {SITE}
 
@@ -1952,11 +2079,11 @@ def model_rows_html(models):
 def write_page_summaries(items, models):
     summaries = {
         'index.html': (f'<b>{len(items):,} discoveries</b> in {len({d["field"] for d in items})} fields and '
-                       f'{len({lead_org(d["organization"]) for d in items if org_indexable(lead_org(d["organization"]), ORG_INDEX_MIN)}):,} organizations since 2020. '
+                       f'{len({lead_org(d["organization"]) for d in items if not non_organization(lead_org(d["organization"]))}):,} organizations since 2020. '
                        'Browse source-linked findings below.'),
         'models.html': (f'<b>{len(models["models"])} selected releases</b> from Epoch AI, including leading labs since 2020 and tracked families from any date. '
                         f'<b>{sum(f.get("discovery_count", 0) > 0 for f in models["families"])} families</b> of models are matched by name '
-                        f'to at least one of {len(items)} catalog discoveries, covering {len(models.get("linked_discoveries", []))} discoveries in total.')}
+                        f'to at least one of {len(items):,} catalog discoveries, covering {len(models.get("linked_discoveries", []))} discoveries in total.')}
     for name, summary in summaries.items():
         path = site_root(ROOT) / name
         if path.exists():
