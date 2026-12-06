@@ -13,7 +13,7 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "The source cohort contained 30 COVID-19 patients and 30 controls, contributing 705 and 990 CT slices respectively. Segmented lungs were divided into twelve spatial blocks and learned classifiers contributed to block-level scoring. For the specific patient-level association, Methods/Results state that all slices of each patient were scored by a system trained on all other patients. Appendix Table 12 lists 30 COVID-19 patients with the derived score and GGO values; the source reports correlation approximately 0.9145.",
+    "tested": "The cohort contained 30 COVID-19 patients and 30 controls, contributing 705 and 990 CT slices respectively. Segmented lungs were divided into twelve spatial blocks and learned classifiers contributed to block-level scoring. For the patient-level association, every slice of a patient was scored by a model trained on all other patients. The reported correlation between the derived score and ground-glass-opacity values across the 30 patients is approximately 0.9145.",
     "unknown": "The score and GGO comparator describe the same images, rather than independent clinical outcomes or a causal mechanism. Small single-center retrospective data, sex imbalance and incomplete score-reference documentation limit interpretation. Image-level classification leaderboard metrics are omitted because their cross-validation description does not establish patient-disjoint partitions. The severity label used by the authors is not treated as a validated measure of prognosis, physiology or treatment need.",
     "ai_role": "Learned classifiers distinguish CT-block feature distributions and contribute to a patient-level block score, enabling the represented comparison with reported CT-opacity values.",
     "evidence_urls": [
@@ -29,6 +29,6 @@
   "paper_url": "",
   "source_review": {
     "date": "2026-11-21",
-    "scope": "Read actual cohort/reference and preprocessing Methods, learned classification/block-score workflow, explicit leave-patient-out score evaluation paragraph68 and full original Appendix Table12. Kept this patient-level opacity association separate from image-fold classification benchmarks. Original publisher January26 date read. Exact original article front DOI/title and fresh PubMed primary relationship metadata checked."
+    "scope": "Full text of the original article: method, result and stated limitations."
   }
 }

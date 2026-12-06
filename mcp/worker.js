@@ -523,7 +523,7 @@ function createServer() {
 
   server.registerTool(toolNames.getMathAttackSummary, {
     title: 'Math attack: status of open problems attacked by AI agents',
-    description: 'Current counts from the Math attack page: open math problems on Left to Solve (Erdős problems, OEIS conjectures, Millennium Prize problems and more) solved, formalized or refuted by AI agents, and the public P versus NP attempt on pequalnp.com (Lean statements checked, refuted and open, by research program). Includes results per day, the last check time and caveats. Use search_math_attack_results for individual results.',
+    description: 'Current counts from the Math attack page: results that AI agents reported on Left to Solve problems (Erdős problems, OEIS conjectures and others), as classified by Left to Solve: claimed solutions, formalized known results and refutations, and the public P versus NP attempt on pequalnp.com (Lean statements checked, refuted and open, by research program). Includes results per day, the last check time and caveats. Use search_math_attack_results for individual results.',
     inputSchema: z.object({}),
     annotations: { ...readOnly, title: 'Math attack summary' },
   }, async () => {

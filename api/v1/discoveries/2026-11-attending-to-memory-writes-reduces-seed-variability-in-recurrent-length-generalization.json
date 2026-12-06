@@ -1,9 +1,9 @@
 {
   "id": "2026-11-attending-to-memory-writes-reduces-seed-variability-in-recurrent-length-generalization",
   "title": "Attending to Memory Writes Reduces Seed Variability in Recurrent Length Generalization",
-  "summary": "Matched seed and gradient ablations characterize how bounded attention placement changes length extrapolation in the studied recurrent task. The result is reported in the arXiv preprint. It does not establish generalization beyond the reported setting or prospective real-world benefit.",
+  "summary": "Matched seed and gradient ablations show how placing bounded delta attention in a recurrent model changes length extrapolation on a modulo-5 task. Upper delta attention reduced the seed standard deviation by 63.2% with similar mean accuracy at length 80. It does not establish generalization beyond the reported setting or prospective real-world benefit.",
   "field": "computer science",
-  "ai_technology": "Bounded attention is applied to recurrent update proposals",
+  "ai_technology": "Bounded delta attention in the TraceRelay recurrent model",
   "organization": "Chungnam National University",
   "source_url": "https://arxiv.org/html/2611.04902v1",
   "source_type": "paper",
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Preprint",
-    "tested": "Matched seed and gradient ablations characterize how bounded attention placement changes length extrapolation in the studied recurrent task.",
-    "unknown": "Independent replication and prospective real-world benefit are not established in the reviewed study.",
-    "ai_role": "Bounded attention is applied to recurrent update proposals",
+    "tested": "Trained at lengths 1–40 and tested at length 80 across seven seeds, upper delta attention reached 70.81±8.26% accuracy versus 69.21±22.42% for the local-attention baseline; gradient-blocking and placement ablations were compared.",
+    "unknown": "Independent replication and prospective real-world benefit are not established in the study.",
+    "ai_role": "Causal attention over recurrent update proposals feeds a bounded correction into the recurrent update.",
     "evidence_urls": [
       "https://arxiv.org/html/2611.04902v1"
     ],

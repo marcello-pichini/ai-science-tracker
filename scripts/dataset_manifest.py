@@ -10,7 +10,7 @@ from site_paths import site_root
 CATALOG_DOI = 'https://doi.org/10.5281/zenodo.24217686'
 RELEASES = 'https://github.com/marcello-pichini/ai-science-tracker/releases'
 COMPONENTS = {
-    'discoveries': ('Scientific discoveries', 'active scientific catalog entries', 'CC BY 4.0', 'Manual and incomplete; entries can overlap or bundle findings.'),
+    'discoveries': ('Scientific discoveries', 'active scientific catalog entries', 'CC BY 4.0', 'Incomplete; entries can overlap or bundle findings.'),
     'archived-discoveries': ('Archived discoveries', 'historical catalog entries', 'CC BY 4.0', 'Retained historical records; excluded from active science totals.'),
     'vulnerabilities-preview': ('Global vulnerability dataset, site preview', 'vulnerabilities (known exploited, or critical and published in the last 12 months)', 'Per source, see docs/vulnerability-sources.md; derived fields CC BY 4.0', 'Preview of the full dataset published on Hugging Face, Kaggle and in GitHub releases; absence is not safety.'),
     'vulnerabilities-overview': ('Global vulnerability dataset, overview', 'aggregate document', 'Per source, see docs/vulnerability-sources.md; derived counts CC BY 4.0', 'Counts reflect disclosure and research attention, not product safety.'),

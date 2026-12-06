@@ -3,7 +3,7 @@
   "title": "Comparative analysis of GAN-based augmentation pipelines for Parkinson's hypokinetic dysarthria severity detection using deep learning.",
   "summary": "In a 50-speaker Parkinson speech corpus, GAN-based speech or image augmentation modestly improved utterance-level dysarthria classification when testing on previously unseen speakers. Mean accuracy across repeated grouped splits rose from 53.1% to 56.5% or 55.5%, respectively. No external clinical validation was reported.",
   "field": "medicine",
-  "ai_technology": "Learned CNN classifies a disease-specific speech-severity endpoint; augmentation comparisons do not establish diagnostic benefit or external generalization.",
+  "ai_technology": "CNN classifier with GAN-based speech or image data augmentation",
   "organization": "Vellore Institute of Technology",
   "source_url": "https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2026.1951063/full",
   "source_type": "paper",
@@ -19,8 +19,8 @@
   "evidence": {
     "publication_status": "Peer-reviewed paper",
     "tested": "The study compared synthetic speech and image augmentation in speaker-independent and speaker-dependent splits. Across repeated speaker-independent runs, utterance-level accuracies were 53.1% without augmentation, 56.5% with synthetic speech and 55.5% with synthetic images.",
-    "unknown": "Results compare GAN-generated speech vs image augmentation for severity classification using 50 speakers (300 high/450 low utterances); speaker-level partitioning keeps each speaker in one fold. The source is an augmentation/model comparison, but the task is specific Parkinson hypokinetic-dysarthria severity classification; claims limited to dataset-level performance, not clinical validation.",
-    "ai_role": "Learned CNN classifies a disease-specific speech-severity endpoint; augmentation comparisons do not establish diagnostic benefit or external generalization.",
+    "unknown": "The dataset had 50 speakers (300 high-severity and 450 low-severity utterances), with each speaker kept in one fold. Results are dataset-level performance for hypokinetic-dysarthria severity classification, not clinical validation or diagnostic benefit.",
+    "ai_role": "A CNN classifies Parkinson hypokinetic-dysarthria severity from speech, and GAN-generated speech or images augment its training data.",
     "evidence_urls": [
       "https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2026.1951063/full",
       "https://pmc.ncbi.nlm.nih.gov/articles/PMC13727737/"

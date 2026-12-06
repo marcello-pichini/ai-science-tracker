@@ -1218,7 +1218,7 @@ The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); s
 ## Notes
 - Most recent catalog addition: {newest}. This is not a last-review date.
 - How to cite: {CITE_GUIDANCE}
-- The collection is manual and not exhaustive; most sources are the announcing organizations' own pages.
+- The collection is not exhaustive; most entries come from peer-reviewed papers and preprints, the rest from institutional announcements and blogs.
 - Repository: https://github.com/marcello-pichini/ai-science-tracker
 ''')
     # AI Catalog (MCP Server Cards, SEP-2127) for domain-level discovery of the MCP server.
@@ -1387,7 +1387,7 @@ def stamp_dataset_jsonld(items):
 def write_api(items, preview, overview, models=None, archived=(), manifest=None):
     """Read-only static API: api/v1/index.json plus one JSON file per record (vulnerabilities: the site preview only;
     the full global dataset is on Hugging Face, Kaggle and in GitHub releases). The full lists stay in data/*.json."""
-    retracted = [record for record in archived if has_retraction(record)]
+    retracted = [{**record, 'status': 'retracted'} for record in archived if has_retraction(record)]
     for kind, rows in (('discoveries', [*items, *retracted]), ('vulnerabilities', preview)):
         out = ROOT / 'api/v1' / kind
         out.mkdir(parents=True, exist_ok=True)

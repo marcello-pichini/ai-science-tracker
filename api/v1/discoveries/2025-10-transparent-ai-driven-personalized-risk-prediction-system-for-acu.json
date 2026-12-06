@@ -3,7 +3,7 @@
   "title": "Transparent AI-driven personalized risk prediction system for acute kidney injury after total hip arthroplasty.",
   "summary": "The CatBoost model used perioperative data to predict acute kidney injury after total hip arthroplasty. The development hospital cohort included 4,601 patients and 97 events. The reported AUC was 0.95 in internal validation, 0.66 in the separate internal test set, and 0.65 in 240 patients at another hospital. The retrospective study did not establish clinical readiness.",
   "field": "medicine",
-  "ai_technology": "CatBoost after feature selection and SMOTEENN; KDIGO AKI outcome, 97/4,601 events, internal AUC .95 and external AUC .65 in n=240.",
+  "ai_technology": "CatBoost classifier after feature selection and SMOTEENN resampling",
   "organization": "Honghui Hospital; Xi'an Jiaotong University",
   "source_url": "https://www.nature.com/articles/s41598-025-21810-z",
   "source_type": "paper",
@@ -19,8 +19,8 @@
   "evidence": {
     "publication_status": "Peer-reviewed paper",
     "tested": "CatBoost AUC was 0.95 in internal validation, 0.66 on the separate internal test set, and 0.65 in 240 patients at an independent hospital.",
-    "unknown": "The primary article reports an AKI risk model in 4,601 THA patients and independent hospital validation; this is an eligible clinical prediction result when bounded by the weak external performance.",
-    "ai_role": "CatBoost after feature selection and SMOTEENN; KDIGO AKI outcome, 97/4,601 events, internal AUC .95 and external AUC .65 in n=240.",
+    "unknown": "The development cohort had 97 events among 4,601 patients, and performance fell to AUC 0.65 in the 240-patient external cohort. The retrospective study did not establish clinical benefit.",
+    "ai_role": "CatBoost, trained after feature selection and SMOTEENN resampling, predicted KDIGO-defined acute kidney injury after total hip arthroplasty from perioperative data.",
     "evidence_urls": [
       "https://www.nature.com/articles/s41598-025-21810-z"
     ],

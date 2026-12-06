@@ -278,7 +278,7 @@ class SharePageTests(unittest.TestCase):
         other_archive = dict(self.record, id='archived')
         g.write_api([dict(self.record, field='medicine')], [], OVERVIEW, archived=[retracted, other_archive])
         api = g.ROOT / 'api/v1'
-        self.assertEqual(json.loads((api / 'discoveries/retracted.json').read_text()), retracted)
+        self.assertEqual(json.loads((api / 'discoveries/retracted.json').read_text()), {**retracted, 'status': 'retracted'})
         self.assertFalse((api / 'discoveries/archived.json').exists())
         self.assertEqual(json.loads((api / 'index.json').read_text())['counts']['discoveries'], 1)
         for name in ('latest.json', 'fields/medicine.json'):
