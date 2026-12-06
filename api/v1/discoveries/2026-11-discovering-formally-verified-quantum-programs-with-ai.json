@@ -1,7 +1,7 @@
 {
   "id": "2026-11-discovering-formally-verified-quantum-programs-with-ai",
   "title": "Discovering formally verified quantum programs with AI",
-  "summary": "An AI system with formal verification found an exact new checked fixed-point quantum program, plus a separately checked family of parallel oracle-search programs proposed as a follow-on result. Resource claims depend on the formal comparison metrics of the original version and do not promise realization on hardware.",
+  "summary": "LLM agents generated a Lean-verified 25-bit fixed-point quantum program that approximates arcsine with an error of at most 1.25 × 10⁻⁷. The preprint reports a 290-fold reduction in its spacetime cost metric against the baseline. A separate family of Lean-checked parallel Grover search programs reduced expected oracle rounds by up to 1.41-fold when finding all targets. These comparisons use the formal cost models in version 1.",
   "field": "computer science",
   "ai_technology": "AI system for discovering quantum programs, with formal verification",
   "organization": "Google DeepMind",
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Preprint",
-    "tested": "Version 1 Methods/Results confirm the case-specific result: Exact new checked fixed-point quantum program, plus separately checked parallel oracle-search family as a proposed child. Resource claims are conditional on formal comparison metrics and original version, without promising realization on hardware.",
-    "unknown": "The source describes the represented test, comparison, proof or study scope; conclusions are limited to that design.",
-    "ai_role": "Exact new checked fixed-point quantum program, plus separately checked parallel oracle-search family as a proposed child. Resource claims are conditional on formal comparison metrics and original version, without promising realization on hardware.",
+    "tested": "Lean checked the 25-bit fixed-point arcsine approximation and its stated error and cost specifications. The authors separately verified the expected oracle-round cost of a family of parallel Grover search programs.",
+    "unknown": "The reductions are relative to the preprint’s chosen logical resource metrics and baselines. Implementation and resource use on fault-tolerant hardware remain untested.",
+    "ai_role": "Researchers wrote formal task specifications. LLM agent teams generated and optimized quantum programs using feedback from Lean, and a separate verifier checked the proofs against the frozen specifications.",
     "evidence_urls": [
       "https://arxiv.org/html/2611.09822v1"
     ],

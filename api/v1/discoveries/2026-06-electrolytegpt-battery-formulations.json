@@ -1,7 +1,7 @@
 {
   "id": "2026-06-electrolytegpt-battery-formulations",
   "title": "ElectrolyteGPT can generate new formulations for battery development",
-  "summary": "University of Chicago researchers trained a GPT model with a new notation (fLine) to generate complete battery electrolyte formulations, including solvent ratios, salt concentrations and temperature. Several AI-proposed compositions were synthesized and, per the release, performed on par with the state of the art in lithium metal batteries. No cycling or capacity figures are given, the work is early, and generated candidates still need experimental verification.",
+  "summary": "ElectrolyteGPT generated candidate solvents and formulations in a notation that encodes mixture composition. In anode-free laboratory cells, a formulation that researchers modified from a model suggestion achieved 99.4% Coulombic efficiency and showed cycling performance similar to the fluorinated-ether reference over 100 cycles. Some generated mixtures were insoluble.",
   "field": "materials",
   "ai_technology": "ElectrolyteGPT (GPT with fLine notation)",
   "organization": "University of Chicago Pritzker School of Molecular Engineering",
@@ -18,12 +18,13 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Generated solvents and formulations were synthesized and fabricated, found to meet the target property requirements, and enabled long-term cycling in anode-free lithium metal batteries.",
+    "tested": "The researchers measured conductivity, oxidative stability and Coulombic efficiency, and tested cycling in anode-free Cu–LFP cells. The best-performing human-refined candidate had 99.4% Coulombic efficiency and similar cycling to the tested reference.",
     "unknown": "The release states the limited data and parameter set, and that the results matched but did not exceed top existing electrolytes; the abstract states no limitations.",
     "ai_role": "A transformer-based generative model (ElectrolyteGPT) generated candidate solvents and electrolyte formulations conditioned on property targets.",
     "evidence_urls": [
-      "https://news.uchicago.edu/story/electrolytegpt-can-generate-new-formulations-battery-development",
-      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1021/jacsau.5c01628&resultType=core&format=json"
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13126180/",
+      "https://doi.org/10.1021/jacsau.5c01628",
+      "https://news.uchicago.edu/story/electrolytegpt-can-generate-new-formulations-battery-development"
     ],
     "test_type": "direct test"
   }

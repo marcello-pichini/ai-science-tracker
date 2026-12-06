@@ -1,10 +1,10 @@
 {
   "id": "2025-04-sentinel2-methane-super-emitters",
   "title": "Deep transfer learning detects methane super-emitters in oil and gas fields from Sentinel-2",
-  "summary": "A two-part framework (adaptive artifact removal plus a deep subdomain adaptation network) was trained on 1,627 Sentinel-2 images from six known methane super-emitters. Applied to an unannotated oil field in Algeria, it flagged 34 anomalous emission events over one year, attributed to three super-emitters linked to production and transmission infrastructure. DSAN achieved an average macro F1 of 0.86 on transfer tasks, versus 0.78 for the EfficientNet-V2L comparator; independent field verification is not reported in the abstract.",
+  "summary": "A two-part framework combined adaptive artifact removal with a deep subdomain adaptation network using 1,627 Sentinel-2 images from six known methane super-emitters. One-to-one transfer tests achieved mean macro F1 of 0.86 versus 0.78 for EfficientNet-V2L. In a one-year application in an Algerian oil field, manual image checks confirmed 33 of 369 positive flags and found one missed event. The 34 events came from three sources. Two sources were linked to infrastructure, and the third source’s infrastructure was unidentified.",
   "field": "climate",
   "ai_technology": "Deep subdomain adaptation network (DSAN) with low-reflectance artifact detection (LRAD)",
-  "organization": "Westlake University; Zhejiang University; Harvard University",
+  "organization": "Zhejiang University; Westlake University; Westlake Institute for Advanced Study; Harvard University",
   "source_url": "https://acp.copernicus.org/articles/25/4035/2025/",
   "source_type": "paper",
   "publication_date": "2025-04-09",
@@ -19,10 +19,12 @@
   "evidence": {
     "publication_status": "Peer-reviewed paper",
     "tested": "The model was tested on 36 cross-region transfer tasks (macro F1 0.86 for 1-to-1, 0.89 for 5-to-1) and 33 of 369 positive detections were manually verified as true methane plumes.",
-    "unknown": "Real-world macro F1 was 0.56 because of 336 false positives, the dataset covers only three countries, label confidence is hard to quantify, the detection limit is roughly 5000 kg/h, and the abstract and body differ on the event count (34 vs 33).",
+    "unknown": "Application macro F1 was 0.56 with 336 false alarms. The source uses manually reviewed satellite images, with label uncertainty, a corpus from three countries and a detection limit of roughly 5,000 kg/h.",
     "ai_role": "A ResNet-50 deep subdomain adaptation network classified plume presence in place of human inspection, after a band-threshold artifact-removal step.",
     "evidence_urls": [
-      "https://acp.copernicus.org/articles/25/4035/2025/"
+      "https://acp.copernicus.org/articles/25/4035/2025/",
+      "https://egusphere.copernicus.org/preprints/2024/egusphere-2024-2565/",
+      "https://acp.copernicus.org/articles/25/4035/2025/acp-25-4035-2025-supplement.pdf"
     ],
     "test_type": "retrospective or benchmark"
   }

@@ -1,7 +1,7 @@
 {
   "id": "2024-01-flotte-in-mare",
   "title": "Satellite map of industrial activity at sea",
-  "summary": "A model applied to about 2 million GB of Sentinel-1 radar imagery (2017–2021) maps vessels and infrastructure: about 75% of industrial fishing vessels are not publicly tracked, over 25% of shipping and energy activity is missing from AIS data, wind turbines more than doubled, and global fishing fell 12% during COVID. Published in Nature; ‘fishing’ classification is inferred; source is the organization’s own release.",
+  "summary": "Using about two petabytes of Sentinel-1 radar imagery from 2017 to 2021, the researchers mapped industrial vessels and offshore infrastructure. They estimated that 72–76% of industrial fishing vessels and 21–30% of other vessel detections were not publicly tracked. Offshore wind turbines more than doubled, and the map indicated a decline in fishing activity during the pandemic. Small vessels were harder to detect, and fishing status for vessels without matching records was inferred.",
   "field": "other",
   "ai_technology": "Deep learning on radar imagery",
   "organization": "Global Fishing Watch; University of Wisconsin–Madison, Duke, UC Santa Barbara and SkyTruth",
@@ -13,18 +13,20 @@
   "paper_url": "https://doi.org/10.1038/s41586-023-06825-8",
   "relevance": {
     "impact": 4,
-    "validation": 1,
+    "validation": 2,
     "novelty": 4
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "The page describes no ground-truth check, accuracy metric or comparison for the vessel and infrastructure mapping, so the main claim is not evaluated in the source.",
-    "unknown": "Not all boats broadcast their position, the 'fishing' classification is inferred, and the page gives no accuracy figures for that step.",
-    "ai_role": "Machine learning detected vessels and offshore infrastructure in satellite imagery and inferred which non-broadcasting vessels were likely fishing; the model type is not named.",
+    "tested": "The paper reports internal labeled-data evaluation and vessel recall against closely timed AIS locations. Recall was above 95% for vessels longer than 50 m and around 80% for vessels 25–50 m long.",
+    "unknown": "Detection recall declines steeply for vessels under 25 m and is lower near neighboring vessels. Fishing classification and estimates for unmatched vessels remain model-dependent.",
+    "ai_role": "Deep convolutional models validated candidate vessel detections, estimated vessel length, classified offshore infrastructure and distinguished fishing from other vessels.",
     "evidence_urls": [
-      "https://globalfishingwatch.org/press-release/new-research-harnesses-ai-and-satellite-imagery-to-reveal-the-expanding-footprint-of-human-activity-at-sea/"
+      "https://globalfishingwatch.org/press-release/new-research-harnesses-ai-and-satellite-imagery-to-reveal-the-expanding-footprint-of-human-activity-at-sea/",
+      "https://doi.org/10.1038/s41586-023-06825-8",
+      "https://www.nature.com/articles/s41586-024-07123-7"
     ],
-    "test_type": "not reported"
+    "test_type": "retrospective or benchmark"
   },
   "follow_up": [
     {

@@ -1,7 +1,7 @@
 {
   "id": "2026-11-study-stand-in-effects-and-pooling-amplification-lessons-from-biological-world-models-for-testing-act",
   "title": "Stand-In Effects and Pooling Amplification: Lessons from Biological World Models for Testing Action Effects",
-  "summary": "In v2, frozen diffusion-model predictions exposed pooling tests that missed known actions in 96/96 segments while the registered alternative detected them.",
+  "summary": "Common model checks can mistake correlation over time for an intervention effect. Pooling observations that share an intervention can also obscure real responses. The authors evaluated these limitations using simulations, a published benchmark and biological data.",
   "field": "biology",
   "ai_technology": "Frozen pretrained DIAMOND models supplied frame predictions for the statistical tests.",
   "organization": "Stanford University; University College London; Capital Medical University",
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Preprint",
-    "tested": "Frozen pretrained DIAMOND models supplied frame predictions for the statistical tests.; the predictions are not measured biological outcomes. Version 2 reports the pooled statistic detecting 0/96 action effects versus 96/96 for the registered alternative. The comparison also checked 192 constructed null units; the result applies only to the tested one-step simulated game segments.",
-    "unknown": "External generalization, independent replication and downstream real-world impact were not established by the reviewed source.",
-    "ai_role": "Frozen pretrained DIAMOND models supplied frame predictions for the statistical tests.",
+    "tested": "A preregistered pooled analysis missed an expected response. A separately preregistered analysis reported evidence of a response in one held-out set of observations. That result depended on assumptions about how the original experiment was randomized.",
+    "unknown": "The held-out biological result covered one set of observations and one time horizon. It depended on a reconstruction of the experiment’s randomization, which was not independently verified. The evaluation did not estimate an effect size or establish generalization to other biological systems.",
+    "ai_role": "The models provided predictions for comparing how statistical evaluations detect intervention effects.",
     "evidence_urls": [
       "https://arxiv.org/html/2611.01666v2",
       "https://arxiv.org/pdf/2611.01666v2"

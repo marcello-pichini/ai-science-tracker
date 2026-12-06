@@ -1,7 +1,7 @@
 {
   "id": "2025-12-noaa-modelli-ai",
   "title": "NOAA puts three AI-based global models into operation",
-  "summary": "AIGFS (retrained from GraphCast) uses up to 99.7% less computing than GFS (a 16-day forecast in about 40 minutes); AIGEFS has skill comparable to GEFS with 9% of the computing; and HGEFS (62 hybrid members) outperforms GEFS and AIGEFS on most metrics. Cyclone intensity worsened in AIGFS v1.0; the announcement gives no numerical scores.",
+  "summary": "NOAA put AIGFS, AIGEFS and HGEFS into operation on 17 December 2025. AIGFS used about 0.3% of GFS computing and AIGEFS about 9% of GEFS computing. NOAA’s launch-era tests found better cyclone tracks but weaker intensity forecasts for AIGFS, and generally stronger ensemble scores for the 62-member hybrid.",
   "field": "climate",
   "ai_technology": "AIGFS, AIGEFS, and HGEFS (GraphCast-derived)",
   "organization": "NOAA",
@@ -13,17 +13,17 @@
   "paper_url": "",
   "relevance": {
     "impact": 5,
-    "validation": 1,
+    "validation": 2,
     "novelty": 4
   },
   "evidence": {
     "publication_status": "Announcement only",
-    "tested": "The release describes initial or early testing and claims skill comparable to GEFS and better ensemble performance, but gives no metrics, verification datasets or time periods.",
-    "unknown": "The release states that AIGFS v1.0 degraded tropical cyclone intensity forecasts, that AIGEFS ensemble spread is still being improved, and that HGEFS hurricane intensity is being improved.",
+    "tested": "NOAA benchmarked cyclone tracks and intensity on Atlantic storms from 2021–2024 and West Pacific storms from 2024. A 111-case 2025 comparison checked the two ensembles. NOAA’s operational verification also evaluated the original AIGFS v1.0 against GFSv16.",
+    "unknown": "Launch-era tests identified weak cyclone intensity and underdispersion in AIGEFS. EPIC’s separate v1.0 intensity comparison does not specify the case set or baseline needed to reconcile the accounts.",
     "ai_role": "AI global models: AIGFS forecasts with up to 99.7% less compute; AIGEFS is a 31-member AI ensemble with 9% of the GEFS computing; HGEFS combines 31 GEFS and 31 AIGEFS members.",
     "evidence_urls": [
       "https://www.noaa.gov/news-release/noaa-deploys-new-generation-of-ai-driven-global-weather-models"
     ],
-    "test_type": "not reported"
+    "test_type": "retrospective or benchmark"
   }
 }

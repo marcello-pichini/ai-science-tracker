@@ -1,7 +1,7 @@
 {
   "id": "2020-02-ricarica-rapida",
   "title": "Closed-loop optimization of fast-charging battery protocols",
-  "summary": "A model estimating cycle life from the first 100 cycles, paired with Bayesian optimization, assessed 224 fast-charging protocols in 16 days; the authors estimate exhaustive search without early prediction would take over 500 days. It optimizes protocols, not new materials; only the abstract was reviewed.",
+  "summary": "An early predictor and Bayesian optimization identified high-cycle-life lithium-ion battery charging protocols from a space of 224 candidates in 16 days. The search used 192 batteries over four rounds, and a follow-up tested nine protocols to failure. The authors estimated over 500 days for exhaustive testing with replicates.",
   "field": "materials",
   "ai_technology": "Bayesian optimization with early prediction",
   "organization": "Stanford University; MIT, and Toyota Research Institute",
@@ -10,7 +10,7 @@
   "publication_date": "2020-02-19",
   "added_date": "2026-11-11",
   "verification_status": "verified",
-  "paper_url": "",
+  "paper_url": "https://doi.org/10.1038/s41586-020-1994-5",
   "relevance": {
     "impact": 3,
     "validation": 3,
@@ -18,8 +18,8 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "224 fast-charging protocols tested experimentally by measuring battery cycle life; high-cycle-life protocols identified in 16 days, versus an estimated 500+ days for exhaustive search without early prediction.",
-    "unknown": "The abstract lists no explicit limitations; generalization to other problems is suggested but not discussed; only the abstract was read.",
+    "tested": "The 16-day closed-loop search ran 192 batteries for 100 cycles each and used predictions to rank 224 candidate protocols. A follow-up selected nine protocols and cycled five batteries per protocol to failure, with one measurement excluded.",
+    "unknown": "The timing and rankings depend on the tested cells, protocol space and testing budget. The early predictor tended to overestimate cycle life in follow-up testing. The exhaustive-search duration is an estimate.",
     "ai_role": "An early-prediction model estimated final cycle life from the first cycles, and Bayesian optimization chose which protocols to test next.",
     "evidence_urls": [
       "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/s41586-020-1994-5&resultType=core&format=json"

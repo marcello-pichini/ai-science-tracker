@@ -1,7 +1,7 @@
 {
   "id": "2024-09-chief",
   "title": "CHIEF: detecting cancer and predicting survival from slides",
-  "summary": "Trained on 15 million patches and 60,000 slides and tested on more than 19,400 slides from 32 datasets and 24 hospitals: it detects cancer with about 94% accuracy across 15 datasets, predicts mutations in 54 genes with over 70% accuracy, and improves survival prediction by 8% across 17 institutions. Retrospective validation; not trained on rare diseases or premalignant tissue.",
+  "summary": "CHIEF was pretrained on 15 million pathology tiles and 60,530 whole-slide images. In retrospective tests, cancer detection achieved a macro-average AUROC of 0.940 across 15 datasets. Mutation prediction averaged AUROC 0.704 in an independent CPTAC analysis, and survival prediction averaged a concordance index of 0.74 on held-out tests. Evaluation spanned 19,491 slides across 32 datasets for multiple tasks.",
   "field": "medicine",
   "ai_technology": "CHIEF (pathology foundation model)",
   "organization": "Harvard Medical School",
@@ -18,11 +18,13 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Retrospective validation on more than 19,400 slides from 32 datasets at 24 hospitals; cancer detection was about 94% accurate across datasets.",
-    "unknown": "Validation beyond these datasets is still needed, rare and non-cancerous conditions and pre-malignant tissue were not tested, and gene prediction accuracy varies by gene and cancer type.",
+    "tested": "Cancer detection used 13,661 slides from 15 independent datasets and achieved macro-AUROC 0.940. The independent CPTAC mutation analysis averaged AUROC 0.704 (range 0.51–0.89). Survival prediction used 9,404 slides in 17 datasets; held-out mean concordance index was 0.74.",
+    "unknown": "Retrospective performance varied by task, condition and cohort. Training included limited non-malignant and rare-disease slides. Clinical workflow benefits, molecular-test replacement and treatment selection were not evaluated.",
     "ai_role": "Read digital tumor slides to detect cancer, predict gene mutations and survival, and generate heat maps of tissue features for pathologists.",
     "evidence_urls": [
-      "https://hms.harvard.edu/news/new-artificial-intelligence-tool-cancer"
+      "https://hms.harvard.edu/news/new-artificial-intelligence-tool-cancer",
+      "https://www.nature.com/articles/s41586-024-07894-z",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12186853/"
     ],
     "test_type": "retrospective or benchmark"
   }

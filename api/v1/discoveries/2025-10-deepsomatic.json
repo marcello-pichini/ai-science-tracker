@@ -1,10 +1,10 @@
 {
   "id": "2025-10-deepsomatic",
   "title": "DeepSomatic: a neural network for somatic variants in tumors",
-  "summary": "For insertions and deletions, it reaches 90% with Illumina data versus 80% for the best other tool, and over 80% with PacBio versus under 50%. In eight pediatric leukemia samples, it recovered known variants and flagged ten new ones that have not been independently validated. The tool and CASTLE dataset are open.",
+  "summary": "DeepSomatic improved F1 for insertion and deletion calls in a benchmark breast-cancer cell line (about 0.90 vs 0.80 on Illumina and over 0.80 vs under 0.50 on PacBio, according to the authors’ release). In eight pediatric leukemia or lymphoma samples, DeepSomatic and ClairS shared 52 calls for known coding variants. DeepSomatic made 10 additional calls that lacked independent confirmation. The software and CASTLE benchmark are open.",
   "field": "medicine",
   "ai_technology": "DeepSomatic (convolutional neural network)",
-  "organization": "Google Research",
+  "organization": "University of California, Santa Cruz; Google Research; National Cancer Institute; Children’s Mercy Hospital",
   "source_url": "https://research.google/blog/using-ai-to-identify-genetic-variants-in-tumors-with-deepsomatic/",
   "source_type": "blog",
   "publication_date": "2025-10-16",
@@ -18,12 +18,14 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "DeepSomatic was benchmarked against SomaticSniper, MuTect2, Strelka2 and ClairS on the CASTLE cell-line dataset with held-out chromosomes and genomes, across Illumina, PacBio and other platforms.",
-    "unknown": "The benchmark uses research cell lines rather than patient tumors, the glioblastoma result rests on one sample, and the 10 new leukemia variants are not stated to be validated.",
+    "tested": "DeepSomatic was benchmarked across sequencing platforms using held-out chromosomes and a held-out cell-line genome. In retrospective case studies, it analyzed one glioblastoma and eight pediatric blood cancer samples.",
+    "unknown": "Some technical reference sets were built from caller or cross-technology consensus. The ten pediatric calls found only by DeepSomatic were not independently established as true variants, and the case series did not assess treatment benefit.",
     "ai_role": "A convolutional neural network applied to sequencing data converted to images separated germline, somatic and error signals to call tumor variants.",
     "evidence_urls": [
+      "https://www.nature.com/articles/s41587-025-02839-x",
+      "https://www.researchgate.net/publication/396543280_Accurate_somatic_small_variant_discovery_for_multiple_sequencing_technologies_with_DeepSomatic",
       "https://research.google/blog/using-ai-to-identify-genetic-variants-in-tumors-with-deepsomatic/",
-      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/s41587-025-02839-x&resultType=core&format=json"
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11370364/"
     ],
     "test_type": "retrospective or benchmark"
   }

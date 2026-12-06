@@ -1,13 +1,13 @@
 {
   "id": "2023-08-an-artificial-intelligence-model-for-predicting-trauma-mortality-among-emergen",
   "title": "An Artificial Intelligence Model for Predicting Trauma Mortality Among Emergency Department Patients in South Korea: Retrospective Cohort Study",
-  "summary": "Using Korea’s National Emergency Department Information System data for 6.54 million visits at more than 400 hospitals (2016–2019), an AdaBoost–LightGBM ensemble predicted trauma mortality with AUROC 0.9974 in five-fold cross-validation. It outperformed XGBoost and conventional injury/triage scores in the reported dataset. The authors state that external validation is needed; this does not establish clinical benefit.",
+  "summary": "Using 6.54 million Korean emergency visits from more than 400 hospitals, models estimated death during the emergency-department visit. Both standalone AdaBoost and an AdaBoost–LightGBM ensemble achieved AUROC 0.9974 on a 1.31-million-record test partition from the same registry. AdaBoost had the higher balanced accuracy. Deaths after inpatient admission were outside the endpoint, and clinical benefit remains unestablished.",
   "field": "medicine",
   "ai_technology": "AdaBoost–LightGBM ensemble for emergency-department trauma mortality",
   "organization": "Kyung Hee University",
   "source_url": "https://doi.org/10.2196/49283",
   "source_type": "paper",
-  "publication_date": "2023-08-29",
+  "publication_date": "2023-05-24",
   "added_date": "2026-11-22",
   "verification_status": "verified",
   "paper_url": "",
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Not reported",
-    "tested": "Five-fold cross-validation on 6,536,306 Korean emergency visits from more than 400 hospitals (2016–2019) evaluated mortality prediction; the all-feature AdaBoost–LightGBM ensemble reached AUROC 0.9974, compared with XGBoost and conventional injury/triage scores.",
-    "unknown": "The authors state that external validation is needed and note potential overfitting. Prediction performance does not show that the public risk calculator improved triage or patient outcomes.",
-    "ai_role": "The AdaBoost plus LightGBM ensemble predicted emergency-department mortality from nationwide NEDIS records and identified mortality-associated features; AUROC was 0.9974 in retrospective evaluation.",
+    "tested": "In the 1,307,252-record internal test partition, standalone AdaBoost and the AdaBoost–LightGBM ensemble both reached AUROC 0.9974 for death in the emergency department. The full retrospective registry contained 6,536,306 visits.",
+    "unknown": "Internal test records came from the same registry, and deaths following ward or ICU admission were not study events. Improved triage decisions or patient outcomes remain unestablished.",
+    "ai_role": "Boosted classifiers used national emergency-department records to estimate death during the visit. Standalone AdaBoost was selected based on balanced accuracy.",
     "evidence_urls": [
       "https://doi.org/10.2196/49283",
       "https://europepmc.org/article/MED/37642984",

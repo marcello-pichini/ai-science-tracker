@@ -1,10 +1,10 @@
 {
   "id": "2025-02-corrdiff",
   "title": "CorrDiff: kilometer-scale weather forecasts with generative AI",
-  "summary": "A diffusion model takes atmospheric data from 25-kilometer to 2-kilometer scale and also predicts variables absent from the inputs, such as radar reflectivity. The paper appeared the same day in Communications Earth and Environment; the initial model was tuned on Taiwan data with the Central Weather Administration, and Taiwan's disaster-reduction center uses it for alerts. NVIDIA claims 500 times faster and 10,000 times more energy-efficient than high-resolution numerical forecasting on CPU: company figures, with no accuracy comparison on the page.",
+  "summary": "CorrDiff used a regression network and diffusion model to turn 25-km reanalysis into 2-km regional weather fields over Taiwan, adding variables such as simulated radar reflectivity. The journal paper tested its accuracy against regional-model outputs and several downscaling baselines. NVIDIA separately reported 500× speed and 10,000× energy-efficiency gains for its optimized U.S. microservice and described use of CorrDiff for Taiwan disaster alerts.",
   "field": "climate",
   "ai_technology": "CorrDiff (diffusion model)",
-  "organization": "NVIDIA",
+  "organization": "NVIDIA; Taiwan Central Weather Administration",
   "source_url": "https://blogs.nvidia.com/blog/earth-2-ai-high-resolution-forecasts/",
   "source_type": "blog",
   "publication_date": "2025-02-24",
@@ -13,17 +13,19 @@
   "paper_url": "https://doi.org/10.1038/s43247-025-02042-5",
   "relevance": {
     "impact": 3,
-    "validation": 1,
+    "validation": 2,
     "novelty": 3
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Not reported",
-    "unknown": "The article gives no accuracy metrics or accuracy comparison and does not explicitly list limitations; the speed and energy figures are company claims.",
+    "tested": "The published Taiwan benchmark compared 2-km downscaling with regional-model targets and ERA5 interpolation, random forest and U-Net baselines, using probabilistic scores and case studies.",
+    "unknown": "The Taiwan test used regional-model reference data and uncertainty calibration remains challenging. The U.S. microservice speed and energy results come from NVIDIA, with different regional and runtime conditions.",
     "ai_role": "A diffusion model downscales atmospheric data from 25 km to 2 km and predicts variables missing from the input.",
     "evidence_urls": [
+      "https://www.nature.com/articles/s43247-025-02042-5",
+      "https://arxiv.org/html/2309.15214v1",
       "https://blogs.nvidia.com/blog/earth-2-ai-high-resolution-forecasts/"
     ],
-    "test_type": "not reported"
+    "test_type": "retrospective or benchmark"
   }
 }

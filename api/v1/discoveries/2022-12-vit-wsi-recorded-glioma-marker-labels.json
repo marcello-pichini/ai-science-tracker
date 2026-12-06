@@ -4,7 +4,7 @@
   "summary": "ViT-WSI used whole-slide histology to classify recorded IDH1 status in pooled institutional and TCGA glioma data, reporting a patient-level ROC area of 0.960. The labels included clinical immunohistochemistry and sequencing references. This is retrospective label-discrimination evidence, not a new mutation discovery or replacement for molecular testing.",
   "field": "medicine",
   "ai_technology": "Vision transformer; weakly supervised multiple-instance learning",
-  "organization": "King Abdullah University of Science and Technology; Harbin Medical University",
+  "organization": "King Abdullah University of Science and Technology; First Affiliated Hospital of Harbin Medical University; Suffolk University; Monash University; Southern University of Science and Technology; Shenzhen University General Hospital",
   "publication_date": "2022-12-24",
   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9839963/",
   "paper_url": "",
@@ -24,7 +24,7 @@
     "test_type": "retrospective or benchmark",
     "ai_role": "Pretrained patch embeddings and a learned attention aggregator produce slide representations, fine-tuned for recorded marker-label classification and aggregated across a patient’s slides.",
     "tested": "The wider institutional dataset had5216 slides from 1211 patients, with biomarker-defined subsets pooled with TCGA glioma slides for marker modeling. Methods explicitly keep patients distinct across splits; reported IDH1 AUC is patient-aggregated.",
-    "unknown": "TCGA was pooled rather than reserved as a wholly untouched external test. Molecular predictors were initialized from a subtype model, whose overlap with downstream test cases was not independently reconciled. The paper describes both ten random70:30 splits and tenfold evaluation; tuning containment is incomplete. Immunostaining proxies and direct sequencing are heterogeneous references. No causal genotype mechanism, real clinical benefit or independent replication is established.",
+    "unknown": "The specified biomarker classification used folds from pooled internal and TCGA data. It did not establish independently validated use as a molecular diagnostic.",
     "evidence_urls": [
       "https://pmc.ncbi.nlm.nih.gov/articles/PMC9839963/",
       "https://doi.org/10.1016/j.isci.2022.105872"

@@ -1,7 +1,7 @@
 {
   "id": "2026-09-openai-navier-stokes",
   "title": "OpenAI proposes a solution to the Navier–Stokes problem",
-  "summary": "OpenAI announces a proof that three-dimensional solutions to the Navier–Stokes equations can develop a singularity in finite time and publishes a text formalized in Lean. This is the source's claim; community consensus, correctness of the artifacts, and recognition as a Millennium Prize problem have not been established.",
+  "summary": "OpenAI claims that a three-dimensional incompressible Navier–Stokes flow starting from rest can develop a finite-time singularity under smooth external forcing. The manuscript and Lean formalization address the forced breakdown alternatives C and D in the Clay Millennium Prize formulation. An independent audit reported that proof checkers accepted both formal statements at a pinned revision. A separate analysis identified differences between parts of the manuscript and the formal arguments. Clay lists the problem as Active.",
   "field": "mathematics",
   "ai_technology": "OpenAI internal model",
   "organization": "OpenAI",
@@ -10,7 +10,7 @@
   "publication_date": "2026-09-08",
   "added_date": "2026-11-11",
   "verification_status": "verified",
-  "paper_url": "",
+  "paper_url": "https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf",
   "relevance": {
     "impact": 5,
     "validation": 4,
@@ -19,10 +19,17 @@
   "evidence": {
     "publication_status": "Announcement only",
     "tested": "OpenAI shared an analytical proof and a Lean formalization that an initially smooth fluid at rest can develop a finite-time singularity under a smooth force with finite energy.",
-    "unknown": "Not stated in the reviewed material",
+    "unknown": "A separate technical assessment documents differences between parts of the prose proof and the Lean arguments. The independent check applies to the pinned formal statements. Clay lists the problem as Active.",
     "ai_role": "An internal OpenAI system, described as more capable than GPT-6 Astra, generated the proof. The publication attributes the subsequent Lean formalization and verification to GPT-6 Astra.",
     "evidence_urls": [
-      "https://openai.com/index/navier-stokes-solution/"
+      "https://openai.com/index/navier-stokes-solution/",
+      "https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf",
+      "https://github.com/openai/NavierStokesAndEuler/tree/8937a8f4cbc7abaab5e9e97d1cc7f5d2319d9538",
+      "https://github.com/francescoantoniodeluca/navier-stokes-formal-audit/blob/c2e4f438f7af8bbf222a59801696aca2c3c15b6f/FINAL_RED_TEAM_AUDIT.md",
+      "https://github.com/francescoantoniodeluca/navier-stokes-formal-audit/blob/c2e4f438f7af8bbf222a59801696aca2c3c15b6f/semantic-gap-audit/CLAUSE_COMPARISON.md",
+      "https://arxiv.org/html/2610.08144v1",
+      "https://www.claymath.org/millennium/navier-stokes-equation/",
+      "https://www.claymath.org/wp-content/uploads/2022/06/navierstokes.pdf"
     ],
     "test_type": "prospective or independent check"
   }

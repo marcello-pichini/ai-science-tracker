@@ -1,10 +1,10 @@
 {
   "id": "2026-09-retrochimera",
   "title": "RetroChimera: predicting small-molecule synthesis",
-  "summary": "Published in Nature, the method combines a Transformer model (R-SMILES 2) and a template-based graph model (NeuralLoc) through a learned vote. In blind tests with expert chemists, 90% of complete routes were accepted, compared with 20–50% for the component models or a baseline, and nine of ten difficult targets were solved. Evaluation covered only ten targets; one wrong prediction invalidates an entire route.",
+  "summary": "RetroChimera combines two learned predictions through an ensemble ranker. Three chemists judged its routes valid for nine of ten selected challenging targets, compared with four or five targets for its component models and two for the benchmark. The evaluation assessed feasibility by expert review.",
   "field": "chemistry",
   "ai_technology": "RetroChimera (Transformer and template-based model)",
-  "organization": "Microsoft Research",
+  "organization": "Microsoft Research; Bergische Universität Wuppertal; GSK; Jagiellonian University; Novartis Biomedical Research; University of Cambridge",
   "source_url": "https://www.microsoft.com/en-us/research/blog/improving-synthesis-prediction-of-small-molecules-at-scale-with-retrochimera/",
   "source_type": "blog",
   "publication_date": "2026-09-21",
@@ -18,10 +18,11 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Blind tests by PhD-level chemists rated individual steps and complete routes for ten difficult targets: 90% of RetroChimera routes were accepted, and nine of ten targets were solved, versus 20-50% for the component models or baseline.",
+    "tested": "Three chemists rated routes to ten selected targets. They judged nine RetroChimera routes fully valid, versus four to five for each component and two for the baseline.",
     "unknown": "The route-level evaluation covers only ten targets; one incorrect prediction invalidates a route; NeuralLoc is constrained on reactions outside its template library, and R-SMILES 2 may hallucinate.",
     "ai_role": "An ensemble of a Transformer (R-SMILES 2) predicting precursors and a graph neural network (NeuralLoc) selecting templates, combined by a learned rank-dependent vote.",
     "evidence_urls": [
+      "https://www.nature.com/articles/s41586-026-11160-9",
       "https://www.microsoft.com/en-us/research/blog/improving-synthesis-prediction-of-small-molecules-at-scale-with-retrochimera/"
     ],
     "test_type": "retrospective or benchmark"

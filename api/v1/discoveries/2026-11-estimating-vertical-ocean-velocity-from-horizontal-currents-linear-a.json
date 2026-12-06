@@ -1,7 +1,7 @@
 {
   "id": "2026-11-estimating-vertical-ocean-velocity-from-horizontal-currents-linear-a",
   "title": "Estimating Vertical Ocean Velocity from Horizontal Currents: Linear and Depth-Conditional Neural-Network Approaches on a High-Resolution Regional Ocean Model",
-  "summary": "A depth-conditioned CNN estimates vertical ocean velocity from local horizontal currents in a high-resolution western-Mediterranean simulation, with two independent out-of-sample regions. Results show a depth- and domain-limited nonlinear advantage at the deepest transition-region levels; the evidence is simulation-based, one winter snapshot, and not observational ocean validation.",
+  "summary": "A depth-conditioned CNN estimates vertical velocity from horizontal currents in a simulated western Mediterranean. It performed better than a linear baseline at the two deepest levels in the Almería–Cartagena transition region, while the linear model performed better at shallower levels. The separate Alboran region was used for early stopping. The main results use a winter snapshot, and additional simulations show reduced skill in stratified months. The study did not validate the method against ocean observations.",
   "field": "climate",
   "ai_technology": "Depth-conditioned FiLM convolutional neural network",
   "organization": "Instituto de Física Interdisciplinar y Sistemas Complejos (IFISC), CSIC-UIB",
@@ -19,7 +19,7 @@
   "evidence": {
     "publication_status": "Preprint",
     "tested": "Results §§3.2–3.4 quantify depth-decaying vertical-velocity correlation and show the FiLM model’s limited deep-level advantage on the transition region, not uniformly across domains.",
-    "unknown": "Two out-of-sample geographic domains and 274 random-seed realizations evaluate transfer and numerical uncertainty; the source states sensitivity to input noise and seasonal limits.",
+    "unknown": "The Alboran region was used in early stopping and the transition region was held out from it. Across 274 random seeds and simulated checks, the models were sensitive to input noise and lost skill in stratified months. Observational validation remains unestablished.",
     "ai_role": "Methods §§2.4–2.5 use local horizontal-velocity stencils with a per-level linear baseline and a depth-conditioned FiLM CNN to estimate vertical velocity.",
     "evidence_urls": [
       "https://export.arxiv.org/api/query?id_list=2611.07969v1",

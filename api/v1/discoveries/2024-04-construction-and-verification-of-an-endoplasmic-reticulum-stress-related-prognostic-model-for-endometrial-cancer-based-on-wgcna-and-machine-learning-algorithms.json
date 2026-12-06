@@ -1,9 +1,9 @@
 {
   "id": "2024-04-construction-and-verification-of-an-endoplasmic-reticulum-stress-related-prognostic-model-for-endometrial-cancer-based-on-wgcna-and-machine-learning-algorithms",
   "title": "Construction and verification of an endoplasmic reticulum stress-related prognostic model for endometrial cancer based on WGCNA and machine learning algorithms.",
-  "summary": "WGCNA and multiple machine-learning feature-selection algorithms produced a four-gene ER-stress prognostic model, tested on a TCGA internal split and external GEO data, with qPCR and immunofluorescence in 20 tumor/control pairs. This is a retrospective model with supporting marker experiments.",
+  "summary": "Four feature-selection methods helped build a four-gene survival score for endometrial cancer. Five-year AUC was 0.734 in an internal TCGA test set. Separate GEO data and tissue measurements examined marker expression, not survival-model performance.",
   "field": "medicine",
-  "ai_technology": "The study used the machine-learning approach described in its primary source for the task summarized above.",
+  "ai_technology": "XGBoost, LASSO, SVM recursive feature elimination and random forest selected overlapping expression features. A LASSO-Cox model used the four features to estimate survival risk.",
   "organization": "The First Affiliated Hospital of Guangxi Medical University",
   "source_url": "https://www.frontiersin.org/journals/oncology/articles/10.3389/fonc.2024.1362891/full",
   "source_type": "paper",
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Methods and Results (including proof passages) of the original article.",
-    "unknown": "Methods/Results specify cohort, reference/outcome, split or experimental comparator and limitations.",
-    "ai_role": "The study used the machine-learning approach described in its primary source for the task summarized above.",
+    "tested": "The survival model was evaluated in a split of 521 archival TCGA cases; internal test AUCs at one, three and five years were 0.636, 0.764 and 0.734. The marker assays compared 20 tumor samples with 20 samples from different control patients.",
+    "unknown": "The survival model lacks external outcome validation. Checks in GEO and the 20 plus 20 tissue comparisons measured expression rather than prognosis.",
+    "ai_role": "XGBoost, LASSO, SVM recursive feature elimination and random forest selected overlapping expression features. A LASSO-Cox model used the four features to estimate survival risk.",
     "evidence_urls": [
       "https://www.frontiersin.org/journals/oncology/articles/10.3389/fonc.2024.1362891/full",
       "https://pmc.ncbi.nlm.nih.gov/articles/PMC11079237/"

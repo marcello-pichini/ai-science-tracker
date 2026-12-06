@@ -1,7 +1,7 @@
 {
   "id": "2026-01-ml-ventilator-associated-pneumonia-forecast",
   "title": "Machine learning forecasts ventilator-associated pneumonia up to a week ahead",
-  "summary": "Supervised models on ICU electronic health record data (507 patients, 261 with VAP) reached an AUROC of 0.866 and, in external MIMIC-IV data, 0.817 within five days. Performance did not generalize to the AMIKINHAL cohort when feature overlap was poor. This is a retrospective preprint.",
+  "summary": "In a medRxiv preprint, an LSTM predicted ventilator-associated pneumonia from ICU records with seven-day AUROC 0.866 in patient-level cross-validation (507 patients, 261 with pneumonia). A random forest reached five-day AUROC 0.817 in MIMIC-IV. In the AMIKINHAL trial data, with limited feature overlap, three-day AUROC fell to 0.607.",
   "field": "medicine",
   "ai_technology": "Supervised machine learning models on routinely collected ICU data",
   "organization": "Department of Computer Science, Northwestern University, Chicago, USA; Division of Pulmonary and Critical Care, Northwestern University Feinberg School of Medicine, Chicago, USA",
@@ -18,11 +18,12 @@
   },
   "evidence": {
     "publication_status": "Preprint",
-    "tested": "External validation in MIMIC-IV and AMIKINHAL.",
-    "unknown": "Real-time prospective performance; full text not reviewed.",
+    "tested": "Seven-day LSTM AUROC was 0.866 in the SCRIPT cohort; five-day MIMIC-IV random-forest AUROC was 0.817. AMIKINHAL shared 9 of 36 predictors and yielded three-day AUROC 0.607 (95% CI 0.579–0.634).",
+    "unknown": "The retrospective analysis used previously collected observations. Differences in outcome definitions, predictor availability and case mix constrain transfer. Live forecasting and its effect on care remain untested.",
     "ai_role": "Models forecast VAP onset from EHR variables.",
     "evidence_urls": [
-      "https://api.crossref.org/works/10.64898/2026.01.28.26344858"
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12870606/",
+      "https://www.medrxiv.org/content/10.64898/2026.01.28.26344858v1"
     ],
     "test_type": "retrospective or benchmark"
   },

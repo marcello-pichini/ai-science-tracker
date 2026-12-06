@@ -1,10 +1,10 @@
 {
   "id": "2026-11-deepnet-llm-metabolite-structure-prediction",
   "title": "LLM reasoning over molecular neighborhoods predicts metabolite structures from spectra",
-  "summary": "DEEPNET-LLM restricts the search for a query spectrum to its local neighborhood in a molecular network and applies LLM reasoning to propagate structural information from neighbors. For 900 authentic standards (2,249 spectra) never publicly released, it returned the correct structure as top prediction for 84.7% of spectra, and 85.9% top-1 accuracy (excluding stereochemistry) on a random subset of MassSpecGym. It also found a bile acid tryptamine amidate in mouse gut, confirmed against a synthetic standard. Only the abstract was reviewed.",
+  "summary": "DEEPNET-LLM uses nearby annotated mass spectra to propose structures. It returned the correct top structure for 84.7% of 2,249 spectra from 900 unpublished standards. In the public MassSpecGym sample, 55 of 64 spectra matched without requiring stereochemistry, and 52 matched exactly. A matching synthetic standard confirmed a predicted bile-acid tryptamine conjugate detected in the mouse-gut study.",
   "field": "chemistry",
   "ai_technology": "DEEPNET-LLM: large language model reasoning over Molecular Community Networking neighborhoods to predict structures from MS/MS spectra",
-  "organization": "University of South Florida",
+  "organization": "Arome Science; Bileomix; University of South Florida; University of Connecticut; Baylor College of Medicine; Texas Children’s Hospital; Medical University of South Carolina; University of Central Florida",
   "source_url": "https://doi.org/10.64898/2026.10.28.762558",
   "source_type": "paper",
   "publication_date": "2026-11-03",
@@ -19,9 +19,10 @@
   "evidence": {
     "publication_status": "Preprint",
     "tested": "Unreleased authentic standards and confirmation of one discovered metabolite with a synthetic standard.",
-    "unknown": "Performance on real unknowns beyond the single showcased compound; full text not reviewed.",
+    "unknown": "This preprint confirms one newly annotated metabolite. It does not establish performance across new unknown metabolites or the biological function of the confirmed compound.",
     "ai_role": "LLM reasoning propagated structural information from network neighbors to the query spectrum.",
     "evidence_urls": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13780521/",
       "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.64898/2026.10.28.762558%22&resultType=core&format=json",
       "https://api.openalex.org/works/doi:10.64898/2026.10.28.762558"
     ],

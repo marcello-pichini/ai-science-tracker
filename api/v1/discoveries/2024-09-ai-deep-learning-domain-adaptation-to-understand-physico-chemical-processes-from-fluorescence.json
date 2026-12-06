@@ -3,14 +3,14 @@
   "title": "Deep learning domain adaptation to understand physico-chemical processes from fluorescence spectroscopy small datasets and application to the oxidation of olive oil.",
   "summary": "Domain-adapted deep learning extracts oxidation-related information from fluorescence spectra of olive oil, linking spectroscopy to a specific food-chemistry process. The study does not establish external generalization, causal effects or sustained operational impact.",
   "field": "chemistry",
-  "ai_technology": "Small experimental set of oils and oxidation stages; prediction error and comparison against measured chemical indicators are reported.",
-  "organization": "Research and Development, TOELT LLC, 8600, Dübendorf, Switzerland",
-  "source_url": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC11436814/unicode",
+  "ai_technology": "Domain-adapted MobileNetV2 and spectral-region elimination",
+  "organization": "TOELT LLC; Lucerne University of Applied Sciences and Arts; Zurich University of Applied Sciences",
+  "source_url": "https://doi.org/10.21203/rs.3.rs-4620590/v1",
   "source_type": "paper",
-  "publication_date": "2024-09-27",
+  "publication_date": "2024-07-16",
   "added_date": "2026-11-22",
   "verification_status": "verified",
-  "paper_url": "",
+  "paper_url": "https://doi.org/10.1038/s41598-024-73054-y",
   "relevance": {
     "impact": 3,
     "validation": 2,
@@ -18,12 +18,12 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Domain-adapted deep learning extracts oxidation-related information from fluorescence spectra of olive oil, linking spectroscopy to a specific food-chemistry process.",
+    "tested": "Leave-one-oil-out cross-validation across 24 oils, holding their 10 oxidation stages together. Journal mean absolute errors were 0.066 for K232 and 0.010 for K268.",
     "unknown": "Authors identify a small-data limitation and an outlier oil; this supports a laboratory process result, not broad food-quality deployment.",
-    "ai_role": "Small experimental set of oils and oxidation stages; prediction error and comparison against measured chemical indicators are reported.",
+    "ai_role": "Image-pretrained MobileNetV2 was adapted to fluorescence matrices to predict oxidation indicators. Spectral-region removal then showed which measured bands influenced the predictions.",
     "evidence_urls": [
-      "https://europepmc.org/article/MED/39333249",
-      "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC11436814/unicode"
+      "https://www.nature.com/articles/s41598-024-73054-y",
+      "https://doi.org/10.21203/rs.3.rs-4620590/v1"
     ],
     "test_type": "retrospective or benchmark"
   },

@@ -1,7 +1,7 @@
 {
   "id": "2026-11-ai-ecg-detection-prediction-dilated-cardiomyopathy",
   "title": "AI-enhanced electrocardiography for detection and prediction of dilated cardiomyopathy",
-  "summary": "In the journal abstract, an AI-ECG model trained on more than 330,000 ECG–echocardiogram pairs detected the dilated-cardiomyopathy phenotype (AUROC 0.87–0.97) and predicted later disease (C-index 0.80–0.87). In familial cohorts, five-year negative predictive values were 95.5% in Antwerp and 91.5% in Maastricht; positive predictive values were 42.4% and 39.4%. These are diagnostic and risk-prediction findings, not demonstrated clinical benefit.",
+  "summary": "A neural network trained on more than 330,000 ECG–echocardiogram pairs detected an echocardiographic dilated-cardiomyopathy phenotype with AUROC 0.87–0.97 and predicted later onset with concordance index 0.80–0.87. Five-year negative predictive values were 95.5% in the familial Antwerp cohort and 91.5% in Maastricht, with positive predictive values of 42.4% and 39.4%.",
   "field": "medicine",
   "ai_technology": "Explainable deep learning model applied to electrocardiography",
   "organization": "Imperial College London; University of Antwerp and Antwerp University Hospital; Maastricht University Medical Center; Beth Israel Deaconess Medical Center; Zhongshan Hospital of Fudan University",
@@ -18,11 +18,12 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Validated in UK Biobank, Zhongshan Hospital and Antwerp cohorts, and in two familial cohorts (Antwerp n=166, Maastricht n=177), compared with traditional ECG features and echocardiographic traits.",
-    "unknown": "Review limited to the indexed abstract and publication metadata; full-paper methods and additional limitations were not assessed.",
-    "ai_role": "Deep learning model trained to detect and predict the echocardiographic DCM phenotype from ECG; explainable AI-ECG outperformed traditional ECG parameters.",
+    "tested": "Models trained and tuned in Beth Israel Deaconess records were evaluated in UK Biobank, Zhongshan and Antwerp clinical cohorts and two familial cohorts (166 Antwerp, 177 Maastricht). Five-year high-risk groups had higher incidence of the phenotype, with hazard ratios 5.1 and 6.4.",
+    "unknown": "All evaluations were retrospective. The echocardiographic phenotype combined left-ventricular dilatation and systolic dysfunction without systematic adjudication of underlying causes. The familial samples were too small for robust genetic-model comparisons, and AI-guided surveillance has not been tested.",
+    "ai_role": "A residual convolutional neural network applied to 12-lead ECG distinguishes prevalent echo-defined phenotype; a retrained discrete-time survival head predicts future phenotype.",
     "evidence_urls": [
-      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI%3A%2210.1093%2Feurheartj%2Fehag917%22&resultType=core&format=json"
+      "https://academic.oup.com/eurheartj/advance-article/doi/10.1093/eurheartj/ehag917/9051578",
+      "https://pubmed.ncbi.nlm.nih.gov/43031488/"
     ],
     "test_type": "retrospective or benchmark"
   }

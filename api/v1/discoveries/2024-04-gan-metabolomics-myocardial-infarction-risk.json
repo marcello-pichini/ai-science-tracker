@@ -1,7 +1,7 @@
 {
   "id": "2024-04-gan-metabolomics-myocardial-infarction-risk",
   "title": "GAN augmentation improves retrospective metabolomic prediction of incident myocardial infarction",
-  "summary": "The study used KORA S4 and F4 data from 1,454 participants without prior myocardial infarction, including 78 incident cases, to model seven-year risk from clinical and metabolomic variables. A GAN generated minority-class samples for an MLP predictor, and the combined approach improved reported accuracy by about two percentage points over comparison models. This is retrospective prediction in an imbalanced observational cohort, not evidence of causation or clinical utility.",
+  "summary": "KORA S4/F4 data from 1,454 participants without prior infarction included 78 nonfatal incident myocardial infarctions over seven years. A GAN-augmented multilayer perceptron reported about 70% mean per-class accuracy on the internal validation subset. An approximately two-percentage-point gain came from a same-setting loss-function comparison.",
   "field": "medicine",
   "ai_technology": "Generative adversarial network data augmentation and multilayer perceptron prediction",
   "organization": "Technical University of Munich",
@@ -18,8 +18,8 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "The GAN-augmented MLP was evaluated on KORA cohort data for seven-year incident myocardial infarction prediction; the study reports 78 cases among 1,454 participants.",
-    "unknown": "The retrospective cohort is imbalanced and the review found no independent prospective validation or evidence of clinical utility.",
+    "tested": "The GAN-augmented model with rebalancing achieved about 70% mean per-class accuracy on the internal validation subset. The cohort contained 78 nonfatal incident cases among 1,454 participants.",
+    "unknown": "Data labeled test were also inputs to GAN augmentation. The reported internal validation subset was held out from this stage. This imbalanced retrospective analysis did not establish external accuracy or clinical utility.",
     "ai_role": "A GAN synthesizes minority-class examples for training a metabolomics-plus-clinical risk prediction model.",
     "evidence_urls": [
       "https://www.mdpi.com/2218-1989/14/5/258"

@@ -1,7 +1,7 @@
 {
   "id": "2021-03-dl-lung-wsi-six-type-classifier",
   "title": "Deep learning six-type classifier for lung cancer and mimics on whole slide images",
-  "summary": "EfficientNet-B5 and ResNet-50 models were developed on 741 whole slide images and compared, with EfficientNet-B5 chosen for a six-type classifier of lung adenocarcinoma, squamous cell carcinoma, small cell carcinoma, tuberculosis, organizing pneumonia and normal lung. Across four test cohorts (1067 slides) AUCs were 0.970, 0.918, 0.963 and 0.978, and agreement with pathologists exceeded an ICC of 0.873. The study is retrospective.",
+  "summary": "Researchers developed an EfficientNet-B5 classifier for six lung tissue categories using 511 training and 115 validation slides. Micro-average AUCs were 0.970 and 0.918 in two internal cohorts, and 0.963 and 0.978 in external cohorts with fewer than six categories. Classifier thresholds were tuned on the first internal cohort.",
   "field": "medicine",
   "ai_technology": "EfficientNet-B5 deep learning classifier with a threshold-based tumour-first aggregation",
   "organization": "Sun Yat-sen University (Zhongshan School of Medicine)",
@@ -18,8 +18,8 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Multi-centre testing on slides from SYSUFH, Shenzhen People's Hospital and TCGA, with blinded review by four pathologists.",
-    "unknown": "Prospective and workflow performance; full text not reviewed.",
+    "tested": "Evaluation included 115 and 318 slides from the development hospital, 212 from Shenzhen People’s Hospital and 422 from TCGA. The external cohorts covered four and two tissue categories respectively. Four pathologists provided blinded reads.",
+    "unknown": "The first internal test cohort was used to tune classifier thresholds. Neither external cohort contained all six categories. Prospective diagnostic and workflow performance remain untested.",
     "ai_role": "Classifies whole slide images into six lung tissue or disease types.",
     "evidence_urls": [
       "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1186/s12916-021-01953-2%22&resultType=core&format=json"

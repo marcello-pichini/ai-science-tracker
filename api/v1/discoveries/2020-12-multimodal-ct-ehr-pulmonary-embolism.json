@@ -1,10 +1,10 @@
 {
   "id": "2020-12-multimodal-ct-ehr-pulmonary-embolism",
   "title": "Fusing CT images and EHR data with deep learning improves pulmonary embolism detection",
-  "summary": "A deep multimodal network combining CT imaging with electronic health record data reached AUROC 0.947 (95% CI 0.946-0.948) on a held-out test set for pulmonary embolism. The abstract reports no sensitivity, specificity, study size or external validation sites, so the evidence is limited to retrospective internal testing.",
+  "summary": "In a retrospective Stanford study of 1,837 CT pulmonary angiography examinations from 1,794 patients, a model combining CT and electronic medical records detected pulmonary embolism with AUROC 0.947 on a patient-disjoint test set of 190 examinations. Sensitivity was 87.3% and specificity 90.2%. On the same test set, AUROC was 0.791 for imaging alone and 0.911 for records alone. The study included no external validation.",
   "field": "medicine",
   "ai_technology": "Multimodal deep neural network fusing CT and EHR data",
-  "organization": "Stanford University",
+  "organization": "Stanford University; Emory University",
   "source_url": "https://doi.org/10.1038/s41598-020-78888-w",
   "source_type": "paper",
   "publication_date": "2020-12-17",
@@ -18,10 +18,11 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Several fusion architectures were compared on a held-out test set, and the best late-fusion model reached AUROC 0.947 against imaging-only and EMR-only models.",
-    "unknown": "The abstract reports no sensitivity, specificity, study size or external validation and states no limitations.",
+    "tested": "Patient-disjoint internal holdout of 190 examinations from 190 patients, drawn from 1,837 examinations across 1,794 patients. With subsegmental emboli included, late elastic averaging achieved AUROC 0.947, sensitivity 87.3% and specificity 90.2% at the study-selected operating point.",
+    "unknown": "Single-center retrospective testing after stratified sampling and image-quality exclusions. Performance at other sites and in prospective clinical use remains untested.",
     "ai_role": "Deep neural networks classified pulmonary embolism from CT angiography volumes combined with EHR data.",
     "evidence_urls": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC7746687/",
       "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/s41598-020-78888-w&resultType=core&format=json"
     ],
     "test_type": "retrospective or benchmark"

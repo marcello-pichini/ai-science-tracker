@@ -1,7 +1,7 @@
 {
   "id": "2025-02-ecmwf-aifs",
   "title": "ECMWF puts AI forecasts (AIFS) into operation",
-  "summary": "The European center operationalized AIFS Single on February 25, 2025, alongside the physical IFS model. ECMWF reports gains of up to 20% on tropical-cyclone tracks and about 1,000 times lower energy use. It is deterministic, at 28 km versus 9 km for IFS.",
+  "summary": "ECMWF put the 28 km deterministic AIFS Single v1 into operation on 25 February 2025 alongside its 9 km physics-based IFS. In an ECMWF comparison, tropical cyclone position error was about 20% lower, while intensity was generally underestimated. ECMWF also estimated that an AIFS forecast used about 1,000 times less energy.",
   "field": "climate",
   "ai_technology": "AIFS (machine-learning model)",
   "organization": "ECMWF",
@@ -13,17 +13,17 @@
   "paper_url": "",
   "relevance": {
     "impact": 5,
-    "validation": 1,
+    "validation": 2,
     "novelty": 3
   },
   "evidence": {
     "publication_status": "Announcement only",
-    "tested": "Not reported",
-    "unknown": "The page does not describe the verification methods or datasets, the grid is 28 km versus 9 km for IFS, and ensemble forecasting is a future step.",
+    "tested": "ECMWF compared tropical cyclone position and central-pressure forecasts with IBTrACS best tracks on common cases from July 2024 through June 2025. AIFS Single reduced position error compared with IFS. Verification found weak intensity bias.",
+    "unknown": "AIFS Single v1 generally underestimated tropical cyclone intensity. The launch announcement did not specify the measurement conditions behind the energy estimate.",
     "ai_role": "A machine learning model trained on past weather evolution projects the same initial conditions as the IFS model forward every six hours.",
     "evidence_urls": [
       "https://www.ecmwf.int/en/about/media-centre/news/2025/ecmwfs-ai-forecasts-become-operational"
     ],
-    "test_type": "not reported"
+    "test_type": "retrospective or benchmark"
   }
 }

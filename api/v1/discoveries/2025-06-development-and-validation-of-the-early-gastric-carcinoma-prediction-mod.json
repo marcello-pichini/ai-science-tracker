@@ -1,7 +1,7 @@
 {
   "id": "2025-06-development-and-validation-of-the-early-gastric-carcinoma-prediction-mod",
   "title": "Development and Validation of the Early Gastric Carcinoma Prediction Model in Post-Eradication Patients with Intestinal Metaplasia",
-  "summary": "Boruta/SHAP feature selection and comparison of 21 ML methods generated a five-feature CatBoost early-gastric-cancer model from 214 patients; internal AUC .743, independent Fujian external AUC .905. The cohorts are small and retrospective, so the external signal should be interpreted cautiously. It does not establish independent replication or real-world benefit.",
+  "summary": "In retrospective cohorts, CatBoost used age and four endoscopic features to identify biopsy-confirmed early gastric cancer in patients with intestinal metaplasia after prior eradication treatment. Among 214 selected patients, AUROC was 0.743 in the internal test of 44 and 0.905 in a 63-patient external hospital cohort. The study did not measure future cancer incidence or clinical benefit.",
   "field": "medicine",
   "ai_technology": "CatBoost",
   "organization": "Fuzong Clinical Medical College of Fujian Medical University; 900th Hospital of PLA Joint Logistic Support Force",
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Boruta/SHAP feature selection and comparison of 21 ML methods generated a five-feature CatBoost early-gastric-cancer model from 214 patients; internal AUC .743, independent Fujian external AUC .905. Small retrospective cohorts; external signal warrants cautious interpretation.",
-    "unknown": "No prospective clinical benefit or broader external validity is established by the documented study.",
-    "ai_role": "Boruta/SHAP feature selection and comparison of 21 ML methods generated a five-feature CatBoost early-gastric-cancer model from 214 patients; internal AUC .743, independent Fujian external AUC .905. Small retrospective cohorts; external signal warrants cautious interpretation.",
+    "tested": "The retrospective study included 107 development, 44 internal test and 63 external hospital cases. The selected five-feature CatBoost model achieved AUROCs of 0.743 internally and 0.905 externally for early cancer against contemporaneous pathology.",
+    "unknown": "The small retrospective cohorts were selected from patients with existing metaplasia undergoing endoscopy and biopsy. The study did not test future incidence, population screening, or changing care based on the model.",
+    "ai_role": "CatBoost combines age and four endoscopic features to classify biopsy-confirmed early gastric cancer. Feature ranking was performed with Boruta, and SHAP helped interpret the model.",
     "evidence_urls": [
       "https://www.mdpi.com/2072-6694/17/13/2158"
     ],

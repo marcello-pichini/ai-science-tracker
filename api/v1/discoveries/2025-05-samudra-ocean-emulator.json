@@ -1,28 +1,31 @@
 {
   "id": "2025-05-samudra-ocean-emulator",
   "title": "Samudra: an AI emulator of the global ocean for climate simulations",
-  "summary": "Samudra, a UNet-style emulator trained on the ocean component of a state-of-the-art climate model (OM4 within CM4), reproduces sea surface height, velocities, temperature and salinity across the full ocean depth. It runs about 150 times faster than the original ocean model and remains stable for centuries. The authors note it struggles to reproduce the correct magnitude of forcing trends while staying stable, so it needs further work.",
+  "summary": "Samudra is a ConvNeXt-UNet emulator trained on OM4, the ocean component of CM4. It reproduces key ocean fields and their depth structure and supports century-scale integration in the tested configurations. The fastest thermodynamic configuration was about 150 times faster than native OM4 in the reported benchmark, with a coarser grid, longer time step and different hardware. Capturing the magnitude of forcing trends while remaining stable remained difficult. The December 2024 preprint preceded the May 2025 journal article.",
   "field": "climate",
   "ai_technology": "Samudra UNet-style ocean emulator",
-  "organization": "Princeton University; and NOAA Geophysical Fluid Dynamics Laboratory",
+  "organization": "New York University; Princeton University; Columbia University",
   "source_url": "https://doi.org/10.1029/2024GL114318",
   "source_type": "paper",
   "publication_date": "2025-05-24",
   "added_date": "2026-11-14",
   "verification_status": "verified",
-  "paper_url": "https://arxiv.org/abs/2412.03795",
+  "paper_url": "",
   "relevance": {
     "impact": 3,
     "validation": 2,
     "novelty": 3
   },
   "evidence": {
-    "publication_status": "Preprint",
-    "tested": "Samudra was compared with the original climate model's ocean component: no drift relative to the truth, reproduction of depth structure and interannual variability, stability for centuries, and about 150 times faster.",
+    "publication_status": "Peer-reviewed paper",
+    "tested": "The authors benchmarked against OM4 output. The fastest thermodynamic configuration completed a 100-year simulation in about 1.3 hours on an A100, versus roughly eight days for OM4 on 4,671 CPU cores.",
     "unknown": "The authors state the emulator struggles to reproduce the correct magnitude of forcing trends while staying stable, and this needs further work.",
     "ai_role": "A ConvNeXt-UNet-style emulator trained on the ocean component of a climate model to predict sea surface height, velocities, temperature and salinity.",
     "evidence_urls": [
-      "https://arxiv.org/abs/2412.03795"
+      "https://arxiv.org/abs/2412.03795",
+      "https://arxiv.org/html/2412.03795v1",
+      "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2024GL114318",
+      "https://repository.library.noaa.gov/view/noaa/71083/noaa_71083_DS1.pdf"
     ],
     "test_type": "retrospective or benchmark"
   }

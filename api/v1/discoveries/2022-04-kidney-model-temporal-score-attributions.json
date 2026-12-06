@@ -1,7 +1,7 @@
 {
   "id": "2022-04-kidney-model-temporal-score-attributions",
   "title": "Kidney-injury models show changing laboratory contributions before recorded onset",
-  "summary": "A reweighted XGBoost analysis of hospital records compared feature contributions at 24,48 and 72 hours before kidney-injury onset. Laboratory measurements accounted for 54.5% of the model-score contrast increase from 72 to 24 hours. This describes learned-model attributions in one hospital, not the causal effect of changing those measurements.",
+  "summary": "A reweighted XGBoost analysis compared model attributions 24, 48 and 72 hours before recorded acute kidney injury. Laboratory measurements accounted for 54.5% of the increase in the model score contrast from 72 to 24 hours. This describes model behavior in one hospital and does not estimate the effect of changing those measurements.",
   "field": "medicine",
   "ai_technology": "Reweighted XGBoost; SHAP",
   "organization": "Jinan University; University of Kansas Medical Center",
@@ -23,7 +23,7 @@
     "publication_status": "Peer-reviewed paper",
     "test_type": "retrospective or benchmark",
     "ai_role": "Modified feature-sampling weights emphasize prespecified modifiable feature views; fitted models and SHAP-derived score contrasts quantify how learned associations differ by retrospective prediction window.",
-    "tested": "The24-hour cohort contained 144084 encounters; models trained on 2010–2016 and tested on 2017–2018. Cohort sizes differed for longer windows. Fifty random-seed repetitions informed mean attributions.",
+    "tested": "The 24-hour analysis included 144,084 encounters. Models trained on 2010–2016 data and were tested on 2017–2018 data from the same hospital. Cohorts differed by window, and attributions were averaged across 50 random-seed repetitions.",
     "unknown": "Feature views were deliberately reweighted, so their importance is conditional on that modeling choice. AKI cases were anchored to first onset, controls to last creatinine measurement; repeated encounters and different window cohorts limit comparisons. Correlations among modifiable factors were not modeled explicitly. The source’s predicted intervention benefits are not measured treatment effects, patient-specific causal risks or prevention evidence. Supplementary algorithm/hyperparameter details were not read.",
     "evidence_urls": [
       "https://pmc.ncbi.nlm.nih.gov/articles/PMC12516820/",

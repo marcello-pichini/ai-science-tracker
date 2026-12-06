@@ -1,7 +1,7 @@
 {
   "id": "2026-03-erdos-650-aristotle",
   "title": "Erdős Problem #650 solved with ChatGPT strategy and Aristotle Lean proof",
-  "summary": "The authors prove f(m) = min(m, ceil(2 sqrt(m))) for all m, resolving Erdős Problem #650 on Bloom's site, where f(m) counts disjoint divisibility pairs in an interval for an m-element set. The detailed argument was formally verified in Lean by Harmonic's Aristotle, following a strategy proposed by ChatGPT. Caveat: arXiv preprint; the AI contribution is the strategy and formalization, not an independently checked autonomous solution.",
+  "summary": "The authors prove f(m) = min(m, ceil(2 sqrt(m))) for positive m, resolving Erdős Problem #650 on disjoint divisibility pairs in an interval. ChatGPT proposed the strategy. Aristotle formalized the proof and repaired a gap in its lower bound. The authors wrote the final exposition. An independent Lean replay verified the result and both bounds.",
   "field": "mathematics",
   "ai_technology": "ChatGPT (strategy) and Aristotle (Lean formalization)",
   "organization": "Southeast University; Xi'an Jiaotong University",
@@ -18,11 +18,13 @@
   },
   "evidence": {
     "publication_status": "Preprint",
-    "tested": "The detailed argument for f(m) = min(m, ceil(2 sqrt(m))) was formally verified in Lean by Harmonic's Aristotle.",
-    "unknown": "The abstract lists no explicit limitations; the authors state the exposition and final proofs are entirely human-written.",
-    "ai_role": "ChatGPT proposed the proof strategy and Aristotle produced the Lean formalization.",
+    "tested": "An independent Lean 4.28.0 replay checked erdos_f_eq and its upper and lower bounds using the authors’ pinned mathlib revision. The three declarations depend only on the standard axioms propext, Classical.choice and Quot.sound.",
+    "unknown": "The authors report the AI workflow and wrote the final exposition. The independent replay verifies the formal result.",
+    "ai_role": "ChatGPT proposed the proof strategy. Harmonic’s Aristotle found a replacement for a flawed lower-bound step and produced the Lean formalization. The authors wrote the final exposition.",
     "evidence_urls": [
-      "https://arxiv.org/abs/2603.28636"
+      "https://arxiv.org/abs/2603.28636v1",
+      "https://arxiv.org/html/2603.28636v1#S5",
+      "https://github.com/Woett/Lean-files/blob/c100ed4a4429e987a9555ee428a1aa524a46e16d/ErdosProblem650.lean"
     ],
     "test_type": "prospective or independent check"
   }

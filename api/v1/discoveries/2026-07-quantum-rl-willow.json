@@ -1,7 +1,7 @@
 {
   "id": "2026-07-quantum-rl-willow",
   "title": "A quantum computer that learns from its own errors",
-  "summary": "A reinforcement-learning agent tuned over 1,000 control parameters on the Willow chip: logical stability was 3.5 times higher under injected drift, with a further 20% reduction in logical error after expert calibration, and error below one per thousand cycles in the surface code. Drift was injected artificially, and scalability was shown only in simulation; published in Nature.",
+  "summary": "On Willow, reinforcement learning tuned more than 1,000 control parameters. Under injected drift, logical-error stability improved 2.4-fold with control steering and 3.5-fold when decoder steering was added. Separate fine-tuning after expert calibration suppressed logical error by about 20%, and the distance-7 surface code reached fewer than one logical error per thousand cycles with AlphaQubit2. Scaling and uninterrupted single-shot steering were tested in simulation.",
   "field": "physics",
   "ai_technology": "Reinforcement learning for quantum control",
   "organization": "Google Quantum AI",
@@ -18,11 +18,12 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "On the Willow chip, drift was injected artificially into control parameters; RL steering raised logical stability 3.5-fold, and a further 20% error reduction followed expert calibration; scalability was tested only in simulation.",
-    "unknown": "The drift was artificial rather than natural; scalability evidence is simulation-only; environmental decoherence cannot be fully prevented; fuller results need tighter integration.",
-    "ai_role": "An RL agent used error-detection events as a learning signal and adjusted frequencies, amplitudes and phases during the computation without stopping it for recalibration.",
+    "tested": "Under injected drift, control steering improved logical-error stability 2.4-fold on Willow, or 3.5-fold with decoder steering. In separate calibration runs, fine-tuning yielded about 20% additional logical-error suppression.",
+    "unknown": "The hardware study repeated short executions and included injected-drift tests. It also analyzed natural drift. Uninterrupted single-shot steering and larger-scale performance were evaluated in simulation.",
+    "ai_role": "A reinforcement-learning agent used error-detection events to adjust control parameters across repeated hardware executions. The work separately modeled continuous control during an uninterrupted computation.",
     "evidence_urls": [
-      "https://research.google/blog/towards-a-quantum-computer-that-learns-from-its-errors/"
+      "https://research.google/blog/towards-a-quantum-computer-that-learns-from-its-errors/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13391382/"
     ],
     "test_type": "direct test"
   }

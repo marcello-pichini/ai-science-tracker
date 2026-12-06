@@ -1,7 +1,7 @@
 {
   "id": "2024-10-deep-learning-in-spinal-endoscopy-u-net-models-for-neural-tissue-detecti",
   "title": "Deep Learning in Spinal Endoscopy: U-Net Models for Neural Tissue Detection.",
-  "summary": "U-Net segmentation detected neural tissue in videos from spinal endoscopy cases, with reported held-out segmentation metrics. This is a pilot technical result and does not establish surgical benefit.",
+  "summary": "An ensemble of U-Net models segmented neural tissue in spinal endoscopy video. In 635 frames from six patients separated from model training, the best ensemble reached Dice 0.824. The same holdout was used to rank configurations, and no effect on surgery outcomes was measured.",
   "field": "medicine",
   "ai_technology": "Publisher full text checked: Methods use frames from 28 surgeries; Results report DSC/IoU and frame timing.",
   "organization": "Korea University Anam Hospital; Seoul National University College of Medicine",
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "U-Net segmentation detected neural tissue in videos from spinal endoscopy cases, with reported held-out segmentation metrics. This is a pilot technical result and does not establish surgical benefit.",
-    "unknown": "U-Net segmentation detected neural tissue in videos from spinal endoscopy cases, with reported held-out segmentation metrics. This is a pilot technical result and does not establish surgical benefit.",
-    "ai_role": "Methods use frames from 28 surgeries; Results report DSC/IoU and frame timing.",
+    "tested": "Among 635 frames from six people outside the training set, the best ensemble had Dice 0.824, intersection over union 0.701, precision 0.810 and recall 0.839.",
+    "unknown": "The same small patient holdout was used to rank hyperparameter configurations. Performance of a fixed model on a new patient cohort and effects on surgical injuries or outcomes remain untested.",
+    "ai_role": "U-Net models learned pixel-level neural-tissue masks from annotated endoscopy frames. The ensemble averaged predictions across folds.",
     "evidence_urls": [
       "https://www.mdpi.com/2306-5354/11/11/1082",
       "https://pmc.ncbi.nlm.nih.gov/articles/PMC11591488/"

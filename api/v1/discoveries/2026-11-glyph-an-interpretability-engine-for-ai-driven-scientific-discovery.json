@@ -1,7 +1,7 @@
 {
   "id": "2026-11-glyph-an-interpretability-engine-for-ai-driven-scientific-discovery",
   "title": "Glyph: An Interpretability Engine for AI-Driven Scientific Discovery from Clinical Data",
-  "summary": "The Glyph interpretability engine extracted a specific imaging marker linked to later clinical coding, with radiologist interpretation after discovery and conditional cross-cohort evidence. This single marker is distinct from the overall AUC improvement from all Glyph concepts.",
+  "summary": "Glyph extracted a CT feature associated with later sepsis-related diagnosis codes. Radiologists reviewing images after discovery interpreted it as severely distended, fluid-filled bowel loops. The association persisted after adjustment for selected covariates across three retrospective cohorts. The reported model-wide AUROC gain does not quantify this feature’s individual contribution.",
   "field": "medicine",
   "ai_technology": "Glyph clinical-data interpretability engine",
   "organization": "Stanford University; Mayo Clinic; Technical University of Munich; Stanford Cardiovascular Institute",
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Preprint",
-    "tested": "Version 1 Methods/Results confirm the case-specific result: Specific AI-extracted imaging marker linked to later clinical coding, with radiologist interpretation after discovery and conditional cross-cohort evidence. The record does not conflate this feature with overall AUC improvement from all Glyph concepts.",
-    "unknown": "The source describes the represented test, comparison, proof or study scope; conclusions are limited to that design.",
-    "ai_role": "Specific AI-extracted imaging marker linked to later clinical coding, with radiologist interpretation after discovery and conditional cross-cohort evidence. The record does not conflate this feature with overall AUC improvement from all Glyph concepts.",
+    "tested": "In the abdominal CT analysis of clinical records from 41,628 people, Glyph discovered concept I76. Post-discovery radiologist review associated it with distended, fluid-filled bowel loops. The authors tested associations with subsequent coded diagnoses and report predictive information after adjustment across three cohorts.",
+    "unknown": "Retrospective cohort selection required abdominal imaging. Outcome timing relied on clinical coding, radiologist review was after concept discovery, and adjusted associations do not identify a causal mechanism or clinical benefit.",
+    "ai_role": "Glyph applies sparse autoencoders to clinical foundation model embeddings, extracting data-derived concepts that can be interpreted and tested for associations. For the anchored finding, the concept was derived from CT embeddings and interpreted after analysis.",
     "evidence_urls": [
       "https://arxiv.org/html/2611.08922v1",
       "https://arxiv.org/pdf/2611.08922v1"

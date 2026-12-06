@@ -1,7 +1,7 @@
 {
   "id": "2025-07-integrating-spatial-multi-omics-and-machine-learning-to-unravel-the-role",
   "title": "Integrating Spatial Multi-Omics and Machine Learning to Unravel the Role of PANoptosis in Bladder Cancer Prognosis and Immunotherapy Response",
-  "summary": "Multi-omics and ten machine-learning algorithms identified bladder-cancer PANoptosis subtypes and a prognostic signature. External cohorts support survival associations; immunotherapy response is computationally inferred. It does not establish independent replication or real-world benefit.",
+  "summary": "A multi-omics analysis identified bladder-cancer subtypes associated with PANoptosis and developed a gene-expression signature associated with overall survival in retrospective datasets. The signature achieved a C-index of 0.621 in a dataset reserved for further evaluation. Other cohorts informed model selection. Immunotherapy response was inferred computationally.",
   "field": "medicine",
   "ai_technology": "Ten-machine-learning-algorithm panel",
   "organization": "Fudan University Shanghai Cancer Center; Fudan University",
@@ -18,11 +18,12 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Primary article reports multi-omics and ten-ML-algorithm work identifying bladder-cancer PANoptosis subtypes and a prognostic signature. External cohorts support survival associations; immunotherapy response is computationally inferred.",
-    "unknown": "No prospective clinical benefit or broader external validity is established by the documented study.",
-    "ai_role": "transcriptomic/spatial data, subtype analysis and ten ML algorithms for the PANoptosis prognostic signature.",
+    "tested": "LASSO plus supervised principal components was selected using cohort concordance in TCGA-BLCA, GSE32894 and GSE13507. A separate retrospective analysis in GSE48075 reported C-index 0.621 and worse overall survival in the high-score group.",
+    "unknown": "The survival analysis was retrospective, and some external datasets were used for model selection. The paper did not test clinical utility or observed immunotherapy response prospectively.",
+    "ai_role": "Consensus clustering identified subtypes, and the authors compared combinations of ten machine-learning methods to build a prognostic signature. LASSO plus supervised principal components was selected.",
     "evidence_urls": [
-      "https://doi.org/10.32604/or.2025.064331"
+      "https://doi.org/10.32604/or.2025.064331",
+      "https://file.techscience.com/files/or/2025/online/OR0702/TSP_OR_64331/TSP_OR_64331.pdf"
     ],
     "test_type": "retrospective or benchmark"
   },

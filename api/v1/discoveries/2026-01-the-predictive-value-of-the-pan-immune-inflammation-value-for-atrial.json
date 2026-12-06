@@ -1,7 +1,7 @@
 {
   "id": "2026-01-the-predictive-value-of-the-pan-immune-inflammation-value-for-atrial",
   "title": "The Predictive Value of the Pan-Immune-Inflammation Value for Atrial Fibrillation Risk in Patients with Coronary Artery Disease: A Multicenter Machine Learning Study.",
-  "summary": "In a retrospective multicenter cohort of patients with coronary heart disease, pan-immune-inflammation value was higher in patients with atrial fibrillation and was selected with age and diabetes as an independent predictor in logistic regression. XGBoost achieved AUC 0.79 in training and 0.73 in testing, outperforming the multilayer perceptron (0.75 and 0.69). This establishes association and prediction within the study, not causation or clinical benefit.",
+  "summary": "Among 3,831 patients with coronary artery disease from two hospitals, XGBoost classified recorded atrial fibrillation with AUROC 0.73 on an internal split. The pan-immune-inflammation value was associated with atrial fibrillation after adjustment. The study did not evaluate the model at a held-out hospital or forecast new diagnoses.",
   "field": "medicine",
   "ai_technology": "XGBoost and multilayer-perceptron risk models with SHAP interpretation",
   "organization": "Minda Hospital of Hubei Minzu University",
@@ -19,7 +19,7 @@
   "evidence": {
     "publication_status": "Peer-reviewed paper",
     "tested": "The study compared XGBoost and a multilayer perceptron using patients from two tertiary hospitals. It reports training/test AUCs of 0.79/0.73 for XGBoost and 0.75/0.69 for MLP; PIV was the most influential XGBoost feature.",
-    "unknown": "The retrospective model does not establish that PIV causes atrial fibrillation or improves clinical outcomes; prospective external evaluation is not reported.",
+    "unknown": "The two sites were pooled before random splitting. Feature screening preceded the split, and model comparisons used the test subset. No prospective evaluation of incident atrial fibrillation or clinical benefit was reported.",
     "ai_role": "The learned models estimated atrial-fibrillation risk from clinical and laboratory data; SHAP assessed feature contributions, while logistic regression identified PIV, age and diabetes as predictors.",
     "evidence_urls": [
       "https://pmc.ncbi.nlm.nih.gov/articles/PMC13012144/",

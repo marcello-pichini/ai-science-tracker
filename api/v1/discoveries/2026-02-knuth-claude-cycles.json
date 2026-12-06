@@ -1,7 +1,7 @@
 {
   "id": "2026-02-knuth-claude-cycles",
   "title": "Claude's Cycles: a Hamiltonian cycle decomposition found by Claude",
-  "summary": "Knuth's note reports that Claude Opus 4.6 found an explicit decomposition of the arcs of the m^3-vertex digraph into three directed Hamiltonian cycles for odd m, an open problem Knuth posed. Knuth's proof of the construction was reportedly formally verified in Lean by Kim Morrison. Caveat: sources disagree on the even case, which an independent arXiv paper (2603.24708) and a GPT-5.4 Pro proof treat differently.",
+  "summary": "Knuth reports that Claude Opus 4.6 found a decomposition of the directed three-dimensional torus into three Hamiltonian cycles for odd m. Knuth proved the construction, and Kim Morrison formalized the odd result in Lean. Later work treats even sizes separately: one proof addresses a specific construction for even m≥8, and an independent preprint reports a decomposition for every m≥3.",
   "field": "computer science",
   "ai_technology": "Claude Opus 4.6",
   "evidence": {
@@ -12,7 +12,7 @@
     "publication_status": "Not reported",
     "test_type": "prospective or independent check",
     "tested": "Stappers ran Claude's program for every odd m from 3 to 101 and found a perfect decomposition each time (Knuth's note). Knuth then proved the odd case by hand for the first cycle and says similar proofs hold for the other two. A later postscript reports that Kim Morrison formalized the proof in Lean.",
-    "unknown": "The note is an author-hosted PDF, not a peer-reviewed paper. The Lean formalization is reported by Knuth, and the Lean repository was not checked here. Claude did not solve the even case; Knuth's revised note reports it was later settled with GPT-5.4 Pro and with combined GPT and Claude work, while other sources treat the even case differently (see summary)."
+    "unknown": "Kim Morrison’s Lean formalization addresses the original odd case. Later even-case constructions have different scopes and should not be attributed to the original result."
   },
   "organization": "Stanford University; Anthropic",
   "source_url": "https://cs.stanford.edu/~knuth/papers/claude-cycles.pdf",

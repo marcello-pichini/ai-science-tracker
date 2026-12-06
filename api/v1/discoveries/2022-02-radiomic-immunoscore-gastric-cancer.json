@@ -1,7 +1,7 @@
 {
   "id": "2022-02-radiomic-immunoscore-gastric-cancer",
   "title": "Radiomic ImmunoScore from CT estimates tumor microenvironment in gastric cancer",
-  "summary": "An SVM learned an immune score from CT radiomics (Radiomic ImmunoScore); it gave AUC 0.85 for the immune score in the TCGA cohort and AUC 0.72 for prognosis with HR 2.72 in the independent Nanfang cohort. A nomogram built on it outperformed TNM staging. The study is retrospective with moderate validation AUC.",
+  "summary": "A support vector machine used CT radiomics to estimate an immune score. In 44 patients with development CT data, AUC was 0.85 for distinguishing the high and low immune scores. In the separate retrospective Nanfang cohort, AUC for prognosis was 0.72 and the reported hazard ratio was 2.72.",
   "field": "medicine",
   "ai_technology": "Support vector machine on CT radiomic features",
   "organization": "Nanfang Hospital; Southern Medical University",
@@ -18,12 +18,11 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Independent Nanfang Hospital validation cohort.",
-    "unknown": "Prospective validation and adjuvant chemotherapy benefit.",
+    "tested": "Independent retrospective Nanfang prognostic evaluation of the radiomic score. The added nomogram was developed and evaluated in the Nanfang data.",
+    "unknown": "The retrospective chemotherapy subgroup comparisons do not establish causal treatment benefit. Prospective performance and independent validation of the added nomogram remain unestablished.",
     "ai_role": "Estimates the immune score from imaging",
     "evidence_urls": [
-      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1186/s12967-022-03298-7%22&resultType=core&format=json",
-      "https://api.openalex.org/works/doi:10.1186/s12967-022-03298-7"
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8862309/"
     ],
     "test_type": "retrospective or benchmark"
   },

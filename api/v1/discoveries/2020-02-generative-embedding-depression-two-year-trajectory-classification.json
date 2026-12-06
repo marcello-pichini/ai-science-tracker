@@ -3,16 +3,17 @@
   "title": "Generative embedding distinguishes recorded two-year depression trajectories",
   "summary": "In a retrospective reanalysis of 85 NESDA patients, a support-vector classifier using modeled brain connectivity distinguished chronic depression from rapid remission with 79% balanced accuracy in nested cross-validation. The February 2020 journal analysis follows a September 2019 preprint. Small groups, reused data and uncontrolled treatment limit clinical interpretation.",
   "ai_technology": "Linear support vector machine with dynamic-causal-model generative embedding",
-  "organization": "University of Zurich; ETH Zurich; Radboud University; King’s College London; University of Melbourne; Amsterdam UMC; Leiden University; University of Groningen",
+  "organization": "University of Zurich; ETH Zurich; Radboud University; King’s College London; University of Melbourne; Amsterdam UMC; Leiden University; University of Groningen; Max Planck Institute for Metabolism Research",
   "publication_date": "2020-02-17",
   "evidence": {
     "tested": "Baseline face-processing fMRI and available two-year follow-up identified 39 rapid-remission, 31 gradual-improvement and 15 chronic-course patients. SVM hyperparameters were optimized using training-only inner five-fold cross-validation inside leave-one-person-out evaluation. Chronic versus rapid-remission classification reached 79% balanced accuracy and ROC AUC .87; gradual versus rapid remission reached 61% but did not survive the stated multiple-comparison correction, and chronic versus gradual improvement was at chance.",
-    "unknown": "This is retrospective prognostic modeling in a selected 85-person cohort, not prospective evaluation of a frozen model. The chronic group comprised only 15 patients; age differed and source-reported age adjustment reduced balanced accuracy to 74%. Treatments and intervening life events were not standardized. An earlier Schmaal analysis used the same source cohort and clinical-trajectory grouping, so this reanalysis is not independent confirmation or first discovery of those trajectories. Source footnotes warn that McNemar comparisons between cross-validated classifiers may be optimistic. The preprint's version 1 is dated September 18, 2019; only its metadata and abstract were read, so journal-specific metrics are not attributed to that date. No individualized-treatment benefit or causal neural mechanism is established.",
+    "unknown": "Nested cross-validation used a selected retrospective sample of 85 participants, including 15 chronic cases. The September 18, 2019 preprint reported 79% balanced accuracy, and journal age adjustment reduced the estimate to 74%. Treatments and intervening events were not standardized. Earlier work used the same cohort and trajectory groups. The authors caution that comparisons between cross-validated classifiers may be optimistic. Independent prospective performance, individualized treatment benefit and a causal neural mechanism remain unestablished.",
     "ai_role": "A learned SVM classified later clinical-trajectory labels using posterior connectivity parameters from a conventional generative model; the AI contribution is the discriminative classifier, not an assumption that causal-model terminology proves causation.",
     "publication_status": "Peer-reviewed paper",
     "test_type": "retrospective or benchmark",
     "evidence_urls": [
-      "https://pmc.ncbi.nlm.nih.gov/articles/PMC7082217/"
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC7082217/",
+      "https://www.medrxiv.org/content/10.1101/19006650v1.full.pdf"
     ]
   },
   "field": "medicine",

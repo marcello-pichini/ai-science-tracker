@@ -1,7 +1,7 @@
 {
   "id": "2025-04-coupled-learning-yalong-runoff-teleconnections",
   "title": "Coupled statistical and deep-learning models link teleconnection indices with Yalong River runoff forecasts",
-  "summary": "Using monthly runoff records from four Yalong River Basin stations for 1953–2011 and atmospheric-circulation indices, the study reports a one-month index lag as most informative and identifies Northern Hemisphere Polar Vortex and East Asian Trough indices among predictive variables. SRA-MLPR reduced reported RMSE from 798.47 to 594.45 and MAPE from 34.79% to 22.90% versus the stated baseline, with NSE increasing from 0.67 to 0.76. The held-out data come from the same basin and time-series source; these predictive associations do not establish causal climate effects or transfer to other basins.",
+  "summary": "The study used monthly runoff from four Yalong River Basin stations for 1953–2011. A one-month lag was most informative for atmospheric circulation indices. At Ertan, the coupled model reduced RMSE from 779.59 to 594.45 m³/s and MAPE from 23.83% to 20.90% compared with the uncoupled multilayer perceptron. NSE increased from 0.6592 to 0.7146. These comparisons used randomly held-out data within the same basin.",
   "field": "climate",
   "ai_technology": "Stepwise regression, support vector regression, multilayer perceptron regression, and SHAP analysis",
   "organization": "Hohai University",
@@ -10,7 +10,7 @@
   "publication_date": "2025-04-27",
   "added_date": "2026-11-22",
   "verification_status": "verified",
-  "paper_url": "",
+  "paper_url": "https://doi.org/10.1038/s41598-025-00115-1",
   "relevance": {
     "impact": 3,
     "validation": 2,
@@ -18,8 +18,8 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Coupled models were evaluated on a held-out subset of four-station historical runoff data; the article reports 10-fold cross-validation and compares forecast metrics with baseline models.",
-    "unknown": "The evaluation uses a single basin and historical time series; external basin transfer and causal climate attribution are not established.",
+    "tested": "Randomly split station records compared coupled and single regression models. The Ertan comparison between uncoupled MLPR and SRA-MLPR gave RMSE 779.59 vs 594.45 m³/s, MAPE 23.83% vs 20.90%, and NSE 0.6592 vs 0.7146.",
+    "unknown": "The study randomly split historical data within each station. It does not establish future-period forecasting accuracy, transfer to other basins, or a causal effect of the circulation indices.",
     "ai_role": "Stepwise regression selected atmospheric-index features and SVR/MLP models forecast runoff; SHAP was used to rank model predictors.",
     "evidence_urls": [
       "https://www.nature.com/articles/s41598-025-00115-1"

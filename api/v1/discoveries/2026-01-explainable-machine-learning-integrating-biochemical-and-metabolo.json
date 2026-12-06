@@ -2,15 +2,15 @@
   "id": "2026-01-explainable-machine-learning-integrating-biochemical-and-metabolo",
   "title": "Explainable machine learning integrating biochemical and metabolomic biomarkers with conventional clinical factors improves chronic kidney disease prediction and risk stratification.",
   "summary": "233,589 CKD-free participants with median 13.67-year follow-up; model performance and risk stratification are compared with conventional factors. Explainable machine learning integrates biochemical/metabolomic biomarkers and clinical variables to predict incident CKD in UK Biobank. Large prospective cohort but UK ancestry distribution and retrospective prediction limit external transportability.",
-  "field": "chemistry",
-  "ai_technology": "Explainable machine learning integrates biochemical/metabolomic biomarkers and clinical variables to predict incident CKD in UK Biobank.",
-  "organization": "Laboratory of Heart Center; and Admission and Discharge Management Center; Zhujiang Hospital; Southern Medical University",
+  "field": "medicine",
+  "ai_technology": "CatBoost with SHAP for biomarker ranking and cutoff selection",
+  "organization": "Zhujiang Hospital, Southern Medical University; School of Public Health, Southern Medical University",
   "source_url": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC12924283/unicode",
   "source_type": "paper",
   "publication_date": "2026-01-29",
   "added_date": "2026-11-22",
   "verification_status": "verified",
-  "paper_url": "",
+  "paper_url": "https://doi.org/10.1186/s12882-026-04781-9",
   "relevance": {
     "impact": 3,
     "validation": 2,
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Large prospective cohort but UK ancestry distribution and retrospective prediction limit external transportability.",
-    "unknown": "233,589 CKD-free participants with median 13.67-year follow-up; model performance and risk stratification are compared with conventional factors.",
-    "ai_role": "Explainable machine learning integrates biochemical/metabolomic biomarkers and clinical variables to predict incident CKD in UK Biobank.",
+    "tested": "Among 233,589 UK Biobank participants without CKD at baseline, 10,371 developed CKD over a median 13.67 years. Conventional predictors plus BioMet had an incident-CKD C-index of 0.827 in England and 0.866 in the Scotland/Wales holdout.",
+    "unknown": "The analysis uses existing UK Biobank records. The Scotland/Wales holdout shares that data source, and 94.9% of participants were of White ancestry. Performance outside UK Biobank and clinical benefit remain unestablished.",
+    "ai_role": "CatBoost and SHAP ranked biomarkers and supplied thresholds for a simplified risk score. Cox regression estimated time-to-event risks and supplied the reported C-index for the combined biomarker and conventional predictor model.",
     "evidence_urls": [
       "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC12924283/unicode",
       "https://europepmc.org/article/MED/41612264"

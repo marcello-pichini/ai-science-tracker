@@ -1,7 +1,7 @@
 {
   "id": "2024-07-multimodal-ai-distinguishes-ten-dementia-etiologies-across-nine-clinical-datasets",
   "title": "Multimodal AI distinguishes ten dementia etiologies across nine clinical datasets",
-  "summary": "A multimodal AI model analyzed demographics, personal and family history, medications, cognitive and functional testing, and neuroimaging across nine datasets totaling 51,269 participants. It assigned probabilities to ten primary or contributing dementia etiologies and addressed mixed cases. The paper reports microaveraged AUROC 0.96 for dementia-etiology differentiation; model probabilities aligned with etiology-specific biomarkers and postmortem pathology. In a review of 100 cases, AI-augmented neurologist assessment outperformed neurologist-only ratings.",
+  "summary": "A multimodal AI model used data from nine cohorts totaling 51,269 participants to differentiate dementia etiologies. The internal NACC test set yielded a microaveraged AUROC of 0.96 for ten etiologies. In a 100-case reader study, averaging neurologists’ ratings with model scores improved discrimination over the ratings alone.",
   "field": "medicine",
   "ai_technology": "Multimodal machine-learning model combining clinical, neuropsychological, functional and neuroimaging data",
   "organization": "Boston University; Stanford University; Peking Union Medical College Hospital; Columbia University Irving Medical Center; University of Nebraska Medical Center; additional clinical and research centers contributing cohorts",
@@ -18,11 +18,12 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "A multimodal AI model analyzed demographics, personal and family history, medications, cognitive and functional testing, and neuroimaging across nine datasets totaling 51,269 participants.",
-    "unknown": "The nine-dataset analysis is retrospective and includes in-house as well as external cohorts. The 100-case clinician comparison is small, and the study did not test prospective changes in care or patient outcomes. The authors call for prospective studies before claiming improved patient care. Model probabilities aligned with available biomarkers and postmortem evidence but are not histopathologic confirmation for every individual prediction.",
-    "ai_role": "The model integrated routinely collected clinical variables and multimodal neuroimaging to estimate cognitive status and probabilities for ten dementia etiologies, including mixed etiologies and cases with incomplete features. It was evaluated across independent cohorts and compared with neurologist assessments; its output is the etiology-specific classification and probability result.",
+    "tested": "The model was developed and evaluated using nine cohorts. ADNI and Framingham Heart Study contributed to testing cognitive status, while the ten-etiology AUROC was measured in held-out NACC cases. The 100-case comparison combined 12 neurologists’ confidence ratings with model probabilities after review.",
+    "unknown": "The reader study combined scores mathematically. It did not measure what clinicians would decide after seeing the model in practice. Etiology precision-recall performance varied, and prospective clinical benefit was not tested.",
+    "ai_role": "A transformer integrated clinical, cognitive and imaging variables to estimate cognitive status and probabilities for ten dementia etiologies, including mixed cases.",
     "evidence_urls": [
-      "https://pubmed.ncbi.nlm.nih.gov/38965435/"
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11485262/",
+      "https://doi.org/10.1038/s41591-024-03118-z"
     ],
     "test_type": "retrospective or benchmark"
   }

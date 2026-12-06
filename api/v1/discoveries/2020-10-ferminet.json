@@ -4,7 +4,7 @@
   "summary": "FermiNet approximates molecular ground-state electron wavefunctions from first principles. Against the coupled-cluster reference, it recovered 99.8% of the correlation energy beyond a single Slater determinant for the smallest molecules and at least 97% for bicyclobutane (30 electrons). It also modeled stretched nitrogen and hydrogen chains. These are computational results from the original work announced on 19 October 2020. The source page was updated on 22 August 2024 with a separate excited-state study; that later study's carbon-dimer error is not a 2020 result.",
   "field": "chemistry",
   "ai_technology": "FermiNet",
-  "organization": "Google DeepMind",
+  "organization": "Google DeepMind; Imperial College London",
   "source_url": "https://deepmind.google/blog/ferminet-quantum-physics-and-chemistry-from-first-principles/",
   "source_type": "blog",
   "publication_date": "2020-10-19",
@@ -17,12 +17,14 @@
     "novelty": 4
   },
   "evidence": {
-    "publication_status": "Not reported",
+    "publication_status": "Peer-reviewed paper",
     "tested": "Energies compared with coupled-cluster and variational Monte Carlo reference calculations: 99.8% of the correlation energy beyond a single determinant recovered for the smallest molecules and at least 97% for bicyclobutane.",
-    "unknown": "The coupled-cluster baseline scales poorly, so results apply to medium-sized molecules; the Monte Carlo method is approximate; excited-state results are within about 0.1 eV of the most demanding calculations rather than matching them.",
+    "unknown": "The ground-state results rely on computational benchmarks for selected atoms and molecules. Accuracy and computational cost vary with system size, and the coupled-cluster comparison is approximate.",
     "ai_role": "Neural network wavefunction, antisymmetric in its inputs, trained by minimizing energy with Monte Carlo sampling using only nuclear positions.",
     "evidence_urls": [
-      "https://deepmind.google/blog/ferminet-quantum-physics-and-chemistry-from-first-principles/"
+      "https://deepmind.google/blog/ferminet-quantum-physics-and-chemistry-from-first-principles/",
+      "https://journals.aps.org/prresearch/abstract/10.1103/PhysRevResearch.2.033429",
+      "https://arxiv.org/abs/1909.02487"
     ],
     "test_type": "retrospective or benchmark"
   }

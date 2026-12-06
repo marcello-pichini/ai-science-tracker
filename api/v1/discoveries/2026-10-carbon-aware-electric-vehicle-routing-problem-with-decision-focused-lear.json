@@ -3,7 +3,7 @@
   "title": "Carbon-Aware Electric Vehicle Routing Problem with Decision-Focused Learning",
   "summary": "Decision-focused learning trained a grid-carbon predictor against route cost. On realistic synthetic German EV-routing instances built from road, charging, weather and electricity data, the resulting routes had 2.30% lower average realized cost than forecast-focused learning and won on 75.5% of instances despite larger pointwise forecast error; this is a simulation result, not deployment evidence.",
   "field": "multidisciplinary",
-  "ai_technology": "Decision-focused learning of a grid-carbon predictor",
+  "ai_technology": "Decision-focused linear regression for grid carbon intensity, trained with an approximate SPO+ objective",
   "organization": "Chalmers University of Technology",
   "source_url": "https://arxiv.org/html/2610.39645v1",
   "source_type": "paper",
@@ -13,18 +13,18 @@
   "paper_url": "",
   "relevance": {
     "impact": 3,
-    "validation": 4,
+    "validation": 2,
     "novelty": 3
   },
   "evidence": {
     "publication_status": "Preprint",
     "tested": "Decision-focused learning trained a grid-carbon predictor against route cost. On realistic synthetic German EV-routing instances built from road, charging, weather and electricity data, the resulting routes had 2.30% lower average realized cost than forecast-focused learning and won on 75.5% of instances despite larger pointwise forecast error; this is a simulation result, not deployment evidence.",
     "unknown": "Ten solver runs per method per instance are rescored against observed grid carbon intensity. The source uses synthetic EVRP instances built from real German data and explicitly does not report deployed vehicle routes.",
-    "ai_role": "Decision-focused learning trained a grid-carbon predictor against route cost rather than forecast error, producing electric-vehicle routes with lower average realized cost in simulation.",
+    "ai_role": "The researchers trained a linear grid-carbon predictor with a loss based on downstream routing, charging and waiting decisions. Its forecasts yielded lower average realized route cost in the simulation.",
     "evidence_urls": [
       "https://arxiv.org/html/2610.39645v1"
     ],
-    "test_type": "prospective or independent check"
+    "test_type": "retrospective or benchmark"
   },
   "source_review": {
     "date": "2026-11-22",

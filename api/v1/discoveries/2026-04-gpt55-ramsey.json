@@ -1,7 +1,7 @@
 {
   "id": "2026-04-gpt55-ramsey",
   "title": "GPT-5.5 and a proof about Ramsey numbers",
-  "summary": "OpenAI reports that an internal version of GPT-5.5, with a purpose-built scaffold, found a proof of a known asymptotic result on off-diagonal Ramsey numbers, then verified in Lean. The announcement appeared with the model launch on April 23, 2026; the full proof is in a separate PDF now linked. Page rechecked November 12, 2026: the text matches.",
+  "summary": "OpenAI reports that an internal GPT-5.5 with a custom harness answered Erdős Problem 1014. For a fixed first argument, the ratio of consecutive off-diagonal Ramsey numbers tends to one as the second argument grows. OpenAI announced the result on 23 April 2026 and reported Lean verification.",
   "field": "mathematics",
   "ai_technology": "GPT-5.5 (internal version)",
   "organization": "OpenAI",
@@ -18,11 +18,15 @@
   },
   "evidence": {
     "publication_status": "Announcement only",
-    "tested": "GPT-5.5 found a proof of an asymptotic fact about off-diagonal Ramsey numbers, later verified in Lean.",
-    "unknown": "Not stated in the reviewed material",
+    "tested": "The linked proof establishes the consecutive off-diagonal Ramsey ratio limit for each fixed first argument. OpenAI reports Lean verification, and a separately available Lean formalization checks the limiting statement.",
+    "unknown": "The linked independent formalization covers the limit. Its source does not establish formal verification of the quantitative rate asserted separately in the paper.",
     "ai_role": "An internal version of GPT-5.5 with a custom harness found the proof.",
     "evidence_urls": [
-      "https://openai.com/index/introducing-gpt-5-5/"
+      "https://openai.com/index/introducing-gpt-5-5/",
+      "https://cdn.openai.com/pdf/6dc7175d-d9e7-4b8d-96b8-48fe5798cd5b/Ramsey.pdf",
+      "https://www.erdosproblems.com/1014",
+      "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1014.lean",
+      "https://github.com/plby/lean-proofs/blob/f2462b2803ffb68bc22653db85065b7166b91283/src/v4.29.1/ErdosProblems/Erdos1014.lean"
     ],
     "test_type": "prospective or independent check"
   }

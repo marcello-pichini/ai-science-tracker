@@ -1,7 +1,7 @@
 {
   "id": "2026-11-fractional-physics-informed-neural-networks-to-model-social-media-virali",
   "title": "Fractional physics-informed neural networks to model social media virality",
-  "summary": "A segmented fractional physics-informed neural network modeled engagement trajectories for 348 X posts. It reconstructed 64% of held-out trajectories within the stated error threshold, versus 44% for the strongest of nine classical baselines. The result is limited to the sampled posts and does not establish causal social-media dynamics.",
+  "summary": "A fractional physics-informed neural network modeled normalized engagement curves using 348 X posts for training and 86 for testing. From the first observed normalized value it reconstructed 64.0% of test curves below mean squared error 0.01, compared with 44.2% for Bass diffusion. The benchmark estimated trajectory shape given its scale.",
   "field": "multidisciplinary",
   "ai_technology": "Fractional physics-informed neural network with symbolic regression",
   "organization": "Brown University",
@@ -18,8 +18,8 @@
   },
   "evidence": {
     "publication_status": "Preprint",
-    "tested": "On 348 X posts, a four-segment teacher-forced model reconstructed 64% of held-out trajectories within the reported mean-squared-error threshold, versus 44% for the strongest of nine classical baselines. Synthetic experiments also tested recovery under clean and noisy observations.",
-    "unknown": "The single-window model performed poorly on held-out trajectories; results concern sampled posts and do not establish causal mechanisms or general social-media dynamics.",
+    "tested": "On 86 held-out filtered posts, four symbolic laws distilled from a fractional network recovered 64.0% of normalized trajectories at MSE below 0.01 versus 44.2% for Bass diffusion. All models used 348 training posts and the test rollout started from the initial normalized value.",
+    "unknown": "The study used filtered posts about technology, AI and startups over one collection period. It reconstructed shape conditional on scale, without forecasting engagement magnitude or testing other topics, platforms or periods.",
     "ai_role": "A fractional PINN learned temporal memory and nonlinear engagement dynamics; symbolic regression translated learned dynamics into equations.",
     "evidence_urls": [
       "https://arxiv.org/abs/2611.07215v1",

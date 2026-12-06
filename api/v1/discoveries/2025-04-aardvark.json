@@ -1,7 +1,7 @@
 {
   "id": "2025-04-aardvark",
   "title": "Aardvark Weather: end-to-end forecasting without a physical model",
-  "summary": "A single AI model replaces the entire forecasting chain: it starts from satellite and station observations and produces global and local forecasts in minutes on a desktop using about one-tenth of the data; the page says it beats the US GFS on many variables. The announcement gives no metrics; it is not operational and depends on ERA5. Published in Nature.",
+  "summary": "Aardvark uses satellite and ground observations to produce global and local forecasts. The authors used about 8% of the observations available to conventional systems. On 2018 test data, Aardvark matched or improved on GFS across most illustrated variables and lead times, with a notable exception for 500 hPa geopotential. It used ERA5 during training and relied on observations at forecast time.",
   "field": "climate",
   "ai_technology": "Aardvark Weather",
   "organization": "University of Cambridge; Alan Turing Institute, Microsoft Research, and ECMWF",
@@ -20,10 +20,10 @@
     "publication_status": "Peer-reviewed paper",
     "tested": "Forecasts were compared with the operational NWP baseline (GFS) and with NWS and an end-to-end system; the Nature paper reports the global forecasts beat the baseline for several variables and lead times.",
     "unknown": "The source states it is not operational, depends on ERA5, and that hurricane, air quality and other applications are proposed rather than tested.",
-    "ai_role": "A single model ingested satellite and station observations and produced global and local forecasts.",
+    "ai_role": "A learned encoder estimated initial atmospheric state from observations, a processor forecast later states, and a decoder produced local-station outputs.",
     "evidence_urls": [
       "https://www.eng.cam.ac.uk/node/7921",
-      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/s41586-025-08897-0&resultType=core&format=json"
+      "https://www.nature.com/articles/s41586-025-08897-0.pdf"
     ],
     "test_type": "retrospective or benchmark"
   }

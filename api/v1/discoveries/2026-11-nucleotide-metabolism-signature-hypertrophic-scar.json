@@ -1,13 +1,13 @@
 {
   "id": "2026-11-nucleotide-metabolism-signature-hypertrophic-scar",
   "title": "Machine learning and single-cell analysis nominate NCF1 and GPR34 in hypertrophic scarring",
-  "summary": "Single-cell RNA-seq analysis found macrophages with prominent nucleotide-metabolism activation in hypertrophic scar, and an Enet + svmLinear diagnostic model on public transcriptomic data reached an AUC of 0.934, with SHAP analysis picking NCF1 and GPR34 as key genes. In THP-1-derived M2 macrophages, these genes promoted TGF-beta1 secretion and fibroblast activation, and knockdown reduced alpha-smooth muscle actin and collagen I expression. Largely bioinformatic and in vitro; the AUC is probably an internal estimate.",
+  "summary": "An elastic-net and linear-SVM pipeline prioritized candidate genes from hypertrophic-scar tissue profiles. Its reported average AUC of 0.934 combined training performance and comparison with cultured cells from keloids and skin. Separate cell assays supported effects on fibrosis-associated markers, but the study did not validate a hypertrophic-scar diagnostic test.",
   "field": "medicine",
   "ai_technology": "Enet + svmLinear diagnostic model with SHAP feature attribution on transcriptomic data",
   "organization": "Ningxia Medical University General Hospital",
   "source_url": "https://doi.org/10.1093/jbcr/irag152",
   "source_type": "paper",
-  "publication_date": "2026-11-01",
+  "publication_date": "2026-08-29",
   "added_date": "2026-11-26",
   "verification_status": "verified",
   "paper_url": "",
@@ -18,12 +18,13 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "In vitro knockdown in THP-1-derived M2 macrophages.",
-    "unknown": "Independent validation of the AUC, in vivo role and clinical use; full text not reviewed.",
+    "tested": "The model had AUC 0.990 in the hypertrophic-scar training set and 0.878 in GSE44270, which contains keloid and skin primary-cell cultures. Separate in vitro assays tested effects of reducing expression of the candidate genes on fibrosis-associated markers.",
+    "unknown": "The comparison data cannot establish performance in a new hypertrophic-scar patient cohort. Candidate models were compared across datasets. Functional assays did not test benefit or safety in patients.",
     "ai_role": "Machine-learning models built the diagnostic signature and SHAP selected the key genes.",
     "evidence_urls": [
-      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1093/jbcr/irag152%22&resultType=core&format=json",
-      "https://api.openalex.org/works/doi:10.1093/jbcr/irag152"
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13732910/",
+      "https://academic.oup.com/jbcr/article/47/6/1894/8775967",
+      "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE44270"
     ],
     "test_type": "direct test"
   },

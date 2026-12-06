@@ -1,7 +1,7 @@
 {
   "id": "2021-10-plasma-metabolites-ml-csa-aki",
   "title": "Machine learning on plasma metabolites predicts acute kidney injury after cardiac surgery",
-  "summary": "In 214 individuals (122 with acute kidney injury, 92 controls), untargeted and targeted metabolomics with several machine learning algorithms identified plasma metabolites associated with cardiac surgery-associated AKI; gluconic acid, fumaric acid and pseudouridine were upregulated. A random forest with clinical parameters and metabolites reached an AUC of 0.939 (95% CI 0.879-0.998), and the three metabolites rose over time in a swine AKI model. The abstract states a validation cohort confirmed the model, but its figure was truncated; the cohort is small.",
+  "summary": "Among 214 cardiac surgery patients, a random forest combining plasma metabolites and clinical variables reached AUC 0.939 in discovery analysis and 0.972 in a separate, same-hospital group of 119 patients assigned by surgery type. Discovery training and testing shared the non-AKI controls.",
   "field": "medicine",
   "ai_technology": "Random forest and other machine learning algorithms on plasma metabolomics and clinical parameters",
   "organization": "Fuwai Hospital, Chinese Academy of Medical Sciences and Peking Union Medical College",
@@ -18,11 +18,11 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Discovery in 214 patients, a swine AKI model for time-dependent metabolite changes (ancillary), and a separate validation cohort.",
-    "unknown": "Validation-cohort performance figure was not visible in the abstract text; generalization beyond a small cohort; full text not reviewed.",
+    "tested": "A 95-patient discovery analysis and a 119-patient validation group from different surgery categories at the same hospital yielded combined-model AUCs of 0.939 and 0.972, respectively. The swine experiment assessed the biomarkers separately.",
+    "unknown": "The discovery evaluation reused 48 non-AKI controls across its training and test descriptions. External-center, prospective diagnostic performance and benefit remain unknown.",
     "ai_role": "Selects discriminating metabolites and combines them with clinical parameters in a random forest classifier.",
     "evidence_urls": [
-      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1161/jaha.121.021825%22&resultType=core&format=json"
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8751958/"
     ],
     "test_type": "retrospective or benchmark"
   },

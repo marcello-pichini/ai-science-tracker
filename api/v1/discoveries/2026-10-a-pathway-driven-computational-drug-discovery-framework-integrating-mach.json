@@ -3,14 +3,14 @@
   "title": "A Pathway-Driven Computational Drug Discovery Framework Integrating Machine Learning and Virtual Screening for Identification of Anti-Rheumatoid Arthritis Natural Small Molecules.",
   "summary": "A pathway-guided ML workflow selects natural-molecule candidates for rheumatoid arthritis and tests prioritized compounds in an in-vitro inflammatory model after docking and molecular-dynamics analyses; the evidence supports those assay results, not therapeutic efficacy.",
   "field": "medicine",
-  "ai_technology": "Pathway-guided machine learning ranks rheumatoid-arthritis target candidates and natural molecules; docking and molecular-dynamics analyses prioritize compounds for cellular testing.",
+  "ai_technology": "Cohort-aware learned pathway ranking and CatBoost–Extra Trees stacking before target analysis, docking and molecular simulation",
   "organization": "Shanghai University of Traditional Chinese Medicine",
   "source_url": "https://mdpi-res.com/d_attachment/pharmaceuticals/pharmaceuticals-19-01651/article_deploy/pharmaceuticals-19-01651.pdf",
   "source_type": "paper",
   "publication_date": "2026-10-19",
   "added_date": "2026-11-22",
   "verification_status": "verified",
-  "paper_url": "",
+  "paper_url": "https://doi.org/10.3390/ph19101651",
   "relevance": {
     "impact": 3,
     "validation": 3,
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Machine-learning ranking and virtual screening selected compounds; the paper reports reduced IL6/MMP3 in TNFα-stimulated MH7A cells after SM1 treatment. These in-vitro findings do not establish therapeutic efficacy.",
-    "unknown": "The evidence is limited to the in-vitro findings after computational ranking, docking and molecular-dynamics analyses; therapeutic efficacy is not established.",
-    "ai_role": "Pathway-guided machine learning ranks rheumatoid-arthritis target candidates and natural molecules; docking and molecular-dynamics analyses prioritize compounds for cellular testing.",
+    "tested": "Four prioritized natural compounds entered an inflammatory cell assay. SM1 reduced inflammatory markers IL6 and MMP3. Changes in candidate target C3AR1 expression did not provide consistent significant evidence of target activity. The pathway classifier had AUC 0.783 internally and 0.610 in a separate cohort used in choosing the final classifier.",
+    "unknown": "The external transcriptomic cohort was withheld from training and tuning but helped select the final classifier through rank intersection. The external AUC was 0.610 (95% CI 0.496–0.720). Cell assays following computational ranking, docking and molecular-dynamics analyses did not establish direct C3AR1 binding, animal efficacy or patient benefit.",
+    "ai_role": "Seven machine-learning algorithms selected reproducible pathway features, and a CatBoost–Extra Trees ensemble helped prioritize a pathway for subsequent target analysis. Meta-analysis and network evidence ranked target candidates; docking and simulation ranked compounds for cell assays.",
     "evidence_urls": [
       "https://mdpi-res.com/d_attachment/pharmaceuticals/pharmaceuticals-19-01651/article_deploy/pharmaceuticals-19-01651.pdf",
       "https://pmc.ncbi.nlm.nih.gov/articles/PMC13708292/"

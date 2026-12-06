@@ -1,7 +1,7 @@
 {
   "id": "2026-03-multimodal-mri-xgboost-csvd-depression",
   "title": "XGBoost on multimodal MRI identifies depression in cerebral small vessel disease",
-  "summary": "A retrospective three-centre study of 198 participants built models from structural, functional and diffusion tensor MRI features with nine classifiers. An XGBoost model on 12 features reached AUCs of 0.958 (training, n=113), 0.893 (external cohort 1, n=85) and 0.917 (external cohort 2, n=102). SHAP analysis pointed to higher low-frequency fluctuation amplitude in the superior frontal gyrus and lower fractional anisotropy in the default mode network. The cohorts are small and the study is retrospective.",
+  "summary": "An XGBoost model classified Hamilton Depression Rating Scale groups in patients with cerebral small-vessel disease using multimodal MRI. The full paper lists 300 participants across three sites (113, 85 and 102), while its abstract states 198. Reported AUROCs were 0.958, 0.893 and 0.917. Results from the two additional sites informed model choice.",
   "field": "medicine",
   "ai_technology": "XGBoost classifier (best of nine) on 12 multimodal MRI features",
   "organization": "Wenzhou Medical University; Lishui Central Hospital",
@@ -18,8 +18,8 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Two external validation cohorts (n=85, n=102): AUC 0.893 and 0.917.",
-    "unknown": "Retrospective, small cohorts; clinical use untested; full text not reviewed.",
+    "tested": "Methods, Table 1 and cohort flow report 113 development cases and 85 and 102 cases at two additional sites, summing to 300. The abstract states 198. XGBoost AUROCs for those named cohorts were 0.958, 0.893 and 0.917.",
+    "unknown": "The same three sites were used in algorithm comparisons, and the additional sites informed final selection. Clinically actionable detection and untouched external performance remain unverified.",
     "ai_role": "XGBoost selected and combined MRI features to separate patients with and without depression.",
     "evidence_urls": [
       "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1186/s12880-026-02319-x%22&resultType=core&format=json",

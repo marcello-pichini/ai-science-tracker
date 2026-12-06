@@ -1,10 +1,10 @@
 {
   "id": "2026-07-quake-neural-operator-geothermal",
   "title": "Quake Neural Operator builds microseismic catalogues without phase picking",
-  "summary": "The Quake Neural Operator detects and locates microseismic events directly from continuous data without explicit phase picking. Applied to the Geysers geothermal field, it finds nearly an order of magnitude more seismic detections than routine catalogues, checked against the Phase Neural Operator and visual inspection rather than an independent ground-truth catalogue.",
+  "summary": "The Quake Neural Operator detected and located events directly from archived seismic waveforms. In ten days of Geysers geothermal field data, it flagged 10,167 possible events at the reported threshold, versus 874 listed in the regional catalog. Comparisons with another automated catalog and visual checks assessed consistency. The true event count remains unknown.",
   "field": "other",
   "ai_technology": "Quake Neural Operator (QNO), multi-task neural operator for classification and regression",
-  "organization": "University of Texas at El Paso, Department of Earth, Environmental and Resource Sciences",
+  "organization": "University of Texas at El Paso; Ohio State University",
   "source_url": "https://doi.org/10.1038/s41467-026-73965-6",
   "source_type": "paper",
   "publication_date": "2026-07-06",
@@ -18,11 +18,12 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Detections at the Geysers geothermal field were compared with the Phase Neural Operator and visual inspection, and the method was reported to find nearly an order of magnitude more detections than routine catalogs.",
-    "unknown": "Not reported; the detections are checked only against the Phase Neural Operator and visual inspection.",
+    "tested": "The authors tested held-out seismic records and compared three Geysers catalogs on the same ten days of archive recordings, checking overlap and example waveforms.",
+    "unknown": "The fraction of extra detections that are true events and performance on other seismic networks remain unestablished by this test.",
     "ai_role": "Quake Neural Operator detects and locates microseismic events directly from continuous data without explicit phase picking.",
     "evidence_urls": [
-      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/s41467-026-73965-6&resultType=core&format=json"
+      "https://www.nature.com/articles/s41467-026-73965-6",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13338072/"
     ],
     "test_type": "retrospective or benchmark"
   }

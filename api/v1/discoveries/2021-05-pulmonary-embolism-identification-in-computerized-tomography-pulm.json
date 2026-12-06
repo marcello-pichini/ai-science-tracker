@@ -1,9 +1,9 @@
 {
   "id": "2021-05-pulmonary-embolism-identification-in-computerized-tomography-pulm",
   "title": "Pulmonary embolism identification in computerized tomography pulmonary angiography scans with deep learning technologies in COVID-19 patients",
-  "summary": "Primary v1 and later arXiv text report a retrospective COVID-19 CTPA PE detection/localization evaluation on 673 scans; validation is limited and does not establish deployment or clinical benefit. Catalog pulmonary-embolism records use different sources/cohorts/results.",
+  "summary": "A retrospective preprint used selected CT pulmonary angiography images from 32 patients to classify and localize pulmonary embolism. Classification used 1,346 images, with 673 per class. Localization used the 673 annotated positive images. The study did not report patient-independent or clinical validation.",
   "field": "medicine",
-  "ai_technology": "Primary v1 and later arXiv text report a retrospective COVID-19 CTPA PE detection/localization evaluation on 673 scans; validation is limited and does not establish deployment or clinical benefit. Catalog pulmonary-embolism records use different sources/cohorts/results.",
+  "ai_technology": "Transfer-learned convolutional image classification and one-stage object detection",
   "organization": "Hellenic Open University; Sismanogleio General Hospital",
   "source_url": "https://arxiv.org/abs/2105.11187",
   "source_type": "paper",
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Preprint",
-    "tested": "Primary v1 and later arXiv text report a retrospective COVID-19 CTPA PE detection/localization evaluation on 673 scans; validation is limited and does not establish deployment or clinical benefit. Catalog pulmonary-embolism records use different sources/cohorts/results.",
-    "unknown": "Primary v1 and later arXiv text report a retrospective COVID-19 CTPA PE detection/localization evaluation on 673 scans; validation is limited and does not establish deployment or clinical benefit. Catalog pulmonary-embolism records use different sources/cohorts/results.",
-    "ai_role": "Primary v1 and later arXiv text report a retrospective COVID-19 CTPA PE detection/localization evaluation on 673 scans; validation is limited and does not establish deployment or clinical benefit. Catalog pulmonary-embolism records use different sources/cohorts/results.",
+    "tested": "A 32-patient dataset supplied 1,346 images for classification and 673 positive images for localization. Reported image classification accuracy was about 91%; localization average precision was about 68%.",
+    "unknown": "Image-level experiments do not establish patient-disjoint evaluation, whole-exam performance or clinical utility.",
+    "ai_role": "Transferred convolutional models classify selected angiography images, and a separate object detector localizes emboli within selected positive images.",
     "evidence_urls": [
       "https://arxiv.org/abs/2105.11187",
       "https://arxiv.org/pdf/2105.11187"

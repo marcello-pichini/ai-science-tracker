@@ -1,7 +1,7 @@
 {
   "id": "2026-01-prehospital-transfusion-ml-trauma",
   "title": "Machine learning forecasts prehospital transfusion needs in trauma across registries",
-  "summary": "Models trained on 364,350 patients in the US National Trauma Data Bank used vital signs, injury patterns and anticoagulant medication to predict prehospital transfusion, and were externally validated on 54,210 patients from three registries in Europe and Canada. External AUROC was 0.87 (0.86-0.87) for any transfusion and 0.88 for packed red blood cells, and the high-probability group had higher mortality and haemorrhagic death. The study is retrospective registry-based and no prospective test is reported.",
+  "summary": "Using trauma registry variables, a machine-learning model estimated transfusion recorded within four hours after hospital arrival. The US derivation cohort contained 364,350 patients, with an internal holdout. Across 54,210 patients in three external registries, AUROC was 0.87 for any transfusion and 0.88 for packed red cells. The study did not test live prehospital decisions.",
   "field": "medicine",
   "ai_technology": "Machine learning classifiers, a multiclass model and a regressor on prehospital trauma data",
   "organization": "Universitätsklinikum Tübingen; University of Tübingen",
@@ -18,8 +18,8 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "External validation on three trauma registries covering Germany, Austria, Switzerland, Ireland and Canada.",
-    "unknown": "Prospective, real-time prehospital performance and effect on outcomes; full text not reviewed.",
+    "tested": "Retrospective 80/20 split of 364,350 US registry records for training and internal validation, plus 54,210 records from European and Canadian registries. The Methods count transfusions within four hours after hospital arrival.",
+    "unknown": "Observed early hospital transfusions reflect local practice and do not directly establish prehospital transfusion need or benefit. Routine availability of all inputs before arrival and clinical impact were not established.",
     "ai_role": "Machine learning predicted blood product need from routine prehospital data.",
     "evidence_urls": [
       "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.landig.2025.100945%22&resultType=core&format=json",

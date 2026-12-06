@@ -1,7 +1,7 @@
 {
   "id": "2026-10-external-validation-and-application-of-machine-learning-models-for-obesity-in-chinese-children-and-adolescents-per-chinese-and-who-growth-standards",
   "title": "External validation and application of machine learning models for obesity in Chinese children and adolescents per Chinese and WHO growth standards.",
-  "summary": "Four supervised models used routine anthropometric and demographic predictors to classify childhood obesity under Chinese and WHO growth standards. The study included an independent Tangshan external cohort; this supports prediction in that cohort, not causal inference or clinical benefit.",
+  "summary": "Models distinguished obesity from normal weight in Chinese children and adolescents. In a 5,343-person external cohort, AUROC was 0.699 using the Chinese growth standard and 0.707 using the WHO standard. Participants classified as overweight were excluded from the modeled comparison.",
   "field": "medicine",
   "ai_technology": "Neural network and XGBoost classifiers for the two childhood obesity growth standards",
   "organization": "Capital Medical University; Capital Institute of Pediatrics; Chinese Academy of Medical Sciences and Peking Union Medical College",
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Training and internal-validation waves plus an independent Tangshan 2020 cohort evaluated obesity classification under two growth standards.",
-    "unknown": "External cohort prediction does not establish causal factors or clinical benefit; generalization beyond the studied Chinese cohorts is unknown.",
-    "ai_role": "LightGBM, XGBoost and other supervised classifiers",
+    "tested": "Training and internal validation used two cross-sectional survey waves. Separate validation in Tangshan assessed the Chinese-standard and WHO-standard classifiers in 5,343 participants.",
+    "unknown": "The study classified current weight status and excluded overweight participants. It did not predict future obesity or establish clinical benefit.",
+    "ai_role": "LASSO selected features from family, demographic and behavioral variables. A neural network had the best internal AUROC under the Chinese standard, and XGBoost under the WHO standard.",
     "evidence_urls": [
       "https://jogh.org/2026/jogh-16-04299/"
     ],

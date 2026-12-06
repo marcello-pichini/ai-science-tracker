@@ -1,7 +1,7 @@
 {
   "id": "2026-10-cycleuncover-quadratic-fitness-queries",
   "title": "Claude Fable produced a quadratic-query algorithm for a hidden cycle problem",
-  "summary": "Claude Fable 5.1 designed a solver for CycleUncover, a black-box problem that hides an even cycle in a bitstring fitness function. The solver reconstructs a two-coloring from fitness queries. Lean checked the expected O(n²) query bound, while the paper proves an exponential bound for the classical (1+1) evolutionary algorithm on this problem.",
+  "summary": "Claude Fable 5.1 produced a solver that reconstructs a two-coloring for a hidden even cycle using fitness queries. The author reports that Lean checked an expected O(n²) query bound. The paper gives a separate exponential lower bound for the classical (1+1) evolutionary algorithm on this oracle.",
   "field": "computer science",
   "ai_technology": "Claude Fable 5.1; staged algorithm design and Lean proof generation",
   "organization": "University of Birmingham",
@@ -22,7 +22,7 @@
   "evidence": {
     "publication_status": "Preprint",
     "tested": "The authors defined the hidden-cycle oracle and supplied a staged formal framework. Their report gives a Lean-checked bound for the generated algorithm and a separate lower-bound argument for the comparator.",
-    "unknown": "This result concerns one constructed oracle family. It neither establishes that the bound is optimal nor demonstrates empirical speed or general maximum independent-set efficiency.",
+    "unknown": "The result concerns a constructed oracle family. The article reports a successful Lean check but does not expose the exact executable proof and dependency list for this run. Optimality, empirical speed and transfer to other tasks are untested.",
     "ai_role": "Claude Fable proposed the oracle-query solver and produced the formal expected-query proof under the supplied framework.",
     "evidence_urls": [
       "https://arxiv.org/abs/2610.35595v1",

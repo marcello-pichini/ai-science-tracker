@@ -1,7 +1,7 @@
 {
   "id": "2025-11-aftershock-rate-deep-learning",
   "title": "Deep learning forecasts aftershock rates in seconds, comparable to ETAS",
-  "summary": "Neural networks trained on earthquake catalogues from California, New Zealand, Italy, Japan and Greece forecast the number of aftershocks in the following 24 hours after magnitude 4+ earthquakes. Their quality is reported as comparable to the operational ETAS model, while producing results in seconds rather than hours or days. The abstract reports no numeric skill scores, so the comparison rests on the full paper.",
+  "summary": "Researchers trained two neural networks to forecast the spatial distribution and number of aftershocks in the 24 hours after magnitude 4 or larger earthquakes. In Southern California and Italy tests, their spatial skill was similar to a fitted ETAS model, which had lower errors for event counts. Once trained, the networks generated forecasts in seconds. The paper reports that ETAS simulations take minutes to several hours.",
   "field": "climate",
   "ai_technology": "Deep neural networks for spatiotemporal seismicity rate forecasting, benchmarked against ETAS",
   "organization": "University of Edinburgh; British Geological Survey and University of Padua",
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Deep-learning seismicity forecasts were compared with an epidemic-type aftershock sequence benchmark and a persistence null hypothesis on Southern California and Italy test datasets; they matched ETAS at much lower processing time.",
+    "tested": "Held-out Southern California and Italy tests compared aftershock forecasts from the two networks against an ETAS benchmark and persistence. Spatial classification measures were similar or slightly better for the networks; ETAS had slightly lower errors in event counts.",
     "unknown": "The abstract says performance depends on training data that represent the properties of earthquake sequences.",
-    "ai_role": "Deep neural networks learned short-term spatiotemporal seismicity rates from high-resolution catalogues.",
+    "ai_role": "SmaAt-UNet and Earthformer learned seismicity maps from a combined set of mostly standard catalogues and were fine-tuned with high-resolution Southern California and Italy data. The study compared forecast space and counts against ETAS and persistence.",
     "evidence_urls": [
       "https://link.springer.com/article/10.1186/s40623-025-02241-6"
     ],

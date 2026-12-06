@@ -1,13 +1,13 @@
 {
   "id": "2021-04-10-1038-s41598-021-93543-8",
   "title": "Combining a convolutional neural network with autoencoders to predict the survival chance of COVID-19 patients",
-  "summary": "A retrospective 320-patient clinical dataset study reports CNN-AE mortality/survival classification performance; primary journal text and arXiv v1 confirm the result existed before publication, with severe class imbalance and no prospective clinical evaluation.",
+  "summary": "A CNN with autoencoder augmentation classified survival outcomes in records from 320 patients at one Tehran hospital, including 20 deaths. The authors reported 96.05% accuracy in cross-validation after adding 200 synthetic records derived from the same 20 patients. The evaluation did not report keeping each patient’s records in a single fold.",
   "field": "medicine",
   "ai_technology": "CNN; convolutional neural network; neural network",
   "organization": "Deakin University",
   "source_url": "https://www.nature.com/articles/s41598-021-93543-8.pdf",
   "source_type": "paper",
-  "publication_date": "2021-04-18",
+  "publication_date": "2021-07-28",
   "added_date": "2026-11-22",
   "verification_status": "verified",
   "paper_url": "https://doi.org/10.1038/s41598-021-93543-8",
@@ -18,8 +18,8 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "A retrospective 320-patient clinical dataset study reports CNN-AE mortality/survival classification performance; primary journal text and arXiv v1 confirm the result existed before publication, with severe class imbalance and no prospective clinical evaluation.",
-    "unknown": "Affiliation was not available in the reviewed primary bibliographic metadata. Publication status could not be established from the reviewed primary bibliographic metadata.",
+    "tested": "Tenfold cross-validation split 520 rows after the 320 originals were pooled with 200 autoencoder reconstructions of 20 deceased patients. The authors reported 96.05% accuracy for CNN-AE and 92.49% for CNN. The first arXiv preprint was posted April 18, 2021.",
+    "unknown": "Reconstructions were generated before cross-validation, allowing synthetic and original observations from the same person to cross folds. Generalization to unseen patients and prospective clinical use were not established.",
     "ai_role": "Methods use CNN on patient clinical features; autoencoders augment minority deceased-class data before classifier training.",
     "evidence_urls": [
       "https://www.nature.com/articles/s41598-021-93543-8.pdf",

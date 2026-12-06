@@ -1,7 +1,7 @@
 {
   "id": "2026-11-catboost-salivary-transcriptome-sjogren",
   "title": "Machine learning classifier on salivary-gland transcriptomes separates Sjogren disease",
-  "summary": "Bulk RNA-seq of salivary-gland tissue from 98 primary Sjogren disease patients and 22 controls was used to compare 14 machine-learning algorithms on 193 candidate genes; CatBoost performed best, with an AUC of 0.981 on pooled external GEO tissue datasets (218 patients, 32 controls). Network analysis, not the model, prioritized LCP2, PTPRC and ZAP70, which SHAP ranked among the top features; multiplex immunohistochemistry in 5 patients and 5 controls showed higher protein expression. Blood performance was modest, specificity versus other autoimmune diseases was only preliminary, and the authors note two of the genes were reported before and that prospective multicentre validation is needed.",
+  "summary": "In salivary-gland transcriptomic data, CatBoost classified primary Sjögren disease with a reported AUC of 0.981 across three pooled retrospective cohorts. Batch harmonization used the known disease labels in those cohorts. Independent network analysis prioritized three previously reported genes, whose expression was higher in a small tissue comparison. Performance on unknown patients and prospective diagnostic benefit remain unverified.",
   "field": "medicine",
   "ai_technology": "CatBoost gradient-boosted classifier, selected among 14 algorithms, with SHAP feature attribution on salivary-gland transcriptomes.",
   "organization": "Wenzhou Medical University Affiliated Yueqing Hospital; Second Affiliated Hospital of Zhejiang University",
@@ -14,8 +14,8 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Classifier trained on an in-house cohort (98 pSD, 22 controls) and tested on pooled GEO salivary-gland datasets (218 pSD, 32 controls); mIHC on 5 pSD and 5 non-pSD tissues; exploratory treatment-response association in 65 patients.",
-    "unknown": "Prospective diagnostic value, specificity against other sicca conditions, blood-assay utility, mechanistic role; single-centre mainly Chinese training cohort.",
+    "tested": "The 14 candidate classifiers were trained on in-house salivary-gland data (98 cases and 22 controls) and evaluated on pooled retrospective GEO data (218 cases and 32 controls). CatBoost AUC was 0.981 in that pool. Cohort harmonization explicitly retained the validation disease labels, so the result does not establish performance of a frozen pipeline on unknown patients. Author-reported tissue protein comparisons were complementary.",
+    "unknown": "The pooled GEO preprocessing used disease status in batch harmonization; frozen label-blind performance remains unknown. All three nominated genes were reported in prior Sjögren transcriptomic studies. Peripheral-blood and disease-specificity comparisons were exploratory. Prospective clinical diagnosis and patient benefit remain untested.",
     "ai_role": "The CatBoost model produced the transcriptome-based diagnostic classification; the three highlighted genes came from network analysis and were evaluated by SHAP.",
     "evidence_urls": [
       "https://www.frontiersin.org/journals/molecular-biosciences/articles/10.3389/fmolb.2026.2010167/full"

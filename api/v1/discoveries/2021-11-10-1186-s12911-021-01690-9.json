@@ -1,10 +1,10 @@
 {
   "id": "2021-11-10-1186-s12911-021-01690-9",
   "title": "Understanding the complexity of sepsis mortality prediction via rule discovery and analysis: a pilot study",
-  "summary": "RuleFit generated interpretable sepsis-mortality risk rules from patient data with measured predictive performance.",
+  "summary": "In 2,021 retrospective ICU patients with sepsis, a logistic model using 62 RuleFit rules achieved mean AUROC 0.781 across repeated train/test splits. The rules also gave AUROC 0.788 in 1,468 records from another dataset after the logistic model was refit on those records.",
   "field": "medicine",
   "ai_technology": "RuleFit",
-  "organization": "Xi’an Jiaotong University",
+  "organization": "Xi’an Jiaotong University; University of Washington",
   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8628441/",
   "source_type": "paper",
   "publication_date": "2021-11-28",
@@ -13,19 +13,19 @@
   "paper_url": "",
   "relevance": {
     "impact": 3,
-    "validation": 3,
+    "validation": 2,
     "novelty": 3
   },
   "evidence": {
-    "publication_status": "Not reported",
-    "tested": "RuleFit generated interpretable sepsis-mortality risk rules from patient data with measured predictive performance.",
-    "unknown": "Affiliation was not available in the reviewed primary bibliographic metadata. Publication status could not be established from the reviewed primary bibliographic metadata.",
-    "ai_role": "RuleFit generated interpretable sepsis-mortality risk rules from patient data with measured predictive performance.",
+    "publication_status": "Peer-reviewed paper",
+    "tested": "Repeated train/test splits in 2,021 retrospective MIMIC-III patients yielded mean AUROC 0.781 (SD 0.018). The authors reused the rules in 1,468 PhysioNet/CinC 2012 patients, refitted logistic regression and reported AUROC 0.788 there.",
+    "unknown": "The second dataset used a different sepsis definition. The reported AUROC there came from a refitted model assessed on those same records. Prospective performance and clinical utility remain unknown.",
+    "ai_role": "RuleFit converted learned tree paths into risk rules. A logistic regression used indicators for the selected rules to predict in-hospital mortality.",
     "evidence_urls": [
       "https://pmc.ncbi.nlm.nih.gov/articles/PMC8628441/",
       "https://pubmed.ncbi.nlm.nih.gov/34839820/"
     ],
-    "test_type": "direct test"
+    "test_type": "retrospective or benchmark"
   },
   "source_review": {
     "date": "2026-11-22",

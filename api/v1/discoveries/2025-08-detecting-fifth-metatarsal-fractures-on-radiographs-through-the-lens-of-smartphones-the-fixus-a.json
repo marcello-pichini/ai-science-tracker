@@ -1,7 +1,7 @@
 {
   "id": "2025-08-detecting-fifth-metatarsal-fractures-on-radiographs-through-the-lens-of-smartphones-the-fixus-a",
   "title": "Detecting Fifth Metatarsal Fractures on Radiographs Through the Lens of Smartphones: The FIXUS AI Algorithm.",
-  "summary": "Original full text compares smartphone-captured radiographs with fifth-metatarsal fracture labels in a clinical dataset and evaluates image-only, EHR-only and combined models on separate test data. Image-only model AUC was 0.99 in validation and 0.83 on its test set, a specific diagnostic result with test-set limitation. The result is reported in Cureus. The study does not establish generalization beyond its reported setting or prospective real-world benefit.",
+  "summary": "Three ResNet classifiers compared original radiographs, smartphone photographs of displayed radiographs, and mixed image inputs. The smartphone-trained classifier reported AUC 0.99 on validation and on the reserved smartphone test set. The 0.83 test AUC was reported for the classifier trained on original radiographs.",
   "field": "medicine",
   "ai_technology": "1,240 fracture and 1,224 no-fracture records, smartphone radiograph pipeline, held-out datasets",
   "organization": "Mass General Brigham; Harvard Medical School",
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Original full text compares smartphone-captured radiographs with fifth-metatarsal fracture labels in a clinical dataset and evaluates image-only, EHR-only and combined models on separate test data. Image-only model AUC was 0.99 in validation and 0.83 on its test set, a specific diagnostic result with test-set limitation.",
+    "tested": "On the reserved smartphone-photo test set, the smartphone-trained and mixed-input models both reported AUC 0.99. Table 3 assigns AUC 0.83 to the original-radiograph model, whose sensitivity, specificity and accuracy are internally inconsistent as reported.",
     "unknown": "Independent replication and prospective real-world benefit are not established in the reviewed study.",
-    "ai_role": "1,240 fracture and 1,224 no-fracture records, smartphone radiograph pipeline, held-out datasets",
+    "ai_role": "Three ResNet152-v2 models recognized fifth metatarsal fractures using original radiographs, smartphone photos of the same kind of radiographs, or a mix of the two image sources.",
     "evidence_urls": [
       "https://europepmc.org/article/MED/41030753",
       "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_xml/PMC12477982/unicode"

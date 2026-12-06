@@ -1,7 +1,7 @@
 {
   "id": "2024-10-chemoenzymatic-synthesis-planning-rtscore",
   "title": "TextCNN reaction type score guides chemoenzymatic synthesis planning",
-  "summary": "RTS-CESP uses a TextCNN-based reaction type score to rank retrosynthesis routes and choose steps replaceable by enzymatic reactions. It predicted all 10 literature chemoenzymatic routes (six top-ranked) and routes for 554 of 1000 molecules, outperforming ASKCOS, and a shorter route for the drug Alclofenac was experimentally validated. Yields were not read.",
+  "summary": "RTS-CESP uses a text-based convolutional model to rank synthesis routes and select steps suitable for enzymatic replacement. It recovered all 10 known test routes, including six at the top rank, and proposed routes for 554 of 1,000 benchmark molecules. Researchers experimentally validated a shorter two-step route for alclofenac.",
   "field": "chemistry",
   "ai_technology": "TextCNN reaction type score (RTscore) ranking retrosynthesis routes",
   "organization": "University of Illinois Urbana-Champaign; Carl R. Woese Institute for Genomic Biology",
@@ -19,11 +19,12 @@
   "evidence": {
     "publication_status": "Preprint",
     "tested": "Benchmark against known routes and ASKCOS, plus experimental validation of the Alclofenac route.",
-    "unknown": "bioRxiv preprint; yields and route details not read; full text not reviewed.",
+    "unknown": "The journal reports isolated yields of 76% and 91% for the two alclofenac steps. Broader feasibility of the other predicted routes and scale-up have not been established.",
     "ai_role": "TextCNN RTscore ranks routes and identifies steps that can be replaced by enzymes.",
     "evidence_urls": [
-      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1101/2024.10.25.620365%22&resultType=core&format=json",
-      "https://api.openalex.org/works/doi:10.1101/2024.10.25.620365"
+      "https://api.biorxiv.org/details/biorxiv/10.1101/2024.10.25.620365",
+      "https://pubs.acs.org/doi/10.1021/acs.jcim.4c01525",
+      "https://pubs.acs.org/doi/abs/10.1021/acs.jcim.4c01525?af=R&ai=556&mi=0"
     ],
     "test_type": "direct test"
   },

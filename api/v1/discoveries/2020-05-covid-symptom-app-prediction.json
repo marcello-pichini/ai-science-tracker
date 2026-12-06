@@ -1,7 +1,7 @@
 {
   "id": "2020-05-covid-symptom-app-prediction",
   "title": "Self-reported symptom app predicts likely COVID-19 infection in real time",
-  "summary": "A COVID Symptom Study app with 2,618,862 participants and 18,401 tested users found loss of smell or taste in 65.03% of positives versus 21.71% of negatives (OR 6.74). A machine-learning model applied to 805,753 users predicted 140,312 (17.42%) as likely infected. The inputs are self-reported and the test-verified subset is small relative to the user base, so the prediction is not a clinical diagnosis.",
+  "summary": "A COVID Symptom Study app with 2,618,862 participants and 18,401 users who reported test results found loss of smell or taste in 65.03% of positives versus 21.71% of negatives (OR 6.74). A machine-learning model applied to 805,753 symptomatic users with no reported test result predicted 140,312 (17.42%) as likely infected. The inputs are self-reported and the test-verified subset is small relative to the user base, so the prediction is not a clinical diagnosis.",
   "field": "medicine",
   "ai_technology": "Machine-learning symptom model on self-reported app data",
   "organization": "King's College London; Massachusetts General Hospital",
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "App-reported symptoms from 2,618,862 participants were compared between 18,401 test-verified users, and a model applied to 805,753 users predicted 140,312 as likely infected.",
-    "unknown": "Inputs are self-reported, the test-verified subset is small relative to the user base, the prediction is not a clinical diagnosis, and the abstract does not describe model validation.",
-    "ai_role": "A model combining self-reported symptoms predicted likely COVID-19; the abstract does not state the method.",
+    "tested": "App data covered 2,618,862 users, of whom 18,401 reported their test results. The model achieved ROC-AUC 0.76 in both the UK held-out and US validation cohorts; 140,312 of 805,753 symptomatic users without reported testing were estimated to have infection.",
+    "unknown": "Symptoms and test outcomes were self-reported. Only a small fraction of users reported test outcomes, and the prediction did not establish a clinical diagnosis.",
+    "ai_role": "Stepwise logistic regression combined self-reported symptoms and demographics to predict a positive test.",
     "evidence_urls": [
       "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/s41591-020-0916-2&resultType=core&format=json"
     ],

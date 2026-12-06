@@ -1,9 +1,9 @@
 {
   "id": "2026-06-disease-detection-and-classification-in-temporal-lobe-epilepsy-step-wise-versus-simultaneous-ai-deci-b99abb7b",
   "title": "Disease detection and classification in temporal lobe epilepsy: step-wise versus simultaneous AI decision models in a multisite neuroimaging study",
-  "summary": "A multisite study of 3,676 participants across 26 sites found that a staged model strategy—first detecting temporal-lobe epilepsy, then lateralizing the focus—performed better than simultaneous detection and lateralization. This is a retrospective neuroimaging result; it does not establish prospective clinical decision benefit.",
+  "summary": "Across three retrospective MRI datasets from 26 sites (3,676 participants), separate EfficientNetV2 models improved average accuracy by about 2.8 percentage points for detecting temporal lobe epilepsy and 12.7 points for left–right lateralization compared with a single three-class model. The lateralization advantage disappeared when detection errors were carried through an end-to-end cascade (p=0.46).",
   "field": "medicine",
-  "ai_technology": "AI models classify temporal lobe epilepsy and lateralize the epileptogenic focus from neuroimaging using sequential or simultaneous decisions.",
+  "ai_technology": "Separate EfficientNetV2 classifiers use structural T1 MRI for temporal lobe epilepsy detection and left–right lateralization. A single three-class EfficientNetV2 serves as comparator, and the two separate classifiers are also tested as an end-to-end cascade.",
   "organization": "Department of Radiation Medicine and Applied Sciences, University of California San Diego, La Jolla,; Halıcıoğlu Data Science Institute, University of California San Diego, La Jolla,; Department of Mathematics and Statistics, San Diego State University, San Diego,; Department of Neurology, Emory University, Atlanta",
   "source_url": "https://europepmc.org/articles/PMC13421366",
   "source_type": "paper",
@@ -22,9 +22,9 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "The study compared sequential and simultaneous AI decision strategies across 26 sites and 3,676 participants.",
+    "tested": "In separate held-out comparisons, the two task-specific classifiers improved mean accuracy by about 2.8 percentage points for detection and 12.7 points for lateralization. In the end-to-end cascade, the lateralization advantage over the simultaneous model disappeared when missed epilepsy cases carried forward as errors (p=0.46).",
     "unknown": "Retrospective multisite evaluation; prospective workflow impact and patient outcomes were not assessed.",
-    "ai_role": "AI models classify temporal lobe epilepsy and lateralize the epileptogenic focus from neuroimaging using sequential or simultaneous decisions.",
+    "ai_role": "Separate EfficientNetV2 classifiers use structural T1 MRI for temporal lobe epilepsy detection and left–right lateralization. A single three-class EfficientNetV2 serves as comparator, and the two separate classifiers are also tested as an end-to-end cascade.",
     "evidence_urls": [
       "https://europepmc.org/articles/PMC13421366"
     ],

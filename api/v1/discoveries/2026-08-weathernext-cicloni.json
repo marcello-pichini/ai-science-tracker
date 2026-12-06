@@ -1,10 +1,10 @@
 {
   "id": "2026-08-weathernext-cicloni",
   "title": "WeatherNext Cyclones: forecasting cyclones one day earlier",
-  "summary": "Three-day forecasts match what earlier models achieved at two days: about 100 km trajectory error and 11 knots intensity error, compared with ECMWF-ENS and HWRF. The work is with the National Hurricane Center, CIRA, and the Met Office. The comparison uses historical 2023–2024 cyclones; why results are good at 28 km remains an open question.",
+  "summary": "In a 2023–24 tropical-cyclone comparison, average five-day track error was 230 km for WeatherNext Cyclones, 370 km for ECMWF ENS and 335 km for GenCast. The paper separately evaluated live 2025 forecasts in two National Hurricane Center basins. Forecasters began incorporating the experimental model as one source of guidance.",
   "field": "climate",
   "ai_technology": "WeatherNext Cyclones",
-  "organization": "Google DeepMind",
+  "organization": "Google DeepMind; Google Research; National Hurricane Center; Cooperative Institute for Research in the Atmosphere; Met Office",
   "source_url": "https://deepmind.google/blog/weathernext-ai-model-achieves-breakthrough-in-forecasting-cyclones/",
   "source_type": "blog",
   "publication_date": "2026-08-06",
@@ -13,17 +13,18 @@
   "paper_url": "https://doi.org/10.1038/s41586-026-10953-2",
   "relevance": {
     "impact": 4,
-    "validation": 2,
+    "validation": 5,
     "novelty": 4
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Historical cyclones from 2023-2024 were benchmarked deterministically and probabilistically against ECMWF-ENS (track) and HWRF (intensity): three-day errors matched earlier two-day forecasts; a 2025 storm is cited only as an anecdote.",
-    "unknown": "Why the model is accurate at 28 km resolution is an open question; the 'extra day' is an average dependent on the chosen benchmarks, and the evaluation window is slightly unclear.",
+    "tested": "The authors report 2023–24 retrospective tests and a separate real-time 2025 track, intensity and wind-radius evaluation. The National Hurricane Center also evaluated Google’s guidance in its own 2025 season verification.",
+    "unknown": "Reported error differences depend on the forecast model, lead time and storm sample. The study assessed model guidance and did not measure the effects of adopting it on storm outcomes.",
     "ai_role": "A single model using Functional Generative Networks produced track, intensity and wind-structure ensembles of up to 1,000 members.",
     "evidence_urls": [
-      "https://deepmind.google/blog/weathernext-ai-model-achieves-breakthrough-in-forecasting-cyclones/"
+      "https://repository.library.noaa.gov/view/noaa/76404/noaa_76404_DS1.pdf",
+      "https://www.nhc.noaa.gov/verification/pdfs/Verification_2025.pdf"
     ],
-    "test_type": "retrospective or benchmark"
+    "test_type": "replication or operational use"
   }
 }

@@ -1,7 +1,7 @@
 {
   "id": "2023-09-ai-a-deformability-based-biochip-for-precise-label-free-stratification-of-metastatic-subtypes",
   "title": "A deformability-based biochip for precise label-free stratification of metastatic subtypes using deep learning.",
-  "summary": "Yolov5, Deep SORT and ResUNet++ detect, track and segment cells to quantify deformability in a microfluidic assay. The source reports cell-line classification and pre/post-hypoxia comparisons; evidence is in vitro and does not establish patient-level diagnosis. The study does not establish external generalization, causal effects or sustained operational impact.",
+  "summary": "A microfluidic assay and AI image analysis measured cell deformability. In laboratory experiments, an SVM distinguished breast cancer cell lines with different known invasiveness at 92.4% accuracy. Cell-line tests also found deformability differences after hypoxia.",
   "field": "medicine",
   "ai_technology": "Yolov5, Deep SORT and ResUNet++ detect, track and segment cells to quantify deformability in a microfluidic assay.",
   "organization": "City University of Hong Kong, 83 Tat Chee Avenue, Kowloon, Hong Kong, 999077 China",
@@ -13,20 +13,20 @@
   "paper_url": "",
   "relevance": {
     "impact": 3,
-    "validation": 2,
+    "validation": 3,
     "novelty": 3
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Yolov5, Deep SORT and ResUNet++ detect, track and segment cells to quantify deformability in a microfluidic assay. The source reports cell-line classification and pre/post-hypoxia comparisons; evidence is in vitro and does not establish patient-level diagnosis.",
-    "unknown": "The source reports cell-line classification and pre/post-hypoxia comparisons; evidence is in vitro and does not establish patient-level diagnosis.",
-    "ai_role": "Yolov5, Deep SORT and ResUNet++ detect, track and segment cells to quantify deformability in a microfluidic assay.",
+    "tested": "The assay physically measured cultured cancer cells. A classifier distinguished two benchmark breast cancer cell lines with 92.4% accuracy, and a separate comparison distinguished cultured cancer cells from white blood cells at 89.5% accuracy.",
+    "unknown": "The experiments used established cell lines with known differences and isolated blood cells. Patient-derived tumor cells, prospective patient stratification and liquid-biopsy performance were not validated.",
+    "ai_role": "YOLOv5, Deep SORT and ResUNet++ detected, tracked and segmented cells in assay videos. An SVM used measured deformability features to classify cells from two benchmark cancer lines.",
     "evidence_urls": [
       "https://pmc.ncbi.nlm.nih.gov/articles/PMC10539402/",
       "https://doi.org/10.1038/s41378-023-00577-1",
       "https://europepmc.org/article/MED/37780810"
     ],
-    "test_type": "retrospective or benchmark"
+    "test_type": "direct test"
   },
   "source_review": {
     "date": "2026-11-22",

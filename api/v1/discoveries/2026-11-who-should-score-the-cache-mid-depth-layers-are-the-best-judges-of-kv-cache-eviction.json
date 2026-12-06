@@ -1,7 +1,7 @@
 {
   "id": "2026-11-who-should-score-the-cache-mid-depth-layers-are-the-best-judges-of-kv-cache-eviction",
   "title": "Who Should Score the Cache? Mid-Depth Layers Are the Best Judges of KV-Cache Eviction",
-  "summary": "Controlled layer substitutions found that mid-depth representations preserve task-relevant information for KV-cache eviction beyond the cache-method benchmark. The result is reported in the arXiv preprint. It does not establish generalization beyond the reported setting or prospective real-world benefit.",
+  "summary": "Selecting a middle layer to score key–value cache eviction improved retrieval-style benchmark scores on 16 of 18 language models, with statistically significant gains on seven. Middle layers did not improve the tested open-book question-answering tasks.",
   "field": "computer science",
   "ai_technology": "The model operation described in the primary Methods was checked against the case-specific result.",
   "organization": "Colby College",
@@ -18,8 +18,8 @@
   },
   "evidence": {
     "publication_status": "Preprint",
-    "tested": "Controlled layer substitutions found that mid-depth representations preserve task-relevant information for KV-cache eviction beyond the cache-method benchmark.",
-    "unknown": "Independent replication and prospective real-world benefit are not established in the reviewed study.",
+    "tested": "At fixed cache budgets, calibrated layer selection improved on own-layer scoring for 16 of 18 models in retrieval-style tasks; seven gains were statistically significant. Tested open-book QA did not improve.",
+    "unknown": "Results depend on model, available cache and task. No middle layer exceeded the default scoring layer in the paper’s LongBench open-book QA comparison.",
     "ai_role": "The model operation described in the primary Methods was checked against the case-specific result.",
     "evidence_urls": [
       "https://arxiv.org/html/2611.02230v1"

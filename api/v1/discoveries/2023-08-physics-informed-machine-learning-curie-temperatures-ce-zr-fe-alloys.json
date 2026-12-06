@@ -1,10 +1,10 @@
 {
   "id": "2023-08-physics-informed-machine-learning-curie-temperatures-ce-zr-fe-alloys",
   "title": "Physics-informed machine learning guides experimental Curie-temperature validation in Ce–Zr–Fe alloys",
-  "summary": "A machine-learning model trained on measured Curie temperatures selected two compositions in the (Zr1−xCex)Fe2 system, (Zr0.16Ce0.84)Fe2 and (Zr0.94Ce0.06)Fe2, for experimental validation. The study also reports a relationship between electronic states near the Fermi level and Curie temperature, including a breakdown of de Gennes scaling below a rare-earth-content threshold. This is a materials discovery study, not evidence of a finished permanent magnet or deployed technology.",
+  "summary": "A random forest trained on measured Curie temperatures provided estimates for Ce–Zr–Fe alloys. An initial sample separated into phases, so researchers measured the compositions of two phases and synthesized samples to test updated predictions. The Ce-rich and Zr-rich samples had measured Curie temperatures of 240 K and 632 K, compared with predictions of 317 K and 596 K. The study also found a relationship between electronic states near the Fermi level and Curie temperature, and limits to de Gennes scaling at low rare-earth content.",
   "field": "materials",
-  "ai_technology": "Physics-informed machine-learning model trained on experimentally measured Curie temperatures",
-  "organization": "Ames National Laboratory, U.S. Department of Energy; Iowa State University",
+  "ai_technology": "Physics-informed random forest trained on measured Curie temperatures",
+  "organization": "Ames National Laboratory, U.S. Department of Energy; Iowa State University; Critical Materials Institute",
   "source_url": "https://pubs.acs.org/doi/10.1021/acs.chemmater.3c00892",
   "source_type": "paper",
   "publication_date": "2023-08-02",
@@ -18,11 +18,12 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "The authors selected (Zr0.16Ce0.84)Fe2 and (Zr0.94Ce0.06)Fe2 for experimental Curie-temperature validation of the model-guided predictions.",
-    "unknown": "The exact Curie-temperature measurements and uncertainty are not included here. This study does not establish a finished permanent magnet, device-level performance, or zero-carbon deployment.",
-    "ai_role": "A learned model trained on experimentally measured Curie temperatures was used to predict multicomponent magnetic-material properties and select the two Ce–Zr–Fe compositions for experimental validation. The paper also reports that the model captured electronic-structure trends associated with Curie temperature.",
+    "tested": "Newly synthesized Ce-rich and Zr-rich samples had measured Curie temperatures of 240 K and 632 K, against model predictions of 317 K and 596 K, respectively.",
+    "unknown": "The initial sample separated into phases even though the model assumed a continuous solid solution. The Ce-rich follow-up remained multiphase and had a larger prediction error. Device performance and deployment were not assessed.",
+    "ai_role": "A random forest trained on 220 ferro- and ferrimagnetic compounds predicted Curie temperatures. Researchers used phase-composition measurements from an initial sample to choose two nominal compositions and tested the updated predictions on newly synthesized samples.",
     "evidence_urls": [
-      "https://pubs.acs.org/doi/10.1021/acs.chemmater.3c00892"
+      "https://pubs.acs.org/doi/10.1021/acs.chemmater.3c00892",
+      "https://www.osti.gov/servlets/purl/1993982"
     ],
     "test_type": "direct test"
   },

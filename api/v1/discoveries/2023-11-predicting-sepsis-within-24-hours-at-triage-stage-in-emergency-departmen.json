@@ -1,7 +1,7 @@
 {
   "id": "2023-11-predicting-sepsis-within-24-hours-at-triage-stage-in-emergency-departmen",
   "title": "Predicting sepsis within 24 hours at triage stage in emergency department using machine learning",
-  "summary": "XGBoost predicts sepsis within 24 hours from triage data in MIMIC-IV, with a held-out test set and cross-validation; this is a specific retrospective clinical prediction study, without external or prospective model validation. This is a preprint, not a peer-reviewed publication.",
+  "summary": "Using triage measurements and demographics in MIMIC-IV, XGBoost predicted recorded sepsis within 24 hours with cross-validated AUROC 0.92 and a similar result in a 1,662-patient internal hold-out. The study used one hospital’s retrospective data, with sepsis cases enriched by sampling controls. First posted as a 2023 preprint, the study was published in a journal in 2024.",
   "field": "medicine",
   "ai_technology": "XGBoost predicts sepsis onset within 24 hours of emergency presentation, and SHAP explains model predictions.",
   "organization": "Tsinghua University; Peking Union Medical College Hospital; Peking University Health Science Center",
@@ -10,19 +10,20 @@
   "publication_date": "2023-11-28",
   "added_date": "2026-11-22",
   "verification_status": "verified",
-  "paper_url": "",
+  "paper_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11402869/",
   "relevance": {
     "impact": 3,
     "validation": 2,
     "novelty": 3
   },
   "evidence": {
-    "publication_status": "Preprint",
-    "tested": "XGBoost predicts sepsis within 24 hours from triage data in MIMIC-IV, with a held-out test set and cross-validation; this is a specific retrospective clinical prediction study, without external or prospective model validation.",
-    "unknown": "The source-checked evidence does not establish broader external validity or prospective benefit. Affiliation was not available in the retrieved trusted primary metadata. Organization affiliation was not stated in the source material reviewed. Affiliation was not stated in the reviewed material.",
+    "publication_status": "Peer-reviewed paper",
+    "tested": "The study sampled 8,219 sepsis cases and 8,400 controls, with 14,957 patients in development cross-validation and 1,662 in internal testing. Cross-validation gave AUROC 0.92 ± 0.02 and 84.1% ± 0.3% accuracy.",
+    "unknown": "Retrospective single-hospital analysis with a case-enriched sample. External discrimination, routine triage calibration and effects of real-time alerts remain untested.",
     "ai_role": "XGBoost predicts sepsis onset within 24 hours of emergency presentation, and SHAP explains model predictions.",
     "evidence_urls": [
-      "https://www.researchsquare.com/article/rs-3623290/v1"
+      "https://www.researchsquare.com/article/rs-3623290/v1",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11402869/"
     ],
     "test_type": "retrospective or benchmark"
   },

@@ -1,7 +1,7 @@
 {
   "id": "2023-05-xgboost-pulmonary-nodule-ldct-screening",
   "title": "XGBoost classifies benign versus malignant pulmonary nodules in opportunistic CT screening",
-  "summary": "Among 135 503 physical examinees, 20.40% had clinically tentative benign nodules and 0.45% highly suspicious nodules at baseline. An XGBoost model built on 322 surgically confirmed benign and 196 malignant cases and 15 routine clinical variables reached AUC 0.76 and accuracy 0.75, and AUC 0.87 and accuracy 0.80 in an external unit dataset. The study is retrospective.",
+  "summary": "XGBoost used routine clinical data to distinguish selected lung nodules. The model cohort included 196 surgically confirmed cancers and 322 nodules deemed benign after follow-up. AUC was 0.76 internally and 0.87 in an external comparison of 24 cancers and 39 benign nodules.",
   "field": "medicine",
   "ai_technology": "XGBoost classifier with grid-search tuning on low-dose CT findings and clinical variables",
   "organization": "Chinese PLA General Hospital; Chinese People's Liberation Army",
@@ -19,7 +19,7 @@
   "evidence": {
     "publication_status": "Peer-reviewed paper",
     "tested": "External unit validation set.",
-    "unknown": "Retrospective; modest internal AUC; full text not reviewed.",
+    "unknown": "Benign status was inferred from disappearance or stability during follow-up. The selected external comparison contained 63 nodules. Performance in prospective screening remains unknown.",
     "ai_role": "Model classifies nodules from clinical variables.",
     "evidence_urls": [
       "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1002/cam4.5886%22&resultType=core&format=json",

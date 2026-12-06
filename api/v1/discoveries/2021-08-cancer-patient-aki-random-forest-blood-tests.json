@@ -1,7 +1,7 @@
 {
   "id": "2021-08-cancer-patient-aki-random-forest-blood-tests",
   "title": "Random forest predicts upcoming acute kidney injury in cancer patients from blood tests",
-  "summary": "A random forest trained on 597,403 blood tests from 48,865 cancer patients at one NHS trust gave AUROC 0.881 for AKI within 30 days. In a prospective analysis from June to August 2020 it identified 73.8% of patients with an AKI event before at least one occurrence, and 61.2% of AKI occurrences. It is a single trust with a three-month prospective window.",
+  "summary": "A random forest estimated 30-day acute kidney injury risk from routine blood tests in oncology patients at one NHS trust. Historical per-test AUC was 0.881. In prospective real-time observation of 9,913 patients, a risk flag preceded at least one acute kidney injury in 330 of 447 patients who developed it (73.8%) and 61.2% of all events. The study did not test an intervention.",
   "field": "medicine",
   "ai_technology": "Random forest on routine blood test results",
   "organization": "The Christie NHS Foundation Trust",
@@ -19,10 +19,11 @@
   "evidence": {
     "publication_status": "Peer-reviewed paper",
     "tested": "Prospective validation from 1 June to 31 August 2020 at the same trust.",
-    "unknown": "External hospital performance and effect on outcomes are not reported; full text not reviewed.",
+    "unknown": "The study came from one trust over three months, had approximately 1.5 false-positive signals per true positive, and did not measure effects of acting on the risk estimate.",
     "ai_role": "Predicted AKI within 30 days from routine blood tests.",
     "evidence_urls": [
-      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.3390/cancers13164182%22&resultType=core&format=json"
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8393922/?report=classic",
+      "https://pubmed.ncbi.nlm.nih.gov/34439336/"
     ],
     "test_type": "prospective or independent check"
   },

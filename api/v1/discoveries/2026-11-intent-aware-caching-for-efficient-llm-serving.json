@@ -1,10 +1,10 @@
 {
   "id": "2026-11-intent-aware-caching-for-efficient-llm-serving",
   "title": "Intent-Aware Caching for Efficient LLM Serving",
-  "summary": "An intent-aware eviction policy for LLM prefix caches was evaluated on WildChat and ShareChat workloads. In the reported setup it achieved a 34.6% cache hit rate and reduced average serving latency by up to 46.1%; the workload patterns are observational and do not establish performance on other traffic.",
+  "summary": "An intent-aware policy for LLM prefix caches achieved a 34.6% cache hit rate on the ShareChat trace at a 140,000-token cache capacity (24.8% on WildChat). In a separate ShareChat experiment, mean time to first token fell by up to 46.1% versus least-recently-used eviction.",
   "field": "computer science",
   "ai_technology": "Intent classifier and intent-aware cache eviction policy",
-  "organization": "Inha University; Queen’s University Belfast; University College Dublin",
+  "organization": "Virginia Tech; Inha University; Queen’s University Belfast; University College Dublin",
   "source_url": "https://arxiv.org/html/2611.09715v1",
   "source_type": "paper",
   "publication_date": "2026-11-06",
@@ -18,7 +18,7 @@
   },
   "evidence": {
     "publication_status": "Preprint",
-    "tested": "Analyses of WildChat and ShareChat traces found continuation probability and inter-turn delays differed by intent. Intent-aware caching reached 34.6% hit rate versus 18.8% for a prior learned approach and 12.2% for LRU, with latency reduction up to 46.1% in the reported evaluation.",
+    "tested": "In the 140,000-token cache test, ShareChat hit rates were 34.6% for intent-aware caching and 12.2% for least-recently-used eviction. The 46.1% maximum reduction compares mean time to first token at a 150,000-token cache capacity.",
     "unknown": "Trace patterns are observational and depend on the learned intent taxonomy; effects outside the evaluated workloads and setups are unknown.",
     "ai_role": "An intent classifier labels requests; a learned eviction policy uses intent-conditioned reuse statistics to guide prefix-cache decisions.",
     "evidence_urls": [

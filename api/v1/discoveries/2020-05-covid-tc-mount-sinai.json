@@ -1,7 +1,7 @@
 {
   "id": "2020-05-covid-tc-mount-sinai",
   "title": "AI and clinical data to identify COVID-19 from CT scans",
-  "summary": "In a test on 279 patients, a system combining CT scans and clinical information reached 84% sensitivity, compared with 75% for radiologists in the reported comparison. Retrospective study on data collected in China, without evidence of effectiveness in prospective clinical use.",
+  "summary": "On a 279-patient retrospective test in China, a model combining chest CT and clinical information reached an AUC of 0.92, with 84.3% sensitivity and 82.8% specificity. A senior thoracic radiologist had 74.6% sensitivity and 93.8% specificity. The sensitivity difference did not meet the study’s significance threshold.",
   "field": "medicine",
   "ai_technology": "Multimodal deep learning",
   "organization": "Mount Sinai",
@@ -18,12 +18,12 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Trained on 626 of 905 patients and tested on the remaining 279 against radiologists: sensitivity 84% versus 75%, AUC 0.92, and 68% of RT-PCR-positive cases with normal CT correctly identified.",
-    "unknown": "Intended for use when CT scans and clinical history are both available; CT alone may have limited negative predictive value; prospective clinical use not evaluated; specificity not reported.",
+    "tested": "The 905 patients from 18 centers were randomly split into 534 for training, 92 for tuning and 279 for testing. The model identified 17 of 25 positive patients whose CT appeared normal to both radiologists.",
+    "unknown": "The study used an internal retrospective split from the contributing centers. Prospective performance and transfer to other patient populations were not established. The joint model was less specific than the senior reader.",
     "ai_role": "Combined chest CT findings with clinical symptoms, exposure history and lab results to identify COVID-19-positive patients.",
     "evidence_urls": [
-      "https://www.mountsinai.org/about/newsroom/2020/mount-sinai-first-in-us-to-use-artificial-intelligence-to-analyze-coronavirus-covid19-patients-pr",
-      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/s41591-020-0931-3&resultType=core&format=json"
+      "https://www.nature.com/articles/s41591-020-0931-3",
+      "https://www.mountsinai.org/about/newsroom/2020/mount-sinai-first-in-us-to-use-artificial-intelligence-to-analyze-coronavirus-covid19-patients-pr"
     ],
     "test_type": "retrospective or benchmark"
   }

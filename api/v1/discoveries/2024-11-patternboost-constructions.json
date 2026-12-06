@@ -1,10 +1,10 @@
 {
   "id": "2024-11-patternboost-constructions",
   "title": "PatternBoost: constructions in mathematics with a little help from AI",
-  "summary": "PatternBoost alternates a local search that generates candidate constructions with a transformer trained on the best ones. The authors report the best known solutions to several extremal combinatorics problems, including a counterexample to a conjecture that had been open for 30 years. Candidates are scored mechanically, so each construction is checked by computer; the abstract does not name the conjecture and the paper was not peer-reviewed at the time of posting.",
+  "summary": "PatternBoost alternates local search with a transformer trained on its strongest candidate constructions. It found a spanning subgraph of the six-dimensional hypercube with 81 edges and diameter six, refuting a conjectured minimum of 82 edges. The preprint provides the full edge list for checking. The construction does not establish that 81 is optimal.",
   "field": "mathematics",
   "ai_technology": "PatternBoost (transformer trained on search outputs, combined with local search)",
-  "organization": "Meta AI; University of Wisconsin-Madison; Google DeepMind; University of Sydney",
+  "organization": "Meta AI; École des Ponts; University of Wisconsin–Madison; Worcester Polytechnic Institute; University of Sydney",
   "source_url": "https://arxiv.org/abs/2411.00566",
   "source_type": "paper",
   "publication_date": "2024-11-01",
@@ -18,11 +18,12 @@
   },
   "evidence": {
     "publication_status": "Preprint",
-    "tested": "The abstract reports best known solutions to several extremal combinatorics problems, including a counterexample to a 30-year-old conjecture, but describes no verification procedure.",
-    "unknown": "The abstract states that PatternBoost's performance varies across problems.",
+    "tested": "The edge list contains all 64 vertices of the six-dimensional hypercube and 81 edges between vertices that differ in one coordinate. Computing shortest paths confirms diameter six, below the conjectured edge minimum of 82 for that diameter.",
+    "unknown": "The counterexample leaves the true minimum edge count open. Performance varies by problem, and a handcrafted baseline found a higher scoring construction in the authors’ 312-avoiding matrix experiment.",
     "ai_role": "A local search generated candidate constructions, and a transformer trained on the best candidates seeded the next search round.",
     "evidence_urls": [
-      "https://arxiv.org/abs/2411.00566"
+      "https://arxiv.org/html/2411.00566v1",
+      "https://doi.org/10.1016/0166-218X(92)90137-Y"
     ],
     "test_type": "retrospective or benchmark"
   }

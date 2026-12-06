@@ -1,10 +1,10 @@
 {
   "id": "2026-03-artificial-intelligence-based-algorithm-for-predicting-outcomes-i",
   "title": "Artificial intelligence-based algorithm for predicting outcomes in early-stage lung cancer: An annotation-free imaging artificial intelligence study.",
-  "summary": "The study constructs an annotation-free CT image model for recurrence/survival outcomes, developing in three clinical-trial cohorts and refining/testing in an external hospital cohort of 1,366 patients; model ablations compare imaging with clinical/pathologic inputs.",
+  "summary": "A 3D ResNet-18 learned pathological classifications from whole preoperative CT using data from three trials. For survival prediction, it was retrained in a different hospital cohort with 1,338 analyzed cases and evaluated within that cohort using out-of-bag bootstrap. Adding the model’s CT output to clinical and physician-read imaging variables yielded AUROCs of 0.7571 for five-year disease-free survival and 0.7561 for overall survival.",
   "field": "medicine",
   "ai_technology": "Retrospective trial/hospital cohorts; endpoint is outcome prediction, with cohort and follow-up limits described by authors.",
-  "organization": "Department of Thoracic Surgery",
+  "organization": "National Cancer Center Hospital East, Chiba; M3 Inc., Tokyo; Japan Clinical Oncology Group Data Center, National Cancer Center Hospital, Tokyo; Shizuoka Cancer Center; National Cancer Center, Tokyo",
   "source_url": "https://europepmc.org/article/MED/42381963",
   "source_type": "paper",
   "publication_date": "2026-03-30",
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "The study constructs an annotation-free CT image model for recurrence/survival outcomes, developing in three clinical-trial cohorts and refining/testing in an external hospital cohort of 1,366 patients; model ablations compare imaging with clinical/pathologic inputs.",
-    "unknown": "Retrospective trial/hospital cohorts; endpoint is outcome prediction, with cohort and follow-up limits described by authors.",
-    "ai_role": "Retrospective trial/hospital cohorts; endpoint is outcome prediction, with cohort and follow-up limits described by authors.",
+    "tested": "A 3D ResNet-18 learned pathological classifications from whole preoperative CT using data from three trials. For survival prediction, it was retrained in a different hospital cohort with 1,338 analyzed cases and evaluated within that cohort using out-of-bag bootstrap. Adding the model’s CT output to clinical and physician-read imaging variables yielded AUROCs of 0.7571 for five-year disease-free survival and 0.7561 for overall survival.",
+    "unknown": "The survival model was retrained and evaluated with out-of-bag resampling in the same retrospective hospital cohort. External performance of the final model and effects on care remain untested. Short follow-up constrained the five-year analyses.",
+    "ai_role": "A 3D ResNet-18 analyzes whole CT images without tumor annotations, with transfer from pathology classification to prognosis. Late fusion combines its prognostic output with a supervised clinical model.",
     "evidence_urls": [
       "https://europepmc.org/article/MED/42381963",
       "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC13316326/unicode",

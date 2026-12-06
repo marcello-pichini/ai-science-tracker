@@ -4,7 +4,7 @@
   "summary": "In 864,339 registry patients with atrial fibrillation, an enhanced XGBoost model identified documented anticoagulant prescriptions with a test AUROC of 0.811. Clinic-location income, clinic size and region contributed permutation importance alongside age and concurrent medications. These are descriptive prescribing-pattern associations, not causal socioeconomic effects.",
   "field": "medicine",
   "ai_technology": "XGBoost; random forest; penalized logistic regression",
-  "organization": "Stanford University; American College of Cardiology",
+  "organization": "Stanford University; HealthPals; University of Colorado School of Medicine; Michael E. DeBakey Veterans Affairs Medical Center; Baylor College of Medicine; Providence Heart Institute",
   "publication_date": "2022-11-24",
   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10041076/",
   "paper_url": "",
@@ -24,7 +24,7 @@
     "test_type": "retrospective or benchmark",
     "ai_role": "Fitted classifiers map patient and clinic features to documented prescriptions. Permutation analysis on the test set identifies model-used contextual information beyond a clinical risk-score feature set.",
     "tested": "PINNACLE records from January2017–June2018 were split80:20 by patient; hyperparameters used fivefold training cross-validation. Prescription status and inputs came from the most recent three-month record window.",
-    "unknown": "Income is a clinic-ZIP-code mean, not each patient’s household income. Concurrent medications and INR can reflect prescribing or monitoring consequences rather than causes; same-clinic records can occur on both sides of the random split. Missing fields and voluntary outpatient practices limit representativeness. The CHA2DS2-VASc comparator is a clinical stroke-risk score, not a prescription model; no causal disparity, guideline benefit or improved treatment outcome is established.",
+    "unknown": "The model predicts recorded clinician actions. It was not tested for appropriateness of prescribing, stroke outcomes, or benefit from recommending medication.",
     "evidence_urls": [
       "https://pmc.ncbi.nlm.nih.gov/articles/PMC10041076/",
       "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC10041076/unicode"

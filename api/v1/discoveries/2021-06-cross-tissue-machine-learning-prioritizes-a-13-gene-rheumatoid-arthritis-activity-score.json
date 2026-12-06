@@ -1,10 +1,10 @@
 {
   "id": "2021-06-cross-tissue-machine-learning-prioritizes-a-13-gene-rheumatoid-arthritis-activity-score",
   "title": "Cross-tissue machine learning prioritizes a 13-gene rheumatoid-arthritis activity score",
-  "summary": "A machine-learning feature-selection pipeline integrated public whole-blood (1,885 samples) and synovial-tissue (284 samples) transcriptomic datasets and selected a 13-gene rheumatoid-arthritis score. Across five independent transcriptomic datasets, the score tracked DAS28 disease activity, distinguished rheumatoid arthritis from osteoarthritis, separated polyarticular juvenile idiopathic arthritis from healthy controls, and was associated with treatment effects. In an independent immunoblot cohort, two of six tested proteins, TNFAIP6/TSG-6 and HSP90AB1/HSP90, were confirmed.",
+  "summary": "A machine-learning pipeline used public blood (1,885 samples) and synovial (284 samples) expression data to find rheumatoid arthritis biomarkers. Performance on five separate datasets helped select the final 13-gene score. Retrospective analyses associated the score with disease activity, disease group and changes after treatment. In a separate immunoblot study of eight patients and seven controls, two of six assayed proteins showed significant differences.",
   "field": "medicine",
   "ai_technology": "Cross-tissue machine-learning feature-selection pipeline for transcriptomic data",
-  "organization": "University of California, San Francisco; Oregon Health & Science University",
+  "organization": "University of California, San Francisco; Oregon Health & Science University; Howard Hughes Medical Institute",
   "source_url": "https://www.frontiersin.org/journals/immunology/articles/10.3389/fimmu.2021.638066/pdf",
   "source_type": "paper",
   "publication_date": "2021-06-08",
@@ -13,17 +13,17 @@
   "paper_url": "https://doi.org/10.3389/fimmu.2021.638066",
   "relevance": {
     "impact": 3,
-    "validation": 2,
+    "validation": 3,
     "novelty": 3
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
     "tested": "In an independent immunoblot cohort, two of six tested proteins, TNFAIP6/TSG-6 and HSP90AB1/HSP90, were confirmed.",
-    "unknown": "The transcriptomic inputs were previously published datasets and the reported clinical associations are observational; the study does not establish a deployable diagnostic test or causal disease mechanism. The independent protein follow-up confirmed two of six proteins tested, not the entire 13-gene panel, and validation in larger prospective cohorts is needed. Treatment-effect association should not be interpreted as prospective prediction of individual response.",
-    "ai_role": "The pipeline selected a compact 13-gene signature from public blood and synovial expression datasets; the study evaluated its association with disease activity and diagnostic distinctions across five independent transcriptomic datasets, then tested six selected proteins by immunoblot in a separate patient cohort.",
+    "unknown": "The five separate expression datasets helped select the final panel. The clinical associations are retrospective, and larger prospective studies would be needed to establish diagnostic or treatment-monitoring performance. Protein assays covered six of the 13 genes.",
+    "ai_role": "Cross-tissue filtering and repeated logistic-model evaluations nominated genes, and average performance on five separate datasets helped select the 13 used in the expression score.",
     "evidence_urls": [
       "https://www.frontiersin.org/journals/immunology/articles/10.3389/fimmu.2021.638066/pdf"
     ],
-    "test_type": "retrospective or benchmark"
+    "test_type": "direct test"
   }
 }

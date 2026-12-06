@@ -1,7 +1,7 @@
 {
   "id": "2024-01-ai-prediction-of-cervical-lymph-node-metastasis-in-solitary-papillary-thyroid-carcinoma-based",
   "title": "Prediction of cervical lymph node metastasis in solitary papillary thyroid carcinoma based on ultrasound radiomics analysis.",
-  "summary": "Ultrasound radiomics extracted with PyRadiomics and modeled for pathology-confirmed nodal metastasis in solitary PTC (570 patients); temporally separated train/test cohorts, combined model AUC about .76. Retrospective internal validation. The study does not establish external generalization, causal effects or sustained operational impact.",
+  "summary": "In 570 patients with solitary papillary thyroid carcinoma, the combined clinical and ultrasound radiomics model had AUC 0.758 on the 114-patient later internal test set. The clinical-only model had AUC 0.757, with no significant difference from the combined model.",
   "field": "medicine",
   "ai_technology": "The source applies machine-learning analysis to the stated study outcome: Original full text, Methods/Results: ultrasound radiomics extracted with PyRadiomics and modeled for pathology-confirmed nodal metastasis in solitary PTC (570 patients); temporally separated train/test cohorts, combined model",
   "organization": "Department of Ultrasound, Sijing Hospital of Songjiang District, Shanghai, China",
@@ -18,12 +18,12 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Methods and Results (including proof passages) of the original article.",
-    "unknown": "Methods/Results specify cohort, reference/outcome, split or experimental comparator and limitations.",
-    "ai_role": "Original full text, Methods/Results: ultrasound radiomics extracted with PyRadiomics and modeled for pathology-confirmed nodal metastasis in solitary PTC (570 patients); temporally separated train/test cohorts, combined model AUC about .",
+    "tested": "In 570 patients with solitary papillary thyroid carcinoma, the combined clinical and ultrasound radiomics model had AUC 0.758 on the 114-patient later internal test set. The clinical-only model had AUC 0.757, with no significant difference from the combined model.",
+    "unknown": "The retrospective test used later patients at the same hospital. Adding radiomics did not significantly improve AUC over clinical information alone. External performance and effects on care remain unknown.",
+    "ai_role": "LASSO selected ultrasound radiomic features. Logistic regression combined the radiomics and clinical signatures to classify pathology-confirmed nodal metastases.",
     "evidence_urls": [
       "https://www.frontiersin.org/journals/oncology/articles/10.3389/fonc.2024.1291767/full",
-      "https://europepmc.org/article/MED/38333681)"
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC10850287/"
     ],
     "test_type": "retrospective or benchmark"
   },

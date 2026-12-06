@@ -1,10 +1,10 @@
 {
   "id": "2025-01-mattergen",
   "title": "MatterGen: materials design with a generative model",
-  "summary": "A diffusion model trained on 608,000 stable materials. Compound TaCr2O6, generated with a constraint of 200 GPa bulk modulus, was synthesized and measured at 169 GPa (relative error under 20%), but with Ta–Cr disorder differing from the proposed structure. One experimental example.",
+  "summary": "MatterGen, trained on about 608,000 stable structures, generated candidates targeting a bulk modulus of 200 GPa. One of four synthesis attempts yielded a disordered TaCr₂O₆ analogue of the ordered prediction. Nanoindentation and a calculated Poisson ratio gave an estimated bulk modulus of 158 ± 11 GPa across four readings, with a maximum of 169 GPa.",
   "field": "materials",
   "ai_technology": "MatterGen (diffusion model)",
-  "organization": "Microsoft Research",
+  "organization": "Microsoft Research; Shenzhen Institute of Advanced Technology, Chinese Academy of Sciences",
   "source_url": "https://www.microsoft.com/en-us/research/blog/mattergen-a-new-paradigm-of-materials-design-with-generative-ai/",
   "source_type": "blog",
   "publication_date": "2025-01-16",
@@ -17,12 +17,13 @@
     "novelty": 3
   },
   "evidence": {
-    "publication_status": "Announcement only",
-    "tested": "The generated TaCr2O6 structure was synthesized and its bulk modulus measured at 169 GPa against the 200 GPa target, with relative error under 20%.",
-    "unknown": "The source reports one experimental example, with Ta-Cr disorder differing from the proposed structure, and cites no separate publication for this compound.",
+    "publication_status": "Peer-reviewed paper",
+    "tested": "One of four selected candidates was synthesized as disordered TaCr₂O₆. Nanoindentation measurements of Young’s modulus, combined with a calculated Poisson ratio, gave estimated bulk modulus of 158 ± 11 GPa across four readings, up to 169 GPa, against a 200 GPa target.",
+    "unknown": "The successful specimen was a disordered analogue of the generated structure. The study reports one successful synthesis in four attempts, and sample compaction and the calculated Poisson ratio affect the modulus estimate.",
     "ai_role": "MatterGen, a diffusion model conditioned on a 200 GPa bulk modulus, generated the structure.",
     "evidence_urls": [
-      "https://www.microsoft.com/en-us/research/blog/mattergen-a-new-paradigm-of-materials-design-with-generative-ai/"
+      "https://www.microsoft.com/en-us/research/blog/mattergen-a-new-paradigm-of-materials-design-with-generative-ai/",
+      "https://www.nature.com/articles/s41586-025-08628-5"
     ],
     "test_type": "direct test"
   }

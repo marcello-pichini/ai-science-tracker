@@ -1,7 +1,7 @@
 {
   "id": "2026-01-exploration-of-the-correlation-between-clinical-indicators-and-pr",
   "title": "Exploration of the correlation between clinical indicators and prognosis in hospitalized children with pneumonia and construction of a risk prediction model based on machine learning algorithms.",
-  "summary": "In a single-center retrospective cohort of 582 hospitalized children aged 1 month to 5 years with community-acquired pneumonia, XGBoost predicted a composite adverse outcome: stay longer than seven days, PICU admission, or in-hospital death. On a random 175-child validation split, it had AUC 0.84 (95% CI 0.78–0.90), accuracy 81.1%, sensitivity 78.6%, and specificity 82.3%, outperforming the compared random-forest and logistic-regression models. Etiology was unavailable for 41.2% of records; no external or prospective evaluation was reported.",
+  "summary": "XGBoost estimated a composite of hospitalization longer than seven days, intensive-care admission or death in children hospitalized with community-acquired pneumonia. Reported AUROC was 0.84 (95% CI 0.78–0.90) on a 175-child internal split and 0.82 (95% CI 0.76–0.88) in 186 children from two other Shaanxi hospitals. Published threshold metrics conflict with the confusion matrices.",
   "field": "medicine",
   "ai_technology": "XGBoost, compared with random forest and logistic regression; SHAP was used to rank indicators.",
   "organization": "School of Medicine, Shaanxi University of International Trade and Commerce",
@@ -18,8 +18,8 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Retrospective data from 582 children were split into 407 training and 175 validation records. XGBoost validation AUC was 0.84 (95% CI 0.78–0.90), with 81.1% accuracy, 78.6% sensitivity and 82.3% specificity. Top indicators included admission procalcitonin, C-reactive protein, respiratory rate, age under six months and oxygen saturation.",
-    "unknown": "This was a retrospective internal split, not a prospective clinical-impact evaluation. Etiologic data were missing for 240/582 children, and no external validation was reported. This was a single-center retrospective internal split, not a prospective clinical-impact evaluation.",
+    "tested": "One center contributed 582 records, split into 407 training and 175 internal-validation records. Two other centers contributed 186 external-validation records, including 40 adverse outcomes. Table 3 reports XGBoost AUROC 0.84 internally and 0.82 externally.",
+    "unknown": "All three sites were tertiary hospitals in one province. Data on etiology were missing for 240 of 582 patients at the development site. Confusion matrices conflict with reported threshold metrics or denominators. No clinical-impact evaluation was reported.",
     "ai_role": "XGBoost integrated admission clinical and laboratory indicators to classify the study-defined adverse prognosis; SHAP analyzed feature contributions.",
     "evidence_urls": [
       "https://pmc.ncbi.nlm.nih.gov/articles/PMC12891092/",

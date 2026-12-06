@@ -1,7 +1,7 @@
 {
   "id": "2026-10-forty-forest-map",
   "title": "ForTy 2020: global map of forest types at 10 meters",
-  "summary": "A 10-meter map classifies each land area into six forest or land-use types (including primary forest, plantations, and tree crops), with an initial time series from 2017–2025. Validation across more than 9,000 sites identifies the correct type in 90% of cases and distinguishes forest from non-forest in 95%.",
+  "summary": "ForTy maps six forest and land-use classes at 10-meter resolution for the 2020 baseline. Across 8,190 sites with expert consensus from 9,100 stratified sample sites, overall accuracy was 90.2% for all six classes and 95.5% for forest versus non-forest. An early 2017–2025 time series was released separately.",
   "field": "climate",
   "ai_technology": "Satellite-image classification models",
   "organization": "Google DeepMind; Google Research, World Resources Institute, IIASA",
@@ -18,10 +18,11 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "The map was validated at more than 9,000 random sites, where two trained experts checked high-resolution imagery to determine land type: correct forest type in 90% of cases and forest vs non-forest in 95%.",
-    "unknown": "Per-class accuracy and regional breakdowns are not reported, the time series is early-release without separate validation, and results depend on the probability threshold chosen.",
+    "tested": "Two trained experts reviewed imagery at 9,100 globally stratified sample sites. The 8,190 sites resolved by expert consensus yielded 90.2% six-class, 94.8% natural forest versus other land, and 95.5% forest versus non-forest overall accuracy.",
+    "unknown": "Accuracy varies by class and continent. The data descriptor gives those breakdowns and discusses effects of confidence thresholds. The accuracy figures for the 2020 baseline do not validate the early 2017–2025 time series year by year.",
     "ai_role": "A custom remote-sensing model trained on about 1.7 million labeled locations, using AlphaEarth embeddings, outputs probabilities for six forest and land-use classes.",
     "evidence_urls": [
+      "https://www.nature.com/articles/s41597-026-08299-5",
       "https://deepmind.google/blog/beyond-tree-cover-mapping-the-worlds-forest-types/"
     ],
     "test_type": "retrospective or benchmark"

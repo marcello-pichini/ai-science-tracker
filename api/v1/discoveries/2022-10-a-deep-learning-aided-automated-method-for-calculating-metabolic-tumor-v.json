@@ -2,15 +2,15 @@
   "id": "2022-10-a-deep-learning-aided-automated-method-for-calculating-metabolic-tumor-v",
   "title": "A Deep Learning-Aided Automated Method for Calculating Metabolic Tumor Volume in Diffuse Large B-Cell Lymphoma",
   "summary": "A deep-learning method automated metabolic-tumor-volume measurement in diffuse large B-cell lymphoma PET/CT and was compared with expert reader assessment. It does not establish independent replication or real-world benefit.",
-  "field": "other",
-  "ai_technology": "Deep-learning tumor-volume segmentation",
+  "field": "medicine",
+  "ai_technology": "Residual U-Net for CT organ segmentation, followed by rule-based PET masking and metabolic-volume measurement",
   "organization": "University of Miami; University of Miami Miller School of Medicine",
   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9653575/",
   "source_type": "paper",
   "publication_date": "2022-10-25",
   "added_date": "2026-11-22",
   "verification_status": "verified",
-  "paper_url": "",
+  "paper_url": "https://doi.org/10.3390/cancers14215221",
   "relevance": {
     "impact": 3,
     "validation": 2,
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "A deep-learning method automated metabolic-tumor-volume measurement in diffuse large B-cell lymphoma PET/CT and was compared with expert reader assessment.",
-    "unknown": "The source-checked evidence does not establish broader external validity or prospective benefit. Affiliation was not available in the retrieved trusted primary metadata. Organization affiliation was not stated in the source material reviewed. Affiliation was not stated in the reviewed material.",
-    "ai_role": "Methods describe semiautomated reader reference and trial cohort; Results assess automated MTV measurement in 100 DLBCL patients.",
+    "tested": "On existing PET/CT data from 100 lymphoma trial participants, automated metabolic tumor volume had an intraclass correlation of 0.98 with each of two blinded readers. Automated measurements averaged 205.7 mL. Reader averages were 226.5 and 226.8 mL.",
+    "unknown": "The comparison used two readers from one institution and one semiautomated reference program. The study evaluated measurement agreement. Prognostic utility and prospective clinical benefit remain untested.",
+    "ai_role": "A residual U-Net identifies normal tissues with physiologic tracer uptake. The automated pipeline adjusts those masks on PET, then thresholds and clusters uptake to estimate metabolic tumor volume.",
     "evidence_urls": [
       "https://pmc.ncbi.nlm.nih.gov/articles/PMC9653575/"
     ],

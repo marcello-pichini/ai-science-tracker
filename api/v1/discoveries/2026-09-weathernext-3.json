@@ -1,7 +1,7 @@
 {
   "id": "2026-09-weathernext-3",
   "title": "WeatherNext 3: a global AI model for weather forecasting",
-  "summary": "A model that learns from real-time geostationary satellite data and produces hourly forecasts, at resolutions down to 5 km for temperature and humidity (about five times finer than WeatherNext 2). For short-term precipitation, Google reports improvements of up to 60% over NASA's IMERG. These are ‘up to’ figures from Google's evaluations, with an independent ranking by Brightband.",
+  "summary": "WeatherNext 3 incorporates recent geostationary satellite observations to issue forecasts hourly. The station head provides temperature and humidity predictions at roughly 5 km spacing. In the authors’ early-lead precipitation benchmark against WeatherNext 2 and ECMWF ENS, forecast error measured by CRPS fell by up to 60% when scored against the IMERG satellite product, 30% against US radar and 10% against rain gauges. IMERG also served as a training target.",
   "field": "climate",
   "ai_technology": "WeatherNext 3",
   "organization": "Google DeepMind; and Google Research",
@@ -18,11 +18,13 @@
   },
   "evidence": {
     "publication_status": "Preprint",
-    "tested": "Precipitation forecasts were scored with CRPS against baselines: gains of up to 60% over IMERG, 30% over MRMS and 10% over rain gauges for early lead times; independent live evaluations by Brightband ranked the model.",
-    "unknown": "The 'up to' figures lack full test setup, longer-range gains are largest where forecasts are weak, and the atmosphere retains unpredictability.",
+    "tested": "Against WeatherNext 2 and ECMWF ENS, early-lead precipitation CRPS fell by up to 60% using IMERG, 30% using MRMS radar and 10% using rain gauges. Brightband’s third-party evaluation covered other measures.",
+    "unknown": "The largest precipitation gain used IMERG, which also served as a training target. Brightband’s published methodology omits WeatherNext 3 precipitation scores.",
     "ai_role": "The model ingests live geostationary satellite data and historical analyses, trains on station observations and produces gridded fields, cyclone tracks and station-level forecasts.",
     "evidence_urls": [
-      "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/introducing-weathernext-3/"
+      "https://arxiv.org/html/2609.03582v1",
+      "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/introducing-weathernext-3/",
+      "https://owb.brightband.com/methodology"
     ],
     "test_type": "retrospective or benchmark"
   }

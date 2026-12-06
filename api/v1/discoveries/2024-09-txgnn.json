@@ -1,7 +1,7 @@
 {
   "id": "2024-09-txgnn",
   "title": "TxGNN: repurposing existing drugs for rare diseases",
-  "summary": "The model covers about 8,000 drugs across 17,080 diseases and is nearly 50% better than competitors at identifying candidates and 35% more accurate on contraindications. It was tested on 1.2 million medical records and on three rare diseases excluded from training. Computational predictions only, with no laboratory or clinical confirmation.",
+  "summary": "TxGNN ranked 7,957 approved or investigational drugs for potential indications and contraindications across 17,080 diseases. Compared with the next-best models on randomly held-out diseases, AUPRC improved by 19.0% for indications and 23.9% for contraindications. A separate retrospective check used prescriptions from about 1.27 million adults. Therapeutic efficacy was not tested.",
   "field": "medicine",
   "ai_technology": "TxGNN (graph neural network)",
   "organization": "Harvard Medical School",
@@ -18,10 +18,12 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "The model was checked against about 8,000 drugs and 17,080 diseases, validated on 1.2 million medical records, and asked to find drugs for three rare diseases excluded from training; it was compared with leading drug-repurposing models.",
-    "unknown": "Identified therapies would require further evaluation for dosing and delivery, and there is no laboratory or clinical confirmation.",
-    "ai_role": "Proposed existing drugs for thousands of diseases, predicted contraindications and side effects, and gave a rationale for each prediction.",
+    "tested": "Benchmarks compared eight methods on held-out drug–disease relationships and disease groups. Across nine disease-area splits, the mean relative AUPRC gains were 25.72% for indications and 18.67% for contraindications. Mount Sinai records from 1,272,085 adults were used to assess off-label prescribing agreement. Three rare diseases illustrated model reasoning.",
+    "unknown": "Prescription co-occurrence is a proxy for clinical usage. The study did not establish the safety, dose or efficacy of the suggested uses.",
+    "ai_role": "A graph neural network with metric learning ranked drugs as potential indications or contraindications. An explanation module traced supporting paths in the medical knowledge graph.",
     "evidence_urls": [
+      "https://www.nature.com/articles/s41591-024-03233-x",
+      "https://www.medrxiv.org/content/10.1101/2023.03.19.23287458v1.full",
       "https://hms.harvard.edu/news/researchers-harness-ai-repurpose-existing-drugs-treatment-rare-diseases"
     ],
     "test_type": "retrospective or benchmark"

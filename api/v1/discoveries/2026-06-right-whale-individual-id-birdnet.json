@@ -1,7 +1,7 @@
 {
   "id": "2026-06-right-whale-individual-id-birdnet",
   "title": "BirdNET embeddings distinguish individual North Atlantic right whales",
-  "summary": "Audio embeddings from the BirdNET model robustly distinguished individual North Atlantic right whales in upcall recordings from 234 samples across 11 individuals at 3 sites. Simulations showed that an extra 7 dB or more of signal excess is needed to identify individuals under ambient noise. The study uses on-animal archival tags on an endangered species, but the sample is small and the model was not trained for whales.",
+  "summary": "Audio embeddings from the BirdNET model robustly distinguished individual North Atlantic right whales in upcall recordings from 234 samples across 11 individuals at 3 sites. In the study’s noise simulations, individual classification required at least 7 dB higher signal-to-noise ratio than detection at the tested accuracy thresholds. The study uses on-animal archival tags on an endangered species, but the sample is small and the model was not trained for whales.",
   "field": "biology",
   "ai_technology": "BirdNET audio embeddings (deep learning)",
   "organization": "Cornell K. Lisa Yang Center for Conservation Bioacoustics; Oregon State University; Syracuse University",
@@ -19,10 +19,13 @@
   "evidence": {
     "publication_status": "Peer-reviewed paper",
     "tested": "BirdNET audio embeddings were tested for distinguishing 11 individual right whales in 234 upcall samples, and noise simulations estimated the extra signal excess needed for individual identification compared with detection.",
-    "unknown": "The abstract lists no explicit limitations; noise effects are simulated rather than field-measured, and the dataset is small (11 individuals at 3 sites).",
-    "ai_role": "The BirdNET deep-learning model generated audio embeddings used to classify individual identity.",
+    "unknown": "Cross-validation used calls from 11 known whales. Noise conditions were simulated, leaving performance for previously unrepresented individuals and field deployment unverified.",
+    "ai_role": "BirdNET generated audio embeddings. Support vector machines classified known individuals from these embeddings.",
     "evidence_urls": [
-      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1371/journal.pcbi.1013321&resultType=core&format=json"
+      "https://pubmed.ncbi.nlm.nih.gov/42378267/",
+      "https://doi.org/10.1371/journal.pcbi.1013321",
+      "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1013321",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13345461/"
     ],
     "test_type": "retrospective or benchmark"
   }

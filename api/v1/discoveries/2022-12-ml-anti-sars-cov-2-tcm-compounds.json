@@ -1,10 +1,10 @@
 {
   "id": "2022-12-ml-anti-sars-cov-2-tcm-compounds",
   "title": "Machine learning screens traditional Chinese medicine compounds against SARS-CoV-2",
-  "summary": "Random forest and SVM models trained on ChEMBL anti-SARS-CoV-2 bioactivity data reached AUC values of 0.90 and predicted 1011 active compounds from the TCMSP database. Six compounds with highly potent predicted activity were confirmed in anti-SARS-CoV-2 experiments. Assay details were not reviewed.",
+  "summary": "Random forest and support vector machine models trained on existing data reached a reported AUC of 0.90. They predicted activity for 1,011 database entries within the study’s applicability domain. The six entries cited as experimentally supported reproduced two known active structures from the training set. The paper reports no new experimental validation of the predictions.",
   "field": "chemistry",
   "ai_technology": "Random forest and support vector machine activity prediction models",
-  "organization": "State Key Laboratory of Primate Biomedical Research, Institute of Primate Translational Medicine, Kunming University of Science and Technology, Kunming, China",
+  "organization": "Kunming University of Science and Technology; Yunnan Key Laboratory of Primate Biomedical Research",
   "source_url": "https://doi.org/10.3390/molecules28010208",
   "source_type": "paper",
   "publication_date": "2022-12-26",
@@ -13,18 +13,19 @@
   "paper_url": "",
   "relevance": {
     "impact": 2,
-    "validation": 3,
+    "validation": 2,
     "novelty": 2
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Benchmark prediction with AUC 0.90, followed by experimental confirmation of six compounds.",
-    "unknown": "Mechanism, potency relative to approved antivirals and clinical relevance; full text not reviewed.",
-    "ai_role": "Machine learning models predicted antiviral activity and prioritized compounds for testing.",
+    "tested": "The study benchmarked classifiers on existing measurements, then predicted labels for database entries. The six entries with experimental support matched two structures already present in the training data.",
+    "unknown": "The activity of prospective candidates remains unverified. Matching already-active training compounds does not establish performance on new molecules or clinical efficacy.",
+    "ai_role": "Random forest and support vector machine models classified existing database entries and generated prospective hypotheses.",
     "evidence_urls": [
+      "https://www.mdpi.com/1420-3049/28/1/208",
       "https://api.crossref.org/works/10.3390/molecules28010208"
     ],
-    "test_type": "direct test"
+    "test_type": "retrospective or benchmark"
   },
   "source_review": {
     "date": "2026-11-26",

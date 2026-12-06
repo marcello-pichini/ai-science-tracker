@@ -1,7 +1,7 @@
 {
   "id": "2026-11-you-don-t-need-long-context",
   "title": "You don't need long context",
-  "summary": "The evaluated context-compaction protocol preserved designated task outcomes across the studied long-input and long-horizon settings; this does not establish that long context is generally unnecessary.",
+  "summary": "Some tested language models retained much of their benchmark performance with frequent context compaction. Results depended on the model and budget: Qwen 3 Coder Next dropped from 53.0% to 3.6% on SWE-bench Verified at the tightest tested limit.",
   "field": "computer science",
   "ai_technology": "Evaluated context-compaction protocol",
   "organization": "NVIDIA",
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Preprint",
-    "tested": "The evaluated context-compaction protocol preserved designated task outcomes across the studied long-input and long-horizon settings; this does not establish that long context is generally unnecessary.",
-    "unknown": "The result concerns designated outcomes in the studied long-input and long-horizon settings; it does not establish that long context is generally unnecessary.",
-    "ai_role": "Evaluated context-compaction protocol is used in the reported analysis or evaluation.",
+    "tested": "Author benchmarks covered coding and long-input tasks. On SWE-bench Verified (500 tasks), all five tested open-weight models lost accuracy at the 16K context limit with a 12K compaction threshold.",
+    "unknown": "The measured trade-off between accuracy and context size varied by model and task. Reported infrastructure cost estimates depend on the tested serving and pricing assumptions.",
+    "ai_role": "Language models periodically summarize their context during long tasks; the experiments compare task scores under different context limits and compaction schedules.",
     "evidence_urls": [
       "https://arxiv.org/html/2611.05306v1"
     ],

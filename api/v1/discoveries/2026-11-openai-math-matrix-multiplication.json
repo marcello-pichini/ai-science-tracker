@@ -1,7 +1,7 @@
 {
   "id": "2026-11-openai-math-matrix-multiplication",
   "title": "OpenAI model claims the matrix multiplication exponent is 9/4",
-  "summary": "OpenAI added to its openai/math repository manuscripts produced by an unnamed internal model claiming that the exponent of square matrix multiplication is exactly 9/4 over every field, with a lower bound of n^(9/4)/2 multiplication or division gates. The same release claims separations of Valiant's classes VF, VBP, VP and VNP (subsuming a VP ≠ VNP manuscript added on 23 November), circuit lower bounds for the permanent, the Erdős–Rado sunflower conjecture with an exponential bound, a strongly polynomial algorithm for linear programming (Smale's ninth problem) and a disproof of the polynomial Hirsch conjecture. The abstract describes the 9/4 upper bound as known; that statement was not checked against published bounds. No referee or independent review is reported.",
+  "summary": "OpenAI released manuscripts produced by an unnamed internal model claiming that the square matrix multiplication exponent is exactly 9/4 over every field, with a lower bound of n^(9/4)/2 multiplication or division gates at each size n ≥ 2. The manuscript uses an October 2026 upper bound of 9/4 over the complex numbers and later work extending it to every field. The same release claims separations of Valiant’s classes VF, VBP, VP and VNP (subsuming a 23 November VP ≠ VNP manuscript), circuit lower bounds for the permanent, an exponential bound for the Erdős–Rado sunflower conjecture, a strongly polynomial algorithm for linear programming (Smale’s ninth problem), and a disproof of the polynomial Hirsch conjecture. An independent replay covered the square, dual and rectangular exponent statements in a pinned formal version. The per-size gate bound and the release’s other claims were outside that replay.",
   "field": "computer science",
   "ai_technology": "OpenAI internal models",
   "organization": "OpenAI",
@@ -19,13 +19,15 @@
   "evidence": {
     "publication_status": "Announcement only",
     "tested": "Per the repository's Lean scope notes, Lean states ω = 9/4 and the dual exponent α = 1/2 over every field in a division-free model, that allowing division preserves the square exponent, the strict inclusions VF ⊊ VBP ⊊ VP ⊊ VNP, strongly polynomial rational linear programming and a family of polytopes disproving the polynomial Hirsch conjecture. The paper's explicit lower bound of ⌈n^(9/4)/2⌉ gates at each size and several other explicit bounds remain unformalized.",
-    "unknown": "No referee or independent expert review is reported in the reviewed material. OpenAI states that results in the collection could have issues and has withdrawn manuscripts before. Whether the Lean statements faithfully encode the standard definitions was not assessed.",
+    "unknown": "The independent replay covered the stated square, dual and rectangular exponent theorems at a pinned release. The paper’s explicit gate count at each size and the bundle’s other claims remain outside that replay. OpenAI states that results in the collection could have issues and has withdrawn manuscripts before.",
     "ai_role": "An unnamed internal OpenAI model produced the manuscripts; OpenAI says the VP ≠ VNP result was obtained on 6 November 2026.",
     "evidence_urls": [
       "https://github.com/openai/math/blob/main/history.md",
       "https://github.com/openai/math/blob/main/CONTENTS.md",
       "https://github.com/openai/math/blob/main/lean/docs/379.md",
-      "https://github.com/openai/math/blob/main/lean/docs/380.md"
+      "https://github.com/openai/math/blob/main/lean/docs/380.md",
+      "https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/ComparatorChallenges/MatrixExponent.lean",
+      "https://carlostoledo.co/omega/"
     ],
     "test_type": "direct test"
   },

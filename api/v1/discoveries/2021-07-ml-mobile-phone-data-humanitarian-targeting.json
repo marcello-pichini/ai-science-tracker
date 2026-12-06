@@ -1,16 +1,16 @@
 {
   "id": "2021-07-ml-mobile-phone-data-humanitarian-targeting",
   "title": "Machine learning on phone and satellite data targets emergency aid in Togo",
-  "summary": "Machine learning trained on survey consumption and wealth measures recognized poverty patterns in satellite and mobile phone data and was used to determine eligibility for Togo's Novissi COVID-19 cash transfer program. Compared with alternative targeting regimes, it reduced exclusion errors by 4-21% relative to geographic targeting and by 9-35% relative to a hypothetical social registry. Comparisons are counterfactual and the model types are not named in the abstract; this is a version 1 SSRN working paper.",
+  "summary": "Togo’s Novissi cash-transfer program used satellite-derived poverty maps to identify priority cantons and machine-learned phone scores to rank subscribers. In counterfactual comparisons, the phone-based method reduced exclusion errors by 4–21% relative to geographic options and increased them by 9–35% relative to methods using a hypothetical comprehensive social registry.",
   "field": "other",
-  "ai_technology": "Machine learning algorithms trained on survey-based poverty measures to score satellite and mobile phone network data",
-  "organization": "University of California, Berkeley",
+  "ai_technology": "LightGBM regression on phone-network data; existing satellite-derived canton poverty maps",
+  "organization": "University of California, Berkeley; CREST-ENSAE; Northwestern University",
   "source_url": "https://doi.org/10.2139/ssrn.3889599",
   "source_type": "paper",
   "publication_date": "2021-07-22",
   "added_date": "2026-11-26",
   "verification_status": "verified",
-  "paper_url": "",
+  "paper_url": "https://doi.org/10.1038/s41586-022-04484-9",
   "relevance": {
     "impact": 2,
     "validation": 2,
@@ -18,17 +18,19 @@
   },
   "evidence": {
     "publication_status": "Preprint",
-    "tested": "Comparison with survey ground truth for the deployed program under alternative targeting regimes.",
-    "unknown": "Model types, long-run outcomes and transfer to other countries; full text not reviewed.",
-    "ai_role": "Ranks regions and mobile subscribers by predicted poverty to prioritize aid.",
+    "tested": "The program used these scores for rural aid eligibility. The authors compared counterfactual rules using a 2020 phone survey of 8,915 subscribers and a 2018–2019 field survey of 6,171 households.",
+    "unknown": "The comprehensive social registry was hypothetical. The rural phone survey used a proxy means test rather than directly measuring consumption. Exclusion also depended on phone access, eligibility and registration, and the comparison did not measure long-run welfare effects.",
+    "ai_role": "A LightGBM model trained on survey measures ranked mobile subscribers by predicted poverty. An existing satellite-derived poverty map was used to identify priority cantons.",
     "evidence_urls": [
-      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.2139/ssrn.3889599%22&resultType=core&format=json",
-      "https://api.openalex.org/works/doi:10.2139/ssrn.3889599"
+      "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3889599",
+      "https://www.nber.org/system/files/working_papers/w29070/revisions/w29070.rev0.pdf",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8967719/",
+      "https://doi.org/10.1038/s41586-022-04484-9"
     ],
     "test_type": "retrospective or benchmark"
   },
   "source_review": {
-    "date": "2026-11-26",
-    "scope": "Version 1 abstract read from Europe PMC metadata for this DOI. Full text not accessed. Author affiliations from OpenAlex metadata."
+    "date": "2026-12-06",
+    "scope": "Original SSRN July 2021 abstract, public working-paper author affiliations, NBER original July version Methods and targeting comparisons, and Nature journal article Results, Methods, and publication date."
   }
 }

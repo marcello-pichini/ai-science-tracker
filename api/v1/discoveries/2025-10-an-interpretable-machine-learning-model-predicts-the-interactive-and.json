@@ -1,9 +1,9 @@
 {
   "id": "2025-10-an-interpretable-machine-learning-model-predicts-the-interactive-and",
-  "title": "An interpretable machine learning model predicts the interactive and cumulative risks of different environmental chemical exposures on depression",
-  "summary": "Nature full text, Methods and Results: NHANES n=1,333; PHQ-9≥10 subgroup n=126; feature selection/cross-validation and interpretation analyses support the reported chemical predictors.",
-  "field": "climate",
-  "ai_technology": "Nature full text, Methods and Results: NHANES n=1,333; PHQ-9≥10 subgroup n=126; feature selection/cross-validation and interpretation analyses support the reported chemical predictors.",
+  "title": "Random forests classify elevated depression symptom scores in an environmental exposure survey",
+  "summary": "A random forest classified elevated depression symptom scores in a cross-sectional NHANES sample of 1,333 adults, 126 of whom scored at least 10 on the PHQ-9. The analysis explored associations with measured chemical exposures. The article describes different evaluation splits in its methods and workflow figure, leaving the protocol behind the reported performance unclear.",
+  "field": "medicine",
+  "ai_technology": "Random forest; recursive feature elimination; SHAP",
   "organization": "Center for Artificial Intelligence-Driven Drug Discovery, Faculty of Applied Sciences, Macao Polytechnic University, Macao, SAR, China; School of Life Sciences, Shandong University, Jinan, China; Department of Oncology, Shengjing Hospital of China Medical University, Shenyang, China",
   "source_url": "https://www.nature.com/articles/s41398-025-03651-6",
   "source_type": "paper",
@@ -18,11 +18,12 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Nature full text, Methods and Results: NHANES n=1,333; PHQ-9≥10 subgroup n=126; feature selection/cross-validation and interpretation analyses support the reported chemical predictors.",
-    "unknown": "not causal or intervention evidence.",
-    "ai_role": "Nature full text, Methods and Results: NHANES n=1,333; PHQ-9≥10 subgroup n=126; feature selection/cross-validation and interpretation analyses support the reported chemical predictors.",
+    "tested": "The authors compared classifiers within the 2011–2016 NHANES sample, using PHQ-9 scores of at least 10 as the outcome. The Methods describe ten-fold cross-validation, and the workflow figure shows an 80:20 split.",
+    "unknown": "The survey measured symptoms at one point in time. The model's performance in a separate clinical population, accuracy against a clinical diagnosis and causal effects of chemical exposures remain unestablished.",
+    "ai_role": "The random forest classified participants by PHQ-9 symptom threshold using chemical exposure measurements. The authors used recursive feature elimination for variable selection and SHAP to interpret model predictions.",
     "evidence_urls": [
-      "https://www.nature.com/articles/s41398-025-03651-6"
+      "https://www.nature.com/articles/s41398-025-03651-6",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12578804/"
     ],
     "test_type": "retrospective or benchmark"
   },

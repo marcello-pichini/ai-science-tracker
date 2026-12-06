@@ -1,7 +1,7 @@
 {
   "id": "2026-11-pyrua-datafarm-llm-agent-as-a-cost-efficient-teleoperator-for-real-rea",
   "title": "PyRUA-DataFarm: LLM Agent as a Cost-Efficient Teleoperator for Real-Ready Robot Data",
-  "summary": "A coding agent built simulation tasks and expert policies, while a video model rendered simulated rollouts into labeled camera data. On five real-robot tasks, policies trained only on generated data achieved 93 successes in 100 trials versus 84 for policies trained on the same number of teleoperated episodes, and retained more successes under tested appearance shifts.",
+  "summary": "A coding agent built simulated tasks and controllers from one real calibration demonstration per task. Policies trained on generated rollouts succeeded in 93 of 100 real-robot trials, versus 84 for policies trained on the same number of teleoperated episodes. With changed surfaces and lighting, the counts were 87 and 46.",
   "field": "computer science",
   "ai_technology": "Coding agent, simulator and video model produce data for real-robot policy training",
   "organization": "Peking University; NVIDIA",
@@ -13,18 +13,18 @@
   "paper_url": "https://arxiv.org/abs/2611.05320",
   "relevance": {
     "impact": 2,
-    "validation": 4,
+    "validation": 3,
     "novelty": 2
   },
   "evidence": {
     "publication_status": "Preprint",
     "tested": "A coding agent built simulation tasks and expert policies, while a video model rendered simulated rollouts into labeled camera data. On five real-robot tasks, policies trained only on generated data achieved 93 successes in 100 trials versus 84 for policies trained on the same number of teleoperated episodes, and retained more successes under tested appearance shifts.",
     "unknown": "The study evaluates the reported models and datasets only; broader generalization and real-world deployment outcomes were not established.",
-    "ai_role": "An LLM coding agent builds simulation tasks and expert controllers, and a video model renders simulated robot actions into labeled demonstrations used to train policies.",
+    "ai_role": "An LLM coding agent reconstructed each task and wrote an expert controller in simulation. A video model conditioned on images from one calibration demonstration per task rendered labeled simulated actions.",
     "evidence_urls": [
       "https://arxiv.org/html/2611.05320v1"
     ],
-    "test_type": "prospective or independent check"
+    "test_type": "direct test"
   },
   "source_review": {
     "date": "2026-11-22",

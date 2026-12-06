@@ -1,16 +1,16 @@
 {
   "id": "2026-11-optimal-scenario-design-climate-emulation",
   "title": "Unrealistic emissions scenarios help AI climate models prepare for unfamiliar futures",
-  "summary": "MIT researchers with Imperial College London designed a small synthetic set of deliberately unrealistic emissions scenarios to train climate emulators, which normally need six to eight full Earth system model runs that each take months. The method needs only one model run, and the emulator predicted unseen scenarios and local pollutant-control effects where traditional emulators failed. It was validated with a simple climate model rather than a full Earth system model, and the article reports no quantitative accuracy metrics.",
+  "summary": "Researchers optimized synthetic emission trajectories to train a neural climate emulator. With a simple climate model, the emulator trained on one optimized scenario outperformed one trained on six standard scenarios. Optimized scenarios also improved some held-out temperature projections for an intermediate-complexity model. The authors report quantitative error comparisons in the preprint. Full-complexity Earth system models were outside the evaluation.",
   "field": "climate",
   "ai_technology": "Climate emulator trained on optimized synthetic scenarios",
   "organization": "MIT; Imperial College London",
-  "source_url": "https://news.mit.edu/2026/new-research-could-lead-faster-trustworthy-ai-models-climate-prediction-1112",
-  "source_type": "press release",
-  "publication_date": "2026-11-12",
+  "source_url": "https://arxiv.org/abs/2606.19302v1",
+  "source_type": "paper",
+  "publication_date": "2026-06-17",
   "added_date": "2026-11-13",
   "verification_status": "verified",
-  "paper_url": "",
+  "paper_url": "https://doi.org/10.1073/pnas.2620731123",
   "relevance": {
     "impact": 3,
     "validation": 2,
@@ -18,11 +18,16 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "An emulator trained on a small set of synthetic scenarios predicted unseen scenarios and a local pollutant-control effect where traditional emulators failed. The source says it was validated with a simple climate model.",
-    "unknown": "The source says the method still needs testing on a full Earth system model scenario and on other climate model types; it does not say whether this has been done.",
+    "tested": "The authors compared a multilayer perceptron emulator trained on optimized scenarios against a six-scenario baseline using simple and intermediate-complexity climate model outputs. Evaluation included held-out scenario types and quantitative error measures.",
+    "unknown": "The evaluation did not test a full-complexity Earth system model. Intermediate-complexity tests used CO2-only scenarios, and gains varied by scenario design.",
     "ai_role": "An optimization algorithm generated the synthetic training scenarios; an AI emulator was trained on them to predict climate outcomes.",
     "evidence_urls": [
-      "https://news.mit.edu/2026/new-research-could-lead-faster-trustworthy-ai-models-climate-prediction-1112"
+      "https://news.mit.edu/2026/new-research-could-lead-faster-trustworthy-ai-models-climate-prediction-1112",
+      "https://arxiv.org/abs/2606.19302v1",
+      "https://arxiv.org/html/2606.19302v1",
+      "https://doi.org/10.1073/pnas.2620731123",
+      "https://pubmed.ncbi.nlm.nih.gov/43002674/",
+      "https://cs3.mit.edu/publication/118865"
     ],
     "test_type": "retrospective or benchmark"
   }
