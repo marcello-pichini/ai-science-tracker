@@ -9,7 +9,7 @@ from deployment_state import api, select
 
 RECEIPT = re.compile(r'indexnow-receipt-v1-([0-9a-f]{40})-[0-9]+')
 # Base used for the first deployment, before any delivery receipt exists.
-MIGRATION_BASE = '3949812796de2f20137d95452f394736d72fe0a0'
+MIGRATION_BASE = '93a01945b3754e33eb570a1d51ced44897f77ada'
 
 
 def last_delivery(repository, fetch=api):
