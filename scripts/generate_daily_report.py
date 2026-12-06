@@ -273,7 +273,7 @@ def render(items, root=ROOT):
             '<p>Each active discovery ID with a usable added date is counted once. The report ends on the latest date '
             'recorded in the data, which may not be today. It changes when the site is rebuilt from an updated discovery '
             'catalog, not because the clock passed midnight. The counts cover this selection of source-linked records, '
-            'not all AI-enabled research. Research questions, AI models, vulnerabilities and Math Attack are separate collections.</p>\n'
+            'not all AI-enabled research. Research questions, AI models, vulnerabilities and Math attack are separate collections.</p>\n'
             '<p><a href="dataset.html">Discovery dataset</a> · <a href="methodology.html">Catalog methodology</a> · '
             '<a href="insights.html#by-year">Publication trends</a> · <a href="reports.html">Report archive</a></p>\n'
             f'</div></article>\n</main>\n{footer}\n</body>\n</html>\n')

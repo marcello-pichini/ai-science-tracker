@@ -147,7 +147,7 @@ class SharePageTests(unittest.TestCase):
         pages = g.write_vulnerability_pages(OVERVIEW, PREVIEW)
         self.assertEqual(pages, ['profiles/vulnerabilities-web-server.html'])
         security = (g.ROOT / 'security.html').read_text()
-        self.assertIn('10 vulnerabilities joined from 1 public sources', security)
+        self.assertIn('10 vulnerability records joined from 1 public sources', security)
         self.assertIn('href="profiles/vulnerabilities-web-server.html"', security)
         self.assertNotIn('vulnerabilities-tiny.html', security)
         self.assertIn('not endorsed or certified by the NVD', security)
@@ -243,7 +243,7 @@ class SharePageTests(unittest.TestCase):
         g.write_exports([dict(self.record, summary='\tformula')])
         self.assertFalse((g.ROOT / 'data/vulnerabilities.csv').exists())
         g.write_api([self.record], PREVIEW, OVERVIEW)
-        self.assertEqual(json.loads((g.ROOT / 'api/v1/vulnerabilities/CVE-2026-0001.json').read_text()), PREVIEW[0])
+        self.assertEqual(json.loads((g.ROOT / 'api/v1/vulnerabilities/CVE-2026-0001.json').read_text()), {**PREVIEW[0], 'terms': g.VULN_TERMS_URL})
         index = json.loads((g.ROOT / 'api/v1/index.json').read_text())
         self.assertEqual((index['counts']['vulnerabilities_in_preview'], index['counts']['vulnerabilities_in_dataset']), (1, 10))
         with (g.ROOT / 'data/discoveries.csv').open(newline='') as f:

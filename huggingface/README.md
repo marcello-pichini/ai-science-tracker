@@ -39,7 +39,7 @@ An open, source-linked reference record for researchers: every record keeps its 
 |---|---|---|---|
 | `discoveries` (default) | `discoveries.json` (also `discoveries.csv`) | {discoveries} | Scientific results enabled by AI: title, summary, field, AI technology, organization, original source URL, publication date, verification status, paper link and editorial scores (impact, validation, novelty). |
 
-The [Global Vulnerability Dataset](https://huggingface.co/datasets/marcello-pichini/global-vulnerability-dataset) and [Open problems in science](https://huggingface.co/datasets/marcello-pichini/open-research-problems) have their own repositories. The older vulnerability files at this address are retained as a historical snapshot.
+The [Global Vulnerability Dataset](https://huggingface.co/datasets/marcello-pichini/global-vulnerability-dataset) and [Open problems in science](https://huggingface.co/datasets/marcello-pichini/open-research-problems) have their own repositories. The `vulnerabilities/` files still at this address are an earlier copy of the global vulnerability dataset; they keep their sources' terms (see [vulnerability sources](https://github.com/marcello-pichini/ai-science-tracker/blob/main/docs/vulnerability-sources.md)), not CC BY 4.0, and the dedicated repository has the current version.
 
 Snapshot of the public catalog on {date}. The website and GitHub repository are updated continuously; check them for the current version.
 

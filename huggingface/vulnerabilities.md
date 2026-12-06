@@ -28,6 +28,6 @@ malicious package advisories. See [build_report.json](build_report.json)
 for counts, source dates and snapshot coverage.
 
 Each source retains its own terms and attribution. AI Science Tracker's derived
-fields are CC BY 4.0. See [source notices](SOURCE-NOTICES.md),
-[reuse terms](vulnerability-sources.md) and the [field reference](vulnerability-global-schema.md).
+fields are CC BY 4.0. See [source notices](https://huggingface.co/datasets/marcello-pichini/global-vulnerability-dataset/blob/main/SOURCE-NOTICES.md),
+[reuse terms](https://github.com/marcello-pichini/ai-science-tracker/blob/main/docs/vulnerability-sources.md) and the [field reference](https://github.com/marcello-pichini/ai-science-tracker/blob/main/docs/vulnerability-global-schema.md).
 This product uses NVD data and is not endorsed or certified by the NVD.

@@ -19,7 +19,7 @@ The source evaluates 500 human-filtered issues. `score` is the reported percenta
 ## Refresh
 
 ```sh
-python3 scripts/import_swe_bench.py /private/path/leaderboards.json --fetched-on YYYY-MM-DD
+python3 scripts/import_swe_bench.py path/to/leaderboards.json --fetched-on YYYY-MM-DD
 ```
 
 Use the actual retrieval date. The daily refresh workflow downloads the official source, imports this separate JSON and runs the project checks. An unchanged normalized selection retains its earlier snapshot date. `selection_sha256` fingerprints the selected normalized records, not the full upstream file. Keep full downloads private. The initial snapshot was selected from official GitHub source blob `1609701d2d73b0f785d28d247155886062d942f1`.

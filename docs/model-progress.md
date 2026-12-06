@@ -6,10 +6,10 @@ The page also exposes [eleven independent numerical benchmark components](public
 
 ## Reproduce the data
 
-Download the public [Epoch AI benchmark export](https://epoch.ai/data/benchmark_data.zip) to a private working directory, then run:
+Download the public [Epoch AI benchmark export](https://epoch.ai/data/benchmark_data.zip) to a local working directory, then run:
 
 ```sh
-python3 scripts/import_model_progress.py /private/path/benchmark_data.zip --fetched-on 2026-11-16
+python3 scripts/import_model_progress.py path/to/benchmark_data.zip --fetched-on 2026-11-16
 ```
 
 The importer defaults to `data/models.json` and writes `data/model-progress.json`. `--catalog` and `--output` accept alternate paths. The retrieval date must reflect the actual download. The ZIP and raw CSV files remain private and must not be committed. No local input paths are written to the output. Attribution: [Epoch AI](https://epoch.ai/benchmarks), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Output retains the ZIP SHA-256 and the notable-model catalog's source CSV hash.

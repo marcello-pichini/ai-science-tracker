@@ -82,10 +82,11 @@ jobs:
           from build_component_dataset import COMPONENTS, SITE
 
           dataset = os.environ['DATASET']
-          title, page, license_id, _, _ = COMPONENTS[dataset]
+          title, page, license_id, _, description = COMPONENTS[dataset]
           metadata = {
               'id': 'marcellopichini/' + dataset, 'title': title,
-              'description': 'Explore this dataset on AI Science Tracker: ' + SITE + page,
+              # The licence named "other" must be stated in the description itself.
+              'description': description + '\n\nExplore this dataset on AI Science Tracker: ' + SITE + page,
               'licenses': [{'name': 'CC-BY-4.0' if license_id == 'cc-by-4.0' else 'other'}],
           }
           Path('export/dataset-metadata.json').write_text(json.dumps(metadata))

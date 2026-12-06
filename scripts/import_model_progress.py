@@ -1,4 +1,4 @@
-"""Build model-progress data from a private Epoch ZIP and the public model catalog."""
+"""Build model-progress data from a local copy of the public Epoch AI benchmark ZIP and the public model catalog."""
 import argparse
 import csv
 import datetime

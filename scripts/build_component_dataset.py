@@ -19,7 +19,7 @@ COMPONENTS = {
     'math-attack': ('AI Science Tracker Math Attack', 'open-problems.html', 'other',
                     ['data/open-problems.json'],
                     'Status counts and result links from [Left to Solve](https://lefttosolve.com/) and '
-                    '[P = NP?](https://pequalnp.com/). Source terms apply. Outcomes follow the original '
+                    '[P = NP?](https://pequalnp.com/). Neither source states a licence; each keeps its own terms, and the copy holds only status counts, titles and links. Outcomes follow the original '
                     'trackers, including provisional outcomes and statements later marked misstated.'),
 }
 

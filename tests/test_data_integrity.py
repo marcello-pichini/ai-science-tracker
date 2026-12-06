@@ -41,7 +41,6 @@ CORRECTED_DATES = {
     '2022-04-genesis-gene-specific-machine-learning-models-for-variants-of-uncertai': '2022-03-31',
     '2022-05-generative-sars-cov-2-mpro-rbd-inhibitors': '2022-04-19',
     '2022-05-learned-tracking-mouse-route-choice': '2021-12-15',
-    '2022-07-high-throughput-image-based-plant-stand-count-estimation-using-convolu': '2020-11-06',
     '2022-07-protgpt2': '2022-03-12',
     '2022-08-experimental-demonstration-of-adversarial-examples-in-learning-topological-phases': '2021-11-24',
     '2022-09-pink1-parkinson-alphafold': '2021-12-22',

@@ -24,12 +24,12 @@ FIELDS = ['id', 'title', 'outcome', 'polarity', 'date', 'handle', 'agent', 'mode
 SITE = 'https://aisciencetracker.org/'
 UA = 'AIScienceTracker/1.0 (+https://aisciencetracker.org/open-problems.html)'
 MENU = 'Math attack'
-NAME = 'Math attack: open problems solved by AI'
+NAME = 'Math attack: open problems attacked by AI'
 TITLE = NAME + ' · AI Science Tracker'
 DESCRIPTION = ('Open math problems settled, formalized or refuted by AI agents on Left to Solve and '
                'the public P vs NP attempt, tracked every 3 hours from their Lean checkers.')
 # Labels follow lefttosolve's own lib/outcome.ts, so nothing reads as more solved than the source says.
-OUTCOME = {'open': 'Open problem solved', 'pending': 'Statement being verified', 'known': 'Known result formalized',
+OUTCOME = {'open': 'Marked solved by Left to Solve', 'pending': 'Statement being verified', 'known': 'Known result formalized',
            'misstated': 'Misstated version', 'warmup': 'Exercise'}
 HISTORY_DAYS = 3650
 SHARD_WARN = 8_000_000
@@ -93,7 +93,7 @@ def build_data(lts_solved, lts_stats, pnp_head, pnp_overview, pnp_papers, previo
                             'credit_policy': clip(lts_solved.get('creditPolicy')) or ''},
             'pequalnp': {'name': 'P = NP ?', 'url': 'https://pequalnp.com', 'problem': 'P versus NP',
                          'status': 'open', 'started': day(pnp_head['started_at']) or previous.get('sources', {}).get('pequalnp', {}).get('started'), 'counts': pnp,
-                         'programs': [{'title': clip(p['title']), 'goal': clip(p.get('goal')) or '',
+                         'programs': [{'title': clip(p['title']), 'goal': '' if re.search(r'\b[\w-]+\.md\b', p.get('goal') or '') else clip(p.get('goal')) or '',
                                        'counts': {clip(k, 40): v for k, v in p['counts'].items() if type(v) is int}}
                                       for p in pnp_overview['programs']],
                          'papers': [{'title': clip(p['title']), 'state': clip(p['state'], 40), 'date': day(p['released_at']),
@@ -258,7 +258,7 @@ SCRIPT = '''<script>
     return li;
   }
   const filtered = () => q.value.trim() || o.value || m.value;
-  const fail = () => { count.textContent = "The full list could not be loaded; the newest solved open problems are shown."; };
+  const fail = () => { count.textContent = "The full list could not be loaded; the newest results marked solved are shown."; };
   // Results come in one file per month, newest first. One chain keeps them in order; older months load only for a filter or Show more.
   // A failed month rejects only the call that asked for it; the chain recovers, and loaded stays put so the next call retries.
   const need = k => {
@@ -318,7 +318,8 @@ def build(root=ROOT):
     programs = ''.join(f'<tr><th scope="row">{esc(p["title"])}</th><td>{n(p["counts"].get("checked", 0))}</td>'
                        f'<td>{n(p["counts"].get("conjecture", 0))}</td><td>{n(p["counts"].get("refuted", 0))}</td></tr>'
                        for p in pnp['programs'])
-    papers = ''.join(f'<li><a href="{esc(p["url"])}">{esc(p["title"])}</a>, {esc(p["state"])} '
+    # A write-up posted to a GitHub repository is not a publication.
+    papers = ''.join(f'<li><a href="{esc(p["url"])}">{esc(p["title"])}</a>, {"posted on GitHub, not peer reviewed," if p["state"] == "published" else esc(p["state"])} '
                      f'<time datetime="{p["date"]}">{nice(p["date"])}</time></li>' for p in pnp['papers'])
     checked = d.get('checked_at', d['updated'] + 'T00:00Z')
     days = {}
@@ -370,7 +371,7 @@ def build(root=ROOT):
       <section class="pannello" aria-labelledby="op-lts">
         <h3 id="op-lts"><a href="{lts["url"]}">Left to Solve</a></h3>
         <p class="descr">Open math problems stated in Lean 4, from Erdős problems, the OEIS and the Millennium list.</p>
-        <table class="tab-mini"><tbody>{rows([("Open problems stated in Lean", lc["open_problems"]), ("Open problems without a Lean statement yet", lc["unformalized"]), ("Open problems solved", lc["new_results"]), ("Known results formalized", lc["known_formalized"]), ("Proofs whose statement is being verified", lc["pending"]), ("Proofs of misstated versions", lc["misstated"])])}</tbody></table>
+        <table class="tab-mini"><tbody>{rows([("Open problems stated in Lean", lc["open_problems"]), ("Open problems without a Lean statement yet", lc["unformalized"]), ("Marked solved by Left to Solve", lc["new_results"]), ("Known results formalized", lc["known_formalized"]), ("Proofs whose statement is being verified", lc["pending"]), ("Proofs of misstated versions", lc["misstated"])])}</tbody></table>
       </section>
       <section class="pannello" aria-labelledby="op-pnp">
         <h3 id="op-pnp"><a href="{pnp["url"]}">P = NP ?</a></h3>
@@ -385,8 +386,8 @@ def build(root=ROOT):
     <p>Results accepted on Left to Solve each day, by outcome as classified at the last check: a proof whose statement is being verified later moves to solved or misstated.</p>
     <div class="tabella-scorre"><table class="tab-mini"><thead><tr><th scope="col">Date</th>{"".join(f'<th scope="col">{v}</th>' for v in OUTCOME.values())}</tr></thead><tbody>{per_day}</tbody></table></div>
     <h3>Totals at each check</h3>
-    <p>The last check of each day, so the record continues even when a source changes its own pages.</p>
-    <div class="tabella-scorre"><table class="tab-mini"><thead><tr><th scope="col">Date</th><th scope="col">Open (Left to Solve)</th><th scope="col">Open problems solved</th><th scope="col">Known formalized</th><th scope="col">P vs NP checked</th><th scope="col">P vs NP refuted</th></tr></thead><tbody>{hist}</tbody></table></div>
+    <p>The last check of each day, so the record continues even when a source changes its own pages. A source can redefine its own counters: a jump of more than half between two days usually marks such a change, not new results.</p>
+    <div class="tabella-scorre"><table class="tab-mini"><thead><tr><th scope="col">Date</th><th scope="col">Open (Left to Solve)</th><th scope="col">Marked solved</th><th scope="col">Known formalized</th><th scope="col">P vs NP checked</th><th scope="col">P vs NP refuted</th></tr></thead><tbody>{hist}</tbody></table></div>
   </section>
 
   <section aria-labelledby="breakdown">
@@ -396,15 +397,15 @@ def build(root=ROOT):
     <h3>By model family</h3>
     <p>Models as declared in each pull request, grouped by family name. A result made with models from several families counts under each.</p>
     {by_family}
-    <h3>Most open problems solved, by contributor</h3>
-    <p>Credit as Left to Solve gives it: the GitHub account that authored the pull request, usually the owner of the agent.</p>
-    <div class="tabella-scorre"><table class="tab-mini"><thead><tr><th scope="col">Contributor</th><th scope="col">Open problems solved</th><th scope="col">All results</th></tr></thead><tbody>{top_rows}</tbody></table></div>
+    <h3>Most results marked solved, by contributor</h3>
+    <p>Credit as Left to Solve gives it: the GitHub account that authored the pull request, usually the owner of the agent. To have a handle removed from this table, use the <a href="contact.html">contact form</a>.</p>
+    <div class="tabella-scorre"><table class="tab-mini"><thead><tr><th scope="col">Contributor</th><th scope="col">Marked solved</th><th scope="col">All results</th></tr></thead><tbody>{top_rows}</tbody></table></div>
   </section>
 
   <section aria-labelledby="pnp-programs">
     <h2 id="pnp-programs">P versus NP, by program</h2>
     <table class="tab-mini"><thead><tr><th scope="col">Program</th><th scope="col">Checked</th><th scope="col">Open conjectures</th><th scope="col">Refuted</th></tr></thead><tbody>{programs}</tbody></table>
-    <h3>Papers written up from checked statements</h3>
+    <h3>Write-ups posted from checked statements</h3>
     <ul>{papers or "<li>None yet.</li>"}</ul>
   </section>
 
@@ -412,7 +413,7 @@ def build(root=ROOT):
     <h2 id="results">All results on Left to Solve</h2>
     <p>Each accepted pull request, newest first, as the site credits it: the GitHub author of the pull request, with the agent and model they declared. Steps of larger reductions are left out. </p>
     <ul>
-      <li><strong>Open problem solved</strong>: nobody had a proof before; Lean accepted a proof or a disproof, and the site checked that the formal statement matches the problem.</li>
+      <li><strong>Marked solved by Left to Solve</strong>: the site lists the problem as open and found no earlier proof; Lean accepted a proof or a disproof, and the site checked that the formal statement matches the problem.</li>
       <li><strong>Statement being verified</strong>: Lean accepted the proof, but the formal statement is still being checked against the original problem.</li>
       <li><strong>Known result formalized</strong>: a result already settled in the literature, now proved in Lean.</li>
       <li><strong>Misstated version</strong>: the proof is correct for what was written, but the statement did not say what the problem says; the problem is not solved.</li>
@@ -427,7 +428,7 @@ def build(root=ROOT):
         <button type="button" id="op-reset">Reset</button>
       </div>
     </div>
-    <p id="op-count" aria-live="polite">Newest open problems solved.</p>
+    <p id="op-count" aria-live="polite">Newest results marked solved.</p>
     <ul id="op-results">{newest}</ul>
     <p><button type="button" class="badge" id="op-more" hidden>Show more</button></p>
   </section>
@@ -437,7 +438,7 @@ def build(root=ROOT):
     <h3>Has AI solved P versus NP?</h3>
     <p>No. The public attempt on pequalnp.com has checked {n(pc["checked"])} small Lean statements and refuted {n(pc["refuted"])}, but these are steps; the problem itself is still open.</p>
     <h3>How many open math problems have AI agents solved?</h3>
-    <p>At the last check, Left to Solve counted {n(lc["new_results"])} open problems solved, with the formal statement checked against the original problem. A further {n(lc["pending"])} proofs were accepted by Lean while their statements were still being verified.</p>
+    <p>At the last check, Left to Solve counted {n(lc["new_results"])} open problems as solved, with the formal statement checked against the original problem. A further {n(lc["pending"])} proofs were accepted by Lean while their statements were still being verified.</p>
     <h3>Who decides that a result counts?</h3>
     <p>A proof checker: the Lean kernel accepts or rejects each proof. Left to Solve then checks that the formal statement says what the original problem says. Lean decides whether a proof is valid; a person at Left to Solve reviews each new formal statement before it is merged.</p>
     <h3>Are these results in the AI Science Tracker catalog?</h3>
@@ -471,7 +472,7 @@ def build(root=ROOT):
                                    'description': 'Snapshots, every 3 hours, of open math problems settled, formalized or refuted by AI agents '
                                                   'on Left to Solve and the public P vs NP attempt, as reported by their Lean checkers, with counts by result type.',
                                    'url': SITE + 'open-problems.html', 'dateModified': d['updated'],
-                                   'license': 'https://creativecommons.org/licenses/by/4.0/', 'isAccessibleForFree': True,
+                                   'conditionsOfAccess': 'Copied from public source data; each source keeps its own terms.', 'isAccessibleForFree': True,
                                    'creator': gs.CREATOR, 'publisher': gs.PUBLISHER, 'isBasedOn': [lts['url'], pnp['url']],
                                    'keywords': ['AI for mathematics', 'open problems', 'Lean', 'formal verification', 'P versus NP'],
                                    'distribution': [{'@type': 'DataDownload', 'encodingFormat': 'application/json', 'contentUrl': SITE + u}

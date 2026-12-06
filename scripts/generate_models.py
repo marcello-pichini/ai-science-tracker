@@ -49,7 +49,7 @@ for r in rows:
     link = (r.get('Link') or '').strip().split(' ')[0].rstrip(',;')
     if re.match(r'^arxiv\.org/abs/[^\s]+$', link, re.I):
         link = 'https://' + link
-    compute = (r.get('Training compute (FLOP)') or '').strip()
+    compute = (r.get('Training compute (FLOP)') or '').strip() or None
     num(compute)
     models.append({
         'name': name,

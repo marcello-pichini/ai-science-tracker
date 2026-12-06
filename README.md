@@ -73,7 +73,7 @@ Entry details distinguish source checking from independent scientific confirmati
 
 Methodology includes live annual tables for evidence-annotation coverage and primary source composition. Missing annotations do not mean missing scientific evidence. Counts describe catalog entries, which can bundle or overlap results; the 20–100 relevance scale is a coarse editorial aid with thirteen possible values, not a cross-field quality ranking. Timeline and model charts support keyboard selection and announce the selected record; dense date groups can be opened through an entry chooser.
 
-Corrections and missing-result suggestions open public GitHub issue forms. They require GitHub sign-in, original sources and editorial review. The forms become available when `.github/ISSUE_TEMPLATE/` is published to the default branch. They never change the catalog automatically. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to suggest, correct or review entries, and [Discussions](https://github.com/marcello-pichini/ai-science-tracker/discussions) for ideas.
+Corrections and missing-result suggestions open public GitHub issue forms. They require GitHub sign-in, original sources and editorial review. They never change the catalog automatically. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to suggest, correct or review entries, and [Discussions](https://github.com/marcello-pichini/ai-science-tracker/discussions) for ideas.
 
 The shared UI helper is `assets/catalog-ui.js`. The test command also exercises its metric, disclosure and correction-link behavior using Node.js (no package installation needed).
 
@@ -85,7 +85,7 @@ Additional numerical benchmark evidence: [11 separately licensed source snapshot
 
 Font: Schibsted Grotesk, distributed under the SIL Open Font License in `assets/fonts/OFL.txt`.
 
-GitHub Pages serves this repository's `main` branch from the root. There is no build step or external JavaScript dependency. Published claims and editorial scores have the limitations described on the methodology page; coverage is incomplete.
+A GitHub Actions workflow (`.github/workflows/check.yml`) runs the checks, assembles `site/` with `data/`, `api/` and `schema/`, and deploys the result to GitHub Pages. The site has no external JavaScript dependency. Published claims and editorial scores have the limitations described on the methodology page; coverage is incomplete.
 
 ## Use it from an AI assistant
 
@@ -103,7 +103,7 @@ In Claude, add it from the [Connectors Directory](https://claude.ai/directory/co
 
 The repository ships a skill that answers "what's new in AI science?" from the catalog instead of a general web search. It is fast and cheap in tokens: the catalog data is many megabytes, but the skill filters it locally and returns a typical answer of 1-12 KB (roughly 300-3,000 tokens), so research that would need many searches and page reads becomes one short call.
 
-- **Claude Code:** `/plugin marketplace add marcello-pichini/ai-science-tracker`, then `/plugin install ai-science-tracker@ai-science-tracker`. A second plugin, `ai-vulnerability-tracker`, covers only AI-attributed vulnerabilities (`plugins/ai-vulnerability-tracker/`).
+- **Claude Code:** `/plugin marketplace add marcello-pichini/ai-science-tracker`, then `/plugin install ai-science-tracker@ai-science-tracker`. A second plugin, `ai-vulnerability-tracker`, covers known exploited and recent critical vulnerabilities from the global vulnerability dataset (`plugins/ai-vulnerability-tracker/`); its name predates the move from AI-found cases to the global dataset.
 - **Other agents that read `SKILL.md` skills (for example Codex):** copy `plugins/ai-science-tracker/skills/ai-science-tracker/` into the agent's skills folder. It needs Python 3 and no packages.
 - **ChatGPT, Gemini and other assistants without skills:** point them at https://aisciencetracker.org/llms.txt, the Atom feed `feed.xml` or the JSON API under `api/v1/`.
 
@@ -117,7 +117,7 @@ The [catalog coverage comparison](https://aisciencetracker.org/profiles/catalog-
 
 Catalog content (`data/discoveries.json`, summaries, editorial scores, documentation) is licensed under [CC BY 4.0](LICENSE). Attribute it as "AI Science Tracker, https://aisciencetracker.org/". Epoch AI model data keeps its own CC BY 4.0 attribution, the font keeps the SIL OFL, and linked sources keep their own terms. The site code (HTML, CSS, JavaScript, Python scripts) is licensed under the [MIT License](LICENSE-CODE). GitHub's "Cite this repository" uses `CITATION.cff`; it cites the catalog, not the underlying scientific papers. Releases are archived on [Zenodo](https://doi.org/10.5281/zenodo.24217686). The global vulnerability dataset keeps each source's terms (`docs/vulnerability-sources.md`); its derived fields are CC BY 4.0.
 
-After each successful main-site deployment, the `Publish datasets` workflow synchronizes deployed discoveries with the [Discoveries dataset](https://huggingface.co/datasets/marcello-pichini/ai-science-tracker). The [Global Vulnerability Dataset](https://huggingface.co/datasets/marcello-pichini/global-vulnerability-dataset) and [Open problems in science](https://huggingface.co/datasets/marcello-pichini/open-research-problems) have independent publication workflows. A [Kaggle copy](https://www.kaggle.com/datasets/marcellopichini/ai-science-tracker-ai-enabled-discoveries) of the discovery catalog is also available. It also creates at most one dated GitHub release per UTC day when `data/` has changed; the connected Zenodo integration archives that release as a new version. Unchanged data do not create a release, and the Hugging Face card retains the catalog snapshot date. Manual runs select the latest successful site deployment. The workflow retains its historical `.github/workflows/weekly-release.yml` path.
+After each successful main-site deployment, the `Publish datasets` workflow synchronizes deployed discoveries with the [Discoveries dataset](https://huggingface.co/datasets/marcello-pichini/ai-science-tracker). The [Global Vulnerability Dataset](https://huggingface.co/datasets/marcello-pichini/global-vulnerability-dataset) and [Open problems in science](https://huggingface.co/datasets/marcello-pichini/open-research-problems) have independent publication workflows. A [Kaggle copy](https://www.kaggle.com/datasets/marcellopichini/ai-science-tracker-ai-enabled-discoveries) of the discovery catalog is also available. The `Publish datasets` workflow also creates at most one dated GitHub release per UTC day when `data/` has changed; the connected Zenodo integration archives that release as a new version. Unchanged data do not create a release, and the Hugging Face card retains the catalog snapshot date. Manual runs select the latest successful site deployment. The workflow retains its historical `.github/workflows/weekly-release.yml` path.
 
 The standalone dataset workflow checks for new **Models**, **Math attack** and
 **Discoveries** snapshots daily. Models and Math attack publish to Hugging

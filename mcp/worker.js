@@ -551,7 +551,7 @@ function createServer() {
   })
 
   server.registerTool(toolNames.searchMathAttackResults, {
-    title: 'Search open problems solved by AI agents',
+    title: 'Search results of AI agents on open math problems',
     description: 'Search the results AI agents reached on Left to Solve, newest first: open problems solved (proof or disproof), proofs whose statement is still being verified, known results formalized in Lean, proofs of misstated versions and exercises. Terms match the problem title, problem id (for example "Erdos 142" or "A128828") or the contributor\'s GitHub handle. Filter by outcome, model family or date. Each result links the problem page and the merged pull request.',
     inputSchema: z.object({
       query: z.string().trim().min(1).max(160).optional().describe('Words from the problem title or id, or a GitHub handle. Omit to list by filters only.'),
@@ -592,7 +592,7 @@ function createServer() {
 
   server.registerTool(toolNames.getOpenProblemsSummary, {
     title: 'Open problems in science: fields and counts',
-    description: 'Counts of the open problems dataset: open questions and untested next steps that a language model extracted from the abstracts of recent papers, by field (medicine, biology, neuroscience, chemistry and more), by kind (open question or untested extension/validation) and by whether citing papers were screened for an answer. Includes the update date, download links and the license (CC BY 4.0 with attribution). Use search_open_problems to read the questions.',
+    description: 'Counts of the open problems dataset: open questions and untested next steps that a language model extracted from recent paper abstracts and full texts, by field (medicine, biology, neuroscience, chemistry and more), by kind (open question or untested extension/validation) and by whether citing papers were screened for an answer. Includes the update date, download links and the license (CC BY 4.0 with attribution). Use search_open_problems to read the questions.',
     inputSchema: z.object({}),
     annotations: { ...readOnly, title: 'Open problems summary' },
   }, async () => {

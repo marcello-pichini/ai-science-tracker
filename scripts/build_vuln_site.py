@@ -46,7 +46,7 @@ SOURCES = [
     ('JVN iPedia, CNVD, FSTEC BDU, VARIoT', 'Reference only', 'IDs and links only.', 'https://vulnerability.circl.lu/'),
     ('endoflife.date', 'MIT', 'Product lifecycle dates from endoflife.date, MIT.', 'https://endoflife.date/'),
     ('FIRST CVSS v4.0 calculator tables', 'BSD-2-Clause', 'CVSS v4.0 scoring tables © FIRST, Red Hat and contributors, BSD-2-Clause.', 'https://github.com/FIRSTdotorg/cvss-v4-calculator'),
-    ('AI Science Tracker derived fields', 'CC BY 4.0', 'Product families, categories, primary severity, priority, summary and counts are ours, CC BY 4.0.', 'https://aisciencetracker.org/'),
+    ('AI Science Tracker derived fields', 'CC BY 4.0', 'Product families, categories, primary severity, priority, summary and counts are derived by AI Science Tracker, CC BY 4.0.', 'https://aisciencetracker.org/'),
 ]
 
 
@@ -81,7 +81,9 @@ def slim(row):
     # No title: the description's first sentence, short, so the entry still says what it is.
     # A KEV CVE missing from the CVE List snapshot has no CVE text yet: CISA's short description stands in.
     text = row['description'] or (row['kev'] or {}).get('description') or ''
-    lead = None if row['title'] else re.split(r'(?<=[.;])\s', text.strip(), 1)[0][:LEAD_MAX] or None
+    lead = None if row['title'] else re.split(r'(?<=[.;])\s', text.strip(), 1)[0] or None
+    if lead and len(lead) > LEAD_MAX:  # cut at a word boundary and mark the cut, so API readers see no broken word
+        lead = lead[:LEAD_MAX - 1].rsplit(' ', 1)[0].rstrip(',;:') + '…'
     out = {'id': row['id'], 'state': None if row['state'] == 'PUBLISHED' else row['state'],
            'title': row['title'] or None, 'description': lead, 'published': (row['published'] or '')[:10] or None,
             'score': sev.get('score'), 'band': sev.get('band') or 'unscored', 'score_source': sev.get('source'),

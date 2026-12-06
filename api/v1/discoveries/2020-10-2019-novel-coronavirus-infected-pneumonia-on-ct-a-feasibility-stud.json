@@ -1,10 +1,10 @@
 {
   "id": "2020-10-2019-novel-coronavirus-infected-pneumonia-on-ct-a-feasibility-stud",
-  "title": "2019 Novel Coronavirus-Infected Pneumonia on CT: A Feasibility Study of Few-Shot Learning for Computerized Diagnosis of Emergency Diseases.",
-  "summary": "Few-shot, weakly supervised NCIP-Net diagnosed pneumonia on CT; AUC was 0.919 in test and 0.908 in external validation, above the tested Mask-R-CNN/SVM comparator.",
+  "title": "2019 Novel Coronavirus-Infected Pneumonia on CT: A Feasibility Study of Few-Shot Learning for Computerized Diagnosis of Emergency Diseases",
+  "summary": "NCIP-Net, trained with few-shot and weakly supervised learning on 9 confirmed COVID-19 pneumonia cases, 20 controls and 291 case-level labelled samples, reached AUC 0.919 on an independent test set of 293 patients and 0.908 in external validation, above a Mask R-CNN plus SVM comparator. Data were retrospective from two hospitals.",
   "field": "medicine",
-  "ai_technology": "Convolutional neural network for detecting COVID-19 pneumonia on chest CT",
-  "organization": "Guangzhou Perception Vision Medical Technology Inc. Guangzhou 510000 China",
+  "ai_technology": "Multitask deep convolutional neural network with few-shot and weakly supervised training",
+  "organization": "Guangzhou Perception Vision Medical Technology; Xiangyang Central Hospital",
   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8545285/",
   "source_type": "paper",
   "publication_date": "2020-10-22",
@@ -18,9 +18,9 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "Few-shot, weakly supervised NCIP-Net diagnosed pneumonia on CT; AUC was 0.919 in test and 0.908 in external validation, above the tested Mask-R-CNN/SVM comparator.",
-    "unknown": "Results are limited to the reported models, cohorts, datasets or experiments; broader generalization and clinical or operational benefit were not established.",
-    "ai_role": "Convolutional neural network for detecting COVID-19 pneumonia on chest CT.",
+    "tested": "A location detector was trained on 9 confirmed cases and 20 patients without known lung disease using radiologist annotations as reference, fine-tuned on 291 case-level labelled samples, and tested on 293 independently collected patients (AUC 0.919), with external validation at 0.908.",
+    "unknown": "Retrospective data from two hospitals with very few annotated training cases; the abstract does not report prospective use in clinical triage.",
+    "ai_role": "A multitask convolutional network output a COVID-19 pneumonia probability and a segmentation of the lesion area from chest CT, trained from radiologist annotations of nine cases and then fine-tuned with case-level labels.",
     "evidence_urls": [
       "https://pmc.ncbi.nlm.nih.gov/articles/PMC8545285/"
     ],

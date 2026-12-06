@@ -40,7 +40,7 @@ class VulnerabilityTests(unittest.TestCase):
     def test_security_page_shows_generated_numbers_sources_and_categories(self):
         page = (SITE / 'security.html').read_text()
         self.assertIn('An open vulnerability dataset joined from public sources', page)
-        self.assertIn(f'{self.overview["totals"]["rows"]:,} vulnerabilities joined from', page)
+        self.assertIn(f'{self.overview["totals"]["rows"]:,} vulnerability records joined from', page)
         self.assertIn('data/vulnerabilities-preview.json', page)
         self.assertIn('not endorsed or certified by the NVD', page)
         for c in self.overview['categories']:

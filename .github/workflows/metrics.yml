@@ -20,7 +20,7 @@ jobs:
         env:
           # Optional; GitHub traffic needs administration read access, which GITHUB_TOKEN lacks.
           METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
-        run: python3 scripts/collect_metrics.py --output metrics/metrics.csv >> "$GITHUB_STEP_SUMMARY"
+        run: python3 scripts/collect_metrics.py --output metrics/metrics.csv > /dev/null
       # shortcut: one CSV row per run kept 90 days as an artifact, no long-term store yet; append to a tracked or external store when trends matter.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

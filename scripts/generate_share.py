@@ -477,6 +477,14 @@ identifies identified predicts predicted helps help can more most first after ov
 which while when where also two three four five one all any per out who how what our its such'''.split())
 # Single-discovery organization pages mostly repeat their discovery page: keep them reachable but noindex.
 ORG_INDEX_MIN = 2
+VULN_TERMS_URL = 'https://github.com/marcello-pichini/ai-science-tracker/blob/main/docs/vulnerability-sources.md'
+NON_ORGANIZATION = re.compile(r'independent research', re.I)
+
+
+def org_indexable(name, count):
+    """Placeholder, independent and unattributed labels stay reachable but out of search and the sitemap."""
+    return (count >= ORG_INDEX_MIN and not NON_ORGANIZATION.search(name)
+            and canonical_organization(name)['kind'] != 'unknown affiliation')
 PROFILE_FULL_CARDS = 100
 COLLECTION_PAGE_SIZE = 1000
 RELATED_LIMIT = 5
@@ -802,9 +810,11 @@ def write_profile_pages(items, models, archived=(), plain=None):
                 f'<li><a href="share/{quote(d["id"])}.html">{esc(d["title"])}</a> ({d["publication_date"]})</li>'
                 for d in listed) + '</ul>')
         if len(desc) < DESC_MIN:
-            long = ' Each entry states the AI role, the evidence and its limits.'
-            # The short form keeps long field descriptions from ending in a clipped "its…".
-            desc += long if len(desc + long) <= 160 else ' Each entry states the AI role and evidence limits.'
+            # Padding must not repeat the lead's own "AI role ... evidence" wording.
+            options = ([' Each entry states the AI role, the evidence and its limits.', ' Each entry states the AI role and evidence limits.']
+                       if 'AI role' not in desc else
+                       [f' Entries span {years(rows)}; each links to its original source.', f' Entries span {years(rows)}.'] if rows else [])
+            desc += next((o for o in options if len(desc + o) <= 160), '')
         desc = clip(desc, 160)
         purpose = 'the timeline' if label == 'interactive profile' else 'charts and filters'
         more = f'<a href="{interactive}">Open the {label}</a> for {purpose}, or <a href="profiles/index.html">browse all organizations and model families</a>.'
@@ -847,10 +857,10 @@ def write_profile_pages(items, models, archived=(), plain=None):
         known = canonical_organization(rows[0]['organization'])['kind'] != 'unknown affiliation'
         source = f'from {name}' if known else 'whose sources report no author affiliation'
         head = f'{name}: {plural(len(rows), "AI science discovery", "AI science discoveries")}' if known else f'Unattributed AI science: {plural(len(rows), "discovery", "discoveries")}'
-        emit(name, name, f'{plural(len(rows), "discovery", "discoveries")} from {years(rows)}',
+        emit(name, name, f'{plural(len(rows), "discovery", "discoveries")} from {years(rows)} where {name if known else "this label"} is the first-listed organization',
              describe(f'{plural(len(rows), "AI-enabled discovery", "AI-enabled discoveries")} {source}, {"with" if len(rows) == 1 else "each with"} the original paper, AI role and evidence limits. Latest: {rows[0]["title"]}.', 160),
              rows, f'profiles/org-{slug(name)}.html', f'profile.html?org={quote(name)}', organization=known,
-             noindex=len(rows) < ORG_INDEX_MIN, head_title=head)
+             noindex=not org_indexable(name, len(rows)), head_title=head)
     archived_orgs = {}
     for d in archived:
         legacy = slug(d['organization'].replace(' and ', ',').split(',')[0].strip())
@@ -1103,7 +1113,8 @@ def write_vulnerability_pages(overview, preview):
     t = overview['totals']
     page = (site_root(ROOT) / 'security.html').read_text()
     page = fill_marker(page, 'vuln', (
-        f'    <p class="lead">{t["rows"]:,} vulnerabilities joined from {t["sources"]} public sources into one record each: '
+        f'    <p class="lead">{t["rows"]:,} vulnerability records joined from {t["sources"]} public sources into one record each, '
+        f'{t["rejected_cve"]:,} of them rejected CVE IDs kept for reference: '
         'CVE List, NVD, GitHub and OSV advisories, CISA KEV, ENISA EUVD, EPSS, exploits, fixes, products and weaknesses.</p>\n    ' + vulnerability_facts(t)))
     pages = [c for c in overview['categories'] if c['page']]
     page = fill_marker(page, 'vuln-categories', (
@@ -1156,7 +1167,7 @@ def write_vulnerability_pages(overview, preview):
 def write_llms_txt(items, models, overview):
     """llms.txt: a plain-text summary of the site. Counts come from the data so it never goes stale."""
     fields = len({d['field'] for d in items})
-    orgs = len({lead_org(d['organization']) for d in items if canonical_organization(d['organization'])['kind'] != 'unknown affiliation'})
+    orgs = len({lead_org(d['organization']) for d in items if org_indexable(lead_org(d['organization']), ORG_INDEX_MIN)})
     newest = max(d['added_date'] for d in items)
     by_field, by_year = Counter(d['field'] for d in items), Counter(d['publication_date'][:4] for d in items)
     field_links = ', '.join(f'[{f} ({n})]({BASE}profiles/field-{slug(f)}.html)' for f, n in sorted(by_field.items()))
@@ -1164,7 +1175,7 @@ def write_llms_txt(items, models, overview):
     insights_line = f'- [Insights]({BASE}insights.html): the whole catalog in plain-language charts\n' if (site_root(ROOT) / 'insights.html').is_file() else ''
     (site_root(ROOT) / 'llms.txt').write_text(f'''# {SITE}
 
-> A catalog of {len(items)} entries about scientific results enabled by AI across {fields} fields and {orgs} organizations since 2020. Each entry links to an original paper, preprint or institutional announcement. Entry counts are not counts of independent findings: methodological contributions can overlap other entries, and one entry can describe several related results. Figures are reported by the sources and are not independently verified; relevance scores are coarse editorial judgments, not evidence grades.
+> A catalog of {len(items):,} entries about scientific results enabled by AI across {fields} fields and {orgs:,} organizations since 2020. Each entry links to an original paper, preprint or institutional announcement. Entry counts are not counts of independent findings: methodological contributions can overlap other entries, and one entry can describe several related results. Figures are reported by the sources and are not independently verified; relevance scores are coarse editorial judgments, not evidence grades.
 
 {count_sentence(items)}
 
@@ -1180,11 +1191,11 @@ The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); s
 {insights_line}- [Evidence dossiers]({BASE}dossiers.html): selected studies and public vulnerability disclosures with evidence limits
 - [Open problems to claim]({BASE}claims.html): next steps left by catalog discoveries, each decided by a public checker
 - [Open problems in science]({BASE}research-problems.html): open research questions stated in recent papers, by field, a minority screened against citing papers; CSV/JSON under CC BY 4.0 with attribution
-- [Math attack: open problems solved by AI]({BASE}open-problems.html): results of AI agents on Left to Solve and the public P vs NP attempt, refreshed every 3 hours
+- [Math attack: open problems attacked by AI]({BASE}open-problems.html): results of AI agents on Left to Solve and the public P vs NP attempt, refreshed every 3 hours
 - [Antibiotic evidence dossier]({BASE}antibiotic-dossier.html): dated, source-bounded synthesis
 - [Catalog coverage and evidence]({BASE}profiles/catalog-evidence.html): reproducible composition tables, counting limits and CSV
 - [Models]({BASE}models.html): model releases linked to discoveries
-- [Global vulnerability dataset]({BASE}security.html): an open vulnerability dataset, {overview['totals']['rows']:,} vulnerabilities joined from {overview['totals']['sources']} public sources; the site shows an overview and a preview, the full files are on Hugging Face
+- [Global vulnerability dataset]({BASE}security.html): an open vulnerability dataset, {overview['totals']['rows']:,} vulnerability records joined from {overview['totals']['sources']} public sources, {overview['totals']['rejected_cve']:,} of them rejected CVE IDs; the site shows an overview and a preview, the full files are on Hugging Face
 - [Methodology]({BASE}methodology.html): what is included, how entries are verified and scored
 
 ## Browse without JavaScript
@@ -1236,14 +1247,14 @@ The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); s
         + (f"Paper: {d['paper_url']}\n" if d['paper_url'] and d['paper_url'] != d['source_url'] else '') + f"\n{d['summary'].strip()}\n"
         for d in sorted(items, key=lambda d: (d['publication_date'], d['id']), reverse=True))
     (site_root(ROOT) / 'llms-full.txt').write_text(
-        f'# {SITE}: full catalog\n\n> All {len(items)} active entries, newest first. Figures are reported by the sources '
+        f'# {SITE}: full catalog\n\n> All {len(items):,} active entries, newest first. Figures are reported by the sources '
         'and are not independently verified. ' + CITE_GUIDANCE + ' '
         f'Licensed CC BY 4.0 (attribute "{SITE}" with a link). Structured data: {BASE}data/discoveries.json\n\n' + count_sentence(items) + '\n' + entries)
 
 
 def write_sitemap(items, models, archived=(), vuln_pages=()):
     org_counts = Counter(lead_org(d['organization']) for d in items)
-    orgs = sorted(o for o, n in org_counts.items() if n >= ORG_INDEX_MIN)
+    orgs = sorted(o for o, n in org_counts.items() if org_indexable(o, n))
     fams = sorted(f['id'] for f in models['families'] if f['discoveries'])
     # Announcement and catalog-addition dates are not page-modification dates. lastmod is the date the
     # generator first saw the page's current substantive content (snapshot hashes and counts ignored),
@@ -1364,7 +1375,7 @@ def write_csv(path, columns, rows):
 def write_exports(items):
     """Flat CSV copies of the JSON data, same columns as the in-page download. Evidence and optional histories retain their fields; nested structures are JSON cells."""
     write_csv('data/discoveries.csv', CSV_DISCOVERY, [
-        dict(d, **d['relevance'], **{key: d.get('evidence', {}).get(key, '') for key in ('publication_status', 'test_type', 'tested', 'unknown', 'ai_role')}, evidence_urls=json.dumps(d.get('evidence', {}).get('evidence_urls', []), ensure_ascii=False, separators=(',', ':')), **{key: json.dumps(d.get(key), ensure_ascii=False, separators=(',', ':')) for key in ('source_review', 'follow_up', 'follow_up_review', 'relationships')}, catalog_entry_url=f'{BASE}share/{d["id"]}.html') for d in items])
+        dict(d, **d['relevance'], **{key: d.get('evidence', {}).get(key, '') for key in ('publication_status', 'test_type', 'tested', 'unknown', 'ai_role')}, evidence_urls=json.dumps(d.get('evidence', {}).get('evidence_urls', []), ensure_ascii=False, separators=(',', ':')), **{key: json.dumps(d[key], ensure_ascii=False, separators=(',', ':')) if d.get(key) is not None else '' for key in ('source_review', 'follow_up', 'follow_up_review', 'relationships')}, catalog_entry_url=f'{BASE}share/{d["id"]}.html') for d in items])
 
 
 def stamp_dataset_jsonld(items):
@@ -1392,6 +1403,8 @@ def write_api(items, preview, overview, models=None, archived=(), manifest=None)
         out = ROOT / 'api/v1' / kind
         out.mkdir(parents=True, exist_ok=True)
         for r in rows:
+            if kind == 'vulnerabilities':  # CVE ToU and other source terms travel with each copied record
+                r = {**r, 'terms': VULN_TERMS_URL}
             (out / f'{r["id"]}.json').write_text(json.dumps(r, indent=2, ensure_ascii=False) + '\n')
         current = {f'{r["id"]}.json' for r in rows}
         by_case = {name.lower(): name for name in current}
@@ -1543,7 +1556,7 @@ def write_openapi(discoveries, preview, dataset):
                  'description': f'Read-only JSON files: {discoveries} AI-enabled scientific discoveries and a preview of {preview} '
                                 f'of the {dataset} vulnerabilities in the global vulnerability dataset (full files on Hugging Face). '
                                 'No authentication. Figures are reported by the linked sources. ' + CITE_GUIDANCE,
-                 'license': {'name': 'CC BY 4.0', 'url': 'https://creativecommons.org/licenses/by/4.0/'}},
+                 'license': {'name': 'CC BY 4.0 for catalog content; vulnerability fields keep their sources\' terms (docs/vulnerability-sources.md)', 'url': 'https://creativecommons.org/licenses/by/4.0/'}},
         'servers': [{'url': BASE.rstrip('/')}],
         # Public, no auth: an explicit empty requirement lets API importers (e.g. Jentic) accept the spec.
         'security': [],
@@ -1938,8 +1951,8 @@ def model_rows_html(models):
 
 def write_page_summaries(items, models):
     summaries = {
-        'index.html': (f'<b>{len(items)} discoveries</b> in {len({d["field"] for d in items})} fields and '
-                       f'{len({lead_org(d["organization"]) for d in items if canonical_organization(d["organization"])["kind"] != "unknown affiliation"})} organizations since 2020. '
+        'index.html': (f'<b>{len(items):,} discoveries</b> in {len({d["field"] for d in items})} fields and '
+                       f'{len({lead_org(d["organization"]) for d in items if org_indexable(lead_org(d["organization"]), ORG_INDEX_MIN)}):,} organizations since 2020. '
                        'Browse source-linked findings below.'),
         'models.html': (f'<b>{len(models["models"])} selected releases</b> from Epoch AI, including leading labs since 2020 and tracked families from any date. '
                         f'<b>{sum(f.get("discovery_count", 0) > 0 for f in models["families"])} families</b> of models are matched by name '

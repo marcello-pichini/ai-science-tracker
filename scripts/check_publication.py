@@ -235,7 +235,9 @@ def check_zenodo(release, expected_manifest, deployed_snapshot, fetcher, now=Non
             fetcher(url, max_bytes=file['size'], destination=zipped)
             archived_snapshot, components = verify_archive(zipped, file, expected_manifest, target_sha)
     except OSError as exc:
-        record('archive-integrity', 'pending' if within_grace else 'fail', f'Zenodo archive unavailable: {exc}')
+        # A Zenodo timeout is an outage on their side, not a broken archive: report it without failing the run.
+        timeout = isinstance(exc, TimeoutError) or isinstance(getattr(exc, 'reason', None), TimeoutError)
+        record('archive-integrity', 'pending' if within_grace or timeout else 'fail', f'Zenodo archive unavailable: {exc}')
         return results
     except (BadZipFile, KeyError, TypeError, ValueError) as exc:
         record('archive-integrity', 'fail', f'{type(exc).__name__}: {exc}')

@@ -347,7 +347,7 @@ def refresh_chrome(text: str, switcher: str, page: str) -> str:
         links = (
             link('/', 'Discoveries') + link('models.html', 'Models') + link('security.html', 'Vulnerabilities')
             + group('Open problems', (('research-problems.html', 'Research questions'),
-                                      ('open-problems.html', 'Math Attack')))
+                                      ('open-problems.html', 'Math attack')))
             + group('Analysis', (('dossiers.html', 'Dossiers'), ('articles.html', 'Articles'),
                                   ('reports.html', 'Reports'), ('insights.html', 'Insight Dashboard')))
             + link('dataset.html', 'Data &amp; MCP')
