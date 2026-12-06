@@ -26,7 +26,7 @@ configs:
 
 A sourced catalog of scientific discoveries enabled by AI since 2020.
 
-An open, source-linked reference record for researchers and for AI agents: every record keeps its original source link and a stable ID. Figures are reported by the sources and have not been independently verified.
+An open, source-linked reference record for researchers: every record keeps its original source link and a stable ID. Figures are reported by the sources and have not been independently verified.
 
 - **Website:** https://aisciencetracker.org/
 - **Methodology:** https://aisciencetracker.org/methodology.html
