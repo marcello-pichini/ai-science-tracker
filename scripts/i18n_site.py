@@ -170,21 +170,6 @@ def home_href(lang: str) -> str:
     return '/' if lang == 'en' else f'/{lang}/'
 
 
-IAMOPS_URL = {
-    'en': 'https://iamops.dev/',
-    'it': 'https://iamops.dev/it/',
-    'de': 'https://iamops.dev/de/',
-    'fr': 'https://iamops.dev/fr/',
-    'es': 'https://iamops.dev/es/',
-}
-SEE_ALSO = '<p>See also: <a href="https://iamops.dev/">iamops.dev: IAM, AI agents and DevOps notes</a></p>'
-
-
-def retarget_iamops(text: str, lang: str) -> str:
-    """Point the footer link at the iamops.dev edition for this language."""
-    return text.replace('href="https://iamops.dev/"', f'href="{IAMOPS_URL[lang]}"', 1)
-
-
 def rewrite_dirty_homes(text: str) -> str:
     """Replace declared /index.html URLs with the directory URL GitHub Pages already serves."""
     for code in LOCALES:
@@ -1002,7 +987,6 @@ def write_locale_pages(root: Path | None = None, strict: bool = True) -> None:
             text = set_dossier_metadata(text, page, lang)
             text = rewrite_attrs(text, lang, page)
             text = clean_home_links(text, home_href(lang))
-            text = retarget_iamops(text, lang)
             if 'dossier' not in page:
                 injection = runtime_tag(lang, page, runtime_body) + (discoveries_tag(discoveries_body) if page == 'index.html' else '')
                 text = text.replace('</head>', injection + '\n</head>', 1)

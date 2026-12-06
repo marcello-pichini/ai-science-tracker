@@ -243,7 +243,6 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
         self.assertIn('dataset.html#scientific-dataset', (SITE / 'dataset.html').read_text())
         italian = (SITE / 'it' / 'index.html').read_text()
         self.assertIn('<link rel="canonical" href="https://aisciencetracker.org/it/">', italian)
-        self.assertIn('https://iamops.dev/it/', italian)
         english = json.loads((MESSAGES / 'en.json').read_text())
         self.assertIn('{n} of {total} discoveries', english)
 

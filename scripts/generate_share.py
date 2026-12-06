@@ -1105,8 +1105,7 @@ def write_vulnerability_pages(overview, preview):
     page = (site_root(ROOT) / 'security.html').read_text()
     page = fill_marker(page, 'vuln', (
         f'    <p class="lead">{t["rows"]:,} vulnerabilities joined from {t["sources"]} public sources into one record each: '
-        'CVE List, NVD, GitHub and OSV advisories, CISA KEV, ENISA EUVD, EPSS, exploits, fixes, products and weaknesses. '
-        '</p>\n    ' + vulnerability_facts(t)))
+        'CVE List, NVD, GitHub and OSV advisories, CISA KEV, ENISA EUVD, EPSS, exploits, fixes, products and weaknesses.</p>\n    ' + vulnerability_facts(t)))
     pages = [c for c in overview['categories'] if c['page']]
     page = fill_marker(page, 'vuln-categories', (
         '    <h3>Overview by product category</h3><p class="descr">Vulnerabilities per category, one page each.</p>'
