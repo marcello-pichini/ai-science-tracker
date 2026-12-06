@@ -70,6 +70,10 @@ def main():
         'git', 'log', '--first-parent', '-1', '--format=%H', '--diff-filter=A', 'HEAD', '--', 'scripts/indexnow_delivery.py',
     ], text=True).strip()
     previous = last_delivery(repository)
+    # A receipt naming a commit this checkout does not have (history rewritten since) cannot be a baseline.
+    missing = subprocess.run(['git', 'cat-file', '-e', f'{previous}^{{commit}}'], capture_output=True) if previous else None
+    if getattr(missing, 'returncode', 0) == 128:
+        previous = None
     recovery = os.getenv('RECOVERY_BASE')
     base = choose_base(previous, recovery, head, head == introduced)
     if recovery and not previous:

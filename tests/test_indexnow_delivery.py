@@ -102,3 +102,18 @@ class DeliveryTests(unittest.TestCase):
                 run.reset_mock()
                 delivery.main()
                 self.assertNotIn('python3', [call.args[0][0] for call in run.call_args_list])
+
+    def test_receipt_outside_rewritten_history_yields_to_recovery_base(self):
+        with tempfile.TemporaryDirectory() as directory:
+            env = {'RUNNER_TEMP': directory, 'GITHUB_OUTPUT': str(Path(directory) / 'out'),
+                   'GITHUB_REPOSITORY': REPO, 'RECOVERY_BASE': BASE}
+            with (patch.dict(os.environ, env),
+                  patch.object(delivery, 'select', return_value={'deployed_sha': HEAD, 'deployment_id': 3}),
+                  patch.object(delivery, 'last_delivery', return_value='e' * 40),
+                  patch.object(delivery, 'verify_recovery_deployment') as verify,
+                  patch.object(subprocess, 'check_output', return_value=HEAD),
+                  patch.object(subprocess, 'run', side_effect=lambda args, **kw: Mock(
+                      returncode=128 if args[1] == 'cat-file' else 0)) as run):
+                delivery.main()
+                verify.assert_called_once_with(REPO, BASE)
+                run.assert_called_with(['python3', 'scripts/indexnow.py', BASE, HEAD], check=True)

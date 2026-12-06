@@ -7,8 +7,7 @@ Outputs (all generated, never edit by hand; rerun this script instead):
   share/<id>.html  full, indexable discovery page (self-canonical; no redirect, no noindex),
                    reusing the live header/footer from index.html and assets/catalog-ui.js
                    for the same source-check and correction text as the catalog
-  sitemap.xml, robots.txt  include every discovery page, so search engines can reach the
-                   catalog's content, not only the 6 top-level pages
+  sitemap.xml, robots.txt  list every discovery page, not only the top-level pages
 
 Usage:
   python3 scripts/generate_share.py            # pages, sitemap, robots, and changed cards
@@ -1326,11 +1325,7 @@ def write_sitemap(items, models, archived=(), vuln_pages=()):
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
         + ''.join(rows) + '</urlset>\n')
-    # AI crawlers are already allowed by '*'; naming them states the intent explicitly.
-    ai_bots = ('GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User',
-               'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'meta-externalagent')
-    named = ''.join(f'User-agent: {b}\n' for b in ai_bots)
-    (site_root(ROOT) / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\n{named}Allow: /\n\nSitemap: {BASE}sitemap.xml\n')
+    (site_root(ROOT) / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n')
 
 
 def write_feed(items, limit=40):
