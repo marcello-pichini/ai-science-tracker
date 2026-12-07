@@ -238,6 +238,7 @@ class GeneratedSeoTest(unittest.TestCase):
             if '<title>Archived: ' in text:  # Archived entries are not presented as catalog articles.
                 self.assertNotIn('mainEntity', data, path.name)
                 self.assertNotIn('Editorial relevance', text, path.name)
+                self.assertNotIn('Editorial assessment', text, path.name)  # archived entries carry no scores
             else:
                 self.assertEqual(data['mainEntity'].get('dateModified'), modified, path.name)
             self.assertIn(f'Entry updated <time datetime="{modified}">', text, path.name)

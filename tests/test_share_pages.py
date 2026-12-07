@@ -172,7 +172,7 @@ class SharePageTests(unittest.TestCase):
         root = ET.fromstring((g.ROOT / 'feed.xml').read_text())
         ns = {'a': 'http://www.w3.org/2005/Atom'}
         entries = root.findall('a:entry', ns)
-        self.assertEqual(root.find('a:title', ns).text, 'AI Science Tracker: additions and source checks')
+        self.assertEqual(root.find('a:title', ns).text, 'AI Science Tracker: discovery additions')
         self.assertEqual(len(entries), 2)
         self.assertEqual(entries[0].find('a:title', ns).text, 'N & result')
         self.assertEqual(entries[0].find('a:link', ns).get('href'), g.BASE + 'share/newer.html')

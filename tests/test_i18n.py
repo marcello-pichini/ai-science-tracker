@@ -134,6 +134,27 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
         result = subprocess.run(['node', '-e', harness + chrome + verify], text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_switcher_marks_zh_hans_page_current(self):
+        chrome = switcher_html(PAGES).split('<script>', 1)[1].split('</script>', 1)[0]
+        harness = """
+const mk = lang => ({lang, current: lang === 'zh', getAttribute: () => lang, addEventListener() {},
+  setAttribute() { this.current = true; }, removeAttribute() { this.current = false; }});
+const anchors = [mk('en'), mk('zh')];
+const mockNav = {querySelectorAll: () => anchors};
+const label = {textContent: '中文'};
+const document = {documentElement: {lang: 'zh-Hans'}, addEventListener() {},
+  getElementById: id => id === 'lang-switch' ? mockNav : null,
+  querySelector: sel => sel === '.lang-code' ? label : null};
+const location = {pathname: '/zh/index.html', search: '', hash: ''};
+const window = {addEventListener() {}};
+"""
+        verify = """
+if (!anchors[1].current || anchors[0].current) throw new Error('zh not current');
+if (label.textContent !== '中文') throw new Error('label ' + label.textContent);
+"""
+        result = subprocess.run(['node', '-e', harness + chrome + verify], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_dossier_order_and_localized_routes(self):
         pages = ('alphafold', 'antibiotic', 'materials', 'floods', 'seismology', 'astronomy',
                  'mathematics', 'math-attack', 'open-problems', 'model-releases', 'vulnerabilities')

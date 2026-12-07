@@ -13,6 +13,7 @@ from fetch_citations import doi_of
 RECORDS = json.loads((ROOT / 'data/discoveries.json').read_text())
 # Source-corrected dates keep the historical IDs used by existing links.
 CORRECTED_DATES = {
+    '2024-01-machine-learning-derived-active-sleep-as-an-early-predictor-of-white-matter-development-in-preterm-infants': '2023-12-11',
     '2020-04-machine-learning-guided-synthesis-yields-a-new-blue-emitting-perovskite-like-single-crystal': '2020-03-10',
     '2020-10-cstnet-reactive-flow-tomography': '2022-03-24',
     '2022-09-automated-detection-of-enlarged-extraocular-muscle-in-graves-ophth': '2022-02-22',

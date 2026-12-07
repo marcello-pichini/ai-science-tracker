@@ -21,9 +21,9 @@ globalThis.CatalogSearch = {
       return /^10\.\d{4,9}\/[^\s<>"']+$/i.test(raw) ? raw.toLowerCase() : null;
     } catch { return null; }
   },
-  // Tag-shaped markup in a query is not text to find ("p<0.05 and q>1" stays), and a one-character word ("x", "a", "1") occurs in nearly every record.
+  // Known inline tags in a query are not text to find ("p<0.05 and q>1" and "a<b and c>d" stay), and a one-character word ("x", "a", "1") occurs in nearly every record.
   plain(query) {
-    return String(query ?? '').replace(/<\/?[a-z][^>]*>/gi, ' ');
+    return String(query ?? '').replace(/<\/?(?:b|i|em|strong|sub|sup|span|a)(?:\s+[\w-]+=(?:"[^"]*"|'[^']*'|[^\s>]*))*\s*\/?>/gi, ' ');
   },
   match(fields, query) {
     const normalized = this.normalize(this.plain(query));

@@ -57,7 +57,7 @@ globalThis.CatalogUI = {
     return this.abstractOnly(record) ? this.t('Source checked (abstract only)') : this.t('Source checked');
   },
   sourceBadge(record) {
-    return `<p class="source-status"><b>${this.t('Editorial check:')}</b> ${this.sourceStatus(record)}. <span>${this.t('Not independent scientific confirmation.')}</span></p>`;
+    return `<p class="source-status"><b>${this.t('Editorial check:')}</b> ${this.t('{text}.', {text: this.sourceStatus(record)})} <span>${this.t('Not independent scientific confirmation.')}</span></p>`;
   },
   sourceLinks(record) {
     const esc = this.esc;
@@ -152,7 +152,7 @@ globalThis.CatalogUI = {
       [this.t('Limitation / still unknown'), this.evidenceValue(record, 'unknown')]];
     return `<dl class="reading-context">${rows.map(([label,value]) => `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
   },
-  sourceDetails(record) {
+  sourceDetails(record, archived = false) {
     const esc = this.esc;
     const checked = record.verification_status === 'verified';
     const status = this.sourceStatus(record);
@@ -165,14 +165,14 @@ globalThis.CatalogUI = {
       : this.abstractOnly(record) ? this.t('Only the abstract and bibliographic metadata were checked against this entry; the full text was not read.')
       : this.t('The source page was checked against this entry.');
     const review = record.source_review
-      ? `${this.t('Review date:')} ${esc(this.contextDate(record.source_review.date))}. ${this.t('Review scope:')} ${esc(String(record.source_review.scope).replace(/[.\s]+$/, ''))}.`
+      ? this.t('Review date: {date}. Review scope: {scope}.', {date: esc(this.contextDate(record.source_review.date)), scope: esc(String(record.source_review.scope).replace(/[.\s]+$/, ''))})
       : this.t('Review scope and date are not recorded; source checked does not establish full-text review.');
     return `${this.evidenceSummary(record)}${this.readingContext(record)}${record.evidence ? `<details class="source-details"><summary>${this.t('Evidence sources and annotation context')}</summary>${this.evidenceBlock(record, false)}</details>` : ''}<details class="source-details"><summary>${status} · ${this.t('editorial details')}</summary>
       <p>${checkedSentence} ${this.t('Independent confirmation is not assessed by this label.')}</p>
       <p>${this.t('Source type:')} ${esc(record.source_type)}. ${this.t('Paper:')} ${paperStatus}.</p>
       <p>${review}</p>
       ${this.citationLine(record)}${!record.follow_up?.length && !record.relationships?.length && !record.follow_up_review ? this.historyAbsence() : ''}
-      <p>${this.t('Editorial assessment:')} ${this.t('Impact')} ${esc(record.relevance.impact)}/5 · ${this.t('Validation')} ${esc(record.relevance.validation)}/5 · ${this.t('Novelty')} ${esc(record.relevance.novelty)}/5. ${this.t('Impact and novelty are editorial judgments; validation follows the annotated test type where one exists. Not an evidence grade.')} <a href="methodology.html">${this.t('Scoring criteria')}</a>.</p></details>${this.historyBlock(record)}`;
+      ${archived ? '</details>' : `<p>${this.t('Editorial assessment:')} ${this.t('Impact')} ${esc(record.relevance.impact)}/5 · ${this.t('Validation')} ${esc(record.relevance.validation)}/5 · ${this.t('Novelty')} ${esc(record.relevance.novelty)}/5. ${this.t('Impact and novelty are editorial judgments; validation follows the annotated test type where one exists. Not an evidence grade.')} <a href="methodology.html">${this.t('Scoring criteria')}</a>.</p></details>`}${this.historyBlock(record)}`;
   },
   // Source descriptions stay separate from the editorial test category that sets validation.
   evidenceBlock(record, includeRows = true) {
@@ -185,8 +185,12 @@ globalThis.CatalogUI = {
     const legacy = [e.publication_status, e.tested, e.unknown, e.ai_role].some(value => /^Not reported\.?$/.test(value));
     return `<p><b>${this.t('Evidence context')}</b> ${this.t('(descriptions follow the cited sources; test type is a catalog classification):')}</p>${includeRows ? `<ul class="evidence-context">${rows}</ul>` : ''}${links.length ? `<p>${this.t('Evidence sources:')} ${links.join(' · ')}</p>` : ''}${legacy ? `<p>${this.t('The legacy label “Not reported” does not distinguish information absent from reviewed material from information not assessed. It is not a scientific finding of absence.')}</p>` : ''}`;
   },
-  evidenceValue(record, key) {
+  // translate=false returns the English value, used as a stable filter value in URLs.
+  evidenceValue(record, key, translate = true) {
     const value = record.evidence?.[key];
+    if (!translate) return !value ? 'Not annotated in this catalog'
+      : key === 'test_type' && value === 'not reported' ? 'Test context unspecified in annotation'
+      : key === 'publication_status' && value === 'Not reported' ? 'Publication status unspecified in annotation' : String(value);
     if (!value) return this.t('Not annotated in this catalog');
     if (key === 'test_type' && value === 'not reported') return this.t('Test context unspecified in annotation');
     if (key === 'publication_status' && value === 'Not reported') return this.t('Publication status unspecified in annotation');
@@ -200,7 +204,7 @@ globalThis.CatalogUI = {
   },
   evidenceSummary(record) {
     const esc = this.esc;
-    return `<p class="evidence-strip"><b>${this.t('Publication:')}</b> ${esc(this.evidenceValue(record, 'publication_status'))} · <b>${this.t('Test context:')}</b> ${esc(this.evidenceValue(record, 'test_type'))}. ${this.t('Catalog categories, not an evidence grade.')}</p>`;
+    return `<p class="evidence-strip"><b>${this.t('Publication:')}</b> ${esc(this.evidenceValue(record, 'publication_status'))} · <b>${this.t('Test context:')}</b> ${this.t('{text}.', {text: esc(this.evidenceValue(record, 'test_type'))})} ${this.t('Catalog categories, not an evidence grade.')}</p>`;
   },
   selectionCounts(records, key) {
     const counts = {};

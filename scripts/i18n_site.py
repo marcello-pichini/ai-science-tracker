@@ -299,8 +299,8 @@ def switcher_html(pages: tuple[str, ...]) -> str:
         '<script>' + DETECT_FN +
         'try{var nav=document.getElementById("lang-switch");if(nav){var pages='
         + json.dumps(list(pages)) +
-        ';var current=(document.documentElement.lang||"en").toLowerCase();'
-        'var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();'
+        # The edition code, not the BCP 47 tag (zh-Hans); the visible label is static (mark_lang_code).
+        ';var current=(document.documentElement.lang||"en").toLowerCase().split("-")[0];'
         'nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");'
         + update_href + watch_hash +
         'if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");'
@@ -429,7 +429,8 @@ def hreflang_html(page: str) -> str:
     for code in ('en',) + LOCALES:
         lines.append(f'<link rel="alternate" hreflang="{LOCALE_META[code]["html"]}" href="{public_url(page, code)}">')
     lines.append(f'<link rel="alternate" hreflang="x-default" href="{public_url(page, "en")}">')
-    for code in ('en',) + LOCALES:
+    # Alternates are the other editions; a locale page swaps its own entry for English (retarget_head).
+    for code in LOCALES:
         lines.append(f'<meta property="og:locale:alternate" content="{LOCALE_META[code]["og"]}">')
     # The primary og:locale is separate so a locale page can replace just that value.
     lines.append(f'<meta property="og:locale" content="{LOCALE_META["en"]["og"]}">')
@@ -782,7 +783,8 @@ def lookup(text: str, table: dict, lang: str | None = None) -> tuple[str, bool]:
         out = table[template]
         # A translation may reorder the numbers with {1}, {2}, ... (the n-th number of the English text).
         if re.search(r'\{\d\}', out):
-            if '{n}' in out or max(int(i) for i in re.findall(r'\{(\d)\}', out)) > len(nums):
+            indexes = [int(i) for i in re.findall(r'\{(\d)\}', out)]
+            if '{n}' in out or max(indexes) > len(nums) or min(indexes) < 1:
                 return text, False
             return re.sub(r'\{(\d)\}', lambda m: localize_number(nums[int(m[1]) - 1], lang), out), True
         for num in nums:
@@ -1016,7 +1018,7 @@ def mark_switcher(page_html: str, lang: str) -> str:
 RUNTIME_FILE = 'runtime.js'
 
 
-DISCOVERIES_FILE = 'discoveries.js'  # translated summaries: megabytes that only the catalog home reads
+DISCOVERIES_FILE = 'discoveries.js'  # translated summaries: megabytes read only by the catalog home and profiles
 
 
 def summary_source(text: str) -> str:
@@ -1149,10 +1151,13 @@ def retarget_head(page_html: str, page: str, lang: str, table: dict | None = Non
             return '<script type="application/ld+json">' + payload + '</script>'
         page_html = re.sub(r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
                            local_page, page_html, flags=re.S)
-    # Every translated page, 404 included, declares its own primary locale.
+    # Every translated page, 404 included, declares its own primary locale; English becomes an alternate.
     page_html = page_html.replace(
         f'<meta property="og:locale" content="{LOCALE_META["en"]["og"]}">',
         f'<meta property="og:locale" content="{meta["og"]}">')
+    page_html = page_html.replace(
+        f'<meta property="og:locale:alternate" content="{meta["og"]}">',
+        f'<meta property="og:locale:alternate" content="{LOCALE_META["en"]["og"]}">')
     return page_html
 
 
@@ -1373,7 +1378,7 @@ def write_locale_pages(root: Path | None = None, strict: bool = True) -> None:
             text = rewrite_attrs(text, lang, page)
             text = clean_home_links(text, home_href(lang))
             if 'dossier' not in page:
-                injection = runtime_tag(lang, page, runtime_body) + (discoveries_tag(discoveries_body) if page == 'index.html' else '')
+                injection = runtime_tag(lang, page, runtime_body) + (discoveries_tag(discoveries_body) if page in ('index.html', 'profile.html') else '')
                 text = text.replace('</head>', injection + '\n</head>', 1)
             (out_dir / page).write_text(text, encoding='utf-8')
     if problems and strict:

@@ -4,7 +4,7 @@
   const LOCALE = globalThis.AST_INTL_LOCALE || 'en-GB';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const displayDate = value => /^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value || '') ? new Date(value.slice(0, 10) + 'T12:00:00Z').toLocaleDateString(LOCALE, {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}) : tr('Not recorded');
-  const dates = value => Object.entries(value).map(([key, date]) => `${esc(tr(key.replaceAll('_', ' ')))}: ${typeof date === 'object' && date ? displayDate(date.first) + '–' + displayDate(date.last) : displayDate(date)}`).join('<br>');
+  const dates = value => Object.entries(value).map(([key, date]) => `${esc(tr('{label}:', {label: tr(key.replaceAll('_', ' '))}))} ${typeof date === 'object' && date ? displayDate(date.first) + '–' + displayDate(date.last) : displayDate(date)}`).join('<br>');
   CatalogData.run([], loaded => {
     const components = loaded.manifest.components;
     document.getElementById('dataset-components').innerHTML = Object.entries(components).filter(([id]) => !id.endsWith('-csv')).map(([id, component]) => {

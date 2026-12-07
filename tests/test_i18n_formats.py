@@ -25,6 +25,7 @@ class LocaleFormatTests(unittest.TestCase):
         table = {'Editorial review {n} Nov {n}': '编辑审查 {2}年11月{1}日', 'Read {n} of {n}': 'Lies {3} von {1}'}
         self.assertEqual(i18n_site.lookup('Editorial review 22 Nov 2026', table, 'zh'), ('编辑审查 2026年11月22日', True))
         self.assertEqual(i18n_site.lookup('Read 1 of 2', table, 'de'), ('Read 1 of 2', False))
+        self.assertEqual(i18n_site.lookup('A 1 b 2', {'A {n} b {n}': 'x {0}'}, 'de'), ('A 1 b 2', False))
         self.assertEqual(i18n_site.placeholder_problem('A {n} b {n}', 'x {2} y {n}'), 'mixed or out-of-range numbered placeholders')
         self.assertEqual(i18n_site.placeholder_problem('A {n} b {n}', 'x {n}'), '1 of 2 number placeholders')
         self.assertEqual(i18n_site.placeholder_problem('{n} trillion (singular)', 'mille miliardi'), '')

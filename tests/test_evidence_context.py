@@ -84,7 +84,7 @@ process.stdout.write(JSON.stringify(ui.csvColumns));
         source = (SITE / 'index.html').read_text()
         self.assertLess(source.index('CatalogUI.selectionCounts(out, key)'), source.index('out = out.slice(0, limite)'))
         for key in ('test', 'publication'):
-            self.assertIn(f'pick("{key}"', source)
+            self.assertIn(f'pickLabel("{key}"', source)  # English URL values; old translated labels still map back
             self.assertIn(f'["{key}", state.{key}]', source)
 
     def test_current_catalog_optional_annotations_validate(self):

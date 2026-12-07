@@ -98,6 +98,11 @@ class DescriptionTest(unittest.TestCase):
         # Backing off past hyphenated participles must not clip a title to almost nothing.
         title = 'A Fecal-Microbial-Extracellular-Vesicles-Based Metabolomics Machine Learning Framework'
         self.assertEqual(gs.clip_title(title, 53, at_comma=False), 'A Fecal-Microbial-Extracellular-Vesicles-Based…')
+        # A strict cut far below the limit falls back to ending on a term head rather than a generic stub.
+        title = 'Comparison of the Efficacy of Artificial Intelligence-Powered Software in Crown Design: An In Vitro Study'
+        self.assertEqual(gs.clip_title(title, 60, at_comma=False), 'Comparison of the Efficacy of Artificial…')
+        title = 'Development and validation of an integrated machine learning model for recurrence-free survival'
+        self.assertEqual(gs.clip_title(title, 53, at_comma=False), 'Development and validation of an integrated machine…')
 
     def test_count_sentence_groups_thousands_except_for_the_localized_homepage(self):
         items = [{'added_date': '2026-12-06', 'field': 'biology'}] * 5560

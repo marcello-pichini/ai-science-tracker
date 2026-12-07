@@ -225,12 +225,17 @@ TITLE_LY_WORDS = {'early', 'assembly', 'anomaly', 'supply', 'family', 'elderly',
                   'costly', 'orderly', 'acly'}
 
 
-def title_end_ok(word):
-    """A clipped title may end on this word: no function word, initial, 1-2 character fragment or dangling -ly adverb."""
+def title_end_ok(word, loose=False):
+    """A clipped title may end on this word: no function word, initial, 1-2 character fragment or dangling -ly adverb.
+    loose allows a term head ("Artificial") and a hyphenated participle ("Vesicles-Based") as the last word."""
     word = word.rstrip(',;:')
     low = word.lower()
     tail = low.rsplit('-', 1)[-1]
-    return not (low in TITLE_FILLER or tail in TITLE_FILLER or re.fullmatch(r'\w\.', word) or (len(word) <= 2 and word not in ('AI', 'CT'))
+    if loose:
+        filler = low in TITLE_FILLER - TITLE_TERM_HEADS
+    else:
+        filler = low in TITLE_FILLER or tail in TITLE_FILLER
+    return not (filler or re.fullmatch(r'\w\.', word) or (len(word) <= 2 and word not in ('AI', 'CT'))
                 or (tail.endswith('ly') and len(tail) > 4 and tail not in TITLE_LY_WORDS))
 
 
@@ -249,10 +254,10 @@ def clip_title(title, limit, at_comma=True):
     strict = list(words)
     while len(strict) > 1 and (not title_end_ok(strict[-1]) or open_paren(' '.join(strict))):
         strict.pop()
-    if len(' '.join(strict)) < limit // 2:
-        # Backing off past hyphenated participles can leave almost nothing ("A…"); then only drop function words.
-        while len(words) > 1 and (words[-1].lower().rstrip(',;:') in TITLE_FILLER or open_paren(' '.join(words))
-                                  or words[-1].lower().rsplit('-', 1)[-1] in TITLE_TERM_HEADS):
+    if len(' '.join(strict)) < limit * 3 // 5:
+        # Backing off past hyphenated participles and term heads can leave a generic stub ("Comparison of the
+        # Efficacy…"); then only drop function words, allowing a term head ("…of Artificial…").
+        while len(words) > 1 and (not title_end_ok(words[-1], loose=True) or open_paren(' '.join(words))):
             words.pop()
         if len(' '.join(words)) > len(' '.join(strict)):
             strict = words
@@ -299,7 +304,7 @@ def site_frame():
     return header.replace(' aria-current="page"', ''), footer
 
 
-def run_catalog_ui(items):
+def run_catalog_ui(items, archived=False):
     """Render each record's source links, source-check disclosure and correction-issue link with the same
     assets/catalog-ui.js the live pages use (one Node process for all records), so a discovery
     page never repeats that wording or that URL-building logic in a second, Python copy."""
@@ -313,13 +318,13 @@ def run_catalog_ui(items):
     titles = {r['id']: {'title': r['title'], 'archived': r['id'] in archived_ids} for r in [*archived_rows, *items]}
     items = [dict(r, citation=dict(cites[r['id']], checked=snapshot.get('checked'))) if r['id'] in cites else r for r in items]
     script = ("require(process.argv[1]);"
-              "const {items, titles} = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
+              "const {items, titles, archived} = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
               "CatalogUI.recordTitles = titles;"
               "const out = {};"
-              "for (const r of items) out[r.id] = {links: CatalogUI.sourceLinks(r), details: CatalogUI.sourceDetails(r), status: CatalogUI.sourceBadge(r), correction: CatalogUI.correctionUrl(r), reference: CatalogUI.reference(r)};"
+              "for (const r of items) out[r.id] = {links: CatalogUI.sourceLinks(r), details: CatalogUI.sourceDetails(r, archived), status: CatalogUI.sourceBadge(r), correction: CatalogUI.correctionUrl(r), reference: CatalogUI.reference(r)};"
               "process.stdout.write(JSON.stringify(out));")
     result = subprocess.run(['node', '-e', script, str(site_root(ROOT) / 'assets/catalog-ui.js')],
-                            input=json.dumps({'items': items, 'titles': titles}), capture_output=True, text=True, check=True)
+                            input=json.dumps({'items': items, 'titles': titles, 'archived': archived}), capture_output=True, text=True, check=True)
     return json.loads(result.stdout)
 
 
@@ -340,7 +345,8 @@ def card_html(css, title, meta, score_row=''):
 
 def screenshot(page, out):
     from PIL import Image  # Only needed when a card is actually rendered, so CI parity checks skip it.
-    subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars',
+    # Cards always use the light theme, whatever the rendering machine's appearance setting.
+    subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--blink-settings=preferredColorScheme=1',
                     '--force-device-scale-factor=1', '--window-size=1200,630',
                     '--virtual-time-budget=2000', f'--screenshot={out}', page.as_uri()],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -714,7 +720,7 @@ def write_discovery_pages(items, models, images, archived=False, related_items=N
     for d in items:
         if seen[titles[d['id']]] > 1 and not d.get('search_title'):
             titles[d['id']] = clip_title(d['title'], budget - 10, at_comma=False) + f' ({d["publication_date"][:7]})'  # month separates same-year twins
-    ui = run_catalog_ui(items)
+    ui = run_catalog_ui(items, archived=bool(archived))
     for d in items:
         has_image = images or (site_root(ROOT) / 'og' / f'{d["id"]}.png').is_file()
         article = discovery_article(d, fam_by_discovery.get(d['id']), ui[d['id']], archived=archived)
@@ -1365,7 +1371,7 @@ def write_llms_txt(items, models, overview):
 
 Purpose: an open, source-linked record of AI-enabled science, open research questions and public software vulnerabilities, for researchers and software that need source-linked data. Every record keeps its original source link and a stable ID; the limits stated under Notes apply.
 
-The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT. Vulnerability records retain their [source-specific terms]({BASE}docs/vulnerability-sources.md); derived fields and counts are CC BY 4.0. Epoch AI model data is CC BY 4.0. The separate SWE-bench selection (data/swe-bench.json) is CC BY-NC 4.0, for noncommercial reuse only; it is not covered by the catalog CC BY 4.0 grant. Additional numerical benchmarks (data/benchmarks/) retain per-component CC BY 4.0, CC BY-SA 4.0, MIT or Apache-2.0 terms; see docs/public-benchmarks.md. CharXiv adapted data is CC BY-SA 4.0. These components are excluded from the blanket catalog license and catalog Hugging Face export. When citing a scientific claim, cite the original source linked on each entry.
+The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT. Vulnerability records retain their [source-specific terms]({BASE}docs/vulnerability-sources.md); derived fields and counts are CC BY 4.0. Epoch AI model data is CC BY 4.0. The separate SWE-bench selection (data/swe-bench.json) is CC BY-NC 4.0, for noncommercial reuse only; it is not covered by the catalog CC BY 4.0 grant. Additional numerical benchmarks (data/benchmarks/) retain per-component CC BY 4.0, CC BY-SA 4.0, MIT or Apache-2.0 terms; see docs/public-benchmarks.md. CharXiv adapted data is CC BY-SA 4.0. These components are excluded from the blanket catalog license and catalog Hugging Face export. When citing a scientific claim, cite the original source linked on each entry and say that you found it through AI Science Tracker (aisciencetracker.org), with a link to the entry page.
 
 {qa_section}## Browse
 - [Discoveries]({BASE}): filters, charts and the full list
@@ -1542,7 +1548,7 @@ def write_feed(items, limit=40):
         for added, _published, path, announced, title, summary, cat in rows)
     (site_root(ROOT) / 'feed.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n'
-        f'<id>{BASE}feed.xml</id><title>{SITE}: additions and source checks</title>'
+        f'<id>{BASE}feed.xml</id><title>{SITE}: discovery additions</title>'
         f'<link rel="self" href="{BASE}feed.xml"/><link href="{BASE}"/>'
         f'<updated>{rows[0][0]}T00:00:00Z</updated><author><name>{SITE}</name></author>\n{entries}</feed>\n')
 
@@ -2169,7 +2175,8 @@ def write_page_summaries(items, models):
                                         lambda m: m[1] + '\n' + eci_example_html(progress) + m[2],
                                         page, flags=re.S))
 
-CANCER_TERMS = re.compile(r'\b(cancer|tumou?r|oncolog|carcinoma|malignan)', re.I)
+# No leading word boundary: compounds such as adenocarcinoma, cholangiocarcinoma and antitumor count too.
+CANCER_TERMS = re.compile(r'(cancer|tumou?r|oncolog|carcinoma|malignan)', re.I)
 
 
 def answer_dossier_counts(items):
@@ -2179,6 +2186,9 @@ def answer_dossier_counts(items):
     tests = Counter((d.get('evidence') or {}).get('test_type') for d in cancer)
     vaccines = sum(1 for d in items if re.search('vaccin', text(d), re.I))
     climate = sum(1 for d in items if d['field'] == 'climate')
+    diabetes = [d for d in items if re.search('diabet', text(d), re.I)]
+    diabetes_tests = Counter((d.get('evidence') or {}).get('test_type') for d in diabetes)
+    retinopathy = sum(1 for d in diabetes if re.search('retinopath', text(d), re.I))
     return [
         ('ai-cancer-dossier.html', r'The active catalog holds [\d,]+ records whose title(.*?)Of these, [\d,]+ are labelled retrospective '
          r'or benchmark studies, [\d,]+ direct tests and [\d,]+ prospective',
@@ -2189,6 +2199,13 @@ def answer_dossier_counts(items):
          lambda m: f'About {vaccines:,} of the catalog’s {len(items):,} active records mention vaccines'),
         ('ai-climate-dossier.html', r'The catalog’s climate category holds [\d,]+ active records',
          lambda m: f'The catalog’s climate category holds {climate:,} active records'),
+        ('ai-diabetes-dossier.html', r'The active catalog holds [\d,]+ records whose title or summary mentions diabetes\.(.*?)Of these, '
+         r'[\d,]+ are labelled retrospective or benchmark studies, [\d,]+ direct tests and [\d,]+ prospective or independent '
+         r'checks; [\d,]+ also mention retinopathy',
+         lambda m: f'The active catalog holds {len(diabetes):,} records whose title or summary mentions diabetes.{m[1]}Of these, '
+                   f'{diabetes_tests["retrospective or benchmark"]:,} are labelled retrospective or benchmark studies, '
+                   f'{diabetes_tests["direct test"]:,} direct tests and {diabetes_tests["prospective or independent check"]:,} '
+                   f'prospective or independent checks; {retinopathy:,} also mention retinopathy'),
     ]
 
 
