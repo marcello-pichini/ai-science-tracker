@@ -46,7 +46,7 @@ class SnapshotFingerprintTest(unittest.TestCase):
         for report in ('medicine-biology', 'publication-trends', 'annual-2025', 'weekly-2026-12-05'):
             self.assertEqual(ra.EXPECTED_SHA[report], linked)
         self.assertEqual(ra.EXPECTED_SHA['q3-2026'],
-                         '59054eb86bdec7c9ae939d56d52a76165570718f06ac694d7034b18e84e17e14')
+                         '86bfdce1d90eae3034fcc73053a337b77a2354d599f4766de30dcdd1b8a9146e')
 
     def test_wrong_bytes_are_rejected(self):
         for report in ('medicine-biology', 'publication-trends', 'annual-2025', 'weekly-2026-12-05', 'q3-2026'):

@@ -17,7 +17,8 @@ from hashlib import sha256
 from pathlib import Path
 import json
 
-Q3_SHA = "59054eb86bdec7c9ae939d56d52a76165570718f06ac694d7034b18e84e17e14"
+# data/discoveries.json at e894830f46, the commit the Q3 report links (was 59054eb8... before the rewrite).
+Q3_SHA = "86bfdce1d90eae3034fcc73053a337b77a2354d599f4766de30dcdd1b8a9146e"
 # Bytes of data/discoveries.json at 694f45962d, the commit these reports link
 # (the 6 Dec 2026 history rewrite changed its bytes from a6ebd48b...; aggregates are identical).
 LINKED_SHA = "4d2a32100cb69f86d901554613b7b673e416a4d8a018d2031d88bb928a0c790b"
