@@ -1,5 +1,7 @@
 # AI Science Tracker MCP
 
+Why the tracker exists: [read the manifesto](https://aisciencetracker.org/manifesto.html).
+
 This read-only Streamable HTTP Worker serves the stateless 2026-07-28 MCP revision and, for 2025-era clients, the same tools without sessions (`@modelcontextprotocol/server` `createMcpHandler`). It reads the public catalog files and per-record API at `aisciencetracker.org`; `get_vulnerability` also reads the CVE Program and OSV.dev live for IDs outside the preview (flagged `openWorldHint`). 2026 clients may cache the tool list for an hour. The catalog remains maintained and hosted by the existing GitHub Pages workflow.
 
 The configured production endpoint is `https://mcp.aisciencetracker.org/mcp`. An MCP client connects directly to that URL. It does not need a token.

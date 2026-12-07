@@ -2,9 +2,13 @@
 
 Scientific discoveries and artificial intelligence models.
 
-## Why this exists
+## Manifest
 
 AI is speeding up how science produces results. The pace will keep growing, and new findings will appear faster than any person, lab or journal can follow. We are entering the era of post-human-comprehensible AI. This tracker is built for that situation: a public, source-linked record of what AI helped discover, when, by whom and on what evidence, so that people can still see what has been found, check it against the original source and build on it.
+
+Read the manifest: https://aisciencetracker.org/manifesto.html
+
+## What this is
 
 An English-language catalog of scientific results enabled by AI since 2020, with original sources, dates, evidence caveats and editorial relevance scores. A separate model catalog uses Epoch AI data and connects model families to discoveries by name. A family match does not establish which model version was used.
 
