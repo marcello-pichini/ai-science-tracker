@@ -151,7 +151,7 @@ class PipelineTests(unittest.TestCase):
                 'profiles/new.html', 'og/new.png', 'feed.xml', 'llms.txt', 'llms-full.txt',
                 '.well-known/ai-catalog.json', 'sitemap.xml', 'robots.txt',
             ]
-            paths = [*(f'site/{path}' for path in site_paths), 'data/new.json',
+            paths = [*(f'site/{path}' for path in site_paths), 'README.md', 'data/new.json',
                      'scripts/public-benchmark-inputs.json', 'api/new.json', 'work/private.csv']
             for path in paths:
                 target = root / path

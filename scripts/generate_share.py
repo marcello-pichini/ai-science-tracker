@@ -1305,11 +1305,29 @@ def qa_llms_section():
             + lines + '\n')
 
 
+def write_readme_numbers(items, models, orgs, overview):
+    """Key catalog numbers in README.md, rewritten with every generation."""
+    path = ROOT / 'README.md'
+    if not path.is_file():
+        return
+    t = overview['totals']
+    block = ('<!-- key-numbers:start -->\n'
+             f'**Key numbers as of {snapshot_date(items)}** (updated with every catalog release):\n\n'
+             f'- {len(items):,} catalog entries about scientific results enabled by AI, in '
+             f'{len({d["field"] for d in items})} fields, from {orgs:,} organizations\n'
+             f'- {t["rows"]:,} records in the global vulnerability dataset, joined from {t["sources"]} public sources\n'
+             f'- {len(models["models"]):,} notable AI models from Epoch AI (CC BY 4.0), grouped into {len(models["families"])} model families\n'
+             '<!-- key-numbers:end -->')
+    text = path.read_text(encoding='utf-8')
+    path.write_text(re.sub(r'<!-- key-numbers:start -->.*?<!-- key-numbers:end -->', lambda _: block, text, flags=re.S), encoding='utf-8')
+
+
 def write_llms_txt(items, models, overview):
     """llms.txt: a plain-text summary of the site. Counts come from the data so it never goes stale."""
     fields = len({d['field'] for d in items})
     orgs = len({lead_org(d['organization']) for d in items if not non_organization(lead_org(d['organization']))})
     newest = max(d['added_date'] for d in items)
+    write_readme_numbers(items, models, orgs, overview)
     by_field, by_year = Counter(d['field'] for d in items), Counter(d['publication_date'][:4] for d in items)
     field_links = ', '.join(f'[{f} ({n:,})]({BASE}profiles/field-{slug(f)}.html)' for f, n in sorted(by_field.items()))
     year_links = ', '.join(f'[{y} ({n:,})]({BASE}profiles/year-{y}.html)' for y, n in sorted(by_year.items(), reverse=True))

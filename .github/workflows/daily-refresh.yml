@@ -46,7 +46,7 @@ jobs:
             echo "::notice::Main advanced during the refresh; skipping this run."
             exit 0
           fi
-          git add -- site/ data/ api/ scripts/public-benchmark-inputs.json
+          git add -- README.md site/ data/ api/ scripts/public-benchmark-inputs.json
           if git diff --cached --quiet; then
             echo "Nothing changed."
             if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then exit 0; fi

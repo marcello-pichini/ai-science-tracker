@@ -40,7 +40,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Same generated outputs as the daily refresh, so Check finds nothing left to regenerate.
-          git add -- site/ data/ api/ scripts/public-benchmark-inputs.json
+          git add -- README.md site/ data/ api/ scripts/public-benchmark-inputs.json
           if [ -n "$(git status --porcelain --untracked-files=normal | grep -v '^[MADR] ')" ]; then
             echo "::error::Generated changes outside the staged outputs:"; git status --porcelain | grep -v '^[MADR] ' | head -20; exit 1
           fi
