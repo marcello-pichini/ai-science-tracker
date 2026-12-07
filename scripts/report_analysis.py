@@ -17,8 +17,12 @@ from hashlib import sha256
 from pathlib import Path
 import json
 
-BASE_SHA = "a6ebd48b279bfff5067a268a9e5af5664ba8843e522253958f5d3bdf4ae3319d"
 Q3_SHA = "59054eb86bdec7c9ae939d56d52a76165570718f06ac694d7034b18e84e17e14"
+# Bytes of data/discoveries.json at 694f45962d, the commit these reports link
+# (the 6 Dec 2026 history rewrite changed its bytes from a6ebd48b...; aggregates are identical).
+LINKED_SHA = "4d2a32100cb69f86d901554613b7b673e416a4d8a018d2031d88bb928a0c790b"
+EXPECTED_SHA = {"q3-2026": Q3_SHA, **dict.fromkeys(
+    ("medicine-biology", "publication-trends", "annual-2025", "weekly-2026-12-05"), LINKED_SHA)}
 PEER_REVIEWED = "Peer-reviewed paper"
 
 
@@ -136,7 +140,7 @@ def main():
     args = parser.parse_args()
     raw = args.catalog.read_bytes()
     digest = sha256(raw).hexdigest()
-    expected = Q3_SHA if args.report == "q3-2026" else BASE_SHA
+    expected = EXPECTED_SHA[args.report]
     if digest != expected:
         parser.error(f"Wrong catalog snapshot: expected SHA-256 {expected}, found {digest}")
     rows = json.loads(raw)
