@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>Manifesto · AI Science Tracker</title>
+<meta name="description" content="Perché esiste AI Science Tracker: le scoperte con l’IA supereranno la lettura umana, e ognuna richiede un registro pubblico di fonte, data, autori ed evidenze.">
+<link rel="canonical" href="https://aisciencetracker.org/it/manifesto.html">
+<meta property="og:title" content="Manifesto · AI Science Tracker">
+<meta property="og:description" content="Perché esiste AI Science Tracker: le scoperte con l’IA supereranno la lettura umana, e ognuna richiede un registro pubblico di fonte, data, autori ed evidenze.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/og/default.png">
+<meta name="twitter:image" content="https://aisciencetracker.org/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI Science Tracker">
+<meta name="twitter:image:alt" content="AI Science Tracker">
+<meta name="twitter:title" content="Manifesto · AI Science Tracker">
+<meta name="twitter:description" content="Perché esiste AI Science Tracker: le scoperte con l’IA supereranno la lettura umana, e ognuna richiede un registro pubblico di fonte, data, autori ed evidenze.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/it/manifesto.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta property="article:published_time" content="2026-12-07">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=62b4130878d8"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<meta property="og:locale" content="it_IT">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://aisciencetracker.org/manifesto.html#article","headline":"Manifesto","description":"Why AI Science Tracker exists: AI findings will soon outpace human reading, so each one needs a public record of its source, date, authors and evidence.","url":"https://aisciencetracker.org/manifesto.html","inLanguage":"it","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/manifesto.html"},"image":{"@type":"ImageObject","url":"https://aisciencetracker.org/og/default.png","width":1200,"height":630},"author":{"@type":"Organization","@id":"https://aisciencetracker.org/#organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","@id":"https://aisciencetracker.org/#organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"datePublished":"2026-12-07"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AI Science Tracker","item":"https://aisciencetracker.org/"},{"@type":"ListItem","position":2,"name":"About","item":"https://aisciencetracker.org/about.html"},{"@type":"ListItem","position":3,"name":"Manifesto","item":"https://aisciencetracker.org/manifesto.html"}]}]}
+</script>
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/manifesto.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/manifesto.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/manifesto.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/manifesto.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/manifesto.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/manifesto.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/manifesto.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale" content="it_IT">
+<script src="runtime.js?v=ab294fa21128"></script>
+</head>
+<body class="static-page">
+<header class="header"><a class="skip-link" href="#content">Vai al contenuto</a>
+  <div class="wrap">
+    <a class="marchio" href="/it/" aria-label="AI Science Tracker, pagina iniziale">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Apri il menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Chiudi il menu</p><nav class="menu" id="site-nav" aria-label="Sezioni del sito"><a href="/it/">Scoperte</a><a href="models.html">Modelli</a><a href="security.html">Vulnerabilità</a><details class="nav-group"><summary>Problemi aperti</summary><div class="nav-group-links"><a href="../research-problems.html">Problemi aperti nella scienza</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Analisi</summary><div class="nav-group-links"><a href="dossiers.html">Dossier</a><a href="../articles.html">Articoli</a><a href="../reports.html">Rapporti</a><a href="../insights.html">Dashboard degli approfondimenti</a><a href="ai-science-questions.html">Domande e risposte</a></div></details><a href="dataset.html">Dati e MCP</a><details class="nav-group"><summary>Informazioni</summary><div class="nav-group-links"><a href="manifesto.html" aria-current="page">Manifesto</a><a href="methodology.html">Metodologia</a><a href="../about.html">Chi c’è dietro</a><a href="contributors.html">Contributori</a><a href="featured.html">Citazioni e menzioni</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Scegli la lingua"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">IT</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Lingua"><a href="/manifesto.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/manifesto.html" hreflang="it" lang="it" data-lang="it" aria-current="true" aria-label="Italiano">Italiano</a><a href="/de/manifesto.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/manifesto.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/manifesto.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/manifesto.html" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html", "manifesto.html"];var current=(document.documentElement.lang||"en").toLowerCase().split("-")[0];nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);window.addEventListener("hashchange",function(){a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);});if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<main id="content" tabindex="-1">
+  <section class="banda banda-bassa" aria-labelledby="manifesto-title">
+    <div class="wrap">
+      <h1 id="manifesto-title">Manifesto</h1>
+      <p class="lead">La scienza fatta con l’IA sta per correre più veloce di quanto le persone riescano a leggerla. Questo tracker tiene un registro pubblico e verificabile di ciò che è stato trovato.</p>
+    </div>
+  </section>
+  <article class="sez">
+    <div class="wrap prosa">
+      <p><a href="../about.html" class="dossier-breadcrumb">Informazioni</a> · AI Science Tracker · <time datetime="2026-12-07">7 dic 2026</time></p>
+      <p class="editorial-jumps"><a href="#pace">Il ritmo</a> · <a href="#beyond-reading">Oltre la lettura umana</a> · <a href="#record">Cosa conserva un record</a> · <a href="#promise">Cosa promettiamo</a> · <a href="#join">Usalo e correggilo</a></p>
+      <section aria-labelledby="pace">
+        <h2 id="pace">Il ritmo continuerà a crescere</h2>
+        <p>L’IA sta accelerando il modo in cui la scienza produce risultati. I modelli propongono strutture proteiche, vagliano molecole, leggono archivi di telescopi, cercano dimostrazioni e segnalano pattern nelle immagini mediche. Sempre più articoli descrivono un risultato che un modello addestrato ha contribuito a ottenere.</p>
+        <p>Il ritmo continuerà a crescere. Le nuove scoperte arriveranno più in fretta di quanto qualsiasi persona, laboratorio o rivista possa seguire. Uno specialista riesce ancora a leggere gli articoli di un campo ristretto; nessuno può leggerli tutti, e presto nessuno ne leggerà nemmeno un campione rappresentativo.</p>
+      </section>
+      <section aria-labelledby="beyond-reading">
+        <h2 id="beyond-reading">L’era dell’IA post-comprensibile per l’uomo</h2>
+        <p>Stiamo entrando nell’era dell’IA post-comprensibile per l’uomo: sistemi i cui risultati arrivano più in fretta, in maggiore quantità e con un ragionamento meno leggibile di quanto le persone riescano ad assimilare. Il rischio non è solo perdere un risultato. È che i risultati perdano la loro storia: dove sono stati pubblicati, chi ha svolto il lavoro, che cosa ha fatto davvero il modello e come è stata verificata l’affermazione.</p>
+        <p>Quando una scoperta non si può ricondurre alla sua fonte, non si può verificare, correggere né usare come base. Conservare quella traccia è un lavoro piccolo e pratico, e va fatto finché i risultati sono ancora nuovi.</p>
+      </section>
+      <section aria-labelledby="record">
+        <h2 id="record">Cosa conserva un record</h2>
+        <p>Ogni voce del catalogo conserva le stesse poche informazioni, così che una persona o un agente di IA possa risalire al lavoro originale:</p>
+        <ul>
+          <li>il link alla fonte originale e la data in cui è stata resa pubblica;</li>
+          <li>le persone e le organizzazioni dietro il lavoro;</li>
+          <li>che cosa ha fatto l’IA e come è descritto il suo legame con il risultato;</li>
+          <li>come è stato verificato il risultato, e il suo stato di pubblicazione;</li>
+          <li>ciò che la fonte lascia aperto, e un ID stabile che non cambia.</li>
+        </ul>
+        <p>La <a href="methodology.html">metodologia</a> spiega come le voci vengono trovate, esaminate e valutate.</p>
+      </section>
+      <section aria-labelledby="promise">
+        <h2 id="promise">Cosa promettiamo, e cosa no</h2>
+        <p>Il tracker è aperto: il catalogo, le domande di ricerca e il dataset delle vulnerabilità si possono scaricare liberamente e interrogare tramite un’API e un server MCP. È onesto sui propri limiti. Non è esaustivo. I numeri sono quelli riportati dalle fonti, non verificati in modo indipendente. Un collegamento a una famiglia di modelli non dimostra quale versione del modello sia stata usata.</p>
+        <p>Il registro è pensato per durare più di qualsiasi singolo strumento, compreso questo. Per questo ogni voce rimanda alla propria fonte invece di sostituirla.</p>
+      </section>
+      <section aria-labelledby="join">
+        <h2 id="join">Usalo e correggilo</h2>
+        <p><a href="/it/">Sfoglia le scoperte</a>, <a href="dataset.html">scarica i dati o collega un agente</a> e, quando trovi un errore, <a href="contact.html">scrivici</a>. Le correzioni di ricercatori da ogni parte del mondo sono benvenute, e quelle accettate vengono <a href="contributors.html">riconosciute</a>.</p>
+      </section>
+    </div>
+  </article>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="Navigazione a piè di pagina">
+      <div>
+        <h2>Esplora</h2>
+        <ul>
+          <li><a href="search.html">Cerca in tutte le raccolte</a></li>
+          <li><a href="../insights.html">Dashboard degli approfondimenti</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">Organizzazioni e famiglie di modelli</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Usa i dati</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">Dataset e API</a></li>
+          <li><a href="dataset.html#mcp">Connettiti via MCP</a></li>
+          <li><a href="dataset.html#dataset-citation">Cita il catalogo</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contribuisci</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">Suggerisci una scoperta</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">Segnala una correzione</a></li>
+          <li><a href="contact.html">Contatti</a></li>
+        </ul>
+        <p class="footer-report-note">Le segnalazioni su GitHub sono pubbliche.</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">Informazioni</a>
+      <a href="methodology.html">Metodologia</a>
+      <a href="guide.html">Guida</a>
+      <a href="contributors.html">Contributori</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>Privacy</summary>
+        <p>Privacy: questo sito non imposta cookie. La lingua scelta è salvata solo in questo browser e non è inviata a un server. Il sito usa Cloudflare Web Analytics per statistiche aggregate di visita (pagina, referrer, browser, indirizzo IP) sulla base del legittimo interesse (GDPR art. 6(1)(f)). Cloudflare agisce come responsabile del trattamento e può trattare dati negli Stati Uniti nell’ambito dell’EU-US Data Privacy Framework. Per opporti o esercitare i tuoi diritti, usa il <a href="contact.html">modulo di contatto</a>; una <a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">issue pubblica su GitHub</a> è facoltativa.</p>
+      </details>
+    </div>
+    <p class="footer-note">Ogni voce rimanda a una fonte originale. Le cifre sono riportate dalle fonti e non sono state verificate in modo indipendente.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -75,7 +75,7 @@ NEW_DOSSIER_PAGES = (
     *ANSWER_PAGES,
 )
 # Standalone pages carry their own language route, so adding one does not rewrite every page's chrome.
-STANDALONE_PAGES = ('featured.html',)
+STANDALONE_PAGES = ('featured.html', 'manifesto.html')
 OWN_ROUTE_PAGES = NEW_DOSSIER_PAGES + STANDALONE_PAGES
 PAGES = SHARED_PAGES + OWN_ROUTE_PAGES
 SITEMAP_PAGES = tuple(page for page in PAGES if page != '404.html')
@@ -85,7 +85,7 @@ EDITORIAL_PAGES = (
     'report-medicine-biology-evidence.html', 'report-catalog-publication-trends.html',
     'annual-report-2025.html', 'report-weekly-2026-12-05.html', 'daily-report.html',
     'ai-crop-monitoring-dossier.html', 'ai-wildlife-monitoring-dossier.html', 'ai-clean-energy-dossier.html',
-    'ai-autonomous-materials-labs-dossier.html', 'ai-cultural-heritage-dossier.html', 'manifesto.html',
+    'ai-autonomous-materials-labs-dossier.html', 'ai-cultural-heritage-dossier.html',
 )
 SITE_FOOTER = re.compile(r'<footer class="footer">.*?</footer>', re.S)
 
@@ -392,7 +392,7 @@ def refresh_chrome(text: str, switcher: str, page: str) -> str:
                                   ('reports.html', 'Reports'), ('insights.html', 'Insight Dashboard'),
                                   ('ai-science-questions.html', 'Questions &amp; Answers')))
             + link('dataset.html', 'Data &amp; MCP')
-            + group('About', (('methodology.html', 'Methodology'), ('about.html', 'People behind'),
+            + group('About', (('manifesto.html', 'Manifesto'), ('methodology.html', 'Methodology'), ('about.html', 'People behind'),
                                ('contributors.html', 'Contributors'), ('featured.html', 'Featured in')))
         )
         return '<nav class="menu" id="site-nav" aria-label="Site sections">' + links + '</nav>'

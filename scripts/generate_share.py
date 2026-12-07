@@ -1453,8 +1453,9 @@ def write_sitemap(items, models, archived=(), vuln_pages=()):
     # search.html is a translated editorial page. profile.html and 404.html are noindex.
     # Localized copies exist only for translated editorial pages, not for share/ or profiles/.
     urls = ['index.html', 'models.html', 'methodology.html', 'guide.html', 'security.html', 'search.html', 'dataset.html', 'contributors.html', 'featured.html', 'contact.html', 'claims.html', 'open-problems.html', 'research-problems.html', 'model-progress.html', 'dossiers.html', 'alphafold-dossier.html', 'antibiotic-dossier.html']
-    from i18n_site import EDITORIAL_PAGES, LOCALE_META, LOCALES, NEW_DOSSIER_PAGES, SITEMAP_PAGES, dossier_modified_date, public_url
+    from i18n_site import EDITORIAL_PAGES, LOCALE_META, LOCALES, NEW_DOSSIER_PAGES, SITEMAP_PAGES, STANDALONE_PAGES, dossier_modified_date, public_url
 
+    urls.extend(page for page in STANDALONE_PAGES if page not in urls)
     urls.extend(NEW_DOSSIER_PAGES)
     urls.extend(page for page in EDITORIAL_PAGES if (site_root(ROOT) / page).is_file())
     if (site_root(ROOT) / 'insights.html').is_file():

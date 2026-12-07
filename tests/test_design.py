@@ -104,7 +104,7 @@ class DesignTests(unittest.TestCase):
                 self.assertEqual(re.findall(r'<a href="([^"]+)"', menu), [
                     '/', 'models.html', 'security.html', 'research-problems.html', 'open-problems.html',
                     'dossiers.html', 'articles.html', 'reports.html', 'insights.html', 'ai-science-questions.html', 'dataset.html',
-                    'methodology.html', 'about.html', 'contributors.html', 'featured.html',
+                    'manifesto.html', 'methodology.html', 'about.html', 'contributors.html', 'featured.html',
                 ])
                 if page.name == 'dossiers.html':
                     self.assertIn('href="dossiers.html" aria-current="page"', menu)
