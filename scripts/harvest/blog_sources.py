@@ -20,6 +20,14 @@ SOURCES = {
     'berkeley-bair': {'kind': 'html', 'url': 'https://bair.berkeley.edu/blog/archive/', 'paths': ('/blog/',)},
     'epfl-ai': {'kind': 'html', 'url': 'https://ai.epfl.ch/news/', 'paths': ('/news/',),
                 'article_hosts': ('actu.epfl.ch',)},
+    'google-deepmind': {'kind': 'feed', 'url': 'https://deepmind.google/blog/rss.xml', 'paths': ('/blog/', '/discover/blog/')},
+    'google-research': {'kind': 'feed', 'url': 'https://research.google/blog/rss/', 'paths': ('/blog/',)},
+    'openai': {'kind': 'feed', 'url': 'https://openai.com/news/rss.xml', 'paths': ('/index/',)},
+    'anthropic': {'kind': 'html', 'url': 'https://www.anthropic.com/news', 'paths': ('/news/', '/research/')},
+    'nvidia': {'kind': 'feed', 'url': 'https://blogs.nvidia.com/feed/', 'paths': ('/blog/',)},
+    'allen-ai': {'kind': 'feed', 'url': 'https://allenai.org/rss.xml', 'paths': ('/blog/',)},
+    'arc-institute': {'kind': 'html', 'url': 'https://arcinstitute.org/news', 'paths': ('/news/',)},
+    'isomorphic-labs': {'kind': 'html', 'url': 'https://www.isomorphiclabs.com/news', 'paths': ('/articles/',)},
 }
 
 

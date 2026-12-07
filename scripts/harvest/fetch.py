@@ -24,6 +24,7 @@ ALLOWED_HOSTS = {
     "red.anthropic.com", "aisle.com", "xbow.com", "deepmind.google", "research.google", "openai.com",
     "www.microsoft.com", "ai.meta.com", "news.mit.edu", "www.ethz.ch", "ethz.ch",
     "hai.stanford.edu", "bair.berkeley.edu", "ai.epfl.ch", "actu.epfl.ch",
+    "allenai.org", "arcinstitute.org", "www.isomorphiclabs.com",
 }
 MAX_DOWNLOAD = 10 * 1024 ** 3   # bytes; anything larger needs the owner's approval first
 MAX_JSON = 200 * 1024 ** 2
