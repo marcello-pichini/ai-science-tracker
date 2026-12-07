@@ -1415,6 +1415,7 @@ The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); s
 - How to cite: {CITE_GUIDANCE}
 - The collection is not exhaustive; most entries come from peer-reviewed papers and preprints, the rest from institutional announcements and blogs.
 - Repository: https://github.com/marcello-pichini/ai-science-tracker
+- Maintainer: {CREATOR['name']} ([GitHub]({CREATOR['url']}), [ORCID]({CREATOR['sameAs'][0]}), [LinkedIn](https://www.linkedin.com/in/marcello-pichini/))
 ''')
     # AI Catalog (MCP Server Cards, SEP-2127) for domain-level discovery of the MCP server.
     (site_root(ROOT) / '.well-known').mkdir(exist_ok=True)
