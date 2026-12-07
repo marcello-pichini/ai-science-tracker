@@ -183850,5 +183850,39 @@
       "date": "2026-12-07",
       "scope": "Structured abstract and author affiliations from the PubMed record, plus Crossref publication metadata. The full text was not read."
     }
+  },
+  {
+    "added_date": "2026-12-07",
+    "ai_technology": "PepMLM, a target-conditioned peptide language model, with a convolutional neural network classifier for demultiplexing nanopore reads",
+    "evidence": {
+      "ai_role": "PepMLM generated and ranked the de novo peptide sequences that were then built and tested, including Binder 5.",
+      "evidence_urls": [
+        "https://www.biorxiv.org/content/10.64898/2026.12.05.771024v1.full",
+        "https://doi.org/10.64898/2026.12.05.771024"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "direct test",
+      "tested": "Eight generated candidates and the PMI positive control were built as peptide-cDNA fusions and screened by nanopore sensing against 0.4 uM MDM2 (1-118), each binder corrected against its own target-free baseline. Binder 5, the top hit, was chemically synthesised and measured by surface plasmon resonance at a dissociation constant of 19.8 nM.",
+      "unknown": "The peptide was tested only in vitro against purified MDM2; no cellular, p53 pathway or animal experiment is reported. The complex structure and interface parameters are predictions from AlphaFold2-Multimer, HADDOCK and PDBePISA rather than an experimental structure. As a preprint, the work has not been peer-reviewed."
+    },
+    "field": "biology",
+    "id": "2026-12-pepmlm-mdm2-peptide-binder-nanopore",
+    "organization": "BGI Research; Yanshan University",
+    "paper_url": "https://www.biorxiv.org/content/10.64898/2026.12.05.771024v1",
+    "publication_date": "2026-12-06",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-07",
+      "scope": "Full text and Methods of the bioRxiv version 1 preprint."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.64898/2026.12.05.771024",
+    "summary": "A nanopore sensing architecture called sterically accommodated asynchronous co-translocation was combined with cDNA display to screen de novo peptide binders for the MDM2 oncoprotein. The peptide language model PepMLM, conditioned on residues 25-109 of MDM2, generated candidates that were ranked by pseudo-perplexity; the eight best, after sequences with lysine, arginine or unknown tokens were filtered out, converged on the F-x-x-x-W-x-x-L motif of the known PMI peptide. Nanopore screening ranked Binder 5 as the top hit, and surface plasmon resonance on the chemically synthesised peptide measured a dissociation constant of 19.8 nM, an order of magnitude lower than the PMI control under comparable conditions. The work is a preprint and reports no cellular or in vivo test of the peptide.",
+    "title": "A peptide language model designs an MDM2 binder confirmed at 19.8 nM by surface plasmon resonance",
+    "verification_status": "verified"
   }
 ]
