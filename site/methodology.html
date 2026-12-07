@@ -202,13 +202,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <div class="wrap">
     <h1 id="titolo-pagina">How we select and verify entries</h1>
     <p class="lead">This site catalogs scientific results achieved with AI since 2020, using original papers, preprints and institutional announcements.</p>
-    <p class="security-tasks"><a href="#selection">What we include</a> · <a href="#source-checked">What “Source checked” means</a> · <a href="#relevance-score">Relevance score</a> · <a href="#evidence-coverage">Evidence and coverage</a></p>
+    <p class="security-tasks"><a href="#curation">How entries are curated</a> · <a href="#selection">What we include</a> · <a href="#source-checked">What “Source checked” means</a> · <a href="#relevance-score">Relevance score</a> · <a href="#evidence-coverage">Evidence and coverage</a></p>
   </div>
 </section>
 
 <main id="content" tabindex="-1">
   <div class="wrap">
     <article class="prosa">
+      <h2 id="curation">How entries are curated</h2>
+  <p>Every entry passes the same multi-stage pipeline. New papers, preprints and announcements are collected daily from bounded sources and matched against the catalog by DOI, title and aliases to exclude duplicates.</p>
+  <p>Two research agents independently read the original source, including its Methods, and record the result, the AI contribution, dates and evidence caveats. A separate reviewer model, which did not do the research, admits, holds or excludes each candidate against the criteria on this page. Holds name the missing evidence and get a scheduled re-check.</p>
+  <p>Admitted records then pass automated schema, duplicate, date and public-text checks, and the regenerated site must pass the test suite and continuous integration before publication.</p>
       <h2 id="selection">What we include</h2>
   <ul>
     <li>A concrete result in a scientific field (biology, medicine, mathematics, climate, and others), with a documented AI contribution.</li>
