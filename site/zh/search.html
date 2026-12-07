@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh" data-page-snapshot="4db03c4871bd35f0ea4e05db36ee89e96e3b892b71eecea5e9659ce75109b7c5">
+<html lang="zh-Hans" data-page-snapshot="c00785dda07cb552f3b8fff224be17aebbdb4e983eebd14f7f28d155d46021ed">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -78,7 +81,7 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
 };
 try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
 <title>搜索 AI 发现与模型 · AI Science Tracker</title>
-<meta name="description" content="查找发现、漏洞和模型记录，附明确的匹配原因和分开的收录集计数。">
+<meta name="description" content="在同一个页面中查找 AI 科学发现、漏洞案例和模型记录。每个结果都附有明确的匹配原因，各个收录集的条目计数分开统计。">
 <link rel="canonical" href="https://aisciencetracker.org/zh/search.html">
 <meta property="og:title" content="搜索 AI 发现、模型与漏洞 · AI Science Tracker">
 <meta property="og:description" content="在整个目录中搜索名称、主题、DOI 和 CVE 标识符。">
@@ -97,13 +100,13 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
-<script type="application/ld+json">{"@context":"https://schema.org/","@type":"WebPage","name":"搜索 AI 发现、模型与漏洞","description":"查找发现、漏洞和模型记录，附明确的匹配原因和分开的收录集计数。","url":"https://aisciencetracker.org/zh/search.html","inLanguage":"zh","isPartOf":{"@id":"https://aisciencetracker.org/#website"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AI Science Tracker","item":"https://aisciencetracker.org/zh/"},{"@type":"ListItem","position":2,"name":"搜索 AI 发现、模型与漏洞","item":"https://aisciencetracker.org/zh/search.html"}]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org/","@type":"WebPage","name":"搜索 AI 发现与模型","description":"在同一个页面中查找 AI 科学发现、漏洞案例和模型记录。每个结果都附有明确的匹配原因，各个收录集的条目计数分开统计。","url":"https://aisciencetracker.org/zh/search.html","inLanguage":"zh-Hans","isPartOf":{"@id":"https://aisciencetracker.org/#website"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AI Science Tracker","item":"https://aisciencetracker.org/zh/"},{"@type":"ListItem","position":2,"name":"搜索 AI 发现与模型","item":"https://aisciencetracker.org/zh/search.html"}]}}</script>
 <link rel="alternate" hreflang="en" href="https://aisciencetracker.org/search.html">
 <link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/search.html">
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/search.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/search.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/search.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/search.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/search.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/search.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -112,7 +115,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale" content="zh_CN">
-<script src="runtime.js?v=75d42250e408"></script>
+<script src="runtime.js?v=2567284ee3eb"></script>
 </head>
 <body>
 <header class="header"><a class="skip-link" href="#content">跳到内容</a>
@@ -121,7 +124,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">发现</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">发现</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -147,7 +150,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -205,6 +211,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 <form id="global-search" role="search" toolname="show_search_results" tooldescription="Show on this page every collection (discoveries, vulnerability cases, models) matching a name, topic, DOI or CVE."><label for="search-query">名称、主题、DOI 或 CVE</label><div class="search-controls"><input id="search-query" name="q" type="search" placeholder="AlphaFold、抗生素、CVE-2026…" maxlength="300"><button type="submit">搜索</button><button type="button" id="clear-search">清除</button></div></form>
 <p><a id="research-search-link" href="../research-problems.html">搜索开放研究问题</a> · <a id="math-search-link" href="../open-problems.html">搜索 AI 对数学问题的尝试</a></p>
 <p class="nota">大小写和标点已统一。记录中必须包含所有查询词。匹配原因指明了存储字段；文本匹配并不代表科学归属。不做语义扩展，也不推断别名。</p>
+<p class="nota">记录以英文编入索引，请使用英文检索词（例如 cancer、protein 或 deep learning）。</p>
 <p id="search-status" role="status">正在加载合集…</p><div id="search-results"></div>
 <noscript><p>交互式搜索需要 JavaScript。可浏览<a href="../profiles/index.html">科学领域与模型家族</a>、<a href="security.html">漏洞案例</a>或<a href="dataset.html">数据下载</a>。</p></noscript>
 </div></section></main>
@@ -257,8 +264,8 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 </footer>
 <script src="../assets/catalog-data.js?v=25d55bc5c81f"></script>
 <script src="../assets/catalog-entities.js?v=0c51c8fa4441"></script>
-<script src="../assets/catalog-ui.js?v=9b62742740f0"></script>
-<script src="../assets/catalog-search.js?v=3f04a5ba179d"></script>
+<script src="../assets/catalog-ui.js?v=4a598dc199c8"></script>
+<script src="../assets/catalog-search.js?v=a06151d1915d"></script>
 <script src="../assets/webmcp.js?v=80c38c2c35a1" defer></script>
 </body>
 </html>

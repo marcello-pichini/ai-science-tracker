@@ -11,7 +11,7 @@ The project is an open, source-linked record of AI-enabled science, open researc
 <!-- key-numbers:start -->
 **Key numbers as of 2026-12-07** (updated with every catalog release):
 
-- 5,574 catalog entries about scientific results enabled by AI, in 12 fields, from 2,528 organizations
+- 5,574 catalog entries about scientific results enabled by AI, in 12 fields, from 2,519 organizations
 - 476,825 records in the global vulnerability dataset, joined from 21 public sources
 - 441 notable AI models from Epoch AI (CC BY 4.0), grouped into 59 model families
 <!-- key-numbers:end -->
@@ -28,7 +28,7 @@ Open http://127.0.0.1:8800. The pages fetch JSON, so opening HTML through `file:
 
 ## Languages
 
-English at the site root is the canonical edition. Italian, German, French and Spanish are pre-generated under `/it/`, `/de/`, `/fr/` and `/es/` by `python3 scripts/generate_share.py` (or `python3 scripts/i18n_site.py` alone). A first visit to the English home page, or to another editorial page at the site root, redirects to the matching edition. The browser language list is checked first. A timezone hint is used only when that list names neither English nor a supported language. Share pages and organization profiles stay in English. A manual choice is stored in `localStorage` (`ast-lang`), never in a cookie, and is never overwritten by detection. An automatic redirect is not stored. Search-engine crawlers are not redirected. The header language control is a compact menu (a globe and the current code) and keeps the current page, query and fragment. On narrow screens the section menu collapses behind a button so the wordmark stays on one row.
+English at the site root is the canonical edition. Italian, German, French, Spanish and Simplified Chinese are pre-generated under `/it/`, `/de/`, `/fr/`, `/es/` and `/zh/` by `python3 scripts/generate_share.py` (or `python3 scripts/i18n_site.py` alone). A first visit to the English home page, or to another editorial page at the site root, redirects to the matching edition. The browser language list is checked first; only Simplified Chinese tags (`zh`, `zh-CN`, `zh-SG`, `zh-Hans`) select `/zh/`. A timezone hint is used only when that list names neither English nor a supported language. Share pages and organization profiles stay in English. A manual choice is stored in `localStorage` (`ast-lang`), never in a cookie, and is never overwritten by detection. An automatic redirect is not stored. Search-engine crawlers are not redirected. The header language control is a compact menu (a globe and the current code) and keeps the current page, query and fragment. On narrow screens the section menu collapses behind a button so the wordmark stays on one row.
 
 Interface and editorial copy live in `i18n/messages/<lang>.json`. English is the key. Strings may contain `{n}` for numbers and `⟦…⟧` for text that sits inside a link or other inline element; `⟦*⟧` marks a discovery title that must stay unchanged. `python3 scripts/i18n_site.py --check` fails when a locale is missing a key. Optional discovery summaries, keyed by entry id, live in `i18n/discoveries/<lang>.json` and fall back to English. To add a language, copy `i18n/messages/en.json` and `i18n/discoveries/it.json`, translate them, and add the code to `LOCALES` in `scripts/i18n_site.py`.
 

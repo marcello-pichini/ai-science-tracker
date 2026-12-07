@@ -45,7 +45,7 @@ globalThis.CatalogUI = {
     const asOf = checked ? this.t('as of {date}', {date: new Intl.DateTimeFormat(this.dateLocale || 'en-GB', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(c.checked + 'T12:00:00Z'))}) : this.t('snapshot date unavailable');
     const source = /^10\.\d{4,9}\/\S+$/.test(c.doi || '')
       ? `<a href="${esc('https://openalex.org/works?filter=doi:' + encodeURIComponent(c.doi))}" rel="noopener">${this.t('OpenAlex work metrics')}</a>` : 'OpenAlex';
-    return `<p>${this.t('Citations:')} ${band} ${this.t('of works of the same type, year and subfield')} (${source}, ${esc(c.cited_by.toLocaleString(this.dateLocale || 'en-GB'))} ${this.t(c.cited_by === 1 ? 'citation' : 'citations')}; ${asOf}). ${this.t('Attention, not a measure of correctness; not part of the score.')}</p>`;
+    return `<p>${this.t('Citations:')} ${band} ${this.t('of works of the same type, year and subfield')} (${source}, ${esc(c.cited_by.toLocaleString(this.dateLocale || 'en-GB'))} ${this.t(new Intl.PluralRules(this.dateLocale || 'en-GB').select(c.cited_by) === 'one' ? 'citation' : 'citations')}; ${asOf}). ${this.t('Attention, not a measure of correctness; not part of the score.')}</p>`;
   },
   // Same rule as scripts/evidence_levels.py abstract_only(): the review scope says the full text was not read and names no Methods reading.
   abstractOnly(record) {
@@ -93,20 +93,31 @@ globalThis.CatalogUI = {
   linkWhere(url) {
     const link = this.doiLink(url);
     if (/\.pdf(?:$|[?#])|\/pdf\//i.test(link)) return 'PDF';
+    // A version is the last path segment (/v2) or glued to a numeric identifier (2401.12345v2), never a DOI suffix such as adv7924 or a /v17/ volume.
+    const version = link.match(/(?:\/|\d)v(\d+)\/?(?:[?#]|$)/i);
+    if (version) return `${/^https?:\/\/(?:www\.)?arxiv\.org\//i.test(link) ? 'arXiv ' : ''}v${version[1]}`;
+    return this.linkHost(link);
+  },
+  linkHost(link) {
     const host = ((link.match(/^https?:\/\/(?:www\.)?([^/]+)/i) || [])[1] || '').toLowerCase();
-    const version = link.match(/v(\d+)(?:[/?#]|$)/i);
-    if (version) return `${host === 'arxiv.org' ? 'arXiv ' : ''}v${version[1]}`;
     if (host === 'arxiv.org') return /\/html\//i.test(link) ? 'arXiv HTML' : 'arXiv';
     return {'doi.org': 'DOI', 'pubmed.ncbi.nlm.nih.gov': 'PubMed', 'pmc.ncbi.nlm.nih.gov': 'PMC', 'europepmc.org': 'Europe PMC'}[host] || host;
   },
-  // Adds a suffix to every link whose label another link shares; a repeat after that is numbered.
+  // Adds a suffix to every link whose label another link shares; equal suffixes also name the host
+  // ("v1, DOI" and "v1, researchsquare.com"); only a repeat after that is numbered.
   tellApart(links) {
-    const count = label => links.filter(link => link[1] === label).length;
-    const duplicated = links.filter(link => count(link[1]) > 1).map(link => link[1]);
+    const repeated = labels => labels.filter(label => labels.indexOf(label) !== labels.lastIndexOf(label));
+    const duplicated = repeated(links.map(link => link[1]));
+    const parts = links.map(([url, label]) => duplicated.includes(label) ? [label, this.linkWhere(url)] : [label]);
+    const same = repeated(parts.map(part => part.join('|')));
+    parts.forEach((part, i) => {
+      const host = this.linkHost(this.doiLink(links[i][0])).replace(/^arXiv ?/, '');
+      if (part[1] && same.includes(part.join('|')) && host && !part[1].includes(host)) part[1] += ', ' + host;
+    });
     const used = {};
-    links.forEach(link => {
-      if (!duplicated.includes(link[1])) return;
-      const base = link[1], suffix = this.linkWhere(link[0]);
+    links.forEach((link, i) => {
+      const [base, suffix] = parts[i];
+      if (!suffix) return;
       used[base + suffix] = (used[base + suffix] || 0) + 1;
       link[1] = `${base} (${suffix}${used[base + suffix] > 1 ? ' ' + used[base + suffix] : ''})`;
     });
@@ -119,9 +130,12 @@ globalThis.CatalogUI = {
     try { path = decodeURIComponent(url.split('://')[1] || ''); } catch { return url; }
     const match = path.match(/(?:^|\/)(10\.\d{4,9}\/[^?#]+)/);
     if (!match) return url;
-    let doi = match[1].replace(/\/(?:full|abstract|pdf|epdf|html|meta|fulltext|full-text|supplementary)(?:\/.*)?$/i, '');
-    doi = /^10\.(?:1101|64898)\//.test(doi) ? doi.replace(/(?:v\d+)?(?:\.full)?(?:\.pdf|\.html)?$/, '') : doi.replace(/(?:\.full)?(?:\.pdf|\.html)$/, '');
-    doi = doi.replace(/\/\d+(?:\/.*)?$/, '').replace(/[/.]+$/, '');
+    let doi = match[1].replace(/\/(?:full|abstract|pdf|epdf|html|meta|fulltext|full-text|supplementary|tables|figures)(?:\/.*)?$/i, '');
+    doi = /^10\.(?:1101|64898)\//.test(doi) ? doi.replace(/(?:v\d+)?(?:\.full)?(?:\.pdf|\.html)?$/, '') : doi.replace(/(?:_reference\.pdf|(?:\.full)?(?:\.pdf|\.html))$/, '');
+    // ACS, Diabetes Journals and OUP append an article number and title slug; elsewhere numeric segments belong to the DOI.
+    if (/^(?:www\.)?(?:pubs\.acs\.org|diabetesjournals\.org|academic\.oup\.com)$/i.test(path.split('/')[0])) doi = doi.replace(/\/\d+(?:\/.*)?$/, '');
+    doi = doi.replace(/[/.]+$/, '');
+    if (!/^10\.\d{4,9}\/./.test(doi)) return url;
     return 'https://doi.org/' + doi.split('/').map(encodeURIComponent).join('/');
   },
   reviewCoverage(records) {
@@ -223,7 +237,9 @@ globalThis.CatalogUI = {
   // Plain catalog reference; deliberately carries no authors, DOI or publisher, which the catalog does not hold.
   reference(record, accessed) {
     const date = new Date(record.publication_date + 'T12:00:00').toLocaleDateString(this.dateLocale || 'en-GB', {day:'numeric', month:'short', year:'numeric'});
-    return `${record.title}. ${record.organization}, ${this.t('announced')} ${date}. ${this.t('Source:')} ${record.source_url}. ${this.t('Catalog entry:')} AI Science Tracker, ${this.entryUrl(record)}${accessed ? ` (${this.t('accessed')} ${accessed})` : ''}.`;
+    // A paper is published, a preprint posted; press releases, blogs and other sources are announced.
+    const verb = record.source_type !== 'paper' ? this.t('announced') : record.evidence?.publication_status === 'Preprint' ? this.t('posted') : this.t('published');
+    return `${record.title}. ${record.organization}, ${verb} ${date}. ${this.t('Source:')} ${record.source_url}. ${this.t('Catalog entry:')} AI Science Tracker, ${this.entryUrl(record)}${accessed ? ` (${this.t('accessed')} ${accessed})` : ''}.`;
   },
   csvColumns: ['id', 'title', 'summary', 'field', 'ai_technology', 'organization', 'source_url', 'source_type', 'publication_date', 'added_date', 'verification_status', 'paper_url', 'impact', 'validation', 'novelty', 'catalog_entry_url', 'publication_status', 'test_type', 'tested', 'unknown', 'ai_role', 'evidence_urls', 'source_review', 'follow_up', 'follow_up_review', 'relationships'],
   // Cells starting with = + - @ get a leading apostrophe so spreadsheets do not run them as formulas.

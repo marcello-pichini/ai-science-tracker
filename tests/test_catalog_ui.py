@@ -131,6 +131,8 @@ assert.ok(lines.includes('https://aisciencetracker.org/share/a.html'));
 const r = {id:'x y', title:'T', organization:'O', publication_date:'2025-02-03', source_url:'https://e.org/s'};
 const text = ui.reference(r, '13 Nov 2026');
 assert.equal(text, 'T. O, announced 3 Feb 2025. Source: https://e.org/s. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/x%20y.html (accessed 13 Nov 2026).');
+assert.ok(ui.reference({...r, source_type:'paper', evidence:{publication_status:'Peer-reviewed paper'}}).startsWith('T. O, published 3 Feb 2025.'));
+assert.ok(ui.reference({...r, source_type:'paper', evidence:{publication_status:'Preprint'}}).startsWith('T. O, posted 3 Feb 2025.'));
 const m = ui.fieldYear([{field:'b', publication_date:'2021-01-01'}, {field:'b', publication_date:'2021-05-01'}, {field:'c', publication_date:'2020-01-01'}]);
 assert.equal(m.cells['b|2021'], 2); assert.deepEqual(m.fields, ['b','c']); assert.deepEqual(m.years, ['2020','2021']);
 ''')
@@ -211,4 +213,6 @@ assert.equal(ui.citationLine({citation:{...citation,cited_by:-1}}), '');
 const links = [['https://arxiv.org/abs/2003.12140', 'Preprint'], ['https://arxiv.org/html/2003.12140v1', 'Preprint'], ['https://a.org/x.pdf', 'Source']];
 assert.deepEqual(ui.tellApart(links).map(l => l[1]), ['Preprint (arXiv)', 'Preprint (arXiv v1)', 'Source']);
 assert.deepEqual(ui.tellApart([['https://m.edu/a', 'Source'], ['https://m.edu/b', 'Source']]).map(l => l[1]), ['Source (m.edu)', 'Source (m.edu 2)']);
+assert.deepEqual(ui.tellApart([['https://doi.org/10.21203/rs.3.rs-1/v1', 'Preprint'], ['https://www.researchsquare.com/article/rs-1/v1', 'Preprint']]).map(l => l[1]), ['Preprint (v1, DOI)', 'Preprint (v1, researchsquare.com)']);
+assert.deepEqual(['https://doi.org/10.1126/science.adv7924', 'https://doi.org/10.38124/ijisrt/26nov1102', 'https://www.wjgnet.com/1948-5204/full/v17/i11/125917.htm'].map(u => ui.linkWhere(u)), ['DOI', 'DOI', 'wjgnet.com']);
 """)

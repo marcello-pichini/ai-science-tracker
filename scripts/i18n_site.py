@@ -51,7 +51,8 @@ LOCALE_META = {
     'de': {'html': 'de', 'og': 'de_DE', 'intl': 'de-DE', 'label': 'DE', 'name': 'Deutsch', 'nav': 'Sprache'},
     'fr': {'html': 'fr', 'og': 'fr_FR', 'intl': 'fr-FR', 'label': 'FR', 'name': 'Français', 'nav': 'Langue'},
     'es': {'html': 'es', 'og': 'es_ES', 'intl': 'es-ES', 'label': 'ES', 'name': 'Español', 'nav': 'Idioma'},
-    'zh': {'html': 'zh', 'og': 'zh_CN', 'intl': 'zh-CN', 'label': '中文', 'name': '简体中文', 'nav': '语言'},
+    # Simplified Chinese edition: the script subtag keeps Traditional-script readers (zh-TW, zh-HK) off it.
+    'zh': {'html': 'zh-Hans', 'og': 'zh_CN', 'intl': 'zh-CN', 'label': '中文', 'name': '简体中文', 'nav': '语言'},
 }
 
 # Shared language routes embedded in the existing site chrome.
@@ -125,7 +126,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -446,7 +450,7 @@ def set_faq_metadata(text: str, page: str, lang: str) -> str:
     def plain(fragment: str) -> str:
         return html.unescape(re.sub(r'<[^>]+>', '', fragment)).strip()
     pairs = re.findall(r'<h3 id="[^"]+" class="qa-question">(.*?)</h3>\s*<p class="qa-answer">(.*?)</p>', text, re.S)
-    data = {'@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': lang, 'url': public_url(page, lang),
+    data = {'@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': LOCALE_META[lang]['html'], 'url': public_url(page, lang),
             'mainEntity': [{'@type': 'Question', 'name': plain(q),
                             'acceptedAnswer': {'@type': 'Answer', 'text': plain(a)}} for q, a in pairs]}
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
@@ -475,7 +479,7 @@ def set_dossier_metadata(text: str, page: str, lang: str) -> str:
         '@context': 'https://schema.org',
         '@graph': [
             {'@type': 'Article', 'headline': headline, 'description': html.unescape(meta[1]),
-             'inLanguage': lang, 'mainEntityOfPage': {'@type': 'WebPage', '@id': url},
+             'inLanguage': LOCALE_META[lang]['html'], 'mainEntityOfPage': {'@type': 'WebPage', '@id': url},
              'author': publisher, 'publisher': publisher},
             {'@type': 'BreadcrumbList', 'itemListElement': [
                 {'@type': 'ListItem', 'position': 1, 'item': public_url('dossiers.html', lang),
@@ -649,7 +653,7 @@ def group_digits(whole: str, lang: str) -> str:
 def localize_decimal(num: str, lang: str) -> str:
     """5,560.5 as Intl writes it for the page language: locale grouping and a decimal comma."""
     whole, _, frac = num.partition('.')
-    return group_digits(whole, lang) + (',' + frac if frac else '')
+    return group_digits(whole, lang) + (('.' if lang == 'zh' else ',') + frac if frac else '')
 
 
 def localize_static_values(text: str, lang: str, table: dict) -> str:
@@ -657,8 +661,19 @@ def localize_static_values(text: str, lang: str, table: dict) -> str:
     parameters and compute, the model-progress ECI example."""
     def params(match: re.Match) -> str:
         value = localize_decimal(match.group(2), lang)
-        if match.group(3):
-            value = table.get('{n} ' + match.group(3), '{n} ' + match.group(3)).replace('{n}', value)
+        if match.group(3) and lang == 'zh':
+            # Chinese counts in 万 and 亿, as fmtZh in models.html: 72 billion is 720亿.
+            r = float(match.group(2).replace(',', '')) * {'million': 1e6, 'billion': 1e9, 'trillion': 1e12}[match.group(3)]
+            unit, word, digits = (1e12, '万亿', 2) if r >= 1e12 else (1e8, '亿', 2) if r >= 1e8 else (1e4, '万', 0)
+            value = f'{r / unit:.{digits}f}'
+            value = (value.rstrip('0').rstrip('.') if digits else value) + word
+        elif match.group(3):
+            # Singular as Intl.PluralRules counts it: fr for any value below 2, it/de/es/en for exactly 1.
+            number = match.group(2)
+            one = float(number.replace(',', '')) < 2 if lang == 'fr' else number == '1'
+            key = '{n} ' + match.group(3)
+            template = (one and table.get(key + ' (singular)')) or table.get(key, key)
+            value = template.replace('{n}', value)
         return match.group(1) + value + '<'
     text = re.sub(r'(data-l="Parameters">)(\d[\d,]*(?:\.\d+)?)(?: (million|billion|trillion))?<', params, text)
     text = re.sub(r'(data-l="Compute">)(\d+\.\d+)(?=×10)', lambda m: m.group(1) + localize_decimal(m.group(2), lang), text)
@@ -712,12 +727,22 @@ SECURITY_OWN_CELLS = frozenset({
     'Template paths and links from projectdiscovery/nuclei-templates, MIT.',
     'Source: CIRCL Vulnerability-Lookup, CC BY 4.0; sightings as counts only.',
     'Product lifecycle dates from endoflife.date, MIT.',
+    # Source names with descriptive English words; proper names stay as they are in the translations.
+    'CISA ADP (in CVE records)',
+    'GitHub Advisory Database (via OSV)',
+    'PyPI, PSF, Go, RustSec, OSS-Fuzz, Haskell, Julia, opam, Drupal advisories (via OSV)',
+    'MITRE CAPEC (with its ATT&CK mappings)',
+    'Metasploit module metadata',
+    'Nuclei templates',
+    'CIRCL GCVE (GNA-1) and sightings',
+    'Vendor and CERT CSAF feeds (via CIRCL)',
+    'FIRST CVSS v4.0 calculator tables',
 })
 
 
 def localize_skipped_table_headings(text: str, table: dict) -> str:
     """Caption, column headings and the site's own cells of the generated security sources table;
-    third-party source names, terms and notices stay verbatim."""
+    third-party terms and notices stay verbatim, and source names keep their proper names."""
     def cell(match: re.Match) -> str:
         translated = table.get(html.unescape(match.group(2)))
         return match.group(1) + html.escape(translated, quote=False) + match.group(3) if isinstance(translated, str) else match.group(0)
@@ -755,6 +780,11 @@ def lookup(text: str, table: dict, lang: str | None = None) -> tuple[str, bool]:
     template, nums = templatize(text)
     if nums and template in table and isinstance(table[template], str):
         out = table[template]
+        # A translation may reorder the numbers with {1}, {2}, ... (the n-th number of the English text).
+        if re.search(r'\{\d\}', out):
+            if '{n}' in out or max(int(i) for i in re.findall(r'\{(\d)\}', out)) > len(nums):
+                return text, False
+            return re.sub(r'\{(\d)\}', lambda m: localize_number(nums[int(m[1]) - 1], lang), out), True
         for num in nums:
             if '{n}' not in out:
                 return text, False
@@ -1064,8 +1094,24 @@ def refresh_embedded_detection(text: str, pages: tuple[str, ...]) -> str:
 TITLE_SUFFIX = ' · AI Science Tracker'
 
 
+def snippet_width(text: str) -> int:
+    """Search-snippet length; a CJK character takes about two Latin character widths (as tests/test_seo.py counts)."""
+    return sum(2 if '\u2e80' <= ch <= '\u9fff' or '\uff00' <= ch <= '\uffef' else 1 for ch in text)
+
+
+def fit_locale_title(page_html: str, limit: int = 60) -> str:
+    """Drop the site suffix from a translated title that would not fit a search result, as fit_title does for English."""
+    def fix(match: re.Match) -> str:
+        title = html.unescape(match[1])
+        if snippet_width(title) > limit:
+            title = title.removesuffix(TITLE_SUFFIX)
+        return f'<title>{html.escape(title, quote=False)}</title>'
+    return re.sub(r'<title>(.*?)</title>', fix, page_html, count=1, flags=re.S)
+
+
 def retarget_head(page_html: str, page: str, lang: str, table: dict | None = None) -> str:
     meta = LOCALE_META[lang]
+    page_html = fit_locale_title(page_html)
     page_html = re.sub(r'<html lang="en"', f'<html lang="{meta["html"]}"', page_html, count=1)
     if page != '404.html':
         english = public_url(page, 'en')
@@ -1228,6 +1274,18 @@ def locked_link_errors(root: Path | None = None) -> list[str]:
     return errors
 
 
+def placeholder_problem(key: str, value) -> str:
+    """Number placeholders: as many positional {n} as the key, or indexed {1}..{k} within the key's count, never mixed.
+    A value without numbers (a singular such as 'mille miliardi') is allowed."""
+    if not isinstance(value, str):
+        return ''
+    need, have = key.count('{n}'), value.count('{n}')
+    indexed = [int(i) for i in re.findall(r'\{(\d)\}', value)]
+    if indexed:
+        return 'mixed or out-of-range numbered placeholders' if have or max(indexed) > need or min(indexed) < 1 else ''
+    return f'{have} of {need} number placeholders' if have and have != need else ''
+
+
 def catalog_errors(root: Path | None = None) -> list[str]:
     root = root or ROOT
     english = load_json(MESSAGES / 'en.json')
@@ -1241,6 +1299,13 @@ def catalog_errors(root: Path | None = None) -> list[str]:
             if not translations.get(lang):
                 errors.append(f'dossiers.json is missing {lang} for {key!r}')
         table = load_json(MESSAGES / f'{lang}.json')
+        values = [*((key, value[lang]) for key, value in dossier_messages.items() if value.get(lang)), *table.items()]
+        errors.extend(f'{lang}: {problem} in {key!r}' for key, value in values
+                      for problem in [placeholder_problem(key, value)] if problem)
+        # A question in Chinese translates a question: catches swapped values such as a nav label and a Q&A heading.
+        if lang == 'zh':
+            errors.extend(f'zh: question for a non-question key {key!r}' for key, value in values
+                          if isinstance(value, str) and value.rstrip().endswith('？') and not key.rstrip().endswith('?'))
         for key in sorted(set(english) - set(table)):
             errors.append(f'{lang}.json is missing {key!r}')
         for key, value in table.items():

@@ -21,6 +21,34 @@ class LocaleFormatTests(unittest.TestCase):
             self.assertIn(expected, out)
         self.assertIn('>185 000<', i18n_site.localize_static_values(html, 'fr', {}))
 
+    def test_indexed_placeholders_reorder_numbers(self):
+        table = {'Editorial review {n} Nov {n}': '编辑审查 {2}年11月{1}日', 'Read {n} of {n}': 'Lies {3} von {1}'}
+        self.assertEqual(i18n_site.lookup('Editorial review 22 Nov 2026', table, 'zh'), ('编辑审查 2026年11月22日', True))
+        self.assertEqual(i18n_site.lookup('Read 1 of 2', table, 'de'), ('Read 1 of 2', False))
+        self.assertEqual(i18n_site.placeholder_problem('A {n} b {n}', 'x {2} y {n}'), 'mixed or out-of-range numbered placeholders')
+        self.assertEqual(i18n_site.placeholder_problem('A {n} b {n}', 'x {n}'), '1 of 2 number placeholders')
+        self.assertEqual(i18n_site.placeholder_problem('{n} trillion (singular)', 'mille miliardi'), '')
+
+    def test_question_page_count_sentence_puts_entries_before_fields(self):
+        count = len(json.loads((ROOT / 'data' / 'discoveries.json').read_text(encoding='utf-8')))
+        phrases = {'it': 'elenca {c} voci', 'de': 'verzeichnet {c} Katalogeinträge', 'fr': 'recense {c} fiches',
+                   'es': 'recoge {c} entradas', 'zh': '收录了 {c} 个目录条目'}
+        for lang, phrase in phrases.items():
+            page = (ROOT / 'site' / lang / 'ai-science-questions.html').read_text(encoding='utf-8')
+            self.assertIn(phrase.format(c=i18n_site.group_digits(f'{count:,}', lang)), page, lang)
+
+    def test_static_magnitude_words_follow_the_plural_rule(self):
+        # Singular as Intl.PluralRules counts it: fr below 2, de exactly 1.
+        cells = '<td data-l="Parameters">1 trillion</td><td data-l="Parameters">1.5 billion</td><td data-l="Parameters">2 billion</td>'
+        fr = {'{n} billion': '{n} milliards', '{n} billion (singular)': '{n} milliard', '{n} trillion (singular)': '{n} billion'}
+        de = {'{n} billion': '{n} Milliarden', '{n} billion (singular)': '{n} Milliarde', '{n} trillion (singular)': '{n} Billion'}
+        out = i18n_site.localize_static_values(cells, 'fr', fr)
+        for expected in ('>1 billion<', '>1,5 milliard<', '>2 milliards<'):
+            self.assertIn(expected, out)
+        out = i18n_site.localize_static_values(cells, 'de', de)
+        for expected in ('>1 Billion<', '>1,5 Milliarden<', '>2 Milliarden<'):
+            self.assertIn(expected, out)
+
     def test_static_model_rows_use_the_page_script_labels(self):
         table = json.loads((ROOT / 'i18n' / 'messages' / 'it.json').read_text(encoding='utf-8'))
         row = ('<td><span class="nome">GPT-5</span><span class="frontiera" title="Among models with the highest compute at release, '

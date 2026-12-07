@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -78,10 +81,10 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
 };
 try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
 <title>Materiales con IA · AI Science Tracker</title>
-<meta name="description" content="Compara las predicciones de GNoME, la corrección de las síntesis de A-Lab y la prueba de MatterGen, cuya novedad se ha cuestionado.">
+<meta name="description" content="Compare las predicciones de GNoME, la corrección de las síntesis de A-Lab y la prueba de MatterGen, cuya novedad se ha cuestionado.">
 <link rel="canonical" href="https://aisciencetracker.org/es/materials-dossier.html">
 <meta property="og:title" content="Materiales con IA: GNoME, A-Lab y MatterGen · AI Science Tracker">
-<meta property="og:description" content="Compara las predicciones de GNoME, la corrección de las síntesis de A-Lab y la prueba de MatterGen, cuya novedad se ha cuestionado.">
+<meta property="og:description" content="Compare las predicciones de GNoME, la corrección de las síntesis de A-Lab y la prueba de MatterGen, cuya novedad se ha cuestionado.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/materials.jpg">
 <meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/materials.jpg">
@@ -90,7 +93,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:image:alt" content="Grabado: Cristales facetados y bandeja de muestras">
 <meta name="twitter:image:alt" content="Grabado: Cristales facetados y bandeja de muestras">
 <meta name="twitter:title" content="Materiales con IA: GNoME, A-Lab y MatterGen · AI Science Tracker">
-<meta name="twitter:description" content="Compara las predicciones de GNoME, la corrección de las síntesis de A-Lab y la prueba de MatterGen, cuya novedad se ha cuestionado.">
+<meta name="twitter:description" content="Compare las predicciones de GNoME, la corrección de las síntesis de A-Lab y la prueba de MatterGen, cuya novedad se ha cuestionado.">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://aisciencetracker.org/es/materials-dossier.html">
 <meta property="og:site_name" content="AI Science Tracker">
@@ -103,7 +106,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/materials-dossier.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/materials-dossier.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/materials-dossier.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/materials-dossier.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/materials-dossier.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/materials-dossier.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -112,7 +115,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale" content="es_ES">
-<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Materiales con IA: GNoME, A-Lab y MatterGen","description":"Compara las predicciones de GNoME, la corrección de las síntesis de A-Lab y la prueba de MatterGen, cuya novedad se ha cuestionado.","inLanguage":"es","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/es/materials-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-22","image":"https://aisciencetracker.org/assets/dossiers/materials.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/es/dossiers.html","name":"Dosieres"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/es/materials-dossier.html","name":"Materiales con IA: GNoME, A-Lab y MatterGen"}]}]}</script>
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Materiales con IA: GNoME, A-Lab y MatterGen","description":"Compare las predicciones de GNoME, la corrección de las síntesis de A-Lab y la prueba de MatterGen, cuya novedad se ha cuestionado.","inLanguage":"es","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/es/materials-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-22","image":"https://aisciencetracker.org/assets/dossiers/materials.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/es/dossiers.html","name":"Dosieres"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/es/materials-dossier.html","name":"Materiales con IA: GNoME, A-Lab y MatterGen"}]}]}</script>
 </head>
 <body>
 <header class="header"><a class="skip-link" href="#content">Ir al contenido</a>
@@ -121,7 +124,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Cerrar el menú</p><nav class="menu" id="site-nav" aria-label="Secciones del sitio"><a href="/es/">Descubrimientos</a><a href="models.html">Modelos</a><a href="security.html">Vulnerabilidades</a><details class="nav-group"><summary>Problemas abiertos</summary><div class="nav-group-links"><a href="../research-problems.html">Problemas abiertos en la ciencia</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Informes</summary><div class="nav-group-links"><a href="dossiers.html">Dosieres</a><a href="../articles.html">Artículos</a><a href="../reports.html">Informes</a><a href="../insights.html">Panel de análisis</a><a href="ai-science-questions.html">Preguntas y respuestas</a></div></details><a href="dataset.html">Datos y MCP</a><details class="nav-group"><summary>Acerca de</summary><div class="nav-group-links"><a href="methodology.html">Metodología</a><a href="../about.html">Quién está detrás</a><a href="contributors.html">Contribuidores</a><a href="featured.html">Menciones</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Elegir idioma"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">ES</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Idioma"><a href="/materials-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/materials-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/materials-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/materials-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/materials-dossier.html" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">Español</a><a href="/zh/materials-dossier.html" hreflang="zh" lang="zh" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Cerrar el menú</p><nav class="menu" id="site-nav" aria-label="Secciones del sitio"><a href="/es/">Descubrimientos</a><a href="models.html">Modelos</a><a href="security.html">Vulnerabilidades</a><details class="nav-group"><summary>Problemas abiertos</summary><div class="nav-group-links"><a href="../research-problems.html">Problemas abiertos en la ciencia</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Informes</summary><div class="nav-group-links"><a href="dossiers.html">Dosieres</a><a href="../articles.html">Artículos</a><a href="../reports.html">Informes</a><a href="../insights.html">Panel de análisis</a><a href="ai-science-questions.html">Preguntas y respuestas</a></div></details><a href="dataset.html">Datos y MCP</a><details class="nav-group"><summary>Acerca de</summary><div class="nav-group-links"><a href="methodology.html">Metodología</a><a href="../about.html">Quién está detrás</a><a href="contributors.html">Contribuidores</a><a href="featured.html">Menciones</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Elegir idioma"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">ES</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Idioma"><a href="/materials-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/materials-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/materials-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/materials-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/materials-dossier.html" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">Español</a><a href="/zh/materials-dossier.html" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -147,7 +150,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -197,7 +203,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   </div>
 </header>
 
-<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">Materiales con IA: GNoME, A-Lab y MatterGen</h1><p class="lead">Compara las predicciones de GNoME, la corrección de las síntesis de A-Lab y la prueba de MatterGen, cuya novedad se ha cuestionado.</p></div></section>
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">Materiales con IA: GNoME, A-Lab y MatterGen</h1><p class="lead">Compare las predicciones de GNoME, la corrección de las síntesis de A-Lab y la prueba de MatterGen, cuya novedad se ha cuestionado.</p></div></section>
 <main id="content" tabindex="-1">
 <section class="sez"><div class="wrap prosa">
   <p><a href="dossiers.html" class="dossier-breadcrumb">Dosieres</a></p>
@@ -228,7 +234,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
     <p class="descr">La estimación más alta entre cuatro mediciones.</p>
     <p class="descr">Las tres cifras están en gigapascales, la unidad del módulo de compresibilidad. Corresponden al valor de diseño, el cálculo para la estructura ordenada y la estimación más alta de los autores en la muestra sintetizada.</p>
   </div>
-  <p><a href="#dossier-analysis">Lee el análisis</a></p>
+  <p><a href="#dossier-analysis">Lea el análisis</a></p>
 </div></section>
 <section class="sez" aria-labelledby="evidence-overview"><div class="wrap prosa">
   <h2 id="evidence-overview">Síntesis logradas por A-Lab tras la corrección</h2>
@@ -237,7 +243,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
       <p><strong>36 de 57 objetivos</strong> sintetizados según el informe corregido</p>
       <svg viewBox="0 0 260 54" role="img" aria-labelledby="alab-chart-title alab-chart-desc">
         <title id="alab-chart-title">Resultados de síntesis de A-Lab tras la corrección</title>
-        <desc id="alab-chart-desc">Se informó de la síntesis de 36 objetivos. Otros 21 quedaron fuera del recuento corregido de éxitos.</desc>
+        <desc id="alab-chart-desc">Se informa de que 36 objetivos se sintetizaron con éxito. 21 de ellos quedaron fuera del recuento corregido de éxitos.</desc>
         <rect class="base" x="4" y="4" width="252" height="18" rx="4" fill="none"/>
         <rect class="col" x="4" y="4" width="159.16" height="18" rx="4"/>
         <text class="lab" x="4" y="43">36 éxitos</text>

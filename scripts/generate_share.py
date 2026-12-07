@@ -178,11 +178,13 @@ def split_sentences(text):
 DESC_MIN = 110  # meta description length limits
 
 
-def describe(text, n=155, hard=160, lead=None):
+def describe(text, n=155, hard=160, lead=None, keep=''):
     """Meta description made of whole sentences: as many as fit in n characters, or the first
     sentence alone when it fits in hard; only longer first sentences fall back to clip().
-    A too-short result is prefixed with lead (usually the title) when given."""
-    parts = split_sentences(text)
+    A too-short result is prefixed with lead (usually the title) when given. A period inside
+    keep (an organization name such as "V. P. Kukhar Institute" or "Huai’an No. 1") never ends a sentence."""
+    shield = keep.replace('. ', '.\x00')
+    parts = [part.replace('\x00', ' ') for part in split_sentences(text.replace(keep, shield) if keep else text)]
     out = ''
     for part in parts:
         candidate = f'{out} {part}'.strip()
@@ -210,7 +212,13 @@ TITLE_FILLER = {'in', 'of', 'for', 'and', 'the', 'at', 'on', 'to', 'a', 'an', 'w
                 'some', 'any', 'all', 'other', 'another', 'such', 'same', 'often', 'just', 'almost', 'nearly', 'it', 'they',
                 'we', 'he', 'she', 'his', 'her', 'been', 'being', 'has', 'have', 'had', 'do', 'does', 'did', 'can', 'could',
                 'may', 'might', 'must', 'shall', 'should', 'will', 'would', 'one', 'two', 'three', 'four', 'five', 'six',
-                'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'}
+                'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+                # Participles and adjectives that need a following noun or complement ("based on", "patient-specific").
+                'based', 'associated', 'integrated', 'guided', 'driven', 'derived', 'related', 'linked', 'dependent',
+                'specific', 'induced', 'mediated', 'enabled', 'assisted', 'powered', 'inspired', 'informed', 'aided'}
+# First halves of fixed terms ("machine learning", "deep learning", "artificial intelligence", "neural network").
+TITLE_TERM_HEADS = {'machine', 'deep', 'artificial', 'neural', 'convolutional'}
+TITLE_FILLER |= TITLE_TERM_HEADS
 # Words ending in -ly that are nouns or adjectives, not dangling adverbs such as "previously" or "experimentally".
 TITLE_LY_WORDS = {'early', 'assembly', 'anomaly', 'supply', 'family', 'elderly', 'daily', 'weekly', 'monthly', 'yearly',
                   'hourly', 'quarterly', 'friendly', 'acromegaly', 'italy', 'july', 'monopoly', 'reply', 'ally', 'rally',
@@ -222,23 +230,33 @@ def title_end_ok(word):
     word = word.rstrip(',;:')
     low = word.lower()
     tail = low.rsplit('-', 1)[-1]
-    return not (low in TITLE_FILLER or re.fullmatch(r'\w\.', word) or (len(word) <= 2 and word not in ('AI', 'CT'))
+    return not (low in TITLE_FILLER or tail in TITLE_FILLER or re.fullmatch(r'\w\.', word) or (len(word) <= 2 and word not in ('AI', 'CT'))
                 or (tail.endswith('ly') and len(tail) > 4 and tail not in TITLE_LY_WORDS))
 
 
-def clip_title(title, limit):
-    """Clip at a comma or word boundary, backing off until the last word before the ellipsis can end a title."""
+def clip_title(title, limit, at_comma=True):
+    """Clip at a comma or word boundary, backing off until the last word before the ellipsis can end a title.
+    Discovery titles pass at_comma=False: their commas usually separate list items ("Development, validation"),
+    so a comma cut would leave a fragment; organization names keep the cut between units."""
     if len(title) <= limit:
         return title
     head = title[:limit - 1]
     open_paren = lambda text: text.count('(') > text.count(')')  # never end inside a parenthesis
-    if ', ' in head and head.rindex(', ') >= 20 and title[head.rindex(', ')] == ',' \
+    if at_comma and ', ' in head and head.rindex(', ') >= 20 and title[head.rindex(', ')] == ',' \
             and title_end_ok(head[:head.rindex(', ')].split()[-1]) and not open_paren(head[:head.rindex(', ')]):
         return head[:head.rindex(', ')]
     words = head.rsplit(' ', 1)[0].split()
-    while len(words) > 1 and (not title_end_ok(words[-1]) or open_paren(' '.join(words))):
-        words.pop()
-    return ' '.join(words).rstrip(',;:') + '…'
+    strict = list(words)
+    while len(strict) > 1 and (not title_end_ok(strict[-1]) or open_paren(' '.join(strict))):
+        strict.pop()
+    if len(' '.join(strict)) < limit // 2:
+        # Backing off past hyphenated participles can leave almost nothing ("A…"); then only drop function words.
+        while len(words) > 1 and (words[-1].lower().rstrip(',;:') in TITLE_FILLER or open_paren(' '.join(words))
+                                  or words[-1].lower().rsplit('-', 1)[-1] in TITLE_TERM_HEADS):
+            words.pop()
+        if len(' '.join(words)) > len(' '.join(strict)):
+            strict = words
+    return ' '.join(strict).rstrip(',;:') + '…'
 
 
 def fit_title(page, limit=60):
@@ -485,11 +503,11 @@ def record_modified(d):
     return max(x for x in dates if x)
 
 
-def discovery_jsonld(d, image='default'):
+def discovery_jsonld(d, image='default', archived=False):
     # WebPage plus an Article for the catalog record (our summary). This is not the paper itself,
     # so it is not a ScholarlyArticle. datePublished is the source announcement date.
     url = f'{BASE}share/{d["id"]}.html'
-    work = {'@type': 'Article', 'name': d['title'], 'headline': clip_title(d['title'], 110), 'author': CREATOR, 'publisher': PUBLISHER, 'abstract': clip(d['summary'], 300),
+    work = {'@type': 'Article', 'name': d['title'], 'headline': clip_title(d['title'], 110, at_comma=False), 'author': CREATOR, 'publisher': PUBLISHER, 'abstract': clip(d['summary'], 300),
             'datePublished': d['publication_date'], 'dateModified': record_modified(d), 'inLanguage': 'en', 'url': url, 'keywords': d['field'],
             'isBasedOn': d['source_url'], 'image': f'{BASE}og/{image}.png'}
     data = {'@context': 'https://schema.org/', '@type': 'WebPage', 'name': d['title'], 'description': clip(d['summary'], 300),
@@ -504,6 +522,8 @@ def discovery_jsonld(d, image='default'):
             paper = {'@type': 'ScholarlyArticle', 'identifier': paper, 'url': paper}
         data['citation'] = paper
         work['citation'] = paper
+    if archived:  # An archived entry is no longer presented as a catalog article.
+        del data['mainEntity']
     return jsonld(data)
 
 
@@ -545,16 +565,20 @@ def discovery_article(d, fam, ui, link_title=False, archived=False):
               f'&middot; <a href="models.html#fam-{esc(fam["id"])}">models page</a></p>') if fam else ''
     tech = f'<p class="tech"><span>Technology:</span> {esc(d["ai_technology"])}</p>' if d['ai_technology'] else ''
     title_html = f'<a href="share/{esc(d["id"])}.html">{esc(d["title"])}</a>' if link_title else esc(d['title'])
+    r = d['relevance']
+    # An archived entry keeps its text and reason but is no longer scored as an active discovery.
+    meter = '' if archived else (f'<span class="punteggio" title="Impact {r["impact"]}/5, validation {r["validation"]}/5, novelty {r["novelty"]}/5">'
+                                 f'Editorial relevance {p}<span class="metro" aria-hidden="true"><i style="width:{p}%"></i></span></span>')
     organization = esc(d['organization']) if archived else f'<a href="profiles/org-{slug(lead_org(d["organization"]))}.html">{esc(d["organization"])}</a>'
     return f"""<article class="voce" id="{esc(d['id'])}">
     <div class="voce-meta"><time datetime="{esc(d['publication_date'])}">{esc(nice_date(d['publication_date']))}</time>{organization}</div>
     <h3>{title_html}</h3>
-    {ui['status']}
+    {'' if archived else ui['status']}
     <p class="sommario"><b>{"Finding / tested result" if d.get("evidence", {}).get("tested") == d["summary"] else "Finding"}:</b> {esc(d['summary'])}</p>
     {tech}
     {family}
     <div class="voce-footer">
-      <span class="punteggio" title="Impact {d['relevance']['impact']}/5, validation {d['relevance']['validation']}/5, novelty {d['relevance']['novelty']}/5">Editorial relevance {p}<span class="metro" aria-hidden="true"><i style="width:{p}%"></i></span></span>
+      {meter}
       <span class="etich">{esc(d['field'])}</span>
       <span class="collegamenti">{ui['links']} <a class="correction-link" href="{esc(ui['correction'])}" rel="noopener" aria-label="Suggest a correction: {esc(d['title'])}">Suggest a correction</a></span>
     </div>
@@ -596,7 +620,7 @@ def search_title(d, limit=TITLE_MAX):
     if len(d['title']) + len(suffix) <= limit:
         return d['title'] + suffix
     # Too long for the suffix: keep the title's own words rather than the field label.
-    return clip_title(d['title'], limit)
+    return clip_title(d['title'], limit, at_comma=False)
 
 
 def topic_words(row):
@@ -683,13 +707,13 @@ def write_discovery_pages(items, models, images, archived=False, related_items=N
         seen[t] = seen.get(t, 0) + 1
     for d in items:
         if seen[titles[d['id']]] > 1 and not d.get('search_title'):
-            titles[d['id']] = clip_title(d['title'], budget - 7) + f' ({d["publication_date"][:4]})'
+            titles[d['id']] = clip_title(d['title'], budget - 7, at_comma=False) + f' ({d["publication_date"][:4]})'
     seen = {}
     for t in titles.values():
         seen[t] = seen.get(t, 0) + 1
     for d in items:
         if seen[titles[d['id']]] > 1 and not d.get('search_title'):
-            titles[d['id']] = clip_title(d['title'], budget - 10) + f' ({d["publication_date"][:7]})'  # month separates same-year twins
+            titles[d['id']] = clip_title(d['title'], budget - 10, at_comma=False) + f' ({d["publication_date"][:7]})'  # month separates same-year twins
     ui = run_catalog_ui(items)
     for d in items:
         has_image = images or (site_root(ROOT) / 'og' / f'{d["id"]}.png').is_file()
@@ -724,7 +748,7 @@ def write_discovery_pages(items, models, images, archived=False, related_items=N
                            path=f'share/{d["id"]}.html', img=d['id'] if has_image else 'default',
                            imgalt=esc(f'Preview card: {d["title"]}') if has_image else DEFAULT_ALT,
                            jsonld=(json_alternate('discoveries', d['id']) if not archived or has_retraction(d) else '')
-                           + discovery_jsonld(d, d['id'] if has_image else 'default'),
+                           + discovery_jsonld(d, d['id'] if has_image else 'default', archived),
                            # Without plain text the meter follows the finding, so each page opens with its own words.
                            h2=(short if has_plain else '') + specialists, after='' if has_plain else short, more=more, extra=related_section(d, candidates, families_by_discovery),
                            header=header, footer=footer, lead=lead,
@@ -955,7 +979,7 @@ def write_profile_pages(items, models, archived=(), plain=None):
         short = short_org_name(name) if known else name
         head = f'{short or name}: {plural(len(rows), "AI science discovery", "AI science discoveries")}' if known else f'Unattributed AI science: {plural(len(rows), "discovery", "discoveries")}'
         emit(name, name, f'{plural(len(rows), "discovery", "discoveries")} from {years(rows)} where {name if known else "this label"} is the first-listed organization',
-             describe(f'{plural(len(rows), "AI-enabled discovery", "AI-enabled discoveries")} {source}, {"with" if len(rows) == 1 else "each with"} the original paper, AI role and evidence limits. Latest: {rows[0]["title"]}.', 160),
+             describe(f'{plural(len(rows), "AI-enabled discovery", "AI-enabled discoveries")} {source}, {"with" if len(rows) == 1 else "each with"} the original paper, AI role and evidence limits. Latest: {rows[0]["title"]}.', 160, keep=name),
              rows, f'profiles/org-{slug(name)}.html', f'profile.html?org={quote(name)}', organization=known,
              noindex=not org_indexable(name, len(rows)),
              head_title=next((t for t in (head, short and f'{short}: {plural(len(rows), "AI discovery", "AI discoveries")}', short) if t and len(t) <= 60), head))
@@ -1422,7 +1446,7 @@ def write_sitemap(items, models, archived=(), vuln_pages=()):
     # search.html is a translated editorial page. profile.html and 404.html are noindex.
     # Localized copies exist only for translated editorial pages, not for share/ or profiles/.
     urls = ['index.html', 'models.html', 'methodology.html', 'guide.html', 'security.html', 'search.html', 'dataset.html', 'contributors.html', 'featured.html', 'contact.html', 'claims.html', 'open-problems.html', 'research-problems.html', 'model-progress.html', 'dossiers.html', 'alphafold-dossier.html', 'antibiotic-dossier.html']
-    from i18n_site import EDITORIAL_PAGES, LOCALES, NEW_DOSSIER_PAGES, SITEMAP_PAGES, dossier_modified_date, public_url
+    from i18n_site import EDITORIAL_PAGES, LOCALE_META, LOCALES, NEW_DOSSIER_PAGES, SITEMAP_PAGES, dossier_modified_date, public_url
 
     urls.extend(NEW_DOSSIER_PAGES)
     urls.extend(page for page in EDITORIAL_PAGES if (site_root(ROOT) / page).is_file())
@@ -1441,7 +1465,7 @@ def write_sitemap(items, models, archived=(), vuln_pages=()):
 
     def alternates(page):
         links = [f'<xhtml:link rel="alternate" hreflang="en" href="{esc(public_url(page, "en"))}"/>']
-        links += [f'<xhtml:link rel="alternate" hreflang="{code}" href="{esc(public_url(page, code))}"/>' for code in LOCALES]
+        links += [f'<xhtml:link rel="alternate" hreflang="{LOCALE_META[code]["html"]}" href="{esc(public_url(page, code))}"/>' for code in LOCALES]
         links.append(f'<xhtml:link rel="alternate" hreflang="x-default" href="{esc(public_url(page, "en"))}"/>')
         return ''.join(links)
 
@@ -1500,18 +1524,21 @@ def write_sitemap(items, models, archived=(), vuln_pages=()):
 
 
 def write_feed(items, limit=40):
-    """Discovery additions, newest first."""
+    """Discovery additions, newest addition first, then newest publication."""
     rows = []
     for d in items:
         path = f'share/{quote(d["id"])}.html'
-        rows.append((d['added_date'], d['publication_date'], path, path, d['title'], d['summary'],
+        # A paper is published, a preprint posted; other sources are announced (same rule as catalog-ui.js).
+        verb = ('announced' if d.get('source_type') != 'paper' else
+                'posted' if (d.get('evidence') or {}).get('publication_status') == 'Preprint' else 'published')
+        rows.append((d['added_date'], d['publication_date'], path, f'{verb} {d["publication_date"]}', d['title'], d['summary'],
                      f'Discovery - {d["organization"]}'))
     rows = sorted(rows, reverse=True)[:limit]
     entries = ''.join(
-        f'<entry><id>{esc(BASE + entry_id)}</id><title>{esc(title)}</title><link href="{esc(BASE + path)}"/>'
+        f'<entry><id>{esc(BASE + path)}</id><title>{esc(title)}</title><link href="{esc(BASE + path)}"/>'
         f'<updated>{added}T00:00:00Z</updated><category term="{esc(cat.split(" - ")[0].lower())}"/>'
-        f'<summary>{esc(clip(summary, 300))} ({esc(cat)}; announced {announced})</summary></entry>\n'
-        for added, announced, entry_id, path, title, summary, cat in rows)
+        f'<summary>{esc(clip(summary, 300))} ({esc(cat)}; {announced})</summary></entry>\n'
+        for added, _published, path, announced, title, summary, cat in rows)
     (site_root(ROOT) / 'feed.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n'
         f'<id>{BASE}feed.xml</id><title>{SITE}: additions and source checks</title>'
@@ -2141,15 +2168,50 @@ def write_page_summaries(items, models):
                                         lambda m: m[1] + '\n' + eci_example_html(progress) + m[2],
                                         page, flags=re.S))
 
+CANCER_TERMS = re.compile(r'\b(cancer|tumou?r|oncolog|carcinoma|malignan)', re.I)
+
+
+def answer_dossier_counts(items):
+    """Counts quoted in answer-dossier prose, recomputed from the catalog: (page, sentence pattern, current sentence)."""
+    text = lambda d: f'{d["title"]} {d["summary"]}'
+    cancer = [d for d in items if CANCER_TERMS.search(text(d))]
+    tests = Counter((d.get('evidence') or {}).get('test_type') for d in cancer)
+    vaccines = sum(1 for d in items if re.search('vaccin', text(d), re.I))
+    climate = sum(1 for d in items if d['field'] == 'climate')
+    return [
+        ('ai-cancer-dossier.html', r'The active catalog holds [\d,]+ records whose title(.*?)Of these, [\d,]+ are labelled retrospective '
+         r'or benchmark studies, [\d,]+ direct tests and [\d,]+ prospective',
+         lambda m: f'The active catalog holds {len(cancer):,} records whose title{m[1]}Of these, '
+                   f'{tests["retrospective or benchmark"]:,} are labelled retrospective or benchmark studies, '
+                   f'{tests["direct test"]:,} direct tests and {tests["prospective or independent check"]:,} prospective'),
+        ('ai-vaccines-dossier.html', r'About [\d,]+ of the catalog’s [\d,]+ active records mention vaccines',
+         lambda m: f'About {vaccines:,} of the catalog’s {len(items):,} active records mention vaccines'),
+        ('ai-climate-dossier.html', r'The catalog’s climate category holds [\d,]+ active records',
+         lambda m: f'The catalog’s climate category holds {climate:,} active records'),
+    ]
+
+
 def write_live_counts(items):
-    """Keep the catalog count current in the homepage description and the Q&A count answer."""
-    home = site_root(ROOT) / 'index.html'
+    """Keep catalog counts current: the homepage description, the Q&A count answer (and its FAQPage JSON-LD)
+    and the keyword counts quoted in answer dossiers."""
+    from i18n_site import QA_PAGE, set_dossier_metadata
+    site = site_root(ROOT)
+    home = site / 'index.html'
     home.write_text(re.sub(r'AI for science database of (?:[\d,]+ )?discoveries since',
-                           f'AI for science database of {len(items):,} discoveries since', home.read_text()))
-    qa = site_root(ROOT) / 'ai-science-questions.html'
+                           f'AI for science database of {len(items):,} discoveries since', home.read_text(encoding='utf-8')),
+                    encoding='utf-8')
+    qa = site / QA_PAGE
     if qa.is_file():
-        qa.write_text(re.sub(r'(<span class="qa-count">)[^<]*(</span>)',
-                             lambda m: m[1] + count_sentence(items) + m[2], qa.read_text()))
+        text = re.sub(r'(<span class="qa-count">)[^<]*(</span>)',
+                      lambda m: m[1] + count_sentence(items) + m[2], qa.read_text(encoding='utf-8'))
+        qa.write_text(set_dossier_metadata(text, QA_PAGE, 'en'), encoding='utf-8')
+    for page, pattern, sentence in answer_dossier_counts(items):
+        path = site / page
+        if path.is_file():
+            text, n = re.subn(pattern, sentence, path.read_text(encoding='utf-8'), count=1, flags=re.S)
+            if n != 1:
+                raise SystemExit(f'{page}: catalog count sentence not found')
+            path.write_text(text, encoding='utf-8')
 
 
 def write_home_browse(items, latest=50):

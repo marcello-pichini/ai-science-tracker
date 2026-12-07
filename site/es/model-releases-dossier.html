@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -78,10 +81,10 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
 };
 try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
 <title>Modelos de IA lanzados por laboratorio · AI Science Tracker</title>
-<meta name="description" content="Compara OpenAI, Google DeepMind, Alibaba, Meta AI y Anthropic en los datos de Epoch AI y explora los vínculos entre familias de modelos e investigación.">
+<meta name="description" content="Compare OpenAI, Google DeepMind, Alibaba, Meta AI y Anthropic en los datos de Epoch AI y explore los vínculos entre familias de modelos e investigación.">
 <link rel="canonical" href="https://aisciencetracker.org/es/model-releases-dossier.html">
 <meta property="og:title" content="Lanzamientos de modelos de IA por laboratorio · AI Science Tracker">
-<meta property="og:description" content="Compara OpenAI, Google DeepMind, Alibaba, Meta AI y Anthropic en los datos de Epoch AI y explora los vínculos entre familias de modelos e investigación.">
+<meta property="og:description" content="Compare OpenAI, Google DeepMind, Alibaba, Meta AI y Anthropic en los datos de Epoch AI y explore los vínculos entre familias de modelos e investigación.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/model-releases.jpg">
 <meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/model-releases.jpg">
@@ -90,7 +93,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:image:alt" content="Grabado: Módulos informáticos apilados">
 <meta name="twitter:image:alt" content="Grabado: Módulos informáticos apilados">
 <meta name="twitter:title" content="Lanzamientos de modelos de IA por laboratorio · AI Science Tracker">
-<meta name="twitter:description" content="Compara OpenAI, Google DeepMind, Alibaba, Meta AI y Anthropic en los datos de Epoch AI y explora los vínculos entre familias de modelos e investigación.">
+<meta name="twitter:description" content="Compare OpenAI, Google DeepMind, Alibaba, Meta AI y Anthropic en los datos de Epoch AI y explore los vínculos entre familias de modelos e investigación.">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://aisciencetracker.org/es/model-releases-dossier.html">
 <meta property="og:site_name" content="AI Science Tracker">
@@ -103,7 +106,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/model-releases-dossier.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/model-releases-dossier.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/model-releases-dossier.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/model-releases-dossier.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/model-releases-dossier.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/model-releases-dossier.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -112,7 +115,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale" content="es_ES">
-<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Lanzamientos de modelos de IA por laboratorio","description":"Compara OpenAI, Google DeepMind, Alibaba, Meta AI y Anthropic en los datos de Epoch AI y explora los vínculos entre familias de modelos e investigación.","inLanguage":"es","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/es/model-releases-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-29","image":"https://aisciencetracker.org/assets/dossiers/model-releases.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/es/dossiers.html","name":"Dosieres"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/es/model-releases-dossier.html","name":"Lanzamientos de modelos de IA por laboratorio"}]}]}</script>
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Lanzamientos de modelos de IA por laboratorio","description":"Compare OpenAI, Google DeepMind, Alibaba, Meta AI y Anthropic en los datos de Epoch AI y explore los vínculos entre familias de modelos e investigación.","inLanguage":"es","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/es/model-releases-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-29","image":"https://aisciencetracker.org/assets/dossiers/model-releases.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/es/dossiers.html","name":"Dosieres"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/es/model-releases-dossier.html","name":"Lanzamientos de modelos de IA por laboratorio"}]}]}</script>
 </head>
 <body>
 <header class="header"><a class="skip-link" href="#content">Ir al contenido</a>
@@ -121,7 +124,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Cerrar el menú</p><nav class="menu" id="site-nav" aria-label="Secciones del sitio"><a href="/es/">Descubrimientos</a><a href="models.html">Modelos</a><a href="security.html">Vulnerabilidades</a><details class="nav-group"><summary>Problemas abiertos</summary><div class="nav-group-links"><a href="../research-problems.html">Problemas abiertos en la ciencia</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Informes</summary><div class="nav-group-links"><a href="dossiers.html">Dosieres</a><a href="../articles.html">Artículos</a><a href="../reports.html">Informes</a><a href="../insights.html">Panel de análisis</a><a href="ai-science-questions.html">Preguntas y respuestas</a></div></details><a href="dataset.html">Datos y MCP</a><details class="nav-group"><summary>Acerca de</summary><div class="nav-group-links"><a href="methodology.html">Metodología</a><a href="../about.html">Quién está detrás</a><a href="contributors.html">Contribuidores</a><a href="featured.html">Menciones</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Elegir idioma"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">ES</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Idioma"><a href="/model-releases-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/model-releases-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/model-releases-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/model-releases-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/model-releases-dossier.html" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">Español</a><a href="/zh/model-releases-dossier.html" hreflang="zh" lang="zh" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Cerrar el menú</p><nav class="menu" id="site-nav" aria-label="Secciones del sitio"><a href="/es/">Descubrimientos</a><a href="models.html">Modelos</a><a href="security.html">Vulnerabilidades</a><details class="nav-group"><summary>Problemas abiertos</summary><div class="nav-group-links"><a href="../research-problems.html">Problemas abiertos en la ciencia</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Informes</summary><div class="nav-group-links"><a href="dossiers.html">Dosieres</a><a href="../articles.html">Artículos</a><a href="../reports.html">Informes</a><a href="../insights.html">Panel de análisis</a><a href="ai-science-questions.html">Preguntas y respuestas</a></div></details><a href="dataset.html">Datos y MCP</a><details class="nav-group"><summary>Acerca de</summary><div class="nav-group-links"><a href="methodology.html">Metodología</a><a href="../about.html">Quién está detrás</a><a href="contributors.html">Contribuidores</a><a href="featured.html">Menciones</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Elegir idioma"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">ES</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Idioma"><a href="/model-releases-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/model-releases-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/model-releases-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/model-releases-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/model-releases-dossier.html" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">Español</a><a href="/zh/model-releases-dossier.html" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -147,7 +150,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -197,7 +203,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   </div>
 </header>
 
-<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">Lanzamientos de modelos de IA por laboratorio</h1><p class="lead">Compara OpenAI, Google DeepMind, Alibaba, Meta AI y Anthropic en los datos de Epoch AI y explora los vínculos entre familias de modelos e investigación.</p></div></section>
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">Lanzamientos de modelos de IA por laboratorio</h1><p class="lead">Compare OpenAI, Google DeepMind, Alibaba, Meta AI y Anthropic en los datos de Epoch AI y explore los vínculos entre familias de modelos e investigación.</p></div></section>
 <main id="content" tabindex="-1">
 <section class="sez"><div class="wrap prosa">
   <p><a href="dossiers.html" class="dossier-breadcrumb">Dosieres</a></p>
@@ -236,7 +242,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
     <p class="descr">El total incluye las variantes registradas.</p>
     <p class="descr">Las cinco etiquetas de organización más frecuentes en la instantánea de Epoch AI con 440 fichas, descargada el 26 de noviembre de 2026. Las barras parten de cero. Debajo figuran los valores y los criterios de selección.</p>
   </div>
-  <p><a href="#dossier-analysis">Lee el análisis</a></p>
+  <p><a href="#dossier-analysis">Lea el análisis</a></p>
 </div></section>
 <section class="sez"><div class="wrap prosa">
   <p><a href="dossiers.html">Todos los dosieres</a></p>
@@ -260,7 +266,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
     </tbody>
   </table>
   <p>Estas son las cinco denominaciones de organizaciones más frecuentes en la selección del Tracker a partir de Epoch AI. Denominaciones como Google, DeepMind y Google DeepMind se cuentan tal como aparecen en los datos. La selección abarca modelos destacados y aplica los criterios de inclusión del Tracker.</p>
-  <p><a href="models.html">Consulta los lanzamientos de modelos</a> · <a href="model-progress.html">Compara los avances de los modelos</a></p>
+  <p><a href="models.html">Consulte los lanzamientos de modelos</a> · <a href="model-progress.html">Compare los avances de los modelos</a></p>
   <p><a href="https://epoch.ai/data/ai-models">Datos de modelos de Epoch AI</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
   <h3 id="discovery-organizations">Organizaciones en las fichas de descubrimientos</h3>
   <p>A 29 de noviembre de 2026, el catálogo científico contenía 5356 fichas activas. Las tres denominaciones que figuran a continuación son las más frecuentes entre las organizaciones identificadas al agrupar las fichas por la primera afiliación normalizada, como en los perfiles de organizaciones del sitio.</p>
@@ -273,7 +279,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
     </tbody>
   </table>
   <p>El recuento omite las afiliaciones que faltan y asigna cada ficha a una sola organización. Da visibilidad a la primera afiliación. Para atribuir el mérito entre colaboradores o estimar la productividad científica se necesitan otros datos.</p>
-  <p><a href="../profiles/index.html">Consulta los perfiles de las organizaciones</a> · <a href="../profiles/catalog-evidence.html">Consulta qué abarca el catálogo</a></p>
+  <p><a href="../profiles/index.html">Consulte los perfiles de las organizaciones</a> · <a href="../profiles/catalog-evidence.html">Consulte qué abarca el catálogo</a></p>
   <h3 id="model-families">Familias de modelos vinculadas a descubrimientos</h3>
   <p>A 29 de noviembre de 2026, 341 de las 5356 fichas activas están vinculadas al menos a una familia de modelos. AlphaFold, Claude y GPT-5 son las familias con más fichas vinculadas en esta versión del catálogo.</p>
   <table>
@@ -297,7 +303,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><a href="../profiles/index.html">Explorar los perfiles de organizaciones de investigación</a></p>
   <h3>¿Qué proporción del catálogo se vincula a familias de modelos?</h3>
   <p>El catálogo vincula 341 de las 5356 fichas activas a al menos una familia, aproximadamente el 6,4 % en esta edición. La cifra mide la cobertura de los vínculos registrados. Un estudio puede usar modelos que el catálogo no vincula a una familia o mencionar varias familias.</p>
-  <p>Los perfiles de familias indican qué fichas respaldan cada cifra. Para determinar el papel de un modelo concreto, consulta la ficha del descubrimiento y el estudio original. Comprueba qué función atribuyen los investigadores al modelo y si identifican una versión concreta o solo una familia.</p>
+  <p>Los perfiles de familias indican qué fichas respaldan cada cifra. Para determinar el papel de un modelo concreto, consulte la ficha del descubrimiento y el estudio original. Compruebe qué función atribuyen los investigadores al modelo y si identifican una versión concreta o solo una familia.</p>
   <p><a href="../profiles/family-alphafold.html">Explorar el perfil de la familia AlphaFold</a></p>
   <h3>Dosieres relacionados</h3>
   <ul>

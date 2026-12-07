@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh">
+<html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -78,10 +81,10 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
 };
 try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
 <title>AI科学证据档案 · AI Science Tracker</title>
-<meta name="description" content="比较生物学、医学、材料、地球与空间科学、数学、模型发布和软件安全领域中 AI 发现背后的证据。">
+<meta name="description" content="按主题比较 AI 发现背后的证据：生物学、医学、材料、地球与空间科学、数学、模型发布和软件安全，每份档案都附有原始来源。">
 <link rel="canonical" href="https://aisciencetracker.org/zh/dossiers.html">
 <meta property="og:title" content="AI科学证据档案 · AI Science Tracker">
-<meta property="og:description" content="比较生物学、医学、材料、地球与空间科学、数学、模型发布和软件安全领域中 AI 发现背后的证据。">
+<meta property="og:description" content="按主题比较 AI 发现背后的证据：生物学、医学、材料、地球与空间科学、数学、模型发布和软件安全，每份档案都附有原始来源。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://aisciencetracker.org/assets/editorial/dossiers.webp">
 <meta name="twitter:image" content="https://aisciencetracker.org/assets/editorial/dossiers.webp">
@@ -90,7 +93,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:image:alt" content="版画：显微镜、菊石和标本夹">
 <meta name="twitter:image:alt" content="版画：显微镜、菊石和标本夹">
 <meta name="twitter:title" content="AI科学证据档案 · AI Science Tracker">
-<meta name="twitter:description" content="比较生物学、医学、材料、地球与空间科学、数学、模型发布和软件安全领域中 AI 发现背后的证据。">
+<meta name="twitter:description" content="按主题比较 AI 发现背后的证据：生物学、医学、材料、地球与空间科学、数学、模型发布和软件安全，每份档案都附有原始来源。">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://aisciencetracker.org/zh/dossiers.html">
 <meta property="og:site_name" content="AI Science Tracker">
@@ -98,13 +101,13 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
-<script type="application/ld+json">{"@context":"https://schema.org/","@type":"CollectionPage","name":"AI科学证据档案","description":"比较生物学、医学、材料、地球与空间科学、数学、模型发布和软件安全领域中 AI 发现背后的证据。","url":"https://aisciencetracker.org/zh/dossiers.html","inLanguage":"zh","image":"https://aisciencetracker.org/assets/editorial/dossiers.webp","isPartOf":{"@id":"https://aisciencetracker.org/#website"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AI Science Tracker","item":"https://aisciencetracker.org/zh/"},{"@type":"ListItem","position":2,"name":"AI科学证据档案","item":"https://aisciencetracker.org/zh/dossiers.html"}]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org/","@type":"CollectionPage","name":"AI科学证据档案","description":"按主题比较 AI 发现背后的证据：生物学、医学、材料、地球与空间科学、数学、模型发布和软件安全，每份档案都附有原始来源。","url":"https://aisciencetracker.org/zh/dossiers.html","inLanguage":"zh-Hans","image":"https://aisciencetracker.org/assets/editorial/dossiers.webp","isPartOf":{"@id":"https://aisciencetracker.org/#website"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AI Science Tracker","item":"https://aisciencetracker.org/zh/"},{"@type":"ListItem","position":2,"name":"AI科学证据档案","item":"https://aisciencetracker.org/zh/dossiers.html"}]}}</script>
 <link rel="alternate" hreflang="en" href="https://aisciencetracker.org/dossiers.html">
 <link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/dossiers.html">
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/dossiers.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/dossiers.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/dossiers.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/dossiers.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/dossiers.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/dossiers.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -121,7 +124,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html" aria-current="page">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">发现</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html" aria-current="page">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -147,7 +150,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -253,7 +259,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
     <article class="pannello">
       <img class="dossier-thumb" src="/assets/dossiers/mathematics.webp" srcset="/assets/dossiers/mathematics-600.webp 600w, /assets/dossiers/mathematics.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
       <h3><a href="mathematics-dossier.html">AI 在数学中的应用：发现与证明主张</a></h3>
-      <p>了解FunSearch、AlphaEvolve和AlphaProof的成果，并追踪Riemann hypothesis和Navier–Stokes证明的宣布。</p>
+      <p>了解FunSearch、AlphaEvolve和AlphaProof的成果，并追踪黎曼猜想和Navier–Stokes证明的宣布。</p>
     </article>
     <article class="pannello">
       <img class="dossier-thumb" src="/assets/dossiers/math-attack.webp" srcset="/assets/dossiers/math-attack-600.webp 600w, /assets/dossiers/math-attack.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
@@ -323,17 +329,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
     <article class="pannello">
       <img class="dossier-thumb" src="/assets/editorial/report-medicine-biology-evidence.webp" srcset="/assets/editorial/report-medicine-biology-evidence-600.webp 600w, /assets/editorial/report-medicine-biology-evidence.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
       <h3><a href="ai-cancer-dossier.html">AI 与癌症：它发现了什么？</a></h3>
-      <p>癌症研究中的 AI：目录中的筛查试验、风险模型、病理工具和早期药物先导物，以及为何它们都不等于治愈。</p>
+      <p>癌症研究中的 AI：本目录收录的筛查试验、风险模型、病理工具和早期药物先导物各自显示了什么，以及为何它们都不等于治愈癌症。</p>
     </article>
     <article class="pannello">
       <img class="dossier-thumb" src="/assets/editorial/report-medicine-biology-evidence.webp" srcset="/assets/editorial/report-medicine-biology-evidence-600.webp 600w, /assets/editorial/report-medicine-biology-evidence.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
       <h3><a href="ai-medical-imaging-dossier.html">放射学与诊断中的 AI：证据显示了什么</a></h3>
-      <p>AI 在放射学和诊断中的表现：随机筛查和结肠镜试验、已部署的 X 线工具，以及让医生继续参与的局限。</p>
+      <p>AI 在放射学和诊断中显示了什么：随机筛查试验和结肠镜试验、已投入使用的 X 线工具，以及让医生仍须参与诊断的各种局限。</p>
     </article>
     <article class="pannello">
       <img class="dossier-thumb" src="/assets/editorial/report-medicine-biology-evidence.webp" srcset="/assets/editorial/report-medicine-biology-evidence-600.webp 600w, /assets/editorial/report-medicine-biology-evidence.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
       <h3><a href="ai-diabetes-dossier.html">AI 能治愈糖尿病吗？证据显示了什么</a></h3>
-      <p>AI 对糖尿病诊疗和研究的贡献：视网膜病变筛查、风险与血糖预测，以及早期药物设计。没有记录显示治愈。</p>
+      <p>AI 对糖尿病诊疗和研究有哪些贡献：视网膜病变筛查、风险与血糖预测，以及早期药物设计。目录中没有任何记录显示治愈了糖尿病。</p>
     </article>
     <article class="pannello">
       <img class="dossier-thumb" src="/assets/dossiers/antibiotic.webp" srcset="/assets/dossiers/antibiotic-600.webp 600w, /assets/dossiers/antibiotic.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">

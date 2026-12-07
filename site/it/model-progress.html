@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" data-page-snapshot="4db03c4871bd35f0ea4e05db36ee89e96e3b892b71eecea5e9659ce75109b7c5">
+<html lang="it" data-page-snapshot="c00785dda07cb552f3b8fff224be17aebbdb4e983eebd14f7f28d155d46021ed">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -102,7 +105,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/model-progress.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/model-progress.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/model-progress.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/model-progress.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/model-progress.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/model-progress.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -111,7 +114,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale" content="it_IT">
-<script src="runtime.js?v=0a6964b69a6f"></script>
+<script src="runtime.js?v=ae402d531e20"></script>
 </head>
 <body class="model-progress"><header class="header"><a class="skip-link" href="#content">Vai al contenuto</a>
   <div class="wrap">
@@ -119,7 +122,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Apri il menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Chiudi il menu</p><nav class="menu" id="site-nav" aria-label="Sezioni del sito"><a href="/it/">Scoperte</a><a href="models.html">Modelli</a><a href="security.html">Vulnerabilità</a><details class="nav-group"><summary>Problemi aperti</summary><div class="nav-group-links"><a href="../research-problems.html">Problemi aperti nella scienza</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Analisi</summary><div class="nav-group-links"><a href="dossiers.html">Dossier</a><a href="../articles.html">Articoli</a><a href="../reports.html">Rapporti</a><a href="../insights.html">Dashboard degli approfondimenti</a><a href="ai-science-questions.html">Domande e risposte</a></div></details><a href="dataset.html">Dati e MCP</a><details class="nav-group"><summary>Informazioni</summary><div class="nav-group-links"><a href="methodology.html">Metodologia</a><a href="../about.html">Chi c’è dietro</a><a href="contributors.html">Contributori</a><a href="featured.html">Citazioni e menzioni</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Scegli la lingua"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">IT</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Lingua"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-current="true" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Apri il menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Chiudi il menu</p><nav class="menu" id="site-nav" aria-label="Sezioni del sito"><a href="/it/">Scoperte</a><a href="models.html">Modelli</a><a href="security.html">Vulnerabilità</a><details class="nav-group"><summary>Problemi aperti</summary><div class="nav-group-links"><a href="../research-problems.html">Problemi aperti nella scienza</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Analisi</summary><div class="nav-group-links"><a href="dossiers.html">Dossier</a><a href="../articles.html">Articoli</a><a href="../reports.html">Rapporti</a><a href="../insights.html">Dashboard degli approfondimenti</a><a href="ai-science-questions.html">Domande e risposte</a></div></details><a href="dataset.html">Dati e MCP</a><details class="nav-group"><summary>Informazioni</summary><div class="nav-group-links"><a href="methodology.html">Metodologia</a><a href="../about.html">Chi c’è dietro</a><a href="contributors.html">Contributori</a><a href="featured.html">Citazioni e menzioni</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Scegli la lingua"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">IT</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Lingua"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-current="true" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -145,7 +148,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -270,4 +276,4 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   </div>
 </footer><script src="../assets/catalog-data.js?v=25d55bc5c81f"></script>
 <script src="../assets/catalog-entities.js?v=0c51c8fa4441"></script>
-<script src="../assets/catalog-ui.js?v=9b62742740f0"></script><script src="../assets/model-progress-facts.js?v=16c4cc422215"></script><script src="../assets/swe-bench.js?v=4ed0d363ccd8"></script><script src="../assets/public-benchmarks.js?v=0d6f3f5199bb"></script><script src="../assets/model-progress.js?v=2a6cbb2aab4d"></script></body></html>
+<script src="../assets/catalog-ui.js?v=4a598dc199c8"></script><script src="../assets/model-progress-facts.js?v=16c4cc422215"></script><script src="../assets/swe-bench.js?v=4ed0d363ccd8"></script><script src="../assets/public-benchmarks.js?v=0d6f3f5199bb"></script><script src="../assets/model-progress.js?v=2a6cbb2aab4d"></script></body></html>

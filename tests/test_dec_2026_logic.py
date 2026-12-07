@@ -77,6 +77,13 @@ class DescriptionTest(unittest.TestCase):
     def test_initials_do_not_end_a_sentence(self):
         text = 'One AI-enabled discovery from Mortimer B. Zuckerman Mind Brain Behavior Institute. Latest: a study.'
         self.assertTrue(gs.describe(text).startswith('One AI-enabled discovery from Mortimer B. Zuckerman'))
+        name = 'Affiliated Huai’an No. 1 People’s Hospital of Nanjing Medical University'
+        text = f'2 AI-enabled discoveries from {name}, each with the original paper. Latest: X.'
+        # At 100 characters only the first sentence fits, so without keep it would end at "No.".
+        self.assertTrue(gs.describe(text, 100).endswith('No.'))
+        out = gs.describe(text, 100, keep=name)
+        self.assertIn(name, out)
+        self.assertFalse(out.endswith('No.'))
 
     def test_title_clip_prefers_comma_and_never_ends_on_a_filler_word(self):
         self.assertEqual(gs.clip_title('Peking Union Medical College Hospital, Chinese Academy of Medical Sciences', 60),
@@ -84,6 +91,13 @@ class DescriptionTest(unittest.TestCase):
         out = gs.clip_title('Advanced Research Center for Innovations in Next Generation Multifunctional Materials', 60)
         self.assertLessEqual(len(out), 60)
         self.assertNotRegex(out, r'\b(in|of|for)…$')
+        self.assertEqual(gs.clip_title('Development, validation and application of a machine learning model to estimate risk', 60, at_comma=False),
+                         'Development, validation and application…')
+        self.assertEqual(gs.clip_title('Delirium misdiagnosis risk in psychiatry: a deep learning study of things', 50, at_comma=False),
+                         'Delirium misdiagnosis risk in psychiatry…')
+        # Backing off past hyphenated participles must not clip a title to almost nothing.
+        title = 'A Fecal-Microbial-Extracellular-Vesicles-Based Metabolomics Machine Learning Framework'
+        self.assertEqual(gs.clip_title(title, 53, at_comma=False), 'A Fecal-Microbial-Extracellular-Vesicles-Based…')
 
     def test_count_sentence_groups_thousands_except_for_the_localized_homepage(self):
         items = [{'added_date': '2026-12-06', 'field': 'biology'}] * 5560

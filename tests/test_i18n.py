@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'site'
 import sys
 sys.path.insert(0, str(ROOT / 'scripts'))
-from i18n_site import (ANSWER_PAGES, DETECT_FN, LOCALES, PAGES, catalog_errors, load_json, translate_document,
+from i18n_site import (ANSWER_PAGES, DETECT_FN, LOCALE_META, LOCALES, PAGES, catalog_errors, load_json, translate_document,
                        keep_english, MESSAGES, switcher_html)
 
 
@@ -93,6 +93,8 @@ if (go({path:'/it/methodology.html', languages:['de']}) !== null) throw new Erro
 if (go({path:'/it/index.html', languages:['de']}) !== '/it/') throw new Error('locale home cleaned');
 if (go({languages:['ja-JP'], timezone:'Europe/Rome'}) !== '/it/') throw new Error('timezone');
 if (go({languages:['zh-CN']}) !== '/zh/') throw new Error('chinese');
+if (go({languages:['zh-TW']}) !== '/') throw new Error('traditional chinese stays on english');
+if (go({languages:['zh-Hant-HK', 'zh-Hans-HK']}) !== '/zh/') throw new Error('simplified script tag');
 if (go({languages:['en-CH'], timezone:'Europe/Zurich'}) !== '/') throw new Error('en-CH cleans dirty home');
 if (go({languages:['en-GB'], timezone:'Europe/Rome'}) !== '/') throw new Error('english cleans dirty home');
 if (go({path:'/', languages:['en-GB'], timezone:'Europe/Rome'}) !== null) throw new Error('english wins');
@@ -152,12 +154,12 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
                 with self.subTest(language=lang, dossier=slug):
                     localized = (SITE / prefix / page).read_text()
                     url = f'https://aisciencetracker.org/{prefix}{page}'
-                    self.assertIn(f'<html lang="{lang}">', localized, page)
+                    self.assertIn(f'<html lang="{LOCALE_META[lang]["html"]}">', localized, page)
                     self.assertIn(f'rel="canonical" href="{url}"', localized)
                     self.assertIn(url, sitemap_urls)
                     for edition in ('en', *LOCALES):
                         edition_path = '' if edition == 'en' else f'{edition}/'
-                        self.assertIn(f'hreflang="{edition}" href="https://aisciencetracker.org/{edition_path}{page}"', localized)
+                        self.assertIn(f'hreflang="{LOCALE_META[edition]["html"]}" href="https://aisciencetracker.org/{edition_path}{page}"', localized)
                     main = re.sub(r'<main\b[^>]*>', '<main>', localized, count=1).split('<main>', 1)[1].split('</main>', 1)[0]
                     case_list = re.search(r'<ul>(.*?)</ul>', main, re.S)[1]
                     anchors = re.findall(r'href="#([^"]+)"', case_list)
@@ -182,7 +184,7 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
                     self.assertEqual(len(matches), 1)
                     article, breadcrumbs = json.loads(matches[0])['@graph']
                     self.assertEqual(article['@type'], 'Article')
-                    self.assertEqual(article['inLanguage'], lang)
+                    self.assertEqual(article['inLanguage'], LOCALE_META[lang]['html'])
                     self.assertEqual(article['mainEntityOfPage']['@id'], url)
                     self.assertEqual(breadcrumbs['itemListElement'][0]['item'],
                                      f'https://aisciencetracker.org/{prefix}dossiers.html')
@@ -200,7 +202,7 @@ if (anchor.href !== '/es/mathematics-dossier.html#riemann') throw new Error('fra
                 document = (SITE / prefix / 'ai-science-questions.html').read_text()
                 data = json.loads(re.search(r'<script type="application/ld\+json" id="faq-metadata">(.*?)</script>', document)[1])
                 questions = re.findall(r'<h3 id="[^"]+" class="qa-question">', document)
-                self.assertEqual(data['inLanguage'], lang)
+                self.assertEqual(data['inLanguage'], LOCALE_META[lang]['html'])
                 self.assertGreater(len(questions), 30)
                 self.assertEqual(len(data['mainEntity']), len(questions))
                 if lang != 'en':

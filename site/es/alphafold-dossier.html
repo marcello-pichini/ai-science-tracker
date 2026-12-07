@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -78,10 +81,10 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
 };
 try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
 <title>AlphaFold: predicciones y experimentos · AI Science Tracker</title>
-<meta name="description" content="¿Qué precisión tiene AlphaFold? Compara CASP14, las medidas de confianza de la base y los experimentos sobre seis interfaces proteicas.">
+<meta name="description" content="¿Qué precisión tiene AlphaFold? Compare CASP14, las medidas de confianza de la base y los experimentos sobre seis interfaces proteicas.">
 <link rel="canonical" href="https://aisciencetracker.org/es/alphafold-dossier.html">
 <meta property="og:title" content="AlphaFold: predicción y evidencia experimental · AI Science Tracker">
-<meta property="og:description" content="¿Qué precisión tiene AlphaFold? Compara CASP14, las medidas de confianza de la base y los experimentos sobre seis interfaces proteicas.">
+<meta property="og:description" content="¿Qué precisión tiene AlphaFold? Compare CASP14, las medidas de confianza de la base y los experimentos sobre seis interfaces proteicas.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/alphafold.jpg">
 <meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/alphafold.jpg">
@@ -90,7 +93,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:image:alt" content="Grabado: Cinta de proteína plegada con un detalle ampliado">
 <meta name="twitter:image:alt" content="Grabado: Cinta de proteína plegada con un detalle ampliado">
 <meta name="twitter:title" content="AlphaFold: predicción y evidencia experimental · AI Science Tracker">
-<meta name="twitter:description" content="¿Qué precisión tiene AlphaFold? Compara CASP14, las medidas de confianza de la base y los experimentos sobre seis interfaces proteicas.">
+<meta name="twitter:description" content="¿Qué precisión tiene AlphaFold? Compare CASP14, las medidas de confianza de la base y los experimentos sobre seis interfaces proteicas.">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://aisciencetracker.org/es/alphafold-dossier.html">
 <meta property="og:site_name" content="AI Science Tracker">
@@ -103,7 +106,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/alphafold-dossier.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/alphafold-dossier.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/alphafold-dossier.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/alphafold-dossier.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/alphafold-dossier.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/alphafold-dossier.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -112,7 +115,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale" content="es_ES">
-<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"AlphaFold: predicción y evidencia experimental","description":"¿Qué precisión tiene AlphaFold? Compara CASP14, las medidas de confianza de la base y los experimentos sobre seis interfaces proteicas.","inLanguage":"es","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/es/alphafold-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-22","image":"https://aisciencetracker.org/assets/dossiers/alphafold.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/es/dossiers.html","name":"Dosieres"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/es/alphafold-dossier.html","name":"AlphaFold: predicción y evidencia experimental"}]}]}</script>
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"AlphaFold: predicción y evidencia experimental","description":"¿Qué precisión tiene AlphaFold? Compare CASP14, las medidas de confianza de la base y los experimentos sobre seis interfaces proteicas.","inLanguage":"es","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/es/alphafold-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-22","image":"https://aisciencetracker.org/assets/dossiers/alphafold.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/es/dossiers.html","name":"Dosieres"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/es/alphafold-dossier.html","name":"AlphaFold: predicción y evidencia experimental"}]}]}</script>
 </head>
 <body>
 <header class="header"><a class="skip-link" href="#content">Ir al contenido</a>
@@ -121,7 +124,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Cerrar el menú</p><nav class="menu" id="site-nav" aria-label="Secciones del sitio"><a href="/es/">Descubrimientos</a><a href="models.html">Modelos</a><a href="security.html">Vulnerabilidades</a><details class="nav-group"><summary>Problemas abiertos</summary><div class="nav-group-links"><a href="../research-problems.html">Problemas abiertos en la ciencia</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Informes</summary><div class="nav-group-links"><a href="dossiers.html">Dosieres</a><a href="../articles.html">Artículos</a><a href="../reports.html">Informes</a><a href="../insights.html">Panel de análisis</a><a href="ai-science-questions.html">Preguntas y respuestas</a></div></details><a href="dataset.html">Datos y MCP</a><details class="nav-group"><summary>Acerca de</summary><div class="nav-group-links"><a href="methodology.html">Metodología</a><a href="../about.html">Quién está detrás</a><a href="contributors.html">Contribuidores</a><a href="featured.html">Menciones</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Elegir idioma"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">ES</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Idioma"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Cerrar el menú</p><nav class="menu" id="site-nav" aria-label="Secciones del sitio"><a href="/es/">Descubrimientos</a><a href="models.html">Modelos</a><a href="security.html">Vulnerabilidades</a><details class="nav-group"><summary>Problemas abiertos</summary><div class="nav-group-links"><a href="../research-problems.html">Problemas abiertos en la ciencia</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Informes</summary><div class="nav-group-links"><a href="dossiers.html">Dosieres</a><a href="../articles.html">Artículos</a><a href="../reports.html">Informes</a><a href="../insights.html">Panel de análisis</a><a href="ai-science-questions.html">Preguntas y respuestas</a></div></details><a href="dataset.html">Datos y MCP</a><details class="nav-group"><summary>Acerca de</summary><div class="nav-group-links"><a href="methodology.html">Metodología</a><a href="../about.html">Quién está detrás</a><a href="contributors.html">Contribuidores</a><a href="featured.html">Menciones</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Elegir idioma"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">ES</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Idioma"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">Español</a><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -147,7 +150,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -197,7 +203,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   </div>
 </header>
 
-<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">AlphaFold: predicción y evidencia experimental</h1><p class="lead">¿Qué precisión tiene AlphaFold? Compara CASP14, las medidas de confianza de la base y los experimentos sobre seis interfaces proteicas.</p></div></section>
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">AlphaFold: predicción y evidencia experimental</h1><p class="lead">¿Qué precisión tiene AlphaFold? Compare CASP14, las medidas de confianza de la base y los experimentos sobre seis interfaces proteicas.</p></div></section>
 <main id="content" tabindex="-1">
 <section class="sez"><div class="wrap prosa">
   <p><a href="dossiers.html" class="dossier-breadcrumb">Dosieres</a></p>
@@ -227,7 +233,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
     </div>
     <p class="descr">La evaluación, la base y el estudio de interfaces responden a preguntas diferentes. Cada resultado conserva su propia unidad y alcance.</p>
   </div>
-  <p><a href="#dossier-analysis">Lee el análisis</a></p>
+  <p><a href="#dossier-analysis">Lea el análisis</a></p>
 </div></section>
 <section class="sez" aria-labelledby="evidence-overview"><div class="wrap">
   <h2 id="evidence-overview">¿Qué demostraron las pruebas?</h2>

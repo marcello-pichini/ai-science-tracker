@@ -1,7 +1,7 @@
 # Site and dataset monitoring
 
 `Site and dataset checks` runs on GitHub Actions after `Publish datasets` completes
-and daily at 07:15 UTC. It is independent of the maintainer's computer and needs
+and daily at 07:23 UTC. It is independent of the maintainer's computer and needs
 no AI API or new secret. A manual run can also request the full external-link scan.
 
 The workflow selects the latest successful main-site deployment and checks against

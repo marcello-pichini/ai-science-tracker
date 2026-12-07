@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-page-snapshot="4db03c4871bd35f0ea4e05db36ee89e96e3b892b71eecea5e9659ce75109b7c5">
+<html lang="es" data-page-snapshot="c00785dda07cb552f3b8fff224be17aebbdb4e983eebd14f7f28d155d46021ed">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -78,9 +81,9 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
 };
 try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
 <title>Progreso y benchmarks de modelos de IA · AI Science Tracker</title>
-<meta name="description" content="Compara versiones exactas de modelos de IA de ocho laboratorios. Consulta sus puntuaciones, las estimaciones de Epoch AI y el ritmo de lanzamientos.">
+<meta name="description" content="Compare versiones exactas de modelos de IA de ocho laboratorios. Consulte sus puntuaciones, las estimaciones de Epoch AI y el ritmo de lanzamientos.">
 <meta property="og:title" content="Progreso y benchmarks de modelos de IA · AI Science Tracker">
-<meta property="og:description" content="Compara versiones exactas de modelos de IA de ocho laboratorios. Consulta sus puntuaciones, las estimaciones de Epoch AI y el ritmo de lanzamientos.">
+<meta property="og:description" content="Compare versiones exactas de modelos de IA de ocho laboratorios. Consulte sus puntuaciones, las estimaciones de Epoch AI y el ritmo de lanzamientos.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://aisciencetracker.org/og/default.png">
 <meta property="og:image:width" content="1200">
@@ -88,7 +91,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:image:alt" content="Tarjeta de vista previa: AI Science Tracker, descubrimientos científicos posibilitados por la IA, seguidos desde los anuncios oficiales de 2020.">
 <meta name="twitter:image:alt" content="Tarjeta de vista previa: AI Science Tracker, descubrimientos científicos posibilitados por la IA, seguidos desde los anuncios oficiales de 2020.">
 <meta name="twitter:title" content="Progreso y benchmarks de modelos de IA · AI Science Tracker">
-<meta name="twitter:description" content="Compara versiones exactas de modelos de IA de ocho laboratorios. Consulta sus puntuaciones, las estimaciones de Epoch AI y el ritmo de lanzamientos.">
+<meta name="twitter:description" content="Compare versiones exactas de modelos de IA de ocho laboratorios. Consulte sus puntuaciones, las estimaciones de Epoch AI y el ritmo de lanzamientos.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://aisciencetracker.org/es/model-progress.html">
 <meta property="og:url" content="https://aisciencetracker.org/es/model-progress.html">
@@ -102,7 +105,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/model-progress.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/model-progress.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/model-progress.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/model-progress.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/model-progress.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/model-progress.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -111,7 +114,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale" content="es_ES">
-<script src="runtime.js?v=705e9e5b55a2"></script>
+<script src="runtime.js?v=9424a71b68b5"></script>
 </head>
 <body class="model-progress"><header class="header"><a class="skip-link" href="#content">Ir al contenido</a>
   <div class="wrap">
@@ -119,7 +122,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Cerrar el menú</p><nav class="menu" id="site-nav" aria-label="Secciones del sitio"><a href="/es/">Descubrimientos</a><a href="models.html">Modelos</a><a href="security.html">Vulnerabilidades</a><details class="nav-group"><summary>Problemas abiertos</summary><div class="nav-group-links"><a href="../research-problems.html">Problemas abiertos en la ciencia</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Informes</summary><div class="nav-group-links"><a href="dossiers.html">Dosieres</a><a href="../articles.html">Artículos</a><a href="../reports.html">Informes</a><a href="../insights.html">Panel de análisis</a><a href="ai-science-questions.html">Preguntas y respuestas</a></div></details><a href="dataset.html">Datos y MCP</a><details class="nav-group"><summary>Acerca de</summary><div class="nav-group-links"><a href="methodology.html">Metodología</a><a href="../about.html">Quién está detrás</a><a href="contributors.html">Contribuidores</a><a href="featured.html">Menciones</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Elegir idioma"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">ES</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Idioma"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Cerrar el menú</p><nav class="menu" id="site-nav" aria-label="Secciones del sitio"><a href="/es/">Descubrimientos</a><a href="models.html">Modelos</a><a href="security.html">Vulnerabilidades</a><details class="nav-group"><summary>Problemas abiertos</summary><div class="nav-group-links"><a href="../research-problems.html">Problemas abiertos en la ciencia</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Informes</summary><div class="nav-group-links"><a href="dossiers.html">Dosieres</a><a href="../articles.html">Artículos</a><a href="../reports.html">Informes</a><a href="../insights.html">Panel de análisis</a><a href="ai-science-questions.html">Preguntas y respuestas</a></div></details><a href="dataset.html">Datos y MCP</a><details class="nav-group"><summary>Acerca de</summary><div class="nav-group-links"><a href="methodology.html">Metodología</a><a href="../about.html">Quién está detrás</a><a href="contributors.html">Contribuidores</a><a href="featured.html">Menciones</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Elegir idioma"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">ES</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Idioma"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">Español</a><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -145,7 +148,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -194,7 +200,7 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
 try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
   </div>
 </header>
-<section class="banda" aria-labelledby="title"><div class="wrap"><p class="progress-label">Progreso de modelos · <span id="coverage">Cargando la cobertura de modelos…</span></p><h1 id="title">Compara el progreso de los modelos de IA en el tiempo</h1><p class="lead">Compara versiones exactas de modelos de IA de ocho laboratorios. Explora cómo han cambiado las puntuaciones en los benchmarks, las estimaciones de capacidad y el ritmo de los lanzamientos registrados.</p><nav class="progress-jumps" aria-label="En esta página"><a href="#compare-heading">Comparar modelos</a><a href="#benchmark-heading">Benchmarks</a><a href="#swe-heading">SWE-bench</a><a href="#metrics-heading">Métricas adicionales (incluido METR)</a><a href="#inventory-heading">Inventario de modelos</a><a href="#cadence-heading">Ritmo de publicación</a><a href="#progress-sources">Fuentes y límites</a></nav></div></section>
+<section class="banda" aria-labelledby="title"><div class="wrap"><p class="progress-label">Progreso de modelos · <span id="coverage">Cargando la cobertura de modelos…</span></p><h1 id="title">Compare el progreso de los modelos de IA en el tiempo</h1><p class="lead">Compare versiones exactas de modelos de IA de ocho laboratorios. Explore cómo han cambiado las puntuaciones en los benchmarks, las estimaciones de capacidad y el ritmo de los lanzamientos registrados.</p><nav class="progress-jumps" aria-label="En esta página"><a href="#compare-heading">Comparar modelos</a><a href="#benchmark-heading">Benchmarks</a><a href="#swe-heading">SWE-bench</a><a href="#metrics-heading">Métricas adicionales (incluido METR)</a><a href="#inventory-heading">Inventario de modelos</a><a href="#cadence-heading">Ritmo de publicación</a><a href="#progress-sources">Fuentes y límites</a></nav></div></section>
 <main id="content" tabindex="-1">
 <!-- eci-example:start -->
 <section class="sez" aria-labelledby="eci-example"><div class="wrap prosa">
@@ -203,10 +209,10 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 <tbody><tr><th scope="row">GPT-6 Sol</th><td><time datetime="2026-09-22">22 sept 2026</time></td><td>163,54 (161,22–166,11)</td></tr><tr><th scope="row">GPT-6.1 Sol</th><td><time datetime="2026-09-29">29 sept 2026</time></td><td>168,29 (165,52–171,41)</td></tr></tbody></table>
 <p>Las estimaciones difieren en 4,75 puntos ECI y las fechas registradas están separadas por 7 días.</p>
 <p>El ECI resume el rendimiento en los benchmarks en una escala de puntos. Los valores entre paréntesis son intervalos de credibilidad del 90 %, que por sí solos no establecen si la diferencia es significativa.</p>
-<p>Datos de <a href="https://epoch.ai/benchmarks">Epoch AI</a> (CC BY 4.0), instantánea importada el <time datetime="2026-12-07">7 dic 2026</time>. <a href="?baseline=GPT-6+Sol&amp;model=GPT-6.1+Sol&amp;lab=OpenAI#compare-heading">Abre la comparación interactiva</a>.</p>
+<p>Datos de <a href="https://epoch.ai/benchmarks">Epoch AI</a> (CC BY 4.0), instantánea importada el <time datetime="2026-12-07">7 dic 2026</time>. <a href="?baseline=GPT-6+Sol&amp;model=GPT-6.1+Sol&amp;lab=OpenAI#compare-heading">Abra la comparación interactiva</a>.</p>
 </div></section>
 <!-- eci-example:end -->
-<noscript><div class="wrap prosa"><p>Las comparaciones interactivas requieren JavaScript. <a href="../data/model-progress.json">Descarga los datos de los modelos con sus fuentes</a> o <a href="models.html">consulta los lanzamientos</a>.</p></div></noscript>
+<noscript><div class="wrap prosa"><p>Las comparaciones interactivas requieren JavaScript. <a href="../data/model-progress.json">Descargue los datos de los modelos con sus fuentes</a> o <a href="models.html">consulte los lanzamientos</a>.</p></div></noscript>
 <section class="sez progress-section"><div class="wrap"><div class="section-heading"><div><h2 id="compare-heading">Comparar modelos exactos</h2><p class="sez-sub">Elija un laboratorio y dos modelos. El Epoch Capabilities Index (ECI) combina puntuaciones de benchmarks en una escala de puntos común; no es un porcentaje de exactitud.</p><p id="selection-coverage" class="selection-coverage"></p></div><button id="theme" class="progress-button" type="button">Cambiar tema</button></div>
 <div class="lab-tabs" id="lab-tabs" role="group" aria-label="Elegir un laboratorio"></div><label class="date-picker mobile-lab-picker">Laboratorio<select id="lab-select"><option>Cargando…</option></select></label>
 <div class="progress-layout"><div class="pannello"><div class="chart-heading"><h3>Capacidad a lo largo del tiempo</h3><label class="period-label">Periodo del gráfico <select id="plot-period"><option value="recent">Últimos 12 meses</option><option value="all">Historial completo</option></select></label></div><div id="progress-chart"></div><div id="pair-overview" class="pair-overview" aria-label="Comparar los pares de publicaciones elegidos"></div><p class="descr"><span id="plot-caption"></span> Un conector discontinuo muestra solo la comparación elegida; no implica un linaje de generaciones.</p><details class="source-details"><summary>Ver los datos del gráfico</summary><div class="table-scroll"><table class="tab-mini" id="plot-data"></table></div></details></div>
@@ -270,4 +276,4 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   </div>
 </footer><script src="../assets/catalog-data.js?v=25d55bc5c81f"></script>
 <script src="../assets/catalog-entities.js?v=0c51c8fa4441"></script>
-<script src="../assets/catalog-ui.js?v=9b62742740f0"></script><script src="../assets/model-progress-facts.js?v=16c4cc422215"></script><script src="../assets/swe-bench.js?v=4ed0d363ccd8"></script><script src="../assets/public-benchmarks.js?v=0d6f3f5199bb"></script><script src="../assets/model-progress.js?v=2a6cbb2aab4d"></script></body></html>
+<script src="../assets/catalog-ui.js?v=4a598dc199c8"></script><script src="../assets/model-progress-facts.js?v=16c4cc422215"></script><script src="../assets/swe-bench.js?v=4ed0d363ccd8"></script><script src="../assets/public-benchmarks.js?v=0d6f3f5199bb"></script><script src="../assets/model-progress.js?v=2a6cbb2aab4d"></script></body></html>

@@ -117,7 +117,7 @@ class EditorialTest(unittest.TestCase):
                 collection = next(x for x in data if x['@type'] == 'CollectionPage')
                 head = Head(site)
                 canonical = next(x.get('href') for x in head.links if x.get('rel') == 'canonical')
-                self.assertEqual(collection['inLanguage'], code)
+                self.assertEqual(collection['inLanguage'], {'zh': 'zh-Hans'}.get(code, code))  # BCP 47 tag of the edition
                 self.assertEqual(collection['url'], canonical)
                 self.assertEqual(collection['description'], head.meta['description'])
                 trail = collection['breadcrumb']['itemListElement']

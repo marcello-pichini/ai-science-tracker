@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh">
+<html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -78,10 +81,10 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
 };
 try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "mathematics-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
 <title>AI 在数学中的应用 · AI Science Tracker</title>
-<meta name="description" content="AI 在数学上证明了什么？将 FunSearch、AlphaEvolve 和 AlphaProof 与 Riemann 猜想及 Navier–Stokes 证明公告进行比较。">
+<meta name="description" content="AI 在数学上证明了什么？将 FunSearch、AlphaEvolve 和 AlphaProof 的成果与黎曼猜想及 Navier–Stokes 证明公告进行比较。">
 <link rel="canonical" href="https://aisciencetracker.org/zh/mathematics-dossier.html">
 <meta property="og:title" content="数学中的AI：发现与证明声明 · AI Science Tracker">
-<meta property="og:description" content="AI 在数学上证明了什么？将 FunSearch、AlphaEvolve 和 AlphaProof 与 Riemann 猜想及 Navier–Stokes 证明公告进行比较。">
+<meta property="og:description" content="AI 在数学上证明了什么？将 FunSearch、AlphaEvolve 和 AlphaProof 的成果与黎曼猜想及 Navier–Stokes 证明公告进行比较。">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/mathematics.jpg">
 <meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/mathematics.jpg">
@@ -90,7 +93,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:image:alt" content="版画：环面与几何构造">
 <meta name="twitter:image:alt" content="版画：环面与几何构造">
 <meta name="twitter:title" content="数学中的AI：发现与证明声明 · AI Science Tracker">
-<meta name="twitter:description" content="AI 在数学上证明了什么？将 FunSearch、AlphaEvolve 和 AlphaProof 与 Riemann 猜想及 Navier–Stokes 证明公告进行比较。">
+<meta name="twitter:description" content="AI 在数学上证明了什么？将 FunSearch、AlphaEvolve 和 AlphaProof 的成果与黎曼猜想及 Navier–Stokes 证明公告进行比较。">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://aisciencetracker.org/zh/mathematics-dossier.html">
 <meta property="og:site_name" content="AI Science Tracker">
@@ -103,7 +106,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/mathematics-dossier.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/mathematics-dossier.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/mathematics-dossier.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/mathematics-dossier.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/mathematics-dossier.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/mathematics-dossier.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -112,7 +115,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale" content="zh_CN">
-<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"数学中的AI：发现与证明声明","description":"AI 在数学上证明了什么？将 FunSearch、AlphaEvolve 和 AlphaProof 与 Riemann 猜想及 Navier–Stokes 证明公告进行比较。","inLanguage":"zh","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/zh/mathematics-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-12-02","image":"https://aisciencetracker.org/assets/dossiers/mathematics.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/zh/dossiers.html","name":"专题"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/zh/mathematics-dossier.html","name":"数学中的AI：发现与证明声明"}]}]}</script>
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"数学中的AI：发现与证明声明","description":"AI 在数学上证明了什么？将 FunSearch、AlphaEvolve 和 AlphaProof 的成果与黎曼猜想及 Navier–Stokes 证明公告进行比较。","inLanguage":"zh-Hans","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/zh/mathematics-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-12-02","image":"https://aisciencetracker.org/assets/dossiers/mathematics.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/zh/dossiers.html","name":"专题"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/zh/mathematics-dossier.html","name":"数学中的AI：发现与证明声明"}]}]}</script>
 </head>
 <body>
 <header class="header"><a class="skip-link" href="#content">跳到正文</a>
@@ -121,7 +124,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/mathematics-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/mathematics-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/mathematics-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/mathematics-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/mathematics-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/mathematics-dossier.html" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">发现</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/mathematics-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/mathematics-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/mathematics-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/mathematics-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/mathematics-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/mathematics-dossier.html" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -147,7 +150,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -197,12 +203,12 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   </div>
 </header>
 
-<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">数学中的AI：发现与证明声明</h1><p class="lead">AI 在数学上证明了什么？将 FunSearch、AlphaEvolve 和 AlphaProof 与 Riemann 猜想及 Navier–Stokes 证明公告进行比较。</p></div></section>
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">数学中的AI：发现与证明声明</h1><p class="lead">AI 在数学上证明了什么？将 FunSearch、AlphaEvolve 和 AlphaProof 的成果与黎曼猜想及 Navier–Stokes 证明公告进行比较。</p></div></section>
 <main id="content" tabindex="-1">
 <section class="sez"><div class="wrap prosa">
   <p><a href="dossiers.html" class="dossier-breadcrumb">专题</a></p>
   <p class="nota">更新于<time class="dossier-updated" datetime="2026-12-02">2026年12月2日</time></p>
-  <p class="sez-sub">AI已经改进了明确的数学构造，并解出了经过评分的奥林匹克竞赛题。关于Riemann hypothesis（黎曼猜想）和Navier–Stokes的研究性论断，需要核查其确切定理，并另有证据表明其已被接受。</p>
+  <p class="sez-sub">AI已经改进了明确的数学构造，并解出了经过评分的奥林匹克竞赛题。关于黎曼猜想和Navier–Stokes的研究性论断，需要核查其确切定理，并另有证据表明其已被接受。</p>
   <figure class="figura">
     <picture>
       <source type="image/webp" srcset="/assets/dossiers/mathematics.webp">
@@ -221,7 +227,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
       <div class="pannello"><h3><a href="#alphaproof">AlphaProof</a></h3>
         <p><strong>42 分中得 28 分</strong></p>
         <p class="descr">在2024年奥林匹克竞赛题集上的得分。</p></div>
-      <div class="pannello"><h3><a href="#riemann">Riemann 猜想</a></h3>
+      <div class="pannello"><h3><a href="#riemann">黎曼猜想</a></h3>
         <p><strong>主张公布</strong></p>
         <p class="descr">Clay将该问题列为未解决。</p></div>
       <div class="pannello"><h3><a href="#navier-stokes">Navier–Stokes</a></h3>
@@ -253,7 +259,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
     </article>
     <article class="pannello">
       <h3>千禧年大奖难题</h3>
-      <a class="inev" href="#riemann"><b>Riemann 猜想</b><span>Alpöge 公布了借助 Claude 完成的 Lean 证明。审阅时 Clay 仍将该问题列为未解决。</span></a>
+      <a class="inev" href="#riemann"><b>黎曼猜想</b><span>Alpöge 公布了借助 Claude 完成的 Lean 证明。审阅时 Clay 仍将该问题列为未解决。</span></a>
       <a class="inev" href="#navier-stokes"><b>Navier–Stokes</b><span>OpenAI 公布了一项关于光滑外力下破裂的证明。Clay 表示将走其评估程序。</span></a>
     </article>
   </div>
@@ -263,7 +269,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <h2>AI 帮助发现了哪些新的数学结果？</h2>
   <p>FunSearch找到了改进cap set（帽集）下界的明确构造。AlphaEvolve在67个问题上搜索构造，作者报告在其中若干问题上有所改进。AlphaProof的奥林匹克竞赛结果说明的是另一类任务，即求解并证明答案已知的竞赛题。</p>
   <p>一篇2026年的预印本将语言模型与符号计算相结合，证明了一个<a href="../share/2026-03-ai-assisted-work-proves-a-latin-square-imbalance-bound-with-optimal-examples-through-order-52.html"><span data-i18n>拉丁方不平衡界</span></a>；一般定理已在Lean 4中检验，并且对从4到52的每个相关阶都找到了相符的例子。</p>
-  <p class="nota">编辑审核 <time datetime="2026-11-26">11月26日，2026年</time>。所选示例比较了构造、竞赛解答和拟议证明。</p>
+  <p class="nota">编辑审核：<time datetime="2026-11-26">2026年11月26日</time>。所选示例比较了构造、竞赛解答和拟议证明。</p>
   <h2>这些系统产出了什么，又是如何检验的</h2>
   <h3 id="funsearch">FunSearch产生了更大的cap set构造</h3>
   <p>一个语言模型提出程序，再由评估器检查所得集合是否满足所需性质。一个明确给出的更大集合提高了最大规模的已知下界。要确定精确的最大值，还需要一个与该构造相匹配的上界。</p>
@@ -274,14 +280,14 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <h3 id="alphaproof">AlphaProof和AlphaGeometry 2解出了竞赛题</h3>
   <p>Google DeepMind报告称，这些系统解出了2024年国际数学奥林匹克竞赛六道题中的四道。两位数学家为这些解答评分，得分为28分（满分42分）。团队手工将题目翻译成形式化语言，部分解答耗时长达三天。这衡量的是在团队所述条件下针对特定题集的表现。</p>
   <p><a href="https://deepmind.google/blog/ai-solves-imo-problems-at-silver-medal-level/">阅读团队的奥林匹克竞赛报告</a> · <a href="../share/2024-07-alphaproof-imo.html"><span data-i18n>AlphaProof 和 AlphaGeometry 2 目录记录</span></a></p>
-  <h2>Riemann hypothesis和Navier–Stokes证明的宣布</h2>
-  <h3 id="riemann">Riemann hypothesis（黎曼猜想）</h3>
+  <h2>黎曼猜想和Navier–Stokes证明的宣布</h2>
+  <h3 id="riemann">黎曼猜想</h3>
   <p>该猜想断言，Riemann zeta函数的每个非平凡零点的实部均为½。2026年8月，Alpöge和Ralph Furman发布了一篇预印本，在Claude工作的基础上，给出了位于临界线上的单零点所占比例的下界。该下界涉及零点的一个比例，而该猜想涉及每一个非平凡零点。</p>
-  <p>2026年11月，Levent Alpöge宣布他与Claude找到了Riemann hypothesis及其对Dirichlet L函数推广的证明。他的公告描述了双方的合作，并以Lean呈现了该论证。在编辑核查时，Clay Mathematics Institute仍将Riemann hypothesis列为未解决问题。在本档案中，所宣布的证明仍属论断。</p>
+  <p>2026年11月，Levent Alpöge宣布他与Claude找到了黎曼猜想及其对Dirichlet L函数推广的证明。他的公告描述了双方的合作，并以Lean呈现了该论证。在编辑核查时，Clay Mathematics Institute仍将黎曼猜想列为未解决问题。在本档案中，所宣布的证明仍属论断。</p>
   <p><a href="https://arxiv.org/abs/2608.13637">阅读较早的下界预印本</a> · <a href="https://alpo.ge/remark.pdf">阅读 Alpöge 的公告</a> · <a href="https://www.claymath.org/millennium/Riemann-Hypothesis/">查看 Clay 问题陈述与状态</a></p>
   <h3 id="navier-stokes">Navier–Stokes方程解的存在性与光滑性</h3>
   <p>OpenAI报告称，使用一个内部模型的智能体为光滑外力作用下的三维不可压缩Navier–Stokes流的有限时间奇点给出了证明及其Lean形式化。OpenAI将此对应于官方问题表述中的破坏情形C和D。外力项是所述结果的组成部分。</p>
-  <p>在9月11日（2026年），Clay Mathematics Institute在对该宣布的回应中称该问题似乎已解决，并请读者参阅其评估流程。该回应与已发布的证明材料用途不同。本目录记录将该结果作为拟议解答进行追踪。</p>
+  <p>2026年9月11日，Clay Mathematics Institute在对该宣布的回应中称该问题似乎已解决，并请读者参阅其评估流程。该回应与已发布的证明材料用途不同。本目录记录将该结果作为拟议解答进行追踪。</p>
   <p><a href="https://openai.com/index/navier-stokes-solution/">阅读 OpenAI 的公告及证明链接</a> · <a href="https://www.claymath.org/news/navier-stokes-announcement/">阅读 Clay 的回应</a> · <a href="../share/2026-09-openai-navier-stokes.html"><span data-i18n>Navier–Stokes 目录记录</span></a></p>
 </div></section>
 <section class="sez"><div class="wrap prosa"><h2 id="dossier-analysis">如何解读证据</h2>
@@ -320,7 +326,7 @@ theorem not_strict :
   <p class="nota">练习改编自<a href="contributors.html#zhenhao-liu">Zhenhao Liu（TheoremOS、WestlakeNLP、Westlake University）</a>。</p>
   <p>相关研究示例：<a href="https://github.com/HuggingMath/TheoremOS/blob/25bbcb830d32cd061d943cf504e6f1dbba53c36c/proof-kits/dimitrov/README.md">TheoremOS Dimitrov proof kit</a>将形式化陈述和证明保存在不同文件中，并记录了如何重新运行检查。</p>
   <h3>Millennium Prize 问题何时被视为已解决？</h3>
-  <p>Clay将Riemann hypothesis列为未解决问题。在2026年9月对Navier–Stokes宣布的回应中，Clay称该问题似乎已解决，并提及其评估流程。其问题页面仍显示为有效状态。</p>
+  <p>Clay将黎曼猜想列为未解决问题。在2026年9月对Navier–Stokes宣布的回应中，Clay称该问题似乎已解决，并提及其评估流程。其问题页面仍显示为有效状态。</p>
   <p>奖项规则要求，在Clay考虑一项提议之前，该成果须在符合条件的刊物上发表、自发表起至少满两年，并获得国际数学界的普遍接受。在阅读有关证明文件、研究人员反应和奖项决定的报道时，这是一个有用的区分。</p>
   <p><a href="https://www.claymath.org/millennium-problems/rules/">阅读 Clay Mathematics Institute 的奖项规则</a></p>
   <h3>相关证据档案</h3>

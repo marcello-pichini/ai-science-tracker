@@ -39,7 +39,7 @@ class ModelProgressTests(unittest.TestCase):
                     self.assertIn(model['date'], example)
                     for field in ('eci', 'eci_low', 'eci_high'):
                         value = f'{model[field]:.2f}'
-                        self.assertIn(value.replace('.', ',') if locale else value, example)
+                        self.assertIn(value.replace('.', ',') if locale not in ('', 'zh') else value, example)
 
     def test_source_snapshot_preserves_versions_missingness_and_configurations(self):
         # Lower bounds, not exact counts: the daily refresh imports newer Epoch exports.

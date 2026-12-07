@@ -48,6 +48,10 @@ assert.deepEqual(s.match({Source:'https://doi.org/10.1234/test'}, 'https://doi.o
 assert.deepEqual(s.match({Title:'A model', Organization:'Lab'}, 'model lab'), ['Title','Organization']);
 assert.deepEqual(s.match({Title:'A model'}, 'model absent'), []);
 assert.deepEqual(s.match({Title:'A model'}, '---'), []);
+for (const q of ['x', 'a', '1', '<b>x</b>', 'b x b'.replace(/b/g, '')]) assert.deepEqual(s.match({Title:'A box of 1 index'}, q), [], q);
+assert.deepEqual(s.match({Title:'Type 1 diabetes model'}, '<b>type 1</b> diabetes'), ['Title']);
+assert.equal(s.plain('p<0.05 and q>1'), 'p<0.05 and q>1');
+assert.deepEqual(s.match({Title:'Effect at p<0.05 and q>1'}, 'p<0.05 and q>1'), ['Title']);
 const groups = s.collections([],[],{models:[],families:[]},{models:[]});
 assert.equal(groups.length, 5);
 assert.ok(groups.every(g => g.records.length === 0));

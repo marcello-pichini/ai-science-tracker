@@ -19,7 +19,7 @@ Run the bundled script (Python 3 standard library, reads the live site):
 python3 scripts/tracker.py new --days 30              # all collections, last 30 days
 python3 scripts/tracker.py new --since 2026-11-01 --collection discoveries
 python3 scripts/tracker.py search "AlphaFold" --collection discoveries
-python3 scripts/tracker.py search "CVE-2025-37899"
+python3 scripts/tracker.py search "CVE-2024-3400"
 python3 scripts/tracker.py get 2020-11-alphafold-casp14   # full record
 python3 scripts/tracker.py info                            # counts, data date, endpoints
 ```

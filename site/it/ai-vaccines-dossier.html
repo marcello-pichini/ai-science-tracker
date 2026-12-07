@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -77,11 +80,11 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   return prefix + '/' + search;
 };
 try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
-<title>L’IA ha contribuito al vaccino anti-COVID? · AI Science Tracker</title>
-<meta name="description" content="L’IA ha previsto strutture di proteine virali, ottimizzato mRNA e progettato anticorpi. Nessun record del catalogo mostra un vaccino progettato dall’IA e approvato per le persone.">
+<title>L’IA ha contribuito al vaccino anti-COVID?</title>
+<meta name="description" content="L’IA ha previsto strutture di proteine virali, ottimizzato mRNA e progettato anticorpi. Nessun record mostra un vaccino creato dall’IA e approvato per l’uomo.">
 <link rel="canonical" href="https://aisciencetracker.org/it/ai-vaccines-dossier.html">
 <meta property="og:title" content="L’IA ha contribuito al vaccino anti-COVID? L’IA nella ricerca sui vaccini · AI Science Tracker">
-<meta property="og:description" content="L’IA ha previsto strutture di proteine virali, ottimizzato mRNA e progettato anticorpi. Nessun record del catalogo mostra un vaccino progettato dall’IA e approvato per le persone.">
+<meta property="og:description" content="L’IA ha previsto strutture di proteine virali, ottimizzato mRNA e progettato anticorpi. Nessun record mostra un vaccino creato dall’IA e approvato per l’uomo.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/antibiotic.jpg">
 <meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/antibiotic.jpg">
@@ -90,7 +93,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:image:alt" content="Incisione: piastra di Petri e fiale accanto a un microscopio">
 <meta name="twitter:image:alt" content="Incisione: piastra di Petri e fiale accanto a un microscopio">
 <meta name="twitter:title" content="L’IA ha contribuito al vaccino anti-COVID? L’IA nella ricerca sui vaccini · AI Science Tracker">
-<meta name="twitter:description" content="L’IA ha previsto strutture di proteine virali, ottimizzato mRNA e progettato anticorpi. Nessun record del catalogo mostra un vaccino progettato dall’IA e approvato per le persone.">
+<meta name="twitter:description" content="L’IA ha previsto strutture di proteine virali, ottimizzato mRNA e progettato anticorpi. Nessun record mostra un vaccino creato dall’IA e approvato per l’uomo.">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://aisciencetracker.org/it/ai-vaccines-dossier.html">
 <meta property="og:site_name" content="AI Science Tracker">
@@ -103,7 +106,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/ai-vaccines-dossier.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/ai-vaccines-dossier.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/ai-vaccines-dossier.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/ai-vaccines-dossier.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/ai-vaccines-dossier.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/ai-vaccines-dossier.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -112,7 +115,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale" content="it_IT">
-<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"L’IA ha contribuito al vaccino anti-COVID? L’IA nella ricerca sui vaccini","description":"L’IA ha previsto strutture di proteine virali, ottimizzato mRNA e progettato anticorpi. Nessun record del catalogo mostra un vaccino progettato dall’IA e approvato per le persone.","inLanguage":"it","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/it/ai-vaccines-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-12-07","image":"https://aisciencetracker.org/assets/dossiers/antibiotic.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/it/dossiers.html","name":"Dossier"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/it/ai-vaccines-dossier.html","name":"L’IA ha contribuito al vaccino anti-COVID? L’IA nella ricerca sui vaccini"}]}]}</script>
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"L’IA ha contribuito al vaccino anti-COVID? L’IA nella ricerca sui vaccini","description":"L’IA ha previsto strutture di proteine virali, ottimizzato mRNA e progettato anticorpi. Nessun record mostra un vaccino creato dall’IA e approvato per l’uomo.","inLanguage":"it","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/it/ai-vaccines-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-12-07","image":"https://aisciencetracker.org/assets/dossiers/antibiotic.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/it/dossiers.html","name":"Dossier"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/it/ai-vaccines-dossier.html","name":"L’IA ha contribuito al vaccino anti-COVID? L’IA nella ricerca sui vaccini"}]}]}</script>
 </head>
 <body>
 <header class="header"><a class="skip-link" href="#content">Vai al contenuto</a>
@@ -121,7 +124,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Apri il menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Chiudi il menu</p><nav class="menu" id="site-nav" aria-label="Sezioni del sito"><a href="/it/">Scoperte</a><a href="models.html">Modelli</a><a href="security.html">Vulnerabilità</a><details class="nav-group"><summary>Problemi aperti</summary><div class="nav-group-links"><a href="../research-problems.html">Problemi aperti nella scienza</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Analisi</summary><div class="nav-group-links"><a href="dossiers.html">Dossier</a><a href="../articles.html">Articoli</a><a href="../reports.html">Rapporti</a><a href="../insights.html">Dashboard degli approfondimenti</a><a href="ai-science-questions.html">Domande e risposte</a></div></details><a href="dataset.html">Dati e MCP</a><details class="nav-group"><summary>Informazioni</summary><div class="nav-group-links"><a href="methodology.html">Metodologia</a><a href="../about.html">Chi c’è dietro</a><a href="contributors.html">Contributori</a><a href="featured.html">Citazioni e menzioni</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Scegli la lingua"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">IT</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Lingua"><a href="/ai-vaccines-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/ai-vaccines-dossier.html" hreflang="it" lang="it" data-lang="it" aria-current="true" aria-label="Italiano">Italiano</a><a href="/de/ai-vaccines-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/ai-vaccines-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/ai-vaccines-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/ai-vaccines-dossier.html" hreflang="zh" lang="zh" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Apri il menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Chiudi il menu</p><nav class="menu" id="site-nav" aria-label="Sezioni del sito"><a href="/it/">Scoperte</a><a href="models.html">Modelli</a><a href="security.html">Vulnerabilità</a><details class="nav-group"><summary>Problemi aperti</summary><div class="nav-group-links"><a href="../research-problems.html">Problemi aperti nella scienza</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Analisi</summary><div class="nav-group-links"><a href="dossiers.html">Dossier</a><a href="../articles.html">Articoli</a><a href="../reports.html">Rapporti</a><a href="../insights.html">Dashboard degli approfondimenti</a><a href="ai-science-questions.html">Domande e risposte</a></div></details><a href="dataset.html">Dati e MCP</a><details class="nav-group"><summary>Informazioni</summary><div class="nav-group-links"><a href="methodology.html">Metodologia</a><a href="../about.html">Chi c’è dietro</a><a href="contributors.html">Contributori</a><a href="featured.html">Citazioni e menzioni</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Scegli la lingua"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">IT</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Lingua"><a href="/ai-vaccines-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/ai-vaccines-dossier.html" hreflang="it" lang="it" data-lang="it" aria-current="true" aria-label="Italiano">Italiano</a><a href="/de/ai-vaccines-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/ai-vaccines-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/ai-vaccines-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/ai-vaccines-dossier.html" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -147,7 +150,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -202,7 +208,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 <section class="sez"><div class="wrap prosa">
   <p><a href="dossiers.html" class="dossier-breadcrumb">Dossier</a></p>
   <p class="nota">Aggiornato il <time class="dossier-updated" datetime="2026-12-07">7 dic 2026</time></p>
-  <p class="sez-sub">Nessun record di questo catalogo mostra l’IA mentre progetta un vaccino anti-COVID-19 approvato. I record legati ai vaccini descrivono strutture previste di proteine virali, possibili bersagli immunitari, sequenze di mRNA più stabili, anticorpi e nanocorpi testati in laboratorio e modelli di focolai, sierotipi ed effetti collaterali segnalati. Circa 14 dei 5.559 record attivi del catalogo citano i vaccini, secondo un conteggio basato su parole chiave.</p>
+  <p class="sez-sub">Nessun record di questo catalogo mostra l’IA mentre progetta un vaccino anti-COVID-19 approvato. I record legati ai vaccini descrivono strutture previste di proteine virali, possibili bersagli immunitari, sequenze di mRNA più stabili, anticorpi e nanocorpi testati in laboratorio e modelli di focolai, sierotipi ed effetti collaterali segnalati. Circa 14 dei 5574 record attivi del catalogo citano i vaccini, secondo un conteggio basato su parole chiave.</p>
   <figure class="figura">
     <picture>
       <source type="image/webp" srcset="/assets/dossiers/antibiotic-600.webp 600w, /assets/dossiers/antibiotic.webp 1200w" sizes="(max-width: 720px) calc(100vw - 2rem), 650px">

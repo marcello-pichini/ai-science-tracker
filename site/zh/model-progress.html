@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh" data-page-snapshot="4db03c4871bd35f0ea4e05db36ee89e96e3b892b71eecea5e9659ce75109b7c5">
+<html lang="zh-Hans" data-page-snapshot="c00785dda07cb552f3b8fff224be17aebbdb4e983eebd14f7f28d155d46021ed">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -78,9 +81,9 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
 };
 try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
 <title>AI 模型进展与基准测试 · AI Science Tracker</title>
-<meta name="description" content="比较八家实验室的具体 AI 模型版本。追踪基准分数、Epoch AI 能力估计和发布节奏随时间的变化。">
+<meta name="description" content="比较八家实验室发布的具体 AI 模型版本，并按时间追踪各个模型的基准测试分数、Epoch AI 能力估计以及模型发布节奏的变化。">
 <meta property="og:title" content="AI 模型进展与基准测试 · AI Science Tracker">
-<meta property="og:description" content="比较八家实验室的具体 AI 模型版本。追踪基准分数、Epoch AI 能力估计和发布节奏随时间的变化。">
+<meta property="og:description" content="比较八家实验室发布的具体 AI 模型版本，并按时间追踪各个模型的基准测试分数、Epoch AI 能力估计以及模型发布节奏的变化。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://aisciencetracker.org/og/default.png">
 <meta property="og:image:width" content="1200">
@@ -88,7 +91,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:image:alt" content="预览卡片：AI Science Tracker，自 2020 年起根据官方公告追踪的 AI 驱动科学发现。">
 <meta name="twitter:image:alt" content="预览卡片：AI Science Tracker，自 2020 年起根据官方公告追踪的 AI 驱动科学发现。">
 <meta name="twitter:title" content="AI 模型进展与基准测试 · AI Science Tracker">
-<meta name="twitter:description" content="比较八家实验室的具体 AI 模型版本。追踪基准分数、Epoch AI 能力估计和发布节奏随时间的变化。">
+<meta name="twitter:description" content="比较八家实验室发布的具体 AI 模型版本，并按时间追踪各个模型的基准测试分数、Epoch AI 能力估计以及模型发布节奏的变化。">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://aisciencetracker.org/zh/model-progress.html">
 <meta property="og:url" content="https://aisciencetracker.org/zh/model-progress.html">
@@ -102,7 +105,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/model-progress.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/model-progress.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/model-progress.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/model-progress.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/model-progress.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/model-progress.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -111,7 +114,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale" content="zh_CN">
-<script src="runtime.js?v=75d42250e408"></script>
+<script src="runtime.js?v=2567284ee3eb"></script>
 </head>
 <body class="model-progress"><header class="header"><a class="skip-link" href="#content">跳到正文</a>
   <div class="wrap">
@@ -119,7 +122,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">发现</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -145,7 +148,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -200,7 +206,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 <section class="sez" aria-labelledby="eci-example"><div class="wrap prosa">
 <h2 id="eci-example">AI 模型比较示例</h2>
 <table><thead><tr><th scope="col">模型版本</th><th scope="col">记录日期</th><th scope="col">ECI</th></tr></thead>
-<tbody><tr><th scope="row">GPT-6 Sol</th><td><time datetime="2026-09-22">2026年9月22日</time></td><td>163,54 (161,22–166,11)</td></tr><tr><th scope="row">GPT-6.1 Sol</th><td><time datetime="2026-09-29">2026年9月29日</time></td><td>168,29 (165,52–171,41)</td></tr></tbody></table>
+<tbody><tr><th scope="row">GPT-6 Sol</th><td><time datetime="2026-09-22">2026年9月22日</time></td><td>163.54 (161.22–166.11)</td></tr><tr><th scope="row">GPT-6.1 Sol</th><td><time datetime="2026-09-29">2026年9月29日</time></td><td>168.29 (165.52–171.41)</td></tr></tbody></table>
 <p>两者的估计值相差 4.75 个 ECI 点，记录日期相隔 7 天。</p>
 <p>ECI 以点数刻度概括基准表现。括号内的数值为 90% 可信区间，不构成对差异的显著性检验。</p>
 <p>数据来自<a href="https://epoch.ai/benchmarks">Epoch AI</a>（CC BY 4.0），快照导入于<time datetime="2026-12-07">2026年12月7日</time>。<a href="?baseline=GPT-6+Sol&amp;model=GPT-6.1+Sol&amp;lab=OpenAI#compare-heading">打开此交互式比较</a>。</p>
@@ -270,4 +276,4 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   </div>
 </footer><script src="../assets/catalog-data.js?v=25d55bc5c81f"></script>
 <script src="../assets/catalog-entities.js?v=0c51c8fa4441"></script>
-<script src="../assets/catalog-ui.js?v=9b62742740f0"></script><script src="../assets/model-progress-facts.js?v=16c4cc422215"></script><script src="../assets/swe-bench.js?v=4ed0d363ccd8"></script><script src="../assets/public-benchmarks.js?v=0d6f3f5199bb"></script><script src="../assets/model-progress.js?v=2a6cbb2aab4d"></script></body></html>
+<script src="../assets/catalog-ui.js?v=4a598dc199c8"></script><script src="../assets/model-progress-facts.js?v=16c4cc422215"></script><script src="../assets/swe-bench.js?v=4ed0d363ccd8"></script><script src="../assets/public-benchmarks.js?v=0d6f3f5199bb"></script><script src="../assets/model-progress.js?v=2a6cbb2aab4d"></script></body></html>

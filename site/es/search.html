@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-page-snapshot="4db03c4871bd35f0ea4e05db36ee89e96e3b892b71eecea5e9659ce75109b7c5">
+<html lang="es" data-page-snapshot="c00785dda07cb552f3b8fff224be17aebbdb4e983eebd14f7f28d155d46021ed">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -97,13 +100,13 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
-<script type="application/ld+json">{"@context":"https://schema.org/","@type":"WebPage","name":"Buscar descubrimientos, modelos y vulnerabilidades de IA","description":"Encuentre descubrimientos, vulnerabilidades y registros de modelos, con los motivos explícitos de la coincidencia y recuentos separados por colección.","url":"https://aisciencetracker.org/es/search.html","inLanguage":"es","isPartOf":{"@id":"https://aisciencetracker.org/#website"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AI Science Tracker","item":"https://aisciencetracker.org/es/"},{"@type":"ListItem","position":2,"name":"Buscar descubrimientos, modelos y vulnerabilidades de IA","item":"https://aisciencetracker.org/es/search.html"}]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org/","@type":"WebPage","name":"Buscar descubrimientos y modelos de IA","description":"Encuentre descubrimientos, vulnerabilidades y registros de modelos, con los motivos explícitos de la coincidencia y recuentos separados por colección.","url":"https://aisciencetracker.org/es/search.html","inLanguage":"es","isPartOf":{"@id":"https://aisciencetracker.org/#website"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AI Science Tracker","item":"https://aisciencetracker.org/es/"},{"@type":"ListItem","position":2,"name":"Buscar descubrimientos y modelos de IA","item":"https://aisciencetracker.org/es/search.html"}]}}</script>
 <link rel="alternate" hreflang="en" href="https://aisciencetracker.org/search.html">
 <link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/search.html">
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/search.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/search.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/search.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/search.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/search.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/search.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -112,7 +115,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale" content="es_ES">
-<script src="runtime.js?v=705e9e5b55a2"></script>
+<script src="runtime.js?v=9424a71b68b5"></script>
 </head>
 <body>
 <header class="header"><a class="skip-link" href="#content">Ir al contenido</a>
@@ -121,7 +124,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Cerrar el menú</p><nav class="menu" id="site-nav" aria-label="Secciones del sitio"><a href="/es/">Descubrimientos</a><a href="models.html">Modelos</a><a href="security.html">Vulnerabilidades</a><details class="nav-group"><summary>Problemas abiertos</summary><div class="nav-group-links"><a href="../research-problems.html">Problemas abiertos en la ciencia</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Informes</summary><div class="nav-group-links"><a href="dossiers.html">Dosieres</a><a href="../articles.html">Artículos</a><a href="../reports.html">Informes</a><a href="../insights.html">Panel de análisis</a><a href="ai-science-questions.html">Preguntas y respuestas</a></div></details><a href="dataset.html">Datos y MCP</a><details class="nav-group"><summary>Acerca de</summary><div class="nav-group-links"><a href="methodology.html">Metodología</a><a href="../about.html">Quién está detrás</a><a href="contributors.html">Contribuidores</a><a href="featured.html">Menciones</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Elegir idioma"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">ES</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Idioma"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Cerrar el menú</p><nav class="menu" id="site-nav" aria-label="Secciones del sitio"><a href="/es/">Descubrimientos</a><a href="models.html">Modelos</a><a href="security.html">Vulnerabilidades</a><details class="nav-group"><summary>Problemas abiertos</summary><div class="nav-group-links"><a href="../research-problems.html">Problemas abiertos en la ciencia</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Informes</summary><div class="nav-group-links"><a href="dossiers.html">Dosieres</a><a href="../articles.html">Artículos</a><a href="../reports.html">Informes</a><a href="../insights.html">Panel de análisis</a><a href="ai-science-questions.html">Preguntas y respuestas</a></div></details><a href="dataset.html">Datos y MCP</a><details class="nav-group"><summary>Acerca de</summary><div class="nav-group-links"><a href="methodology.html">Metodología</a><a href="../about.html">Quién está detrás</a><a href="contributors.html">Contribuidores</a><a href="featured.html">Menciones</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Elegir idioma"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">ES</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Idioma"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">Español</a><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -147,7 +150,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -205,6 +211,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 <form id="global-search" role="search" toolname="show_search_results" tooldescription="Show on this page every collection (discoveries, vulnerability cases, models) matching a name, topic, DOI or CVE."><label for="search-query">Nombre, tema, DOI o CVE</label><div class="search-controls"><input id="search-query" name="q" type="search" placeholder="AlphaFold, antibióticos, CVE-2026…" maxlength="300"><button type="submit">Buscar</button><button type="button" id="clear-search">Borrar</button></div></form>
 <p><a id="research-search-link" href="../research-problems.html">Buscar preguntas de investigación abiertas</a> · <a id="math-search-link" href="../open-problems.html">Buscar intentos de la IA de resolver problemas matemáticos</a></p>
 <p class="nota">Se normalizan mayúsculas y puntuación. Todas las palabras de la consulta deben aparecer en el registro. Los motivos de la coincidencia identifican los campos almacenados; una coincidencia de texto no es una atribución científica. No hay expansión semántica ni alias inferidos.</p>
+<p class="nota">Las fichas están indexadas en inglés: busque con términos en inglés (por ejemplo cancer, protein o deep learning).</p>
 <p id="search-status" role="status">Cargando colecciones…</p><div id="search-results"></div>
 <noscript><p>La búsqueda interactiva requiere JavaScript. Recorra <a href="../profiles/index.html">campos y familias científicas</a>, <a href="security.html">casos de vulnerabilidad</a> o las <a href="dataset.html">descargas de datos</a>.</p></noscript>
 </div></section></main>
@@ -257,8 +264,8 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 </footer>
 <script src="../assets/catalog-data.js?v=25d55bc5c81f"></script>
 <script src="../assets/catalog-entities.js?v=0c51c8fa4441"></script>
-<script src="../assets/catalog-ui.js?v=9b62742740f0"></script>
-<script src="../assets/catalog-search.js?v=3f04a5ba179d"></script>
+<script src="../assets/catalog-ui.js?v=4a598dc199c8"></script>
+<script src="../assets/catalog-search.js?v=a06151d1915d"></script>
 <script src="../assets/webmcp.js?v=80c38c2c35a1" defer></script>
 </body>
 </html>

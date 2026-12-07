@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -103,7 +106,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/seismology-dossier.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/seismology-dossier.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/seismology-dossier.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/seismology-dossier.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/seismology-dossier.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/seismology-dossier.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -121,7 +124,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Cerrar el menú</p><nav class="menu" id="site-nav" aria-label="Secciones del sitio"><a href="/es/">Descubrimientos</a><a href="models.html">Modelos</a><a href="security.html">Vulnerabilidades</a><details class="nav-group"><summary>Problemas abiertos</summary><div class="nav-group-links"><a href="../research-problems.html">Problemas abiertos en la ciencia</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Informes</summary><div class="nav-group-links"><a href="dossiers.html">Dosieres</a><a href="../articles.html">Artículos</a><a href="../reports.html">Informes</a><a href="../insights.html">Panel de análisis</a><a href="ai-science-questions.html">Preguntas y respuestas</a></div></details><a href="dataset.html">Datos y MCP</a><details class="nav-group"><summary>Acerca de</summary><div class="nav-group-links"><a href="methodology.html">Metodología</a><a href="../about.html">Quién está detrás</a><a href="contributors.html">Contribuidores</a><a href="featured.html">Menciones</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Elegir idioma"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">ES</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Idioma"><a href="/seismology-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/seismology-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/seismology-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/seismology-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/seismology-dossier.html" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">Español</a><a href="/zh/seismology-dossier.html" hreflang="zh" lang="zh" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Cerrar el menú</p><nav class="menu" id="site-nav" aria-label="Secciones del sitio"><a href="/es/">Descubrimientos</a><a href="models.html">Modelos</a><a href="security.html">Vulnerabilidades</a><details class="nav-group"><summary>Problemas abiertos</summary><div class="nav-group-links"><a href="../research-problems.html">Problemas abiertos en la ciencia</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Informes</summary><div class="nav-group-links"><a href="dossiers.html">Dosieres</a><a href="../articles.html">Artículos</a><a href="../reports.html">Informes</a><a href="../insights.html">Panel de análisis</a><a href="ai-science-questions.html">Preguntas y respuestas</a></div></details><a href="dataset.html">Datos y MCP</a><details class="nav-group"><summary>Acerca de</summary><div class="nav-group-links"><a href="methodology.html">Metodología</a><a href="../about.html">Quién está detrás</a><a href="contributors.html">Contribuidores</a><a href="featured.html">Menciones</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Elegir idioma"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">ES</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Idioma"><a href="/seismology-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/seismology-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/seismology-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/seismology-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/seismology-dossier.html" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">Español</a><a href="/zh/seismology-dossier.html" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -147,7 +150,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -225,7 +231,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
     </div>
     <p class="descr">Aguilar Suarez y Beroza recuperaron los 10 eventos del Servicio Geológico de Estados Unidos y detectaron 24 más en las grabaciones del 29 de febrero de 2024. Cada marca representa una detección. Los cuadrados indican los eventos que ya estaban en el catálogo del USGS y los círculos, las detecciones adicionales. El resultado corresponde a un solo enjambre mar adentro y una configuración concreta de estaciones.</p>
   </div>
-  <p><a href="#dossier-analysis">Lee el análisis</a></p>
+  <p><a href="#dossier-analysis">Lea el análisis</a></p>
 </div></section>
 <section class="sez"><div class="wrap prosa">
   <p><a href="dossiers.html">Todos los dosieres</a></p>
@@ -238,13 +244,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   </ul>
   <h3 id="campi-flegrei">Campi Flegrei: un mapa más claro de la caldera</h3>
   <p>Tras volver a entrenar un sistema de aprendizaje automático, los investigadores lo usaron para detectar y localizar terremotos en los registros continuos de la red italiana de vigilancia. El catálogo ampliado delineó una falla anular activa alrededor de la caldera y permitió distinguir fallas superficiales en el sector norte. El estudio cartografía la sismicidad durante el periodo de agitación volcánica observado.</p>
-  <p><a href="https://news.stanford.edu/stories/2025/09/ai-model-reveals-hidden-earthquake-swarms-and-faults-italys-campi-flegrei">Lee el resumen del estudio de Stanford</a> · <a href="/es/#discovery=2025-09-ai-enhanced-seismic-catalog-exposes-a-ring-fault-system-at-campi-flegrei">Abre la ficha del catálogo</a></p>
+  <p><a href="https://news.stanford.edu/stories/2025/09/ai-model-reveals-hidden-earthquake-swarms-and-faults-italys-campi-flegrei">Lea el resumen del estudio de Stanford</a> · <a href="/es/#discovery=2025-09-ai-enhanced-seismic-catalog-exposes-a-ring-fault-system-at-campi-flegrei">Abra la ficha del catálogo</a></p>
   <h3 id="gorda-ridge">Dorsal de Gorda: detección de eventos que pasaron inadvertidos</h3>
   <p>Los investigadores adaptaron un modelo de aprendizaje profundo para identificar los tiempos de llegada de las ondas sísmicas en registros regionales. Durante un enjambre sísmico en la dorsal de Gorda, el procedimiento detectó 34 terremotos, de los cuales 24 no figuraban en el catálogo de referencia. La mejora se midió para ese enjambre y esa configuración de estaciones.</p>
-  <p><a href="https://seismica.library.mcgill.ca/article/view/1431">Lee el artículo de Seismica</a> · <a href="/es/#discovery=2025-04-regional-deep-learning-phase-picking-reveals-24-additional-earthquakes-in-a-gorda-ridge-swarm">Abre la ficha del catálogo</a></p>
+  <p><a href="https://seismica.library.mcgill.ca/article/view/1431">Lea el artículo de Seismica</a> · <a href="/es/#discovery=2025-04-regional-deep-learning-phase-picking-reveals-24-additional-earthquakes-in-a-gorda-ridge-swarm">Abra la ficha del catálogo</a></p>
   <h3 id="ridgecrest-anchorage">Ridgecrest y Anchorage: patrones detectados a posteriori</h3>
   <p>El equipo entrenó un clasificador de aprendizaje automático con patrones de catálogos sísmicos existentes y lo aplicó a la actividad de baja magnitud previa a dos eventos de interés. Comunicaron actividad anómala antes de ambas secuencias sísmicas. Para saber si una regla de alerta funcionaría, hay que probarla de forma prospectiva y contabilizar tanto las falsas alarmas como los eventos que pasaron inadvertidos.</p>
-  <p><a href="https://www.nature.com/articles/s41467-024-51596-z">Lee el artículo de Nature Communications</a> · <a href="/es/#discovery=2024-08-machine-learning-identifies-regional-low-magnitude-seismic-unrest-before-the-ridgecrest-and-anchorage-earthquakes">Abre la ficha del catálogo</a></p>
+  <p><a href="https://www.nature.com/articles/s41467-024-51596-z">Lea el artículo de Nature Communications</a> · <a href="/es/#discovery=2024-08-machine-learning-identifies-regional-low-magnitude-seismic-unrest-before-the-ridgecrest-and-anchorage-earthquakes">Abra la ficha del catálogo</a></p>
   <h2>¿Qué demuestra cada estudio?</h2>
   <p>Un catálogo más completo aporta evidencia sobre sucesos ya ocurridos. Su distribución puede ayudar a cartografiar fallas. Una previsión operativa requeriría pruebas prospectivas que indiquen cuándo se activan las alertas y con qué frecuencia son erróneas.</p>
 </div></section>

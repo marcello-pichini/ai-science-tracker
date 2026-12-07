@@ -48,7 +48,8 @@ def generated_pages():
 
 
 def root_pages():
-    for path in sorted(SITE.glob('*.html')):
+    """Hand-written root pages and their generated language editions."""
+    for path in [*sorted(SITE.glob('*.html')), *(p for lang in LOCALES for p in sorted((SITE / lang).glob('*.html')))]:
         text = head(path)
         if indexable(text):
             yield path, text
@@ -60,10 +61,10 @@ class RootPageSeoTest(unittest.TestCase):
         for path, text in root_pages():
             title = TITLE.search(text)
             if title and width(html.unescape(title.group(1))) > TITLE_MAX:
-                problems.append(f'{path.name}: title {width(html.unescape(title.group(1)))}')
+                problems.append(f'{path.relative_to(SITE)}: title {width(html.unescape(title.group(1)))}')
             desc = DESC.search(text)
             if desc and not DESC_MIN <= width(html.unescape(desc.group(1))) <= DESC_MAX:
-                problems.append(f'{path.name}: description {width(html.unescape(desc.group(1)))}')
+                problems.append(f'{path.relative_to(SITE)}: description {width(html.unescape(desc.group(1)))}')
         self.assertEqual(problems, [])
 
 
@@ -178,7 +179,7 @@ class GeneratedSeoTest(unittest.TestCase):
                 self.assertEqual(len(dict(links)), len(links), url)
                 alternates[url] = dict(links)
         for url, links in alternates.items():
-            self.assertEqual(set(links), {'en', *LOCALES, 'x-default'}, url)
+            self.assertEqual(set(links), {'en', *({'zh': 'zh-Hans'}.get(code, code) for code in LOCALES), 'x-default'}, url)
             self.assertIn(url, links.values())
             self.assertEqual(links['en'], links['x-default'], url)
             for target in links.values():
@@ -191,7 +192,7 @@ class GeneratedSeoTest(unittest.TestCase):
             blocks = [json.loads(raw) for raw in re.findall(r'<script type="application/ld\+json">([^<]+)</script>', text)]
             collection = next(block for block in blocks if block['@type'] == 'CollectionPage')
             self.assertEqual(collection['url'], expected)
-            self.assertEqual(collection['inLanguage'], locale)
+            self.assertEqual(collection['inLanguage'], {'zh': 'zh-Hans'}.get(locale, locale))  # BCP 47 tag of the edition
             self.assertEqual(collection['breadcrumb']['itemListElement'][-1]['item'], expected)
 
     def test_every_family_profile_has_an_incoming_link(self):
@@ -234,7 +235,11 @@ class GeneratedSeoTest(unittest.TestCase):
             data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', text, re.S).group(1))
             modified = data.get('dateModified')
             self.assertRegex(modified or '', r'^\d{4}-\d{2}-\d{2}$', path.name)
-            self.assertEqual(data['mainEntity'].get('dateModified'), modified, path.name)
+            if '<title>Archived: ' in text:  # Archived entries are not presented as catalog articles.
+                self.assertNotIn('mainEntity', data, path.name)
+                self.assertNotIn('Editorial relevance', text, path.name)
+            else:
+                self.assertEqual(data['mainEntity'].get('dateModified'), modified, path.name)
             self.assertIn(f'Entry updated <time datetime="{modified}">', text, path.name)
             lastmod[path.name] = modified
         sitemap = (SITE / 'sitemap.xml').read_text(encoding='utf-8')

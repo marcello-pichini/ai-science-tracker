@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -103,7 +106,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/floods-dossier.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/floods-dossier.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/floods-dossier.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/floods-dossier.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/floods-dossier.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/floods-dossier.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -121,7 +124,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Cerrar el menú</p><nav class="menu" id="site-nav" aria-label="Secciones del sitio"><a href="/es/">Descubrimientos</a><a href="models.html">Modelos</a><a href="security.html">Vulnerabilidades</a><details class="nav-group"><summary>Problemas abiertos</summary><div class="nav-group-links"><a href="../research-problems.html">Problemas abiertos en la ciencia</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Informes</summary><div class="nav-group-links"><a href="dossiers.html">Dosieres</a><a href="../articles.html">Artículos</a><a href="../reports.html">Informes</a><a href="../insights.html">Panel de análisis</a><a href="ai-science-questions.html">Preguntas y respuestas</a></div></details><a href="dataset.html">Datos y MCP</a><details class="nav-group"><summary>Acerca de</summary><div class="nav-group-links"><a href="methodology.html">Metodología</a><a href="../about.html">Quién está detrás</a><a href="contributors.html">Contribuidores</a><a href="featured.html">Menciones</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Elegir idioma"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">ES</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Idioma"><a href="/floods-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/floods-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/floods-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/floods-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/floods-dossier.html" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">Español</a><a href="/zh/floods-dossier.html" hreflang="zh" lang="zh" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Cerrar el menú</p><nav class="menu" id="site-nav" aria-label="Secciones del sitio"><a href="/es/">Descubrimientos</a><a href="models.html">Modelos</a><a href="security.html">Vulnerabilidades</a><details class="nav-group"><summary>Problemas abiertos</summary><div class="nav-group-links"><a href="../research-problems.html">Problemas abiertos en la ciencia</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Informes</summary><div class="nav-group-links"><a href="dossiers.html">Dosieres</a><a href="../articles.html">Artículos</a><a href="../reports.html">Informes</a><a href="../insights.html">Panel de análisis</a><a href="ai-science-questions.html">Preguntas y respuestas</a></div></details><a href="dataset.html">Datos y MCP</a><details class="nav-group"><summary>Acerca de</summary><div class="nav-group-links"><a href="methodology.html">Metodología</a><a href="../about.html">Quién está detrás</a><a href="contributors.html">Contribuidores</a><a href="featured.html">Menciones</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Elegir idioma"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">ES</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Idioma"><a href="/floods-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/floods-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/floods-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/floods-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/floods-dossier.html" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">Español</a><a href="/zh/floods-dossier.html" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -147,7 +150,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -237,7 +243,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
     </div>
     <p class="descr">Las dos evaluaciones emplean referencias y puntuaciones distintas. El último paso es comprobar si el pronóstico llegó a tiempo a las personas que debían actuar.</p>
   </div>
-  <p><a href="#dossier-analysis">Lee el análisis</a></p>
+  <p><a href="#dossier-analysis">Lea el análisis</a></p>
 </div></section>
 <section class="sez"><div class="wrap prosa">
   <p><a href="dossiers.html">Todos los dosieres</a></p>
@@ -250,15 +256,15 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   </ul>
   <h3 id="ungauged-basins">Evaluar las previsiones donde escasean las mediciones locales</h3>
   <p>Un estudio publicado en Nature entrenó un modelo de aprendizaje automático para predecir el caudal de los ríos a partir de datos meteorológicos y características de las cuencas. Para evaluar su rendimiento sin datos locales de calibración, los autores usaron cuencas excluidas del entrenamiento. En los episodios fluviales extremos evaluados, la fiabilidad de las previsiones con hasta cinco días de antelación fue similar o superior a la de GloFAS a cero días.</p>
-  <p><a href="https://pubmed.ncbi.nlm.nih.gov/38509278/">Lee el resumen del estudio de Nature</a> · <a href="/es/#discovery=2024-03-previsione-alluvioni">Abre la ficha del catálogo</a></p>
+  <p><a href="https://pubmed.ncbi.nlm.nih.gov/38509278/">Lea el resumen del estudio de Nature</a> · <a href="/es/#discovery=2024-03-previsione-alluvioni">Abra la ficha del catálogo</a></p>
   <h3 id="seven-day-forecasts">Siete días: comparación con un modelo anterior</h3>
   <p>En un informe posterior, Google Research indicó que el modelo actualizado a siete días rendía de forma similar al modelo anterior a cinco días. El equipo utilizó la eficiencia de Nash–Sutcliffe de las predicciones de caudal en 3079 cuencas. La zona geográfica, los umbrales de inundación y la antelación influyen en la interpretación del rendimiento.</p>
-  <p><a href="https://research.google/blog/a-flood-forecasting-ai-model-trained-and-evaluated-globally/">Lee la evaluación de Google Research</a> · <a href="/es/#discovery=2024-11-flood-hub-globale">Abre la ficha del catálogo</a></p>
+  <p><a href="https://research.google/blog/a-flood-forecasting-ai-model-trained-and-evaluated-globally/">Lea la evaluación de Google Research</a> · <a href="/es/#discovery=2024-11-flood-hub-globale">Abra la ficha del catálogo</a></p>
   <h3 id="public-warnings">De la previsión a la alerta a la población</h3>
   <p>Flood Hub ofrece previsiones al público. La evaluación de un modelo mide hasta qué punto las previsiones coinciden con las condiciones observadas en los ríos. Para evaluar la eficacia de las alertas también hace falta comprobar que la población las recibió a tiempo y pudo actuar.</p>
-  <p><a href="https://research.google/blog/using-ai-to-expand-global-access-to-reliable-flood-forecasts/">Lee sobre la puesta en funcionamiento</a></p>
+  <p><a href="https://research.google/blog/using-ai-to-expand-global-access-to-reliable-flood-forecasts/">Lea sobre la puesta en funcionamiento</a></p>
   <h2>¿Qué nos dice la antelación de la previsión?</h2>
-  <p>Cinco y siete días son los plazos de antelación de dos evaluaciones concretas. Compara los resultados con el mismo umbral y frente a una referencia explícita. El horizonte de previsión indica con cuánta antelación predice el modelo. Su utilidad depende de la fiabilidad a ese plazo y de cómo llegan las alertas a la población.</p>
+  <p>Cinco y siete días son los plazos de antelación de dos evaluaciones concretas. Compare los resultados con el mismo umbral y frente a una referencia explícita. El horizonte de previsión indica con cuánta antelación predice el modelo. Su utilidad depende de la fiabilidad a ese plazo y de cómo llegan las alertas a la población.</p>
 </div></section>
 <section class="sez"><div class="wrap prosa"><h2 id="dossier-analysis">Cómo interpretar los resultados</h2>
   <h3>Cómo se midieron los aciertos a cinco días</h3>

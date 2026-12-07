@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -78,10 +81,10 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
 };
 try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
 <title>Kann KI den Klimawandel lösen? · AI Science Tracker</title>
-<meta name="description" content="KI verbesserte Wetter- und Hochwasservorhersagen, kartierte Methanquellen und ordnete Hitzeextreme zu. Kein Katalogeintrag misst eine durch KI bewirkte Emissionsminderung.">
+<meta name="description" content="KI verbesserte Wetter- und Hochwasserprognosen, kartierte Methanquellen, ordnete Hitzeextreme zu. Kein Eintrag misst eine durch KI bewirkte Emissionsminderung.">
 <link rel="canonical" href="https://aisciencetracker.org/de/ai-climate-dossier.html">
 <meta property="og:title" content="Kann KI den Klimawandel lösen? Belege und Grenzen · AI Science Tracker">
-<meta property="og:description" content="KI verbesserte Wetter- und Hochwasservorhersagen, kartierte Methanquellen und ordnete Hitzeextreme zu. Kein Katalogeintrag misst eine durch KI bewirkte Emissionsminderung.">
+<meta property="og:description" content="KI verbesserte Wetter- und Hochwasserprognosen, kartierte Methanquellen, ordnete Hitzeextreme zu. Kein Eintrag misst eine durch KI bewirkte Emissionsminderung.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://aisciencetracker.org/assets/editorial/ai-clean-energy.webp">
 <meta name="twitter:image" content="https://aisciencetracker.org/assets/editorial/ai-clean-energy.webp">
@@ -90,7 +93,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:image:alt" content="Stich: Solarmodule und Windräder in einer Küstenlandschaft">
 <meta name="twitter:image:alt" content="Stich: Solarmodule und Windräder in einer Küstenlandschaft">
 <meta name="twitter:title" content="Kann KI den Klimawandel lösen? Belege und Grenzen · AI Science Tracker">
-<meta name="twitter:description" content="KI verbesserte Wetter- und Hochwasservorhersagen, kartierte Methanquellen und ordnete Hitzeextreme zu. Kein Katalogeintrag misst eine durch KI bewirkte Emissionsminderung.">
+<meta name="twitter:description" content="KI verbesserte Wetter- und Hochwasserprognosen, kartierte Methanquellen, ordnete Hitzeextreme zu. Kein Eintrag misst eine durch KI bewirkte Emissionsminderung.">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://aisciencetracker.org/de/ai-climate-dossier.html">
 <meta property="og:site_name" content="AI Science Tracker">
@@ -103,7 +106,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/ai-climate-dossier.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/ai-climate-dossier.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/ai-climate-dossier.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/ai-climate-dossier.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/ai-climate-dossier.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/ai-climate-dossier.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -112,7 +115,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale" content="de_DE">
-<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Kann KI den Klimawandel lösen? Belege und Grenzen","description":"KI verbesserte Wetter- und Hochwasservorhersagen, kartierte Methanquellen und ordnete Hitzeextreme zu. Kein Katalogeintrag misst eine durch KI bewirkte Emissionsminderung.","inLanguage":"de","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/de/ai-climate-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-12-07"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/de/dossiers.html","name":"Dossiers"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/de/ai-climate-dossier.html","name":"Kann KI den Klimawandel lösen? Belege und Grenzen"}]}]}</script>
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Kann KI den Klimawandel lösen? Belege und Grenzen","description":"KI verbesserte Wetter- und Hochwasserprognosen, kartierte Methanquellen, ordnete Hitzeextreme zu. Kein Eintrag misst eine durch KI bewirkte Emissionsminderung.","inLanguage":"de","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/de/ai-climate-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-12-07"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/de/dossiers.html","name":"Dossiers"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/de/ai-climate-dossier.html","name":"Kann KI den Klimawandel lösen? Belege und Grenzen"}]}]}</script>
 </head>
 <body>
 <header class="header"><a class="skip-link" href="#content">Zum Inhalt springen</a>
@@ -121,7 +124,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menü öffnen"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Menü schließen</p><nav class="menu" id="site-nav" aria-label="Bereiche der Website"><a href="/de/">Entdeckungen</a><a href="models.html">Modelle</a><a href="security.html">Schwachstellen</a><details class="nav-group"><summary>Offene Probleme</summary><div class="nav-group-links"><a href="../research-problems.html">Offene Probleme der Wissenschaft</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Analysen</summary><div class="nav-group-links"><a href="dossiers.html">Dossiers</a><a href="../articles.html">Artikel</a><a href="../reports.html">Berichte</a><a href="../insights.html">Insight-Dashboard</a><a href="ai-science-questions.html">Fragen und Antworten</a></div></details><a href="dataset.html">Daten und MCP</a><details class="nav-group"><summary>Über das Projekt</summary><div class="nav-group-links"><a href="methodology.html">Methodik</a><a href="../about.html">Wer dahintersteht</a><a href="contributors.html">Beitragende</a><a href="featured.html">Erwähnungen</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Sprache wählen"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">DE</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Sprache"><a href="/ai-climate-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/ai-climate-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/ai-climate-dossier.html" hreflang="de" lang="de" data-lang="de" aria-current="true" aria-label="Deutsch">Deutsch</a><a href="/fr/ai-climate-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/ai-climate-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/ai-climate-dossier.html" hreflang="zh" lang="zh" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menü öffnen"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Menü schließen</p><nav class="menu" id="site-nav" aria-label="Bereiche der Website"><a href="/de/">Entdeckungen</a><a href="models.html">Modelle</a><a href="security.html">Schwachstellen</a><details class="nav-group"><summary>Offene Probleme</summary><div class="nav-group-links"><a href="../research-problems.html">Offene Probleme der Wissenschaft</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Analysen</summary><div class="nav-group-links"><a href="dossiers.html">Dossiers</a><a href="../articles.html">Artikel</a><a href="../reports.html">Berichte</a><a href="../insights.html">Insight-Dashboard</a><a href="ai-science-questions.html">Fragen und Antworten</a></div></details><a href="dataset.html">Daten und MCP</a><details class="nav-group"><summary>Über das Projekt</summary><div class="nav-group-links"><a href="methodology.html">Methodik</a><a href="../about.html">Wer dahintersteht</a><a href="contributors.html">Beitragende</a><a href="featured.html">Erwähnungen</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Sprache wählen"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">DE</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Sprache"><a href="/ai-climate-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/ai-climate-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/ai-climate-dossier.html" hreflang="de" lang="de" data-lang="de" aria-current="true" aria-label="Deutsch">Deutsch</a><a href="/fr/ai-climate-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/ai-climate-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/ai-climate-dossier.html" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -147,7 +150,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -202,7 +208,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 <section class="sez"><div class="wrap prosa">
   <p><a href="dossiers.html" class="dossier-breadcrumb">Dossiers</a></p>
   <p class="nota">Aktualisiert am <time class="dossier-updated" datetime="2026-12-07">7. Dez. 2026</time></p>
-  <p class="sez-sub">Nein. Die Klimakategorie des Katalogs enthält 118 aktive Einträge, und gemessen werden Beobachtung und Vorhersage: Zyklonbahnen, Niederschlag, Hochwasser, Meereis, Methanfahnen, Waldbedeckung und die Zuordnung von Hitzeextremen. Keiner davon misst Emissionen, die durch den Einsatz von KI vermieden wurden.</p>
+  <p class="sez-sub">Nein. Die Klimakategorie des Katalogs enthält 119 aktive Einträge, und gemessen werden Beobachtung und Vorhersage: Zyklonbahnen, Niederschlag, Hochwasser, Meereis, Methanfahnen, Waldbedeckung und die Zuordnung von Hitzeextremen. Keiner davon misst Emissionen, die durch den Einsatz von KI vermieden wurden.</p>
   <figure class="figura">
     <picture>
       <source type="image/webp" srcset="/assets/editorial/ai-clean-energy-600.webp 600w, /assets/editorial/ai-clean-energy.webp 1200w" sizes="(max-width: 720px) calc(100vw - 2rem), 650px">

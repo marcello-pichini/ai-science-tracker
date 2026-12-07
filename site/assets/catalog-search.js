@@ -21,9 +21,13 @@ globalThis.CatalogSearch = {
       return /^10\.\d{4,9}\/[^\s<>"']+$/i.test(raw) ? raw.toLowerCase() : null;
     } catch { return null; }
   },
+  // Tag-shaped markup in a query is not text to find ("p<0.05 and q>1" stays), and a one-character word ("x", "a", "1") occurs in nearly every record.
+  plain(query) {
+    return String(query ?? '').replace(/<\/?[a-z][^>]*>/gi, ' ');
+  },
   match(fields, query) {
-    const normalized = this.normalize(query);
-    const words = normalized.split(' ').filter(Boolean);
+    const normalized = this.normalize(this.plain(query));
+    const words = normalized.split(' ').filter(word => word.length > 1);
     if (!words.length) return [];
     const entries = Object.entries(fields).map(([label, value]) => [label, this.normalize(value)]);
     const doi = query.trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '');
@@ -39,7 +43,7 @@ globalThis.CatalogSearch = {
       ? entries.filter(([, value]) => words.some(word => value.includes(word))).map(([label]) => label) : [];
   },
   results(records, query) {
-    const normalized = this.normalize(query);
+    const normalized = this.normalize(this.plain(query));
     return records.map(record => {
       const reasons = this.match(record.fields, query);
       const title = this.normalize(record.title);
@@ -57,7 +61,7 @@ globalThis.CatalogSearch = {
   },
   home() {
     let lang = 'en';
-    try { lang = String(document.documentElement.lang || 'en').toLowerCase(); } catch (e) {}
+    try { lang = String(document.documentElement.lang || 'en').toLowerCase().split('-')[0]; } catch (e) {}
     return ['it', 'de', 'fr', 'es', 'zh'].includes(lang) ? '/' + lang + '/' : '/';
   },
   collections(discoveries, vulnerabilities, models, progress, citations = {}) {
@@ -112,7 +116,7 @@ if (typeof document !== 'undefined') {
   const render = (groups, value, exact = false) => {
     output.innerHTML = groups.map((group, i) => {
       const matches = exact ? group.records.map(r => ({...r, reasons:['DOI']})) : CatalogSearch.results(group.records, value);
-      return `<section class="search-group" aria-labelledby="search-group-${i}"><h3 id="search-group-${i}">${esc(group.title)} · ${tr('{n} of {total}', {n: count(matches.length), total: count(group.total ?? group.records.length)})}</h3><p class="nota">${esc(tr('Counting unit:'))} ${esc(group.unit)}.</p>` +
+      return `<section class="search-group" aria-labelledby="search-group-${i}"><h3 id="search-group-${i}">${esc(group.title)} · ${tr('{n} of {total}', {n: count(matches.length), total: count(group.total ?? group.records.length)})}</h3><p class="nota">${esc(tr('Counting unit: {unit}.', {unit: group.unit}))}</p>` +
         (matches.length ? `<ol>${matches.map(r => `<li><a href="${esc(r.href)}">${esc(r.title)}</a><p class="descr">${esc(tr('Matched:'))} ${esc(r.reasons.map(reasonLabel).join(' · '))}${r.explorer ? ` · <a href="${esc(r.explorer)}" aria-label="${esc(tr('Open in explorer: {title}', {title: r.title}))}">${tr('Open in explorer')}</a>` : ''}</p></li>`).join('')}</ol>` : `<p>${tr('No matching records in this collection.')}</p>`) + '</section>';
     }).join('');
     status.textContent = exact ? tr('Scientific discoveries') + ' · ' + count(groups[0].records.length)

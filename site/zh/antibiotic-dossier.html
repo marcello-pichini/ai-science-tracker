@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh">
+<html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -78,10 +81,10 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
 };
 try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
 <title>AI 抗生素发现 · AI Science Tracker</title>
-<meta name="description" content="比较halicin、abaucin、SyntheMol和NG1/DN1。了解哪些研究报告了实验室活性、在小鼠中的疗效以及患者证据。">
+<meta name="description" content="比较 halicin、abaucin、SyntheMol 和 NG1/DN1 四项抗生素研究，了解其中哪些报告了实验室活性、小鼠体内疗效以及患者证据。">
 <link rel="canonical" href="https://aisciencetracker.org/zh/antibiotic-dossier.html">
 <meta property="og:title" content="AI发现抗生素：实验室、动物与人体证据 · AI Science Tracker">
-<meta property="og:description" content="比较halicin、abaucin、SyntheMol和NG1/DN1。了解哪些研究报告了实验室活性、在小鼠中的疗效以及患者证据。">
+<meta property="og:description" content="比较 halicin、abaucin、SyntheMol 和 NG1/DN1 四项抗生素研究，了解其中哪些报告了实验室活性、小鼠体内疗效以及患者证据。">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/antibiotic.jpg">
 <meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/antibiotic.jpg">
@@ -90,7 +93,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:image:alt" content="版画：显微镜旁的培养皿">
 <meta name="twitter:image:alt" content="版画：显微镜旁的培养皿">
 <meta name="twitter:title" content="AI发现抗生素：实验室、动物与人体证据 · AI Science Tracker">
-<meta name="twitter:description" content="比较halicin、abaucin、SyntheMol和NG1/DN1。了解哪些研究报告了实验室活性、在小鼠中的疗效以及患者证据。">
+<meta name="twitter:description" content="比较 halicin、abaucin、SyntheMol 和 NG1/DN1 四项抗生素研究，了解其中哪些报告了实验室活性、小鼠体内疗效以及患者证据。">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://aisciencetracker.org/zh/antibiotic-dossier.html">
 <meta property="og:site_name" content="AI Science Tracker">
@@ -103,7 +106,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/antibiotic-dossier.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/antibiotic-dossier.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/antibiotic-dossier.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/antibiotic-dossier.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/antibiotic-dossier.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/antibiotic-dossier.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -112,7 +115,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale" content="zh_CN">
-<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"AI发现抗生素：实验室、动物与人体证据","description":"比较halicin、abaucin、SyntheMol和NG1/DN1。了解哪些研究报告了实验室活性、在小鼠中的疗效以及患者证据。","inLanguage":"zh","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/zh/antibiotic-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-22","image":"https://aisciencetracker.org/assets/dossiers/antibiotic.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/zh/dossiers.html","name":"专题"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/zh/antibiotic-dossier.html","name":"AI发现抗生素：实验室、动物与人体证据"}]}]}</script>
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"AI发现抗生素：实验室、动物与人体证据","description":"比较 halicin、abaucin、SyntheMol 和 NG1/DN1 四项抗生素研究，了解其中哪些报告了实验室活性、小鼠体内疗效以及患者证据。","inLanguage":"zh-Hans","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/zh/antibiotic-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-22","image":"https://aisciencetracker.org/assets/dossiers/antibiotic.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/zh/dossiers.html","name":"专题"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/zh/antibiotic-dossier.html","name":"AI发现抗生素：实验室、动物与人体证据"}]}]}</script>
 </head>
 <body>
 <header class="header"><a class="skip-link" href="#content">跳到正文</a>
@@ -121,7 +124,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">发现</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -147,7 +150,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -197,7 +203,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   </div>
 </header>
 
-<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><p class="nota">证据档案 · 编辑审查 11月16日，2026年</p><h1 id="page-title">AI发现抗生素：实验室、动物与人体证据</h1><p class="lead">比较halicin、abaucin、SyntheMol和NG1/DN1。了解哪些研究报告了实验室活性、在小鼠中的疗效以及患者证据。</p></div></section>
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><p class="nota">证据档案 · 编辑审查 2026年11月16日</p><h1 id="page-title">AI发现抗生素：实验室、动物与人体证据</h1><p class="lead">比较 halicin、abaucin、SyntheMol 和 NG1/DN1 四项抗生素研究，了解其中哪些报告了实验室活性、小鼠体内疗效以及患者证据。</p></div></section>
 <main id="content" tabindex="-1">
 <section class="sez"><div class="wrap prosa">
   <p><a href="dossiers.html" class="dossier-breadcrumb">专题</a></p>
@@ -262,7 +268,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 <section class="sez"><div class="wrap prosa"><p><a href="dossiers.html">全部专题</a></p><h2>这四项研究确立了什么</h2>
 <p>若干候选物进入了小鼠感染实验，这比实验室生长测定更进一步。所选来源报告并未证实其对患者有效。它们描述的是不同的化合物、生物体和实验，因此不能视为同一药物依次推进的临床阶段。</p>
 <p>AI 参与了候选物筛选或分子设计。研究人员合成或获取了化合物，并通过实验测定其活性。大型虚拟化合物库只是一个搜索空间，并不代表有效药物的数量。</p>
-<p class="nota"><b>范围：</b>四项目录研究，2020–2025 年，选取它们以对比筛选、生成式设计、感染实验和仅限毒性的动物测试。这是一份说明性综述，并非详尽或系统性综述。下方链接的原始机构报告于 11月16日（2026年）核查；完整论文、临床试验注册信息及所有后续文献均未重新审阅。未见于本档案并不表示未见于研究文献。</p>
+<p class="nota"><b>范围：</b>四项目录研究，2020–2025 年，选取它们以对比筛选、生成式设计、感染实验和仅限毒性的动物测试。这是一份说明性综述，并非详尽或系统性综述。下方链接的原始机构报告于 2026年11月16日核查；完整论文、临床试验注册信息及所有后续文献均未重新审阅。未见于本档案并不表示未见于研究文献。</p>
 </div></section>
 <section class="sez"><div class="wrap"><h2 id="study-comparison">比较实际开展的实验</h2><p class="sez-sub">计数单位：每张卡片对应目录中的一项现有研究。各候选物和条件不同；不计算汇总成功率。</p>
 <div class="tabella-scorre" tabindex="0" role="region" aria-label="抗生素证据比较">
@@ -275,10 +281,10 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 <tr><th scope="row">NG1 / DN1</th><td>采用两种设计方法生成的分子</td><td>在不同的小鼠感染模型中测试了疗效</td></tr>
 </tbody></table></div>
 <div class="dossier-grid">
-<article class="pannello"><h3><a href="../share/2020-02-halicin.html">Halicin · 2020</a></h3><p><b>结果：</b>在所报告的小鼠感染实验中显示出抗菌活性和清除效果。</p><p><b>AI 贡献：</b>经学习的构效关系筛选选出了一种现有化合物。</p><p><b>检验与比较：</b>细菌测定、小鼠感染模型，以及与环丙沙星的实验室耐药性比较。</p><p><b>局限：</b>来源计划进一步开展面向人体的开发；小鼠疗效并不能证明对患者有益。</p><p><a href="https://news.mit.edu/2020/artificial-intelligence-identifies-new-antibiotic-0220" rel="noopener">MIT 原始报告 · 2月20日（2020年）</a></p></article>
-<article class="pannello"><h3><a href="../share/2023-05-abaucina.html">Abaucin · 2023</a></h3><p><b>结果：</b>对鲍曼不动杆菌（A. baumannii）的靶向活性以及对小鼠伤口感染的治疗。</p><p><b>AI 贡献：</b>对化合物进行排序以供实验选择。</p><p><b>检验与比较：</b>对耐药分离株的活性；在所报告的测定中对其他细菌种类活性很低。</p><p><b>局限：</b>窄谱活性是这些实验中的一项特性，并非已证实的临床安全性或疗效。</p><p><a href="https://news.mit.edu/2023/using-ai-scientists-combat-drug-resistant-infections-0525" rel="noopener">MIT 原始报告 · 5月25日（2023年）</a></p></article>
-<article class="pannello"><h3><a href="../share/2024-03-synthemol.html">SyntheMol · 2024</a></h3><p><b>结果：</b>在实验室检测中，58 个已合成化合物中有六个杀死了一株耐药鲍曼不动杆菌（A. baumannii）菌株。</p><p><b>AI 贡献：</b>生成了分子和合成方案。</p><p><b>检验与比较：</b>抗菌测定；两种化合物接受了小鼠毒性测试。另外四种不溶于水。</p><p><b>局限：</b>毒性测试并非感染动物疗效实验。来源将其描述为下一步工作；作用机制仍未阐明。</p><p><a href="https://med.stanford.edu/news/all-news/2024/03/ai-drug-development.html" rel="noopener">Stanford 原始报告 · 3月28日（2024年）</a></p></article>
-<article class="pannello"><h3><a href="../share/2025-08-antibiotici-generativi.html">Generative NG1 / DN1 · 2025</a></h3><p><b>结果：</b>NG1 在小鼠淋病模型中具有活性，DN1 在小鼠中清除了 MRSA 皮肤感染。</p><p><b>AI 贡献：</b>基于片段和无约束的分子生成，随后进行计算筛选。</p><p><b>检验与比较：</b>合成和细菌测定，随后进行单独的病原体特异性感染模型实验。</p><p><b>局限：</b>所选 80 个片段候选物中只有两个能够合成。进一步的临床前优化当时正在进行；这些报告并未证明对人体有益。</p><p><a href="https://news.mit.edu/2025/using-generative-ai-researchers-design-compounds-kill-drug-resistant-bacteria-0814" rel="noopener">MIT 原始报告 · 8月14日（2025年）</a></p></article>
+<article class="pannello"><h3><a href="../share/2020-02-halicin.html">Halicin · 2020</a></h3><p><b>结果：</b>在所报告的小鼠感染实验中显示出抗菌活性和清除效果。</p><p><b>AI 贡献：</b>经学习的构效关系筛选选出了一种现有化合物。</p><p><b>检验与比较：</b>细菌测定、小鼠感染模型，以及与环丙沙星的实验室耐药性比较。</p><p><b>局限：</b>来源计划进一步开展面向人体的开发；小鼠疗效并不能证明对患者有益。</p><p><a href="https://news.mit.edu/2020/artificial-intelligence-identifies-new-antibiotic-0220" rel="noopener">MIT 原始报告 · 2020年2月20日</a></p></article>
+<article class="pannello"><h3><a href="../share/2023-05-abaucina.html">Abaucin · 2023</a></h3><p><b>结果：</b>对鲍曼不动杆菌（A. baumannii）的靶向活性以及对小鼠伤口感染的治疗。</p><p><b>AI 贡献：</b>对化合物进行排序以供实验选择。</p><p><b>检验与比较：</b>对耐药分离株的活性；在所报告的测定中对其他细菌种类活性很低。</p><p><b>局限：</b>窄谱活性是这些实验中的一项特性，并非已证实的临床安全性或疗效。</p><p><a href="https://news.mit.edu/2023/using-ai-scientists-combat-drug-resistant-infections-0525" rel="noopener">MIT 原始报告 · 2023年5月25日</a></p></article>
+<article class="pannello"><h3><a href="../share/2024-03-synthemol.html">SyntheMol · 2024</a></h3><p><b>结果：</b>在实验室检测中，58 个已合成化合物中有六个杀死了一株耐药鲍曼不动杆菌（A. baumannii）菌株。</p><p><b>AI 贡献：</b>生成了分子和合成方案。</p><p><b>检验与比较：</b>抗菌测定；两种化合物接受了小鼠毒性测试。另外四种不溶于水。</p><p><b>局限：</b>毒性测试并非感染动物疗效实验。来源将其描述为下一步工作；作用机制仍未阐明。</p><p><a href="https://med.stanford.edu/news/all-news/2024/03/ai-drug-development.html" rel="noopener">Stanford 原始报告 · 2024年3月28日</a></p></article>
+<article class="pannello"><h3><a href="../share/2025-08-antibiotici-generativi.html">NG1 / DN1 · 2025</a></h3><p><b>结果：</b>NG1 在小鼠淋病模型中具有活性，DN1 在小鼠中清除了 MRSA 皮肤感染。</p><p><b>AI 贡献：</b>基于片段和无约束的分子生成，随后进行计算筛选。</p><p><b>检验与比较：</b>合成和细菌测定，随后进行单独的病原体特异性感染模型实验。</p><p><b>局限：</b>所选 80 个片段候选物中只有两个能够合成。进一步的临床前优化当时正在进行；这些报告并未证明对人体有益。</p><p><a href="https://news.mit.edu/2025/using-generative-ai-researchers-design-compounds-kill-drug-resistant-bacteria-0814" rel="noopener">MIT 原始报告 · 2025年8月14日</a></p></article>
 </div></div></section>
 <section class="sez"><div class="wrap prosa"><h2>这些结果之间有何联系？</h2><p>MIT 明确将 abaucin 置于 halicin 筛选项目之后，并称 2025 年的生成式工作建立在两者基础之上。这些是包含新化合物的项目延伸，并非对早期候选物的独立重复或临床跟进。收录 SyntheMol 是因为其考虑合成可行性的设计和止于动物试验的边界形成对照；本专题并不断言它与 MIT 研究之间存在科学上的依赖关系。</p>
 <p>有来源支持的定向关系和带日期的后续事件记录在关联的发现页面上。它们保留原始目录条目，绝不合并其计数。</p>

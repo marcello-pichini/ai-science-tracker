@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -78,10 +81,10 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
 };
 try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
 <title>Vulnerabilidades detectadas con IA · AI Science Tracker</title>
-<meta name="description" content="¿Cómo se comprueban y corrigen las vulnerabilidades detectadas con IA? Sigue los casos de Claude en Firefox y Big Sleep en SQLite hasta los parches.">
+<meta name="description" content="¿Cómo se comprueban y corrigen las vulnerabilidades detectadas con IA? Siga los casos de Claude en Firefox y Big Sleep en SQLite hasta los parches.">
 <link rel="canonical" href="https://aisciencetracker.org/es/vulnerabilities-dossier.html">
 <meta property="og:title" content="Vulnerabilidades detectadas con IA: avisos y parches · AI Science Tracker">
-<meta property="og:description" content="¿Cómo se comprueban y corrigen las vulnerabilidades detectadas con IA? Sigue los casos de Claude en Firefox y Big Sleep en SQLite hasta los parches.">
+<meta property="og:description" content="¿Cómo se comprueban y corrigen las vulnerabilidades detectadas con IA? Siga los casos de Claude en Firefox y Big Sleep en SQLite hasta los parches.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/vulnerabilities.jpg">
 <meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/vulnerabilities.jpg">
@@ -90,7 +93,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:image:alt" content="Grabado: Candado y lupa sobre una placa de circuito">
 <meta name="twitter:image:alt" content="Grabado: Candado y lupa sobre una placa de circuito">
 <meta name="twitter:title" content="Vulnerabilidades detectadas con IA: avisos y parches · AI Science Tracker">
-<meta name="twitter:description" content="¿Cómo se comprueban y corrigen las vulnerabilidades detectadas con IA? Sigue los casos de Claude en Firefox y Big Sleep en SQLite hasta los parches.">
+<meta name="twitter:description" content="¿Cómo se comprueban y corrigen las vulnerabilidades detectadas con IA? Siga los casos de Claude en Firefox y Big Sleep en SQLite hasta los parches.">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://aisciencetracker.org/es/vulnerabilities-dossier.html">
 <meta property="og:site_name" content="AI Science Tracker">
@@ -103,7 +106,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/vulnerabilities-dossier.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/vulnerabilities-dossier.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/vulnerabilities-dossier.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/vulnerabilities-dossier.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/vulnerabilities-dossier.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/vulnerabilities-dossier.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -112,7 +115,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale" content="es_ES">
-<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Vulnerabilidades detectadas con IA: avisos y parches","description":"¿Cómo se comprueban y corrigen las vulnerabilidades detectadas con IA? Sigue los casos de Claude en Firefox y Big Sleep en SQLite hasta los parches.","inLanguage":"es","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/es/vulnerabilities-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-28","image":"https://aisciencetracker.org/assets/dossiers/vulnerabilities.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/es/dossiers.html","name":"Dosieres"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/es/vulnerabilities-dossier.html","name":"Vulnerabilidades detectadas con IA: avisos y parches"}]}]}</script>
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Vulnerabilidades detectadas con IA: avisos y parches","description":"¿Cómo se comprueban y corrigen las vulnerabilidades detectadas con IA? Siga los casos de Claude en Firefox y Big Sleep en SQLite hasta los parches.","inLanguage":"es","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/es/vulnerabilities-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-28","image":"https://aisciencetracker.org/assets/dossiers/vulnerabilities.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/es/dossiers.html","name":"Dosieres"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/es/vulnerabilities-dossier.html","name":"Vulnerabilidades detectadas con IA: avisos y parches"}]}]}</script>
 </head>
 <body>
 <header class="header"><a class="skip-link" href="#content">Ir al contenido</a>
@@ -121,7 +124,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Cerrar el menú</p><nav class="menu" id="site-nav" aria-label="Secciones del sitio"><a href="/es/">Descubrimientos</a><a href="models.html">Modelos</a><a href="security.html">Vulnerabilidades</a><details class="nav-group"><summary>Problemas abiertos</summary><div class="nav-group-links"><a href="../research-problems.html">Problemas abiertos en la ciencia</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Informes</summary><div class="nav-group-links"><a href="dossiers.html">Dosieres</a><a href="../articles.html">Artículos</a><a href="../reports.html">Informes</a><a href="../insights.html">Panel de análisis</a><a href="ai-science-questions.html">Preguntas y respuestas</a></div></details><a href="dataset.html">Datos y MCP</a><details class="nav-group"><summary>Acerca de</summary><div class="nav-group-links"><a href="methodology.html">Metodología</a><a href="../about.html">Quién está detrás</a><a href="contributors.html">Contribuidores</a><a href="featured.html">Menciones</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Elegir idioma"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">ES</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Idioma"><a href="/vulnerabilities-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/vulnerabilities-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/vulnerabilities-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/vulnerabilities-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/vulnerabilities-dossier.html" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">Español</a><a href="/zh/vulnerabilities-dossier.html" hreflang="zh" lang="zh" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Cerrar el menú</p><nav class="menu" id="site-nav" aria-label="Secciones del sitio"><a href="/es/">Descubrimientos</a><a href="models.html">Modelos</a><a href="security.html">Vulnerabilidades</a><details class="nav-group"><summary>Problemas abiertos</summary><div class="nav-group-links"><a href="../research-problems.html">Problemas abiertos en la ciencia</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Informes</summary><div class="nav-group-links"><a href="dossiers.html">Dosieres</a><a href="../articles.html">Artículos</a><a href="../reports.html">Informes</a><a href="../insights.html">Panel de análisis</a><a href="ai-science-questions.html">Preguntas y respuestas</a></div></details><a href="dataset.html">Datos y MCP</a><details class="nav-group"><summary>Acerca de</summary><div class="nav-group-links"><a href="methodology.html">Metodología</a><a href="../about.html">Quién está detrás</a><a href="contributors.html">Contribuidores</a><a href="featured.html">Menciones</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Elegir idioma"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">ES</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Idioma"><a href="/vulnerabilities-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/vulnerabilities-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/vulnerabilities-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/vulnerabilities-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/vulnerabilities-dossier.html" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">Español</a><a href="/zh/vulnerabilities-dossier.html" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -147,7 +150,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -197,7 +203,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   </div>
 </header>
 
-<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">Vulnerabilidades detectadas con IA: avisos y parches</h1><p class="lead">¿Cómo se comprueban y corrigen las vulnerabilidades detectadas con IA? Sigue los casos de Claude en Firefox y Big Sleep en SQLite hasta los parches.</p></div></section>
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">Vulnerabilidades detectadas con IA: avisos y parches</h1><p class="lead">¿Cómo se comprueban y corrigen las vulnerabilidades detectadas con IA? Siga los casos de Claude en Firefox y Big Sleep en SQLite hasta los parches.</p></div></section>
 <main id="content" tabindex="-1">
 <section class="sez"><div class="wrap prosa">
   <p><a href="dossiers.html" class="dossier-breadcrumb">Dosieres</a></p>
@@ -238,7 +244,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
     </div>
     <p class="descr">Tres puntos de control para evaluar una divulgación. El esquema indica qué pruebas buscar en cada etapa.</p>
   </div>
-  <p><a href="#dossier-analysis">Lee el análisis</a></p>
+  <p><a href="#dossier-analysis">Lea el análisis</a></p>
 </div></section>
 <section class="sez"><div class="wrap prosa">
   <p><a href="dossiers.html">Todos los dosieres</a></p>
@@ -251,28 +257,28 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   </ul>
   <h3 id="sqlite">SQLite: de la atribución a la versión que documenta la corrección</h3>
   <p>Google atribuyó el descubrimiento de la CVE-2025-6965 a Big Sleep, con la aportación de su equipo de inteligencia de amenazas. El historial de versiones de SQLite documenta la corrección en el proyecto original a partir de la versión 3.50.2. El anuncio de Google respalda la atribución y el historial de SQLite acredita la corrección. Los productos que incorporan la biblioteca pueden distribuirla o incorporar la corrección en fechas distintas.</p>
-  <p><a href="https://blog.google/innovation-and-ai/technology/safety-security/cybersecurity-updates-summer-2025/">Lee la atribución de Google</a> · <a href="https://www.sqlite.org/releaselog/3_50_2.html">Lee las notas de la versión de SQLite</a></p>
+  <p><a href="https://blog.google/innovation-and-ai/technology/safety-security/cybersecurity-updates-summer-2025/">Lea la atribución de Google</a> · <a href="https://www.sqlite.org/releaselog/3_50_2.html">Lea las notas de la versión de SQLite</a></p>
   <h3 id="firefox">Firefox: revisión colaborativa y divulgación</h3>
   <p>Mozilla informa de que la colaboración con Anthropic, en la que se usó Claude Opus 4.6, llevó a corregir 22 fallos relevantes para la seguridad en Firefox 148. En las entradas individuales de su aviso de seguridad se identifica a los investigadores que usaron Claude. El total publicado por el proveedor corresponde al alcance declarado de la revisión. Para comparar herramientas harían falta una cobertura, un esfuerzo de revisión y unas reglas de recuento equivalentes.</p>
-  <p><a href="https://blog.mozilla.org/en/firefox/hardening-firefox-anthropic-red-team/">Lee el relato de Mozilla</a> · <a href="https://www.mozilla.org/en-US/security/advisories/mfsa2026-13/">Lee el aviso de seguridad de Firefox 148</a></p>
+  <p><a href="https://blog.mozilla.org/en/firefox/hardening-firefox-anthropic-red-team/">Lea el relato de Mozilla</a> · <a href="https://www.mozilla.org/en-US/security/advisories/mfsa2026-13/">Lea el aviso de seguridad de Firefox 148</a></p>
   <h3 id="deployment">Una corrección publicada y una actualización instalada</h3>
   <p>Un aviso del proveedor puede documentar qué versión corrige el problema en un producto o una rama determinados. La protección del usuario también depende de la versión o actualización instalada, incluidas las que distribuyen quienes integran el software. El catálogo registra las correcciones dentro del alcance que respalda la fuente citada.</p>
-  <p><a href="https://blog.mozilla.org/en/firefox/privacy-security/defending-patch-gap/">Lee la explicación de Mozilla sobre los retrasos en la aplicación de parches</a> · <a href="security.html">Consulta el catálogo de vulnerabilidades</a></p>
+  <p><a href="https://blog.mozilla.org/en/firefox/privacy-security/defending-patch-gap/">Lea la explicación de Mozilla sobre los retrasos en la aplicación de parches</a> · <a href="security.html">Consulte el catálogo de vulnerabilidades</a></p>
   <h2>¿Qué debe documentar una divulgación?</h2>
-  <p>Busca la fuente que atribuye el hallazgo al modelo, a los investigadores o al proveedor que confirmaron el informe, y el aviso que documenta la corrección. Estos ejemplos se basan en la evidencia pública de proveedores e investigadores. Permiten sacar conclusiones sobre los casos y las versiones que documentan esas fuentes.</p>
+  <p>Busque la fuente que atribuye el hallazgo al modelo, a los investigadores o al proveedor que confirmaron el informe, y el aviso que documenta la corrección. Estos ejemplos se basan en la evidencia pública de proveedores e investigadores. Permiten sacar conclusiones sobre los casos y las versiones que documentan esas fuentes.</p>
 </div></section>
 <section class="sez"><div class="wrap prosa"><h2 id="dossier-analysis">Cómo interpretar los resultados</h2>
   <h3>¿Qué demuestra la atribución a la IA?</h3>
   <p>Un informe puede reconocer el papel de un modelo y describir el trabajo de investigadores. En el caso de Firefox, Mozilla afirma que sus ingenieros verificaron los hallazgos e incorporaron las correcciones antes del lanzamiento. La mención del equipo y de la herramienta documenta cómo se comunicó el problema. La confirmación de los responsables del software documenta otra etapa.</p>
-  <p>Al comparar informes asistidos por IA, comprueba qué confirmó el proveedor y qué hallazgos recibieron identificadores. Las sugerencias iniciales, los problemas confirmados y los avisos publicados miden cosas distintas. La cifra total de una campaña por sí sola no permite conocer la tasa de falsos positivos ni el esfuerzo de revisión.</p>
+  <p>Al comparar informes asistidos por IA, compruebe qué confirmó el proveedor y qué hallazgos recibieron identificadores. Las sugerencias iniciales, los problemas confirmados y los avisos publicados miden cosas distintas. La cifra total de una campaña por sí sola no permite conocer la tasa de falsos positivos ni el esfuerzo de revisión.</p>
   <p><a href="https://blog.mozilla.org/en/firefox/hardening-firefox-anthropic-red-team/">Leer el relato de Mozilla sobre la verificación y la corrección</a></p>
   <h3>¿Cómo se comprueba que existe una corrección?</h3>
   <p>Un identificador CVE identifica una incidencia registrada públicamente. Un aviso del proveedor puede señalar el producto afectado y la versión corregida. En el aviso de Firefox 148, la versión corregida figura en la cabecera y los créditos aparecen junto a cada incidencia. Así se pueden verificar por separado la atribución y la actualización publicada.</p>
-  <p>Una biblioteca también puede formar parte de otro producto. La versión que corrige la biblioteca original puede diferir de la versión corregida del producto que la integra. Para comprobar la actualización, consulta el aviso correspondiente al producto que utilizas.</p>
+  <p>Una biblioteca también puede formar parte de otro producto. La versión que corrige la biblioteca original puede diferir de la versión corregida del producto que la integra. Para comprobar la actualización, consulte el aviso correspondiente al producto que utiliza.</p>
   <p><a href="https://www.mozilla.org/en-US/security/advisories/mfsa2026-13/">Leer el aviso de seguridad de Firefox 148</a></p>
   <h3>¿Qué es el desfase en la aplicación de parches?</h3>
   <p>Es el tiempo que transcurre entre la corrección en el código y su despliegue generalizado. Un proveedor puede documentar la corrección mientras algunas instalaciones siguen usando una versión anterior. La publicación, la distribución y la instalación local requieren pruebas distintas.</p>
-  <p>Para comprobarlo, identifica el producto y la versión instalada, y compáralos con el aviso de actualización del proveedor. Un paquete puede recibir una corrección incorporada a una versión anterior y conservar su número de versión base. Consulta la documentación del distribuidor para ese paquete concreto.</p>
+  <p>Para comprobarlo, identifique el producto y la versión instalada, y compárelos con el aviso de actualización del proveedor. Un paquete puede recibir una corrección incorporada a una versión anterior y conservar su número de versión base. Consulte la documentación del distribuidor para ese paquete concreto.</p>
   <p><a href="https://blog.mozilla.org/en/firefox/privacy-security/defending-patch-gap/">Leer la explicación de Mozilla sobre el desfase de los parches</a></p>
   <h3>Dosieres relacionados</h3>
   <ul>

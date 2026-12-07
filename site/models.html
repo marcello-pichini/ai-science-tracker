@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-page-snapshot="4db03c4871bd35f0ea4e05db36ee89e96e3b892b71eecea5e9659ce75109b7c5">
+<html lang="en" data-page-snapshot="c00785dda07cb552f3b8fff224be17aebbdb4e983eebd14f7f28d155d46021ed">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -105,7 +108,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/models.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/models.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/models.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/models.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/models.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/models.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -122,7 +125,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Close menu</p><nav class="menu" id="site-nav" aria-label="Site sections"><a href="/">Discoveries</a><a href="models.html" aria-current="page">Models</a><a href="security.html">Vulnerabilities</a><details class="nav-group"><summary>Open problems</summary><div class="nav-group-links"><a href="research-problems.html">Open problems in science</a><a href="open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Analysis</summary><div class="nav-group-links"><a href="dossiers.html">Dossiers</a><a href="articles.html">Articles</a><a href="reports.html">Reports</a><a href="insights.html">Insight Dashboard</a><a href="ai-science-questions.html">Questions &amp; Answers</a></div></details><a href="dataset.html">Data &amp; MCP</a><details class="nav-group"><summary>About</summary><div class="nav-group-links"><a href="methodology.html">Methodology</a><a href="about.html">People behind</a><a href="contributors.html">Contributors</a><a href="featured.html">Featured in</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Choose language"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">EN</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Language"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English" aria-current="true">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Close menu</p><nav class="menu" id="site-nav" aria-label="Site sections"><a href="/">Discoveries</a><a href="models.html" aria-current="page">Models</a><a href="security.html">Vulnerabilities</a><details class="nav-group"><summary>Open problems</summary><div class="nav-group-links"><a href="research-problems.html">Open problems in science</a><a href="open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Analysis</summary><div class="nav-group-links"><a href="dossiers.html">Dossiers</a><a href="articles.html">Articles</a><a href="reports.html">Reports</a><a href="insights.html">Insight Dashboard</a><a href="ai-science-questions.html">Questions &amp; Answers</a></div></details><a href="dataset.html">Data &amp; MCP</a><details class="nav-group"><summary>About</summary><div class="nav-group-links"><a href="methodology.html">Methodology</a><a href="about.html">People behind</a><a href="contributors.html">Contributors</a><a href="featured.html">Featured in</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Choose language"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">EN</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Language"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English" aria-current="true">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -148,7 +151,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -314,7 +320,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 
 <script src="assets/catalog-data.js?v=25d55bc5c81f"></script>
 <script src="assets/catalog-entities.js?v=0c51c8fa4441"></script>
-<script src="assets/catalog-ui.js?v=9b62742740f0"></script>
+<script src="assets/catalog-ui.js?v=4a598dc199c8"></script>
 <script>
 const $ = id => document.getElementById(id);
 const tr = (en, vars) => globalThis.CatalogUI ? CatalogUI.t(en, vars) : en;
@@ -336,9 +342,18 @@ const ACCESSO = { "API access":tr("API access"), "Open weights (unrestricted)":t
 const DOMINIO = { "Language":tr("Language"), "Vision":tr("Vision"), "Multimodal":tr("Multimodal"), "Biology":tr("Biology"), "Earth science":tr("Earth science"), "Image generation":tr("Image generation"), "Video":tr("video"), "Audio":tr("audio"), "Speech":tr("Speech"), "Robotics":tr("Robotics"), "Mathematics":tr("Mathematics"), "Games":tr("Games"), "Materials science":tr("Materials science"), "Medicine":tr("Medicine"), "Cybersecurity":tr("Cybersecurity"), "Search":tr("Search"), "Recommendation":tr("Recommendation"), "3D modeling":tr("3D modeling"), "Other":tr("Other"), "Chemistry":tr("Chemistry") };
 const dominio = s => s.split(",").map(x => x.trim()).filter(Boolean).map(x => DOMINIO[x] || x).join(", ");
 const accesso = a => ACCESSO[a] || a;
-const fmtP = n => { if (!n) return ""; if (n >= 1e12) return tr("{n} trillion", {n: (n / 1e12).toLocaleString(LOC, { maximumFractionDigits:1 })});
-  if (n >= 1e9) return tr("{n} billion", {n: (n / 1e9).toLocaleString(LOC, { maximumFractionDigits: n >= 1e10 ? 0 : 1 })});
-  if (n >= 1e6) return tr("{n} million", {n: Math.round(n / 1e6).toLocaleString(LOC)}); return n.toLocaleString(LOC); };
+const PLURAL = new Intl.PluralRules(LOC);
+// The magnitude word agrees with the rounded number shown, by the page language's plural rule (fr: 1,5 milliard).
+const shown = (v, d) => { v = +v.toFixed(d); return [PLURAL.select(v) === "one", {n: v.toLocaleString(LOC, { maximumFractionDigits: d })}]; };
+// Without a message table (the English page) the singular key falls back to the plain wording.
+const mag = (key, [one, v]) => one && tr(key + " (singular)") !== key + " (singular)" ? tr(key + " (singular)", v) : tr(key, v);
+// Chinese counts in 万 (10^4) and 亿 (10^8): 72 billion is 720亿, 1 trillion 1万亿, 1.5 million 150万.
+const fmtZh = r => r >= 1e12 ? +(r / 1e12).toFixed(2) + "万亿" : r >= 1e8 ? +(r / 1e8).toFixed(2) + "亿" : +(r / 1e4).toFixed(0) + "万";
+const fmtP = n => { if (!n) return "";
+  const [key, unit, d] = n >= 1e12 ? ["{n} trillion", 1e12, 1] : n >= 1e9 ? ["{n} billion", 1e9, n >= 1e10 ? 0 : 1] : n >= 1e6 ? ["{n} million", 1e6, 0] : [];
+  if (!key) return n.toLocaleString(LOC);
+  const x = +(n / unit).toFixed(d);
+  return LOC.startsWith("zh") ? fmtZh(x * unit) : mag(key, shown(x, d)); };
 const potenza = (v, html) => { const e = Math.floor(Math.log10(v)), m = v / 10 ** e;
   const mm = m.toLocaleString(LOC, { maximumFractionDigits:1 });
   return html ? `${mm}×10<sup>${e}</sup>` : `${mm} × 10^${e}`; };

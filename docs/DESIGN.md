@@ -32,7 +32,7 @@ Every page has the same frame, in this order: shared `<head>` (charset, viewport
 ## Language and tone
 
 - The canonical pages at the site root, the code, comments, filenames and documentation are in English. Dates on those pages render as `4 Nov 2026` (`en-GB`).
-- Italian, German, French and Spanish editions are generated under `/it/`, `/de/`, `/fr/` and `/es/` from `i18n/messages/`. They translate the interface and editorial pages. Discovery titles, organization names, paper titles and source links stay in the original language; a missing summary translation falls back to English. See the README for how to add a language. Plain-language headlines and evidence labels are translated (mark them `data-i18n`); source titles are not.
+- Italian, German, French, Spanish and Simplified Chinese editions are generated under `/it/`, `/de/`, `/fr/`, `/es/` and `/zh/` from `i18n/messages/` and `i18n/dossiers.json`. A translation may reorder the numbers of its English text with `{1}`, `{2}`, … (Chinese dates read `2026年11月22日`). They translate the interface and editorial pages. Discovery titles, organization names, paper titles and source links stay in the original language; a missing summary translation falls back to English. See the README for how to add a language. Plain-language headlines and evidence labels are translated (mark them `data-i18n`); source titles are not.
 - Plain, neutral wording. Say what a source reports; never claim independent verification. Keep evidence caveats.
 
 ## Accessibility and performance

@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -103,7 +106,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/mathematics-dossier.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/mathematics-dossier.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/mathematics-dossier.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/mathematics-dossier.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/mathematics-dossier.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/mathematics-dossier.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -121,7 +124,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Ouvrir le menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Fermer le menu</p><nav class="menu" id="site-nav" aria-label="Sections du site"><a href="/fr/">Découvertes</a><a href="models.html">Modèles</a><a href="security.html">Vulnérabilités</a><details class="nav-group"><summary>Problèmes ouverts</summary><div class="nav-group-links"><a href="../research-problems.html">Problèmes ouverts en science</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Rapports</summary><div class="nav-group-links"><a href="dossiers.html">Dossiers</a><a href="../articles.html">Articles</a><a href="../reports.html">Rapports</a><a href="../insights.html">Tableau de bord des analyses</a><a href="ai-science-questions.html">Questions et réponses</a></div></details><a href="dataset.html">Données et MCP</a><details class="nav-group"><summary>À propos</summary><div class="nav-group-links"><a href="methodology.html">Méthodologie</a><a href="../about.html">Qui est derrière le projet</a><a href="contributors.html">Contributeurs</a><a href="featured.html">Mentions</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Choisir la langue"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">FR</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Langue"><a href="/mathematics-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/mathematics-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/mathematics-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/mathematics-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-current="true" aria-label="Français">Français</a><a href="/es/mathematics-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/mathematics-dossier.html" hreflang="zh" lang="zh" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Ouvrir le menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Fermer le menu</p><nav class="menu" id="site-nav" aria-label="Sections du site"><a href="/fr/">Découvertes</a><a href="models.html">Modèles</a><a href="security.html">Vulnérabilités</a><details class="nav-group"><summary>Problèmes ouverts</summary><div class="nav-group-links"><a href="../research-problems.html">Problèmes ouverts en science</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Rapports</summary><div class="nav-group-links"><a href="dossiers.html">Dossiers</a><a href="../articles.html">Articles</a><a href="../reports.html">Rapports</a><a href="../insights.html">Tableau de bord des analyses</a><a href="ai-science-questions.html">Questions et réponses</a></div></details><a href="dataset.html">Données et MCP</a><details class="nav-group"><summary>À propos</summary><div class="nav-group-links"><a href="methodology.html">Méthodologie</a><a href="../about.html">Qui est derrière le projet</a><a href="contributors.html">Contributeurs</a><a href="featured.html">Mentions</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Choisir la langue"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">FR</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Langue"><a href="/mathematics-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/mathematics-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/mathematics-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/mathematics-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-current="true" aria-label="Français">Français</a><a href="/es/mathematics-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/mathematics-dossier.html" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -147,7 +150,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -295,10 +301,10 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p>Pour les résultats vérifiés par Lean sur des plateformes communautaires, qui ne sont pas évalués par les pairs, voir <a href="math-attack-dossier.html">L’IA a-t-elle résolu des problèmes mathématiques ouverts ?</a></p>
   <p><a href="https://alpo.ge/remark.pdf">Lire l’annonce de la preuve de Riemann</a></p>
   <h3 id="constant-function-exercise">Lean peut-il vérifier un énoncé plus faible ?</h3>
-  <p>Supposons que le problème demande de montrer qu’une fonction sur les entiers naturels est strictement croissante. L’énoncé Lean demande seulement qu’elle soit croissante au sens large. Essaie la fonction constante qui renvoie 0 pour toute entrée. Où voit-on la différence dans les types des théorèmes ?</p>
+  <p>Supposons que le problème demande de montrer qu’une fonction sur les entiers naturels est strictement croissante. L’énoncé Lean demande seulement qu’elle soit croissante au sens large. Essayez la fonction constante qui renvoie 0 pour toute entrée. Où voit-on la différence dans les types des théorèmes ?</p>
   <details>
     <summary>Voir la réponse et le code Lean</summary>
-    <p>Compare les signes d’inégalité dans les conclusions. Les entrées 0 et 1 ont toutes deux pour image 0. La croissance au sens large autorise cette égalité. La croissance stricte exigerait que 0 soit strictement inférieur à 0. Prouver le premier énoncé laisse le problème initial sans réponse.</p>
+    <p>Comparez les signes d’inégalité dans les conclusions. Les entrées 0 et 1 ont toutes deux pour image 0. La croissance au sens large autorise cette égalité. La croissance stricte exigerait que 0 soit strictement inférieur à 0. Prouver le premier énoncé laisse le problème initial sans réponse.</p>
     <pre><code>def zeroFn (_ : Nat) :=
   0
 

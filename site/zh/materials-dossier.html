@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh">
+<html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -78,10 +81,10 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
 };
 try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
 <title>AI 材料发现 · AI Science Tracker</title>
-<meta name="description" content="比较GNoME的晶体预测、A-Lab修正后的合成结果以及MatterGen的性质测试。了解后续研究如何质疑该样品的新颖性。">
+<meta name="description" content="比较 GNoME 的晶体预测、A-Lab 更正后的合成结果以及 MatterGen 的性质测试，并了解后续研究如何质疑该样品的新颖性。">
 <link rel="canonical" href="https://aisciencetracker.org/zh/materials-dossier.html">
 <meta property="og:title" content="AI材料发现：GNoME、A-Lab与MatterGen · AI Science Tracker">
-<meta property="og:description" content="比较GNoME的晶体预测、A-Lab修正后的合成结果以及MatterGen的性质测试。了解后续研究如何质疑该样品的新颖性。">
+<meta property="og:description" content="比较 GNoME 的晶体预测、A-Lab 更正后的合成结果以及 MatterGen 的性质测试，并了解后续研究如何质疑该样品的新颖性。">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/materials.jpg">
 <meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/materials.jpg">
@@ -90,7 +93,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:image:alt" content="版画：多面晶体与样品托盘">
 <meta name="twitter:image:alt" content="版画：多面晶体与样品托盘">
 <meta name="twitter:title" content="AI材料发现：GNoME、A-Lab与MatterGen · AI Science Tracker">
-<meta name="twitter:description" content="比较GNoME的晶体预测、A-Lab修正后的合成结果以及MatterGen的性质测试。了解后续研究如何质疑该样品的新颖性。">
+<meta name="twitter:description" content="比较 GNoME 的晶体预测、A-Lab 更正后的合成结果以及 MatterGen 的性质测试，并了解后续研究如何质疑该样品的新颖性。">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://aisciencetracker.org/zh/materials-dossier.html">
 <meta property="og:site_name" content="AI Science Tracker">
@@ -103,7 +106,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/materials-dossier.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/materials-dossier.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/materials-dossier.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/materials-dossier.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/materials-dossier.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/materials-dossier.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -112,7 +115,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale" content="zh_CN">
-<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"AI材料发现：GNoME、A-Lab与MatterGen","description":"比较GNoME的晶体预测、A-Lab修正后的合成结果以及MatterGen的性质测试。了解后续研究如何质疑该样品的新颖性。","inLanguage":"zh","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/zh/materials-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-22","image":"https://aisciencetracker.org/assets/dossiers/materials.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/zh/dossiers.html","name":"专题"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/zh/materials-dossier.html","name":"AI材料发现：GNoME、A-Lab与MatterGen"}]}]}</script>
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"AI材料发现：GNoME、A-Lab与MatterGen","description":"比较 GNoME 的晶体预测、A-Lab 更正后的合成结果以及 MatterGen 的性质测试，并了解后续研究如何质疑该样品的新颖性。","inLanguage":"zh-Hans","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/zh/materials-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-22","image":"https://aisciencetracker.org/assets/dossiers/materials.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/zh/dossiers.html","name":"专题"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/zh/materials-dossier.html","name":"AI材料发现：GNoME、A-Lab与MatterGen"}]}]}</script>
 </head>
 <body>
 <header class="header"><a class="skip-link" href="#content">跳到正文</a>
@@ -121,7 +124,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/materials-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/materials-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/materials-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/materials-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/materials-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/materials-dossier.html" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">发现</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/materials-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/materials-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/materials-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/materials-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/materials-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/materials-dossier.html" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -147,7 +150,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -197,7 +203,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   </div>
 </header>
 
-<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">AI材料发现：GNoME、A-Lab与MatterGen</h1><p class="lead">比较GNoME的晶体预测、A-Lab修正后的合成结果以及MatterGen的性质测试。了解后续研究如何质疑该样品的新颖性。</p></div></section>
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">AI材料发现：GNoME、A-Lab与MatterGen</h1><p class="lead">比较 GNoME 的晶体预测、A-Lab 更正后的合成结果以及 MatterGen 的性质测试，并了解后续研究如何质疑该样品的新颖性。</p></div></section>
 <main id="content" tabindex="-1">
 <section class="sez"><div class="wrap prosa">
   <p><a href="dossiers.html" class="dossier-breadcrumb">专题</a></p>
@@ -237,7 +243,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
       <p>更正后的报告中<strong>合成 36 个（共 57 个目标）</strong></p>
       <svg viewBox="0 0 260 54" role="img" aria-labelledby="alab-chart-title alab-chart-desc">
         <title id="alab-chart-title">修正后的A-Lab合成结果</title>
-        <desc id="alab-chart-desc">报告称 36 个目标成功合成。另有 21 个不在更正后的成功计数之内。</desc>
+        <desc id="alab-chart-desc">报告称 36 个目标成功合成。其中 21 个不在更正后的成功计数之内。</desc>
         <rect class="base" x="4" y="4" width="252" height="18" rx="4" fill="none"/>
         <rect class="col" x="4" y="4" width="159.16" height="18" rx="4"/>
         <text class="lab" x="4" y="43">36 个成功</text>
@@ -250,10 +256,10 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><a href="dossiers.html">全部专题</a> · <a href="../profiles/field-materials.html">材料领域发现</a></p>
   <h2>哪些 AI 设计的材料在实验室中被制备出来？</h2>
   <p>MatterGen团队合成了一个钽–铬氧化物样品，并估计了其抗压缩性。A-Lab报告在更正后合成了36种化合物，目标共57个。GNoME报告了736个与独立制备结构的匹配。每个数字回答的是不同的问题。</p>
-  <p class="nota">编辑审核 <time datetime="2026-11-22">11月22日，2026年</time>。三项选定研究展示了检验AI赋能材料研究的不同方式。</p>
+  <p class="nota">编辑审核：<time datetime="2026-11-22">2026年11月22日</time>。三项选定研究展示了检验AI赋能材料研究的不同方式。</p>
   <h2>从晶体预测到实测性质</h2>
   <h3 id="gnome">GNoME筛选晶体结构的稳定性</h3>
-  <p>图神经网络估计晶体能量，并筛选候选结构用于密度泛函理论计算。作者报告了 2.2 million 个低于其组成此前已知稳定性阈值的结构，其中约 381,000 个新结构位于最终计算的稳定性凸包上。他们将 736 个预测结构与实验晶体数据库中来自独立合成工作的条目相匹配。这些匹配支持部分结构预测。它们无法估计实验室尝试合成其余候选材料时的成功频率。</p>
+  <p>图神经网络估计晶体能量，并筛选候选结构用于密度泛函理论计算。作者报告了 220 万个低于其组成此前已知稳定性阈值的结构，其中约 381,000 个新结构位于最终计算的稳定性凸包上。他们将 736 个预测结构与实验晶体数据库中来自独立合成工作的条目相匹配。这些匹配支持部分结构预测。它们无法估计实验室尝试合成其余候选材料时的成功频率。</p>
   <p><a href="https://www.nature.com/articles/s41586-023-06735-9">阅读 GNoME 论文</a> · <a href="../share/2023-11-gnome.html"><span data-i18n>GNoME 目录记录</span></a></p>
   <h3 id="a-lab">A-Lab测试了机器人能否制备选定的化合物</h3>
   <p>A-Lab利用学习模型为经计算筛选的目标推荐合成方案，然后进行固相合成，并通过X射线衍射分析产物。在2026年1月的更正中，作者保留了36项成功（共57个目标）。此前计为成功的四项，仅凭衍射数据无法得出结论。作者还澄清，“新颖”指的是相对于该平台及其训练数据而言。在更广泛的科学文献中是否新颖，需要另行核查。</p>

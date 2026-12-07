@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh" data-page-snapshot="4db03c4871bd35f0ea4e05db36ee89e96e3b892b71eecea5e9659ce75109b7c5">
+<html lang="zh-Hans" data-page-snapshot="c00785dda07cb552f3b8fff224be17aebbdb4e983eebd14f7f28d155d46021ed">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -78,10 +81,10 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
 };
 try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
 <title>我们如何筛选和评估 AI 发现 · AI Science Tracker</title>
-<meta name="description" content="AI Science Tracker 如何遴选发现、检查原始来源、区分检验证据并给出编辑相关性评分。请阅读其局限。">
+<meta name="description" content="AI Science Tracker 如何遴选发现、核查原始来源、区分不同类型的检验证据并给出编辑相关性评分，以及这些做法的局限。">
 <link rel="canonical" href="https://aisciencetracker.org/zh/methodology.html">
 <meta property="og:title" content="我们如何筛选和评估 AI 发现 · AI Science Tracker">
-<meta property="og:description" content="AI Science Tracker 如何遴选发现、检查原始来源、区分检验证据并给出编辑相关性评分。请阅读其局限。">
+<meta property="og:description" content="AI Science Tracker 如何遴选发现、核查原始来源、区分不同类型的检验证据并给出编辑相关性评分，以及这些做法的局限。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://aisciencetracker.org/og/default.png">
 <meta property="og:image:width" content="1200">
@@ -89,7 +92,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:image:alt" content="预览卡片：AI Science Tracker，自 2020 年起根据官方公告追踪的 AI 驱动科学发现。">
 <meta name="twitter:image:alt" content="预览卡片：AI Science Tracker，自 2020 年起根据官方公告追踪的 AI 驱动科学发现。">
 <meta name="twitter:title" content="我们如何筛选和评估 AI 发现 · AI Science Tracker">
-<meta name="twitter:description" content="AI Science Tracker 如何遴选发现、检查原始来源、区分检验证据并给出编辑相关性评分。请阅读其局限。">
+<meta name="twitter:description" content="AI Science Tracker 如何遴选发现、核查原始来源、区分不同类型的检验证据并给出编辑相关性评分，以及这些做法的局限。">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://aisciencetracker.org/zh/methodology.html">
 <meta property="og:site_name" content="AI Science Tracker">
@@ -97,13 +100,13 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
-<script type="application/ld+json">{"@context":"https://schema.org/","@type":"WebPage","name":"我们如何筛选和评估 AI 发现","description":"AI Science Tracker 如何遴选发现、检查原始来源、区分检验证据并给出编辑相关性评分。请阅读其局限。","url":"https://aisciencetracker.org/zh/methodology.html","inLanguage":"zh","isPartOf":{"@id":"https://aisciencetracker.org/#website"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AI Science Tracker","item":"https://aisciencetracker.org/zh/"},{"@type":"ListItem","position":2,"name":"我们如何筛选和评估 AI 发现","item":"https://aisciencetracker.org/zh/methodology.html"}]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org/","@type":"WebPage","name":"我们如何筛选和评估 AI 发现","description":"AI Science Tracker 如何遴选发现、核查原始来源、区分不同类型的检验证据并给出编辑相关性评分，以及这些做法的局限。","url":"https://aisciencetracker.org/zh/methodology.html","inLanguage":"zh-Hans","isPartOf":{"@id":"https://aisciencetracker.org/#website"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AI Science Tracker","item":"https://aisciencetracker.org/zh/"},{"@type":"ListItem","position":2,"name":"我们如何筛选和评估 AI 发现","item":"https://aisciencetracker.org/zh/methodology.html"}]}}</script>
 <link rel="alternate" hreflang="en" href="https://aisciencetracker.org/methodology.html">
 <link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/methodology.html">
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/methodology.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/methodology.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/methodology.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/methodology.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/methodology.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/methodology.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -112,7 +115,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale" content="zh_CN">
-<script src="runtime.js?v=75d42250e408"></script>
+<script src="runtime.js?v=2567284ee3eb"></script>
 </head>
 <body>
 <header class="header"><a class="skip-link" href="#content">跳到正文</a>
@@ -121,7 +124,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html" aria-current="page">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">发现</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html" aria-current="page">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -147,7 +150,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -201,7 +207,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <div class="wrap">
     <h1 id="titolo-pagina">我们如何筛选和核实条目</h1>
     <p class="lead">本网站收录自 2020 年以来借助 AI 取得的科学成果，依据原始论文、预印本和机构公告。</p>
-    <p class="security-tasks"><a href="#curation">条目如何筛选</a> · <a href="#selection">收录标准</a> · <a href="#source-checked">“Source checked”的含义</a> · <a href="#relevance-score">相关性评分</a> · <a href="#evidence-coverage">证据与覆盖范围</a></p>
+    <p class="security-tasks"><a href="#curation">条目如何筛选</a> · <a href="#selection">收录标准</a> · <a href="#source-checked">“来源已核查”的含义</a> · <a href="#relevance-score">相关性评分</a> · <a href="#evidence-coverage">证据与覆盖范围</a></p>
   </div>
 </section>
 
@@ -250,7 +256,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><a href="security.html">全球漏洞数据集</a>汇集了公开的漏洞记录和安全公告。它收录漏洞，无论其以何种方式被发现。每个数据来源都列在<a href="../docs/vulnerability-sources.md">来源说明</a>中。这些记录不计入科学发现的计数。</p>
 
   <h2 id="source-checked">“来源已核查”的含义</h2>
-  <p>“Source checked”（来源已检查）表示目录已对照所引原始材料核对了标题、日期、机构和报告的数据。数据仍为来源所报告的数值。独立确认需要另外的证据。</p>
+  <p>“来源已核查”（来源已核查）表示目录已对照所引原始材料核对了标题、日期、机构和报告的数据。数据仍为来源所报告的数值。独立确认需要另外的证据。</p>
   <p>在发现页面上，查看“Review scope”（审查范围）即可了解目录查阅了哪些材料。例如，<a href="../share/2025-06-csf-proteomics-ad-subtype-classifiers.html"><span data-i18n>阿尔茨海默病生物标志物研究</span></a>记录了对摘要和机构元数据的检查。仅检查摘要只能支持摘要中可得的细节。如果范围缺失或未指明材料，该记录对全文是否可得保持未知。</p>
   <p>标记为“需要核实”的条目存在未解决的来源核查问题，例如日期或机构未确认、所报数据缺乏支持或信息相互矛盾。附加说明并不会使未解决的事实性主张变为已核查；在状态变为“来源已核查”之前，相关主张必须得到支持、更正或删除。</p>
 
@@ -268,7 +274,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p>这些是收录覆盖和采集方面的缺口，而非研究的缺失。年份采用下文的发表/公告政策，而非采集年份；<code>added_date</code> 单独记录目录采集时间。结构化审阅指有记录的审阅日期和限定范围，并不一定意味着获取了全文。缺少审阅元数据并不证明某来源从未被核查。</p>
   <p id="coverage-status" role="status">覆盖表需要 JavaScript。原始发现数据链接如下。</p>
   <div id="coverage-tables" hidden>
-    <p>待完成的来源检查：<strong id="coverage-pending"></strong> · 缺少审查日期或范围的条目：<strong id="coverage-missing-review"></strong></p>
+    <p>待完成的来源核查：<strong id="coverage-pending"></strong> · 缺少审查日期或范围的条目：<strong id="coverage-missing-review"></strong></p>
     <details><summary>查看按领域和年份的覆盖率表</summary>
     <div class="tabella-scorre" tabindex="0" role="region" aria-label="按领域和发表年份统计的收录覆盖情况"><table class="tab-mini"><caption>按领域 / 发表年份统计的收录与审查缺口；每个比例均以该行总数为分母</caption><thead><tr><th scope="col">领域 / 年份</th><th scope="col">所有条目</th><th scope="col">论文 / 全部</th><th scope="col">博客 / 全部</th><th scope="col">新闻稿 / 全部</th><th scope="col">其他 / 全部</th><th scope="col">来源待核查 / 全部</th><th scope="col">审阅日期 + 范围 / 全部</th><th scope="col">缺少审阅元数据 / 全部</th></tr></thead><tbody id="coverage-field-years"></tbody></table></div>
     <p>没有对应行表示该目录单元格中没有有效条目，并不说明某领域或年份没有 AI 驱动的研究。来源构成按每个条目存储的主要来源类型计一次。稀疏单元格以及来源核查/审阅缺口用于指导今后的资料收集和来源阅读。</p>

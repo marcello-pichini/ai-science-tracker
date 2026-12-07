@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh">
+<html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +30,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -78,10 +81,10 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
 };
 try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
 <title>AlphaFold：预测与实验 · AI Science Tracker</title>
-<meta name="description" content="AlphaFold有多准确？比较CASP14、数据库置信度评分以及针对六个蛋白质界面的实验，并了解每类证据的局限。">
+<meta name="description" content="AlphaFold 的预测有多准确？比较 CASP14 评估、数据库置信度评分以及针对六个蛋白质界面的实验，并了解每类证据各自的局限。">
 <link rel="canonical" href="https://aisciencetracker.org/zh/alphafold-dossier.html">
 <meta property="og:title" content="AlphaFold 预测了什么，实验证实了什么 · AI Science Tracker">
-<meta property="og:description" content="AlphaFold有多准确？比较CASP14、数据库置信度评分以及针对六个蛋白质界面的实验，并了解每类证据的局限。">
+<meta property="og:description" content="AlphaFold 的预测有多准确？比较 CASP14 评估、数据库置信度评分以及针对六个蛋白质界面的实验，并了解每类证据各自的局限。">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/alphafold.jpg">
 <meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/alphafold.jpg">
@@ -90,7 +93,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:image:alt" content="版画：折叠的蛋白质飘带及放大细节">
 <meta name="twitter:image:alt" content="版画：折叠的蛋白质飘带及放大细节">
 <meta name="twitter:title" content="AlphaFold 预测了什么，实验证实了什么 · AI Science Tracker">
-<meta name="twitter:description" content="AlphaFold有多准确？比较CASP14、数据库置信度评分以及针对六个蛋白质界面的实验，并了解每类证据的局限。">
+<meta name="twitter:description" content="AlphaFold 的预测有多准确？比较 CASP14 评估、数据库置信度评分以及针对六个蛋白质界面的实验，并了解每类证据各自的局限。">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://aisciencetracker.org/zh/alphafold-dossier.html">
 <meta property="og:site_name" content="AI Science Tracker">
@@ -103,7 +106,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/alphafold-dossier.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/alphafold-dossier.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/alphafold-dossier.html">
-<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/alphafold-dossier.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://aisciencetracker.org/zh/alphafold-dossier.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/alphafold-dossier.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -112,7 +115,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale" content="zh_CN">
-<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"AlphaFold 预测了什么，实验证实了什么","description":"AlphaFold有多准确？比较CASP14、数据库置信度评分以及针对六个蛋白质界面的实验，并了解每类证据的局限。","inLanguage":"zh","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/zh/alphafold-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-22","image":"https://aisciencetracker.org/assets/dossiers/alphafold.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/zh/dossiers.html","name":"专题"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/zh/alphafold-dossier.html","name":"AlphaFold 预测了什么，实验证实了什么"}]}]}</script>
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"AlphaFold 预测了什么，实验证实了什么","description":"AlphaFold 的预测有多准确？比较 CASP14 评估、数据库置信度评分以及针对六个蛋白质界面的实验，并了解每类证据各自的局限。","inLanguage":"zh-Hans","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/zh/alphafold-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-22","image":"https://aisciencetracker.org/assets/dossiers/alphafold.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/zh/dossiers.html","name":"专题"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/zh/alphafold-dossier.html","name":"AlphaFold 预测了什么，实验证实了什么"}]}]}</script>
 </head>
 <body>
 <header class="header"><a class="skip-link" href="#content">跳到正文</a>
@@ -121,7 +124,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">发现</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
@@ -147,7 +150,10 @@ globalThis.astResolveLanguage = function (input) {
   if (!target) {
     var list = input.languages || [];
     for (var i = 0; i < list.length; i++) {
-      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      var tag = String(list[i] || '').toLowerCase();
+      var code = tag.split('-')[0];
+      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
+      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
       if (code === 'en' || SUPPORTED[code]) { target = code; break; }
     }
   }
@@ -197,7 +203,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   </div>
 </header>
 
-<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">AlphaFold 预测了什么，实验证实了什么</h1><p class="lead">AlphaFold有多准确？比较CASP14、数据库置信度评分以及针对六个蛋白质界面的实验，并了解每类证据的局限。</p></div></section>
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">AlphaFold 预测了什么，实验证实了什么</h1><p class="lead">AlphaFold 的预测有多准确？比较 CASP14 评估、数据库置信度评分以及针对六个蛋白质界面的实验，并了解每类证据各自的局限。</p></div></section>
 <main id="content" tabindex="-1">
 <section class="sez"><div class="wrap prosa">
   <p><a href="dossiers.html" class="dossier-breadcrumb">专题</a></p>
@@ -268,7 +274,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><a href="dossiers.html">全部专题</a></p>
   <h2>AlphaFold 帮助科学家发现了什么？</h2>
   <p>一项使用 AlphaFold-Multimer 的研究报告了六个此前未报道的蛋白质界面的实验支持。CASP14 与数据库扩充为结构预测的准确性和可用性提供了背景。</p>
-  <p class="nota">编辑审查 11月18日，2026年。三个目录示例展示了不同类型的证据。</p>
+  <p class="nota">编辑审查：2026年11月18日。三个目录示例展示了不同类型的证据。</p>
       <h3 id="protein-interfaces">实验支持了六个此前未报道的蛋白质界面</h3>
       <p>一项针对 62 个选定人类蛋白质相互作用的研究使用 AlphaFold-Multimer 预测蛋白质之间可能的接触位置。后续实验佐证了六个此前未报道的界面。作者也报告了预测特异性方面的局限。实验支持仅适用于本研究中测试的界面。<a href="https://doi.org/10.1038/s44320-023-00005-6">阅读该蛋白质界面研究</a>。</p>
       <p><a href="../share/2024-01-alphafold-multimer-guided-experiments-corroborate-six-novel-human-protein-interfaces.html"><span data-i18n>查看目录记录</span></a>.</p>
@@ -276,7 +282,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
       <p>据 Google DeepMind 称，在盲评的 CASP14 评估中，AlphaFold 2 在各目标上的 Global Distance Test 中位分数为 92.4。组织者将预测结果与实验测定的参考结构进行了比较。该分数描述的是在所评估目标上的基准表现。<a href="https://deepmind.google/blog/alphafold-a-solution-to-a-50-year-old-grand-challenge-in-biology/">阅读 CASP14 公告</a>。</p>
       <p><a href="../share/2020-11-alphafold-casp14.html"><span data-i18n>查看目录记录</span></a>.</p>
       <h3>AlphaFold Database 扩大了预测结构的开放获取</h3>
-      <p>2022 年 7 月，Google DeepMind 与 EMBL-EBI 公开了超过 200 百万个预测结构。此次发布大幅扩充了研究人员可查阅的结构模型。该数字统计的是此次扩充中发布的预测结构。<a href="https://deepmind.google/blog/alphafold-reveals-the-structure-of-the-protein-universe/">阅读 2022 数据库公告</a>。</p>
+      <p>2022 年 7 月，Google DeepMind 与 EMBL-EBI 公开了超过 2 亿个预测结构。此次发布大幅扩充了研究人员可查阅的结构模型。该数字统计的是此次扩充中发布的预测结构。<a href="https://deepmind.google/blog/alphafold-reveals-the-structure-of-the-protein-universe/">阅读 2022 数据库公告</a>。</p>
       <p><a href="../share/2022-07-alphafold-200-milioni.html"><span data-i18n>查看目录记录</span></a>.</p>
   <h2>浏览目录中的证据</h2>
   <p>针对每项研究，核查研究人员测量了什么，以及证据支持的是结构预测、物理相互作用，还是更广泛的生物学主张。</p>
