@@ -2,6 +2,10 @@
 
 Scientific discoveries and artificial intelligence models.
 
+## Why this exists
+
+AI is speeding up how science produces results. The pace will keep growing, and new findings will appear faster than any person, lab or journal can follow. We are entering the era of post-human-comprehensible AI. This tracker is built for that situation: a public, source-linked record of what AI helped discover, when, by whom and on what evidence, so that people can still see what has been found, check it against the original source and build on it.
+
 An English-language catalog of scientific results enabled by AI since 2020, with original sources, dates, evidence caveats and editorial relevance scores. A separate model catalog uses Epoch AI data and connects model families to discoveries by name. A family match does not establish which model version was used.
 
 The project is an open, source-linked record of AI-enabled science, open research questions and public software vulnerabilities. Every record keeps its original source link and a stable ID, and all three collections are open data that an MCP server can query (discoveries and research questions as JSON and CSV, vulnerabilities as JSON Lines; discoveries and a vulnerability preview also through a static API), so researchers and AI agents can check a claim against its source. The discovery catalog is built with automated literature searches and AI-assisted review of each original source, and is not exhaustive, and figures are reported by the sources, not independently verified. Corrections and suggestions from researchers anywhere are welcome; accepted ones are credited.
