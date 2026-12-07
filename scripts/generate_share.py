@@ -2123,6 +2123,17 @@ def write_page_summaries(items, models):
                                         lambda m: m[1] + '\n' + eci_example_html(progress) + m[2],
                                         page, flags=re.S))
 
+def write_live_counts(items):
+    """Keep the catalog count current in the homepage description and the Q&A count answer."""
+    home = site_root(ROOT) / 'index.html'
+    home.write_text(re.sub(r'AI for science database of (?:[\d,]+ )?discoveries since',
+                           f'AI for science database of {len(items):,} discoveries since', home.read_text()))
+    qa = site_root(ROOT) / 'ai-science-questions.html'
+    if qa.is_file():
+        qa.write_text(re.sub(r'(<span class="qa-count">)[^<]*(</span>)',
+                             lambda m: m[1] + count_sentence(items) + m[2], qa.read_text()))
+
+
 def write_home_browse(items, latest=50):
     """Write plain links into index.html: every year page (which links each of its entries) and the
     newest entries, so readers without JavaScript reach every entry within two
@@ -2189,6 +2200,7 @@ def main():
     write_open_problems(ROOT)
     from research_problems import build as write_research_problems
     write_research_problems(ROOT)
+    write_live_counts(items)
     write_home_browse(items)
     if not args.no_images:
         render_cards(items + archived, args.force, args.reuse_images)
