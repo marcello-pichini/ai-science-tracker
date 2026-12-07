@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>L’IA guérira-t-elle le diabète ? Les preuves · AI Science Tracker</title>
+<meta name="description" content="Ce que l’IA a apporté aux soins et à la recherche sur le diabète : dépistage de la rétinopathie, prédiction du risque et de la glycémie, premières conceptions de médicaments. Aucune fiche ne montre de guérison.">
+<link rel="canonical" href="https://aisciencetracker.org/fr/ai-diabetes-dossier.html">
+<meta property="og:title" content="L’IA guérira-t-elle le diabète ? Ce que montrent les preuves · AI Science Tracker">
+<meta property="og:description" content="Ce que l’IA a apporté aux soins et à la recherche sur le diabète : dépistage de la rétinopathie, prédiction du risque et de la glycémie, premières conceptions de médicaments. Aucune fiche ne montre de guérison.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/editorial/report-medicine-biology-evidence.webp">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/editorial/report-medicine-biology-evidence.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Gravure : microscope en laiton avec spécimens végétaux et lames de verre">
+<meta name="twitter:image:alt" content="Gravure : microscope en laiton avec spécimens végétaux et lames de verre">
+<meta name="twitter:title" content="L’IA guérira-t-elle le diabète ? Ce que montrent les preuves · AI Science Tracker">
+<meta name="twitter:description" content="Ce que l’IA a apporté aux soins et à la recherche sur le diabète : dépistage de la rétinopathie, prédiction du risque et de la glycémie, premières conceptions de médicaments. Aucune fiche ne montre de guérison.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/fr/ai-diabetes-dossier.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/ai-diabetes-dossier.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/ai-diabetes-dossier.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/ai-diabetes-dossier.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/ai-diabetes-dossier.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/ai-diabetes-dossier.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/ai-diabetes-dossier.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale" content="fr_FR">
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"L’IA guérira-t-elle le diabète ? Ce que montrent les preuves","description":"Ce que l’IA a apporté aux soins et à la recherche sur le diabète : dépistage de la rétinopathie, prédiction du risque et de la glycémie, premières conceptions de médicaments. Aucune fiche ne montre de guérison.","inLanguage":"fr","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/fr/ai-diabetes-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-12-07"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/fr/dossiers.html","name":"Dossiers"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/fr/ai-diabetes-dossier.html","name":"L’IA guérira-t-elle le diabète ? Ce que montrent les preuves"}]}]}</script>
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">Aller au contenu</a>
+  <div class="wrap">
+    <a class="marchio" href="/fr/" aria-label="AI Science Tracker, page d’accueil">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Ouvrir le menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Fermer le menu</p><nav class="menu" id="site-nav" aria-label="Sections du site"><a href="/fr/">Découvertes</a><a href="models.html">Modèles</a><a href="security.html">Vulnérabilités</a><details class="nav-group"><summary>Problèmes ouverts</summary><div class="nav-group-links"><a href="../research-problems.html">Problèmes ouverts en science</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Rapports</summary><div class="nav-group-links"><a href="dossiers.html">Dossiers</a><a href="../articles.html">Articles</a><a href="../reports.html">Rapports</a><a href="../insights.html">Tableau de bord des analyses</a><a href="ai-science-questions.html">Questions et réponses</a></div></details><a href="dataset.html">Données et MCP</a><details class="nav-group"><summary>À propos</summary><div class="nav-group-links"><a href="methodology.html">Méthodologie</a><a href="../about.html">Qui est derrière le projet</a><a href="contributors.html">Contributeurs</a><a href="featured.html">Mentions</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Choisir la langue"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">FR</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Langue"><a href="/ai-diabetes-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/ai-diabetes-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/ai-diabetes-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/ai-diabetes-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-current="true" aria-label="Français">Français</a><a href="/es/ai-diabetes-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html", "materials-dossier.html", "mathematics-dossier.html", "seismology-dossier.html", "astronomy-dossier.html", "floods-dossier.html", "vulnerabilities-dossier.html", "model-releases-dossier.html", "open-problems-dossier.html", "math-attack-dossier.html", "ai-science-questions.html", "ai-cancer-dossier.html", "ai-medical-imaging-dossier.html", "ai-diabetes-dossier.html", "ai-vaccines-dossier.html", "ai-nuclear-fusion-dossier.html", "ai-climate-dossier.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);window.addEventListener("hashchange",function(){a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);});if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">L’IA guérira-t-elle le diabète ? Ce que montrent les preuves</h1><p class="lead">Ce que l’IA a apporté aux soins et à la recherche sur le diabète : dépistage de la rétinopathie, prédiction du risque et de la glycémie, premières conceptions de médicaments. Aucune fiche ne montre de guérison.</p></div></section>
+<main id="content" tabindex="-1">
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html" class="dossier-breadcrumb">Dossiers</a></p>
+  <p class="nota">Mis à jour le <time class="dossier-updated" datetime="2026-12-07">7 déc. 2026</time></p>
+  <figure class="figura">
+    <img class="dossier-cover" src="/assets/editorial/report-medicine-biology-evidence.webp" srcset="/assets/editorial/report-medicine-biology-evidence-600.webp 600w, /assets/editorial/report-medicine-biology-evidence.webp 1200w" sizes="(max-width: 720px) calc(100vw - 2rem), 650px" alt="Gravure : microscope en laiton avec spécimens végétaux et lames de verre" width="288" height="151" loading="lazy" decoding="async">
+    <figcaption class="nota">Illustration éditoriale générée par IA</figcaption>
+  </figure>
+<h2>L’IA guérira-t-elle le diabète ?</h2>
+  <p>Le catalogue ne contient aucune fiche d’une IA ayant guéri un diabète de type 1 ou de type 2, et aucune des fiches trouvées ici ne rapporte de rémission ni de production d’insuline rétablie. Les contributions testées de l’IA sont plus limitées : examiner des images de l’œil à la recherche d’une rétinopathie diabétique, prédire qui pourrait développer un diabète, prévoir la glycémie et concevoir de premiers candidats médicaments testés chez l’animal. Le catalogue ne peut pas dire si l’IA aidera à trouver une guérison.</p>
+  <h2>Ce que montre le catalogue</h2>
+  <p>Le catalogue actif contient 119 fiches dont le titre ou le résumé mentionne le diabète. Il s’agit d’un décompte approximatif fondé sur des mots-clés. Parmi elles, 92 sont classées comme études rétrospectives ou benchmarks, 21 comme tests directs et 6 comme vérifications prospectives ou indépendantes ; 17 mentionnent aussi la rétinopathie.</p>
+  <h3>Dépistage de l’atteinte oculaire diabétique</h3>
+  <ul>
+    <li><a href="../share/2022-09-eyeart-dr-vs-ophthalmologist-exams.html">EyeArt AI compared with ophthalmologists' dilated exams for diabetic retinopathy</a>. Par rapport au classement d’un centre de lecture, la sensibilité était de 96,4 % pour le système d’IA et de 27,7 % pour l’examen du fond d’œil après dilatation, avec une spécificité de 88,4 % et 99,6 % ; les résultats oculaires n’ont pas été mesurés.</li>
+    <li><a href="../share/2020-06-prospective-evaluation-of-an-artificial-intelligence-enabled-algorithm.html">Prospective evaluation of an artificial intelligence-enabled algorithm for automated diabetic retinopathy screening of 30 000 patients</a>. Sur 30 405 épisodes de dépistage en Angleterre, le système a détecté 95,7 % des épisodes à orienter, avec une spécificité de 54,0 % ; il fonctionnait hors ligne et n’a pas modifié les orientations.</li>
+    <li><a href="../share/2026-01-idx-dr-real-world-diabetic-retinopathy.html">Real-world evaluation of the autonomous AI system IDx-DR for diabetic retinopathy</a>. Dans une étude monocentrique de 875 patients, le système a produit un classement exploitable pour 63,4 % d’entre eux ; parmi ceux-ci, la sensibilité pour la rétinopathie sévère était de 94,4 %.</li>
+    <li><a href="../share/2022-04-raiders-ai-dr-referral-uptake-rwanda.html">Immediate AI-guided referral feedback raises uptake in a diabetic retinopathy trial in Rwanda</a>. Dans un essai randomisé, 51,5 % se sont rendus à la consultation après un retour immédiat guidé par l’IA, contre 39,6 % après un retour différé ; le délai et le classement différaient, de sorte que l’effet propre de l’IA n’a pas été mesuré.</li>
+  </ul>
+  <h3>Prédire le risque et la glycémie</h3>
+  <ul>
+    <li><a href="../share/2025-12-development-and-external-validation-of-a-non-invasive-early-gesta.html">Development and multi-branch validation of a non-invasive early gestational diabetes mellitus prediction model integrating social network variables: a machine learning-based prospective cohort study</a>. L’AUC était de 0,901 dans une cohorte de validation de 681 participantes du même réseau hospitalier ; les performances ailleurs ne sont pas établies.</li>
+    <li><a href="../share/2023-01-elastic-net-proteomic-risk-modeling-and-multi-cohort-validation-identify-proteins-associated-with-incident-diabetes.html">Elastic-net proteomic risk modeling and multi-cohort validation identify proteins associated with incident diabetes</a>. L’ajout d’un panel de 27 protéines aux facteurs de risque classiques n’a fait passer la statistique C que de 0,720 à 0,731 en validation interne.</li>
+    <li><a href="../share/2021-06-study-10-1371-journal-pone-0253125.html">Machine learning-based glucose prediction with use of continuous glucose and physical activity monitoring data: The Maastricht Study</a>. Les modèles ont prédit la glycémie à 15 et 60 minutes chez 851 participants ; le transfert à six personnes atteintes de diabète de type 1 était une petite preuve de concept.</li>
+    <li><a href="../share/2025-01-optimizing-hypoglycaemia-prediction-in-type-1-diabetes-with-ensem.html">Optimizing hypoglycaemia prediction in type 1 diabetes with Ensemble Machine Learning modeling</a>. Des modèles individualisés ont été construits pour 29 personnes atteintes de diabète de type 1 ; les performances chez de nouveaux patients et l’usage des alertes pour gérer l’insuline n’ont pas été testés.</li>
+  </ul>
+  <h3>Biologie, conception de médicaments et complications</h3>
+  <ul>
+    <li><a href="../share/2025-03-ai-designed-glp1-receptor-agonists.html">AI-designed GLP-1 receptor agonists show longer half-lives than semaglutide in rats</a>. Deux molécules conçues avaient des demi-vies de 19,86 et 23,16 heures chez le rat contre 8,17 heures pour le sémaglutide ; cette prépublication n’établit ni efficacité ni sécurité chez l’humain.</li>
+    <li><a href="../share/2020-01-deep-learning-islet-regulatory-variants-t2d.html">CNNs trained on islet epigenomes predict regulatory variants at type 2 diabetes loci</a>. Des candidats régulateurs prédits figuraient dans 327 des 380 signaux cartographiés finement, mais un seul locus a été testé dans un essai cellulaire.</li>
+    <li><a href="../share/2026-10-diabetic-foot-ulcer-xgboost-mlp-rct.html">Explainable ML ensemble predicts diabetic foot ulcer outcomes, with randomized evaluation</a>. Des experts ont mieux noté les recommandations de traitement assistées par l’IA (7,77 contre 6,47), mais les effets sur la cicatrisation, les amputations ou la mortalité ne sont pas établis.</li>
+  </ul>
+  <h2>Ce qui n’est pas encore établi</h2>
+  <p>Les fiches sur la rétinopathie montrent une détection précise sur les images exploitables, mais une partie des patients n’a pas pu être classée, et aucune fiche retenue ne montre moins de cas de perte de vision. Les modèles de risque et de glycémie ont surtout été validés dans une seule cohorte ou un seul système de santé, et aucune des études retenues n’a vérifié si agir d’après leurs prédictions améliore le contrôle glycémique ou prévient le diabète. Les médicaments conçus s’arrêtent aux études chez l’animal.</p>
+  <p>La plupart des fiches sur le diabète sont rétrospectives, et beaucoup rapportent des associations entre des molécules ou des facteurs cliniques et la maladie plutôt que des causes. Une guérison exigerait des preuves que le catalogue ne contient pas : des traitements testés chez l’humain qui rétablissent ou remplacent durablement la régulation de l’insuline. Le catalogue est sélectif et non exhaustif : l’absence d’une fiche ne prouve pas qu’aucune étude de ce type n’existe.</p>
+  <h2>Comment approfondir</h2>
+  <ul>
+    <li><a href="search.html?q=diabetes">Rechercher les fiches sur le diabète dans le catalogue</a>.</li>
+    <li><a href="../report-medicine-biology-evidence.html">Lisez le rapport sur les preuves en médecine et en biologie</a>.</li>
+    <li><a href="ai-medical-imaging-dossier.html">L’IA en radiologie et en diagnostic : ce que montrent les preuves</a></li>
+    <li><a href="dataset.html">Téléchargez le jeu de données complet</a> et <a href="methodology.html">découvrez comment les fiches sont sélectionnées et notées</a>.</li>
+  </ul>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="Navigation de pied de page">
+      <div>
+        <h2>Explorer</h2>
+        <ul>
+          <li><a href="search.html">Rechercher dans toutes les collections</a></li>
+          <li><a href="../insights.html">Tableau de bord des analyses</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">Organisations et familles de modèles</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Utiliser les données</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">Jeu de données et API</a></li>
+          <li><a href="dataset.html#mcp">Se connecter via MCP</a></li>
+          <li><a href="dataset.html#dataset-citation">Citer le catalogue</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contribuer</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">Suggérer une découverte</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">Signaler une erreur</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <p class="footer-report-note">Les signalements sur GitHub sont publics.</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">À propos</a>
+      <a href="methodology.html">Méthodologie</a>
+      <a href="guide.html">Guide</a>
+      <a href="contributors.html">Contributeurs</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>Confidentialité</summary>
+        <p>Vie privée : ce site ne dépose pas de cookies. Le choix de langue est enregistré seulement dans ce navigateur et n’est pas envoyé à un serveur. Le site utilise Cloudflare Web Analytics pour des statistiques agrégées de visite (page, référent, navigateur, adresse IP) sur la base de l’intérêt légitime (RGPD art. 6(1)(f)). Cloudflare agit comme sous-traitant et peut traiter des données aux États-Unis dans le cadre de l’EU-US Data Privacy Framework. Pour vous opposer ou exercer vos droits, utilisez le <a href="contact.html">formulaire de contact</a> ; un <a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">ticket GitHub public</a> est facultatif.</p>
+      </details>
+    </div>
+    <p class="footer-note">Chaque fiche renvoie à une source originale. Les chiffres sont ceux des sources et n’ont pas été vérifiés de façon indépendante.</p>
+  </div>
+</footer>
+</body>
+</html>

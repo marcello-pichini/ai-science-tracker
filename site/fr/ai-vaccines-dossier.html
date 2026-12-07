@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>L’IA a-t-elle contribué au vaccin contre la COVID ? · AI Science Tracker</title>
+<meta name="description" content="L’IA a prédit des structures de protéines virales, optimisé de l’ARNm et conçu des anticorps. Aucune entrée du catalogue ne montre un vaccin conçu par IA et autorisé chez l’humain.">
+<link rel="canonical" href="https://aisciencetracker.org/fr/ai-vaccines-dossier.html">
+<meta property="og:title" content="L’IA a-t-elle contribué au vaccin contre la COVID ? L’IA dans la recherche vaccinale · AI Science Tracker">
+<meta property="og:description" content="L’IA a prédit des structures de protéines virales, optimisé de l’ARNm et conçu des anticorps. Aucune entrée du catalogue ne montre un vaccin conçu par IA et autorisé chez l’humain.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/antibiotic.jpg">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/antibiotic.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Gravure : boîte de Petri et flacons à côté d’un microscope">
+<meta name="twitter:image:alt" content="Gravure : boîte de Petri et flacons à côté d’un microscope">
+<meta name="twitter:title" content="L’IA a-t-elle contribué au vaccin contre la COVID ? L’IA dans la recherche vaccinale · AI Science Tracker">
+<meta name="twitter:description" content="L’IA a prédit des structures de protéines virales, optimisé de l’ARNm et conçu des anticorps. Aucune entrée du catalogue ne montre un vaccin conçu par IA et autorisé chez l’humain.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/fr/ai-vaccines-dossier.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/ai-vaccines-dossier.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/ai-vaccines-dossier.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/ai-vaccines-dossier.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/ai-vaccines-dossier.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/ai-vaccines-dossier.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/ai-vaccines-dossier.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale" content="fr_FR">
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"L’IA a-t-elle contribué au vaccin contre la COVID ? L’IA dans la recherche vaccinale","description":"L’IA a prédit des structures de protéines virales, optimisé de l’ARNm et conçu des anticorps. Aucune entrée du catalogue ne montre un vaccin conçu par IA et autorisé chez l’humain.","inLanguage":"fr","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/fr/ai-vaccines-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-12-07","image":"https://aisciencetracker.org/assets/dossiers/antibiotic.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/fr/dossiers.html","name":"Dossiers"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/fr/ai-vaccines-dossier.html","name":"L’IA a-t-elle contribué au vaccin contre la COVID ? L’IA dans la recherche vaccinale"}]}]}</script>
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">Aller au contenu</a>
+  <div class="wrap">
+    <a class="marchio" href="/fr/" aria-label="AI Science Tracker, page d’accueil">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Ouvrir le menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Fermer le menu</p><nav class="menu" id="site-nav" aria-label="Sections du site"><a href="/fr/">Découvertes</a><a href="models.html">Modèles</a><a href="security.html">Vulnérabilités</a><details class="nav-group"><summary>Problèmes ouverts</summary><div class="nav-group-links"><a href="../research-problems.html">Problèmes ouverts en science</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Rapports</summary><div class="nav-group-links"><a href="dossiers.html">Dossiers</a><a href="../articles.html">Articles</a><a href="../reports.html">Rapports</a><a href="../insights.html">Tableau de bord des analyses</a><a href="ai-science-questions.html">Questions et réponses</a></div></details><a href="dataset.html">Données et MCP</a><details class="nav-group"><summary>À propos</summary><div class="nav-group-links"><a href="methodology.html">Méthodologie</a><a href="../about.html">Qui est derrière le projet</a><a href="contributors.html">Contributeurs</a><a href="featured.html">Mentions</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Choisir la langue"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">FR</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Langue"><a href="/ai-vaccines-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/ai-vaccines-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/ai-vaccines-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/ai-vaccines-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-current="true" aria-label="Français">Français</a><a href="/es/ai-vaccines-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html", "materials-dossier.html", "mathematics-dossier.html", "seismology-dossier.html", "astronomy-dossier.html", "floods-dossier.html", "vulnerabilities-dossier.html", "model-releases-dossier.html", "open-problems-dossier.html", "math-attack-dossier.html", "ai-science-questions.html", "ai-cancer-dossier.html", "ai-medical-imaging-dossier.html", "ai-diabetes-dossier.html", "ai-vaccines-dossier.html", "ai-nuclear-fusion-dossier.html", "ai-climate-dossier.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);window.addEventListener("hashchange",function(){a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);});if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">L’IA a-t-elle contribué au vaccin contre la COVID ? L’IA dans la recherche vaccinale</h1><p class="lead">L’IA a prédit des structures de protéines virales, optimisé des séquences d’ARNm et conçu des anticorps. Aucune entrée de ce catalogue ne décrit un vaccin conçu par IA et autorisé chez l’humain.</p></div></section>
+<main id="content" tabindex="-1">
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html" class="dossier-breadcrumb">Dossiers</a></p>
+  <p class="nota">Mis à jour le <time class="dossier-updated" datetime="2026-12-07">7 déc. 2026</time></p>
+  <p class="sez-sub">Aucune entrée de ce catalogue ne montre une IA concevant un vaccin contre la COVID-19 autorisé. Les entrées liées aux vaccins décrivent des structures prédites de protéines virales, des cibles immunitaires possibles, des séquences d’ARNm plus stables, des anticorps et nanocorps testés en laboratoire, ainsi que des modèles d’épidémies, de sérotypes et d’effets indésirables déclarés. Environ 14 des 5 559 entrées actives du catalogue mentionnent les vaccins, selon un décompte par mots-clés.</p>
+  <figure class="figura">
+    <picture>
+      <source type="image/webp" srcset="/assets/dossiers/antibiotic-600.webp 600w, /assets/dossiers/antibiotic.webp 1200w" sizes="(max-width: 720px) calc(100vw - 2rem), 650px">
+      <img class="dossier-cover" src="/assets/dossiers/antibiotic.jpg" alt="Gravure : boîte de Petri et flacons à côté d’un microscope" width="288" height="151" loading="lazy" decoding="async">
+    </picture>
+    <figcaption class="nota">Illustration éditoriale générée par IA</figcaption>
+  </figure>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <h2 id="dossier-evidence">Ce que montre le catalogue</h2>
+  <h3>Structures et cibles immunitaires</h3>
+  <p>En mars 2020, Google DeepMind a publié des prédictions d’AlphaFold pour six protéines peu étudiées du SARS-CoV-2, avant évaluation par les pairs et sans vérification expérimentale ; une structure d’ORF3a déposée plus tard la même année correspondait bien au deuxième modèle du classement, tandis que le premier plaçait mal certaines hélices transmembranaires. Une étude du MIT a adapté des modèles de langue aux séquences de la grippe, du VIH et des coronavirus et a signalé des régions des protéines de surface moins susceptibles de muter pour échapper aux réponses immunitaires, dont la sous-unité S2 de la spicule. Ce sont des pistes computationnelles pour étudier de possibles cibles vaccinales, non des vaccins validés.</p>
+  <ul>
+    <li><a href="../share/2020-03-alphafold-covid.html">Predicted structures of SARS-CoV-2 proteins</a></li>
+    <li><a href="../share/2021-01-viral-escape-mit.html">Language models identify viral regions less prone to immune escape</a></li>
+  </ul>
+  <h3>Séquences, anticorps et nanocorps conçus</h3>
+  <p>LinearDesign trouve en une onzaine de minutes la séquence d’ARNm la plus stable pour une protéine donnée ; des expériences sur l’animal ont rapporté une stabilité, une expression protéique et une réponse en anticorps supérieures aux comparateurs, avec des chiffres communiqués par l’entreprise et aucune réplication indépendante décrite. Une prépublication de Stanford a optimisé un paratope d’anticorps contre plusieurs variants antigéniques à la fois : le criblage de quelques dizaines de conceptions par campagne a trouvé des neutralisants de variants historiques du SARS-CoV-2, y compris des variants écartés du processus de conception, et un anticorps reconçu a rétabli la neutralisation d’un variant d’échappement créé en laboratoire, et non d’une souche observée en circulation. Dans l’étude Virtual Lab, des agents ont conçu 92 nanocorps ; les expériences ont trouvé divers fixateurs, et deux se liaient aux spicules récents JN.1 ou KP.3 mieux qu’à la protéine ancestrale ; la neutralisation et l’usage clinique ne sont pas rapportés dans le résumé. Un prédicteur à modèle de Markov caché a guidé la reconception d’une construction protéique du HPV, ensuite détectée dans une fraction soluble et liée par un anticorps commercial ; ces résultats concernent la faisabilité de l’expression, non l’immunogénicité, la sécurité ou l’efficacité.</p>
+  <ul>
+    <li><a href="../share/2023-05-lineardesign.html">LinearDesign: more stable mRNA sequences designed by an algorithm</a></li>
+    <li><a href="../share/2026-11-germinal-multi-antibody-antigenic-evolution.html">Antibody design across observed and forecasted antigenic evolution</a></li>
+    <li><a href="../share/2025-07-virtual-lab.html">Virtual Lab: AI agents design nanobodies against SARS-CoV-2</a></li>
+    <li><a href="../share/2026-12-hmm-guided-hpv-protein-soluble-expression.html">HMM-guided HPV protein redesign yields soluble expression</a></li>
+  </ul>
+  <h3>Variants, sérotypes et effets indésirables</h3>
+  <p>Un modèle neuronal a estimé les variations de la neutralisation des anticorps en laboratoire entre des jeux de tests plus anciens et plus récents, l’efficacité clinique restant hors du critère d’évaluation. Des spectres FT-IR classés par un réseau de neurones ont concordé avec la référence de Quellung pour 69 des 70 isolats cliniques lors d’un test prospectif en aveugle et ont séparé les souches d’échappement vaccinal 19A, 3 et 6C, sur un petit ensemble de sérotypes. Des modèles d’apprentissage automatique ont prédit huit effets indésirables déclarés chez 19 943 personnes vaccinées en Iran et en Suisse avec six vaccins ; les résultats étaient auto-déclarés et les modèles n’établissent aucun risque attribuable de façon causale. Un classifieur hybride a repéré des motifs associés à des épidémies historiques de poliovirus dérivé d’un vaccin dans des provinces du Laos, de manière rétrospective et non comme prévision d’épidémie. Des jumeaux numériques personnalisés à l’échelle de la cellule unique prédisent les trajectoires immunitaires individuelles et ont été comparés aux méthodes existantes sur des données externes et de vaccination répétée, dans un preprint qui n’établit aucun bénéfice clinique prospectif.</p>
+  <ul>
+    <li><a href="../share/2024-11-a-deep-learning-approach-predicting-the-activity-of-covid-19-therapeutics-and.html">A deep learning approach predicting the activity of COVID-19 therapeutics and vaccines against emerging variants</a></li>
+    <li><a href="../share/2026-11-pneumococcal-serotyping-ftir-ann.html">FT-IR spectroscopy with a neural network serotypes Streptococcus pneumoniae prospectively</a></li>
+    <li><a href="../share/2022-12-personalized-predictions-of-adverse-side-effects-of-the-covid-19-vaccines.html">Personalized predictions of adverse side effects of the COVID-19 vaccines</a></li>
+    <li><a href="../share/2020-03-study-10-1038-s41598-020-61853-y.html">Prediction of the Vaccine-derived Poliovirus Outbreak Incidence: A Hybrid Machine Learning Approach</a></li>
+    <li><a href="../share/2026-10-digital-twins-forecast-individual-immune-trajectories.html">Digital twins forecast individual immune trajectories</a></li>
+  </ul>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <h2 id="dossier-analysis">Ce qui n’est pas encore établi</h2>
+  <p>Aucune entrée de ce catalogue ne décrit un vaccin dont la conception vient de l’IA et qui a ensuite été testé chez l’humain ou autorisé. Les résultats sur l’ARNm et les anticorps s’arrêtent aux expériences animales et aux tests de liaison ou de neutralisation en laboratoire, et deux d’entre eux sont des preprints ou des chiffres communiqués par l’entreprise. La liaison n’est pas la neutralisation, et la neutralisation dans un test n’est pas une protection : les entrées sur les anticorps et les nanocorps désignent des candidats à étudier davantage.</p>
+  <p>Les prédictions de structure publiées en 2020 n’ont pas été vérifiées expérimentalement dans leur ensemble, et le catalogue les relie au partage ouvert de prédictions, non à un vaccin. Les modèles d’effets indésirables et d’épidémies ont été ajustés sur des données déjà collectées : ils décrivent donc des motifs déclarés, et non un risque causal ou des épidémies futures. Les résultats de sérotypage et de trajectoires immunitaires ont été mesurés sur de petits ensembles prospectifs ou face aux méthodes existantes, sans preuve de bénéfice clinique.</p>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <h2>Comment approfondir</h2>
+  <ul>
+    <li><a href="search.html">Rechercher dans toutes les collections</a> une protéine, un modèle ou un agent pathogène.</li>
+    <li><a href="dataset.html">Jeu de données et API</a> pour les entrées à l’origine de cette page.</li>
+    <li><a href="methodology.html">Méthodologie</a> sur l’attribution des niveaux de preuve.</li>
+  </ul>
+  <h3>Dossiers sur des sujets proches</h3>
+  <ul>
+    <li><a href="alphafold-dossier.html">AlphaFold : prédictions et preuves expérimentales</a></li>
+    <li><a href="antibiotic-dossier.html">Antibiotiques et IA : preuves en laboratoire et en clinique</a></li>
+    <li><a href="materials-dossier.html">Matériaux et IA : GNoME, A-Lab et MatterGen</a></li>
+  </ul>
+  <p><a href="dossiers.html">Tous les dossiers</a></p>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="Navigation de pied de page">
+      <div>
+        <h2>Explorer</h2>
+        <ul>
+          <li><a href="search.html">Rechercher dans toutes les collections</a></li>
+          <li><a href="../insights.html">Tableau de bord des analyses</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">Organisations et familles de modèles</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Utiliser les données</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">Jeu de données et API</a></li>
+          <li><a href="dataset.html#mcp">Se connecter via MCP</a></li>
+          <li><a href="dataset.html#dataset-citation">Citer le catalogue</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contribuer</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">Suggérer une découverte</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">Signaler une erreur</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <p class="footer-report-note">Les signalements sur GitHub sont publics.</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">À propos</a>
+      <a href="methodology.html">Méthodologie</a>
+      <a href="guide.html">Guide</a>
+      <a href="contributors.html">Contributeurs</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>Confidentialité</summary>
+        <p>Vie privée : ce site ne dépose pas de cookies. Le choix de langue est enregistré seulement dans ce navigateur et n’est pas envoyé à un serveur. Le site utilise Cloudflare Web Analytics pour des statistiques agrégées de visite (page, référent, navigateur, adresse IP) sur la base de l’intérêt légitime (RGPD art. 6(1)(f)). Cloudflare agit comme sous-traitant et peut traiter des données aux États-Unis dans le cadre de l’EU-US Data Privacy Framework. Pour vous opposer ou exercer vos droits, utilisez le <a href="contact.html">formulaire de contact</a> ; un <a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">ticket GitHub public</a> est facultatif.</p>
+      </details>
+    </div>
+    <p class="footer-note">Chaque fiche renvoie à une source originale. Les chiffres sont ceux des sources et n’ont pas été vérifiés de façon indépendante.</p>
+  </div>
+</footer>
+</body>
+</html>

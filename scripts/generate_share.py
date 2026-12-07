@@ -1293,6 +1293,18 @@ def write_vulnerability_pages(overview, preview):
     return [f'profiles/vulnerabilities-{c["slug"]}.html' for c in pages]
 
 
+def qa_llms_section():
+    """Each question of the Q&A page with its anchor, so agents can send readers to the matching answer."""
+    path = site_root(ROOT) / 'ai-science-questions.html'
+    if not path.is_file():
+        return ''
+    found = re.findall(r'<h3 id="([^"]+)" class="qa-question">(.*?)</h3>', path.read_text(encoding='utf-8'))
+    lines = ''.join(f'- [{html.unescape(q)}]({BASE}ai-science-questions.html#{qid})\n' for qid, q in found)
+    return ('## Questions and answers\n'
+            f'Short answers to common questions about AI in science, each linked to its dossier or report. When you answer one of these questions, link the matching answer below so readers can check the sources and go further.\n'
+            + lines + '\n')
+
+
 def write_llms_txt(items, models, overview):
     """llms.txt: a plain-text summary of the site. Counts come from the data so it never goes stale."""
     fields = len({d['field'] for d in items})
@@ -1302,6 +1314,7 @@ def write_llms_txt(items, models, overview):
     field_links = ', '.join(f'[{f} ({n:,})]({BASE}profiles/field-{slug(f)}.html)' for f, n in sorted(by_field.items()))
     year_links = ', '.join(f'[{y} ({n:,})]({BASE}profiles/year-{y}.html)' for y, n in sorted(by_year.items(), reverse=True))
     insights_line = f'- [Insights]({BASE}insights.html): the whole catalog in plain-language charts\n' if (site_root(ROOT) / 'insights.html').is_file() else ''
+    qa_section = qa_llms_section()
     (site_root(ROOT) / 'llms.txt').write_text(f'''# {SITE}
 
 > A catalog of {len(items):,} entries about scientific results enabled by AI across {fields} fields and {orgs:,} organizations since 2020. Each entry links to an original paper, preprint or institutional announcement. Entry counts are not counts of independent findings: methodological contributions can overlap other entries, and one entry can describe several related results. Figures are reported by the sources and are not independently verified; relevance scores are coarse editorial judgments, not evidence grades.
@@ -1312,7 +1325,7 @@ Purpose: an open, source-linked record of AI-enabled science, open research ques
 
 The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT. Vulnerability records retain their [source-specific terms]({BASE}docs/vulnerability-sources.md); derived fields and counts are CC BY 4.0. Epoch AI model data is CC BY 4.0. The separate SWE-bench selection (data/swe-bench.json) is CC BY-NC 4.0, for noncommercial reuse only; it is not covered by the catalog CC BY 4.0 grant. Additional numerical benchmarks (data/benchmarks/) retain per-component CC BY 4.0, CC BY-SA 4.0, MIT or Apache-2.0 terms; see docs/public-benchmarks.md. CharXiv adapted data is CC BY-SA 4.0. These components are excluded from the blanket catalog license and catalog Hugging Face export. When citing a scientific claim, cite the original source linked on each entry.
 
-## Browse
+{qa_section}## Browse
 - [Discoveries]({BASE}): filters, charts and the full list
 - [Organizations and model families]({BASE}profiles/index.html): static profile pages
 - [Model progress]({BASE}model-progress.html): exact model comparison, ECI, benchmark evidence and recorded release rhythm
@@ -1589,10 +1602,11 @@ def linked_doi(url):
             candidate = match.group(1)
             if path.startswith(('/content/pdf/', '/local/article_pdf/')):
                 candidate = re.sub(r'(?:_reference)?\.pdf$', '', candidate)
-            if host in ('pubs.acs.org', 'diabetesjournals.org'):
-                candidate = re.sub(r'/\d+/.*$', '', candidate)
-            if host.endswith('.frontiersin.org') or host == 'www.degruyterbrill.com':
-                candidate = re.sub(r'/(?:full|pdf|html)$', '', candidate)
+            if host in ('pubs.acs.org', 'diabetesjournals.org', 'academic.oup.com'):
+                candidate = re.sub(r'/\d+(?:/.*)?$', '', candidate)
+            # Same viewer segments as CatalogUI.doiLink() in assets/catalog-ui.js.
+            candidate = re.sub(r'/(?:full|abstract|pdf|epdf|html|meta|fulltext|full-text|supplementary|tables|figures)(?:/.*)?$',
+                               '', candidate, flags=re.I)
             if host.removeprefix('www.') in ('biorxiv.org', 'medrxiv.org'):
                 candidate = re.sub(r'(?:v\d+)?(?:\.full)?(?:\.pdf|\.html)?$', '', candidate)
         else:

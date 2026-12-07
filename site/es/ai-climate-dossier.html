@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>¿Puede la IA resolver el cambio climático? · AI Science Tracker</title>
+<meta name="description" content="La IA mejoró las previsiones meteorológicas y de crecidas, cartografió fuentes de metano y atribuyó extremos de calor. Ningún registro del catálogo mide una reducción de emisiones causada por la IA.">
+<link rel="canonical" href="https://aisciencetracker.org/es/ai-climate-dossier.html">
+<meta property="og:title" content="¿Puede la IA resolver el cambio climático? Pruebas y límites · AI Science Tracker">
+<meta property="og:description" content="La IA mejoró las previsiones meteorológicas y de crecidas, cartografió fuentes de metano y atribuyó extremos de calor. Ningún registro del catálogo mide una reducción de emisiones causada por la IA.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/editorial/ai-clean-energy.webp">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/editorial/ai-clean-energy.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Grabado: paneles solares y aerogeneradores en un paisaje costero">
+<meta name="twitter:image:alt" content="Grabado: paneles solares y aerogeneradores en un paisaje costero">
+<meta name="twitter:title" content="¿Puede la IA resolver el cambio climático? Pruebas y límites · AI Science Tracker">
+<meta name="twitter:description" content="La IA mejoró las previsiones meteorológicas y de crecidas, cartografió fuentes de metano y atribuyó extremos de calor. Ningún registro del catálogo mide una reducción de emisiones causada por la IA.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/es/ai-climate-dossier.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/ai-climate-dossier.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/ai-climate-dossier.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/ai-climate-dossier.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/ai-climate-dossier.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/ai-climate-dossier.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/ai-climate-dossier.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale" content="es_ES">
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"¿Puede la IA resolver el cambio climático? Pruebas y límites","description":"La IA mejoró las previsiones meteorológicas y de crecidas, cartografió fuentes de metano y atribuyó extremos de calor. Ningún registro del catálogo mide una reducción de emisiones causada por la IA.","inLanguage":"es","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/es/ai-climate-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-12-07"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/es/dossiers.html","name":"Dosieres"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/es/ai-climate-dossier.html","name":"¿Puede la IA resolver el cambio climático? Pruebas y límites"}]}]}</script>
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">Ir al contenido</a>
+  <div class="wrap">
+    <a class="marchio" href="/es/" aria-label="AI Science Tracker, página de inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir el menú"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Cerrar el menú</p><nav class="menu" id="site-nav" aria-label="Secciones del sitio"><a href="/es/">Descubrimientos</a><a href="models.html">Modelos</a><a href="security.html">Vulnerabilidades</a><details class="nav-group"><summary>Problemas abiertos</summary><div class="nav-group-links"><a href="../research-problems.html">Problemas abiertos en la ciencia</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Informes</summary><div class="nav-group-links"><a href="dossiers.html">Dosieres</a><a href="../articles.html">Artículos</a><a href="../reports.html">Informes</a><a href="../insights.html">Panel de análisis</a><a href="ai-science-questions.html">Preguntas y respuestas</a></div></details><a href="dataset.html">Datos y MCP</a><details class="nav-group"><summary>Acerca de</summary><div class="nav-group-links"><a href="methodology.html">Metodología</a><a href="../about.html">Quién está detrás</a><a href="contributors.html">Contribuidores</a><a href="featured.html">Menciones</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Elegir idioma"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">ES</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Idioma"><a href="/ai-climate-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/ai-climate-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/ai-climate-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/ai-climate-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/ai-climate-dossier.html" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">Español</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html", "materials-dossier.html", "mathematics-dossier.html", "seismology-dossier.html", "astronomy-dossier.html", "floods-dossier.html", "vulnerabilities-dossier.html", "model-releases-dossier.html", "open-problems-dossier.html", "math-attack-dossier.html", "ai-science-questions.html", "ai-cancer-dossier.html", "ai-medical-imaging-dossier.html", "ai-diabetes-dossier.html", "ai-vaccines-dossier.html", "ai-nuclear-fusion-dossier.html", "ai-climate-dossier.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);window.addEventListener("hashchange",function(){a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);});if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">¿Puede la IA resolver el cambio climático? Pruebas y límites</h1><p class="lead">La IA mejoró las previsiones meteorológicas y de crecidas, cartografió fuentes de metano y bosques y estimó el efecto de las emisiones en los extremos de calor. Ningún registro mide una reducción de emisiones causada por la IA.</p></div></section>
+<main id="content" tabindex="-1">
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html" class="dossier-breadcrumb">Dosieres</a></p>
+  <p class="nota">Actualizado el <time class="dossier-updated" datetime="2026-12-07">7 dic 2026</time></p>
+  <p class="sez-sub">No. La categoría de clima del catálogo contiene 118 registros activos, y lo que miden es observación y predicción: trayectorias de ciclones, lluvia, crecidas, hielo marino, plumas de metano, cubierta forestal y atribución de extremos de calor. Ninguno mide emisiones evitadas por el uso de la IA.</p>
+  <figure class="figura">
+    <picture>
+      <source type="image/webp" srcset="/assets/editorial/ai-clean-energy-600.webp 600w, /assets/editorial/ai-clean-energy.webp 1200w" sizes="(max-width: 720px) calc(100vw - 2rem), 650px">
+      <img class="dossier-cover" src="/assets/editorial/ai-clean-energy.webp" alt="Grabado: paneles solares y aerogeneradores en un paisaje costero" width="288" height="151" loading="lazy" decoding="async">
+    </picture>
+    <figcaption class="nota">Ilustración editorial generada con IA</figcaption>
+  </figure>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <h2 id="dossier-evidence">Lo que muestra el catálogo</h2>
+  <h3>Previsiones medidas frente a sistemas basados en la física</h3>
+  <p>En una comparación de ciclones tropicales de 2023-24, el error medio de trayectoria a cinco días fue de 230 km para WeatherNext Cyclones, frente a 370 km de ECMWF ENS y 335 km de GenCast; las previsiones en tiempo real de 2025 se evaluaron por separado en dos cuencas del National Hurricane Center, y los predictores empezaron a usar el modelo experimental como una de sus fuentes de orientación. GraphCast superó al modelo determinista HRES del ECMWF en el 90,3 % de 1.380 combinaciones de variable y horizonte. El 25 de febrero de 2025, el ECMWF puso en operación AIFS Single v1 de 28 km junto a su sistema físico de 9 km, informando un error de posición de los ciclones tropicales un 20 % menor, mientras la intensidad se subestimaba en general. NeuralGCM, híbrido de física y aprendizaje, superó a ECMWF-ENS en el 95 % de los casos para previsiones de dos a quince días con 1,4° de resolución; solo abarca la atmósfera y todavía no es un modelo climático completo.</p>
+  <ul>
+    <li><a href="../share/2026-08-weathernext-cicloni.html">WeatherNext Cyclones: forecasting cyclones one day earlier</a></li>
+    <li><a href="../share/2023-11-graphcast.html">GraphCast: global 10-day weather forecasts</a></li>
+    <li><a href="../share/2025-02-ecmwf-aifs.html">ECMWF puts AI forecasts (AIFS) into operation</a></li>
+    <li><a href="../share/2024-07-neuralgcm.html">NeuralGCM: a hybrid physics-and-learning model for weather and climate</a></li>
+    <li><a href="../share/2024-11-flood-hub-globale.html">Seven-day flood forecasts with reliability similar to earlier five-day forecasts</a></li>
+  </ul>
+  <h3>Observar emisiones, hielo y bosques</h3>
+  <p>Un vision transformer entrenado con 3,6 millones de plumas sintéticas insertadas en datos de radiancia de EMIT recuperó el 84 % de los complejos de plumas conocidos y anotados en 1.084 gránulos, con comparaciones frente a datos aéreos, vertederos y liberaciones controladas; es una validación comunicada por la fuente, no una auditoría independiente de emisiones. Una red neuronal entrenada con observaciones de cinco campañas de campo en el Ártico eliminó en ERA5 un sesgo cálido invernal cerca de la superficie de unos 4 K, lo que implica un enfriamiento superficial invernal un 50 % más débil y un crecimiento termodinámico estacional del hielo de 80-120 cm, frente a 150-200 cm en ERA5, para las regiones cubiertas de hielo al norte de 70°N. ForTy cartografió seis clases de bosque y uso del suelo a 10 metros con una exactitud global del 90,2 % en 8.190 sitios evaluados por expertos, y del 95,5 % para bosque frente a no bosque.</p>
+  <ul>
+    <li><a href="../share/2026-09-maplemit-methane-point-sources.html">Global methane point sources mapped from EMIT imaging spectroscopy with a vision transformer</a></li>
+    <li><a href="../share/2026-06-observation-trained-machine-learning-halves-estimated-arctic-winter-sea-ice-surface-cooling.html">Observation-trained machine learning halves estimated Arctic winter sea-ice surface cooling</a></li>
+    <li><a href="../share/2026-10-forty-forest-map.html">ForTy 2020: global map of forest types at 10 meters</a></li>
+  </ul>
+  <h3>Atribución, emulación y ensayos de campo</h3>
+  <p>Un modelo de difusión entrenado con diez modelos climáticos CMIP6 estimó cambios de temperatura específicos de cada evento, condicionados a la meteorología observada, y halló una probabilidad superior al 95 % de que las emisiones desde el Acuerdo de París de 2015 intensificaran la semana más calurosa de cada año en Europa de 2021 a 2025; para la ola de calor de junio de 2025, la estimación mediana fue una temperatura media regional 0,34 °C más baja con las emisiones acumuladas de 2015. Trayectorias sintéticas de emisiones optimizadas mejoraron un emulador climático neuronal, sin ninguna prueba en un modelo del sistema terrestre de complejidad completa. En dos ensayos comerciales de trigo, las recomendaciones del modelo, con ajustes del calendario revisados por un agrónomo, usaron un 24,1 % y un 12,5 % menos de nitrógeno que la práctica habitual, sin diferencia de rendimiento estadísticamente significativa; con cuatro parcelas replicadas por tratamiento y sin prueba de equivalencia, los pilotos no demuestran ni el mantenimiento del rendimiento ni la reducción de emisiones. Un ensayo para evitar estelas de condensación informó de un 54 % menos de estelas detectables por satélite en 70 vuelos, con un 2 % más de combustible en los vuelos desviados; el análisis relacionado publicado en revista abarca 44 vuelos aleatorizados, y ninguno de los dos midió el forzamiento radiativo.</p>
+  <ul>
+    <li><a href="../share/2026-09-machine-learning-attributes-post-2015-emissions-to-intensification-of-europes-recent-heat-extremes.html">Machine learning attributes post-2015 emissions to intensification of Europe’s recent heat extremes</a></li>
+    <li><a href="../share/2026-11-optimal-scenario-design-climate-emulation.html">Unrealistic emissions scenarios help AI climate models prepare for unfamiliar futures</a></li>
+    <li><a href="../share/2026-11-grower-loop-ai-wheat-nitrogen-field-trials.html">Grower-guided AI reduces nitrogen use in two wheat field pilots</a></li>
+    <li><a href="../share/2023-08-scie-di-condensazione.html">Avoiding aircraft contrails with AI forecasts</a></li>
+  </ul>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <h2 id="dossier-analysis">Lo que aún no está establecido</h2>
+  <p>Mejores previsiones no son emisiones evitadas. El registro sobre ciclones indica que evaluó la orientación del modelo y no midió los efectos de su adopción en el desarrollo de las tormentas. La cobertura de crecidas alcanza más de 100 países y unos 700 millones de personas, pero la validación sin estaciones de medición abarca solo una parte de los lugares, unos 250.000 puntos virtuales no están verificados y las crecidas súbitas, urbanas y costeras quedan fuera del alcance. Los mapas de metano y bosques son mediciones de exactitud frente a conjuntos de referencia que ninguno de los dos registros califica de completos.</p>
+  <p>El resultado de atribución es un contrafactual modelado, condicionado a la meteorología observada a gran escala, y no un experimento que eliminara emisiones; el registro conserva la incertidumbre por variabilidad interna y dispersión entre modelos. Los ensayos de nitrógeno son pilotos pequeños internos al estudio, cuyas diferencias previas de óxido nitroso no fueron significativas. En estos registros, nada mide una cantidad de gas de efecto invernadero que no se haya emitido por el uso de la IA.</p>
+  <h3>¿Contribuye la IA al cambio climático?</h3>
+  <p>Este catálogo no mide el consumo de energía ni las emisiones de la propia IA. Sus registros describen resultados científicos y ninguno informa como resultado medido la electricidad o las emisiones del entrenamiento o la ejecución de un modelo. Dos registros bordean la pregunta sin responderla. El anuncio de lanzamiento del ECMWF estimó que una previsión AIFS usaba unas 1.000 veces menos energía que la alternativa basada en la física, sin indicar las condiciones de medición. Un anuncio de Microsoft describe un prototipo de refrigerante de inmersión sin PFAS para centros de datos, identificado en unas 200 horas y después sintetizado, que Microsoft califica de experimento aún en análisis con solo algunas propiedades probadas. Ninguno es una contabilidad de lo que consume la IA.</p>
+  <ul>
+    <li><a href="../share/2025-05-microsoft-discovery-refrigerante.html">Microsoft Discovery identified a prototype PFAS-free coolant in about 200 hours</a></li>
+  </ul>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <h2>Cómo seguir explorando</h2>
+  <ul>
+    <li><a href="search.html">Buscar en todas las colecciones</a>.</li>
+    <li><a href="dataset.html">Conjunto de datos y API</a> para estos registros.</li>
+    <li><a href="methodology.html">Metodología</a>.</li>
+  </ul>
+  <h3>Dosieres relacionados</h3>
+  <ul>
+    <li><a href="floods-dossier.html">IA y predicción de crecidas: qué indican 5 y 7 días</a></li>
+    <li><a href="../ai-clean-energy-dossier.html">IA para la energía limpia: viento, sol y demanda</a></li>
+    <li><a href="ai-nuclear-fusion-dossier.html">¿Puede la IA resolver la fusión nuclear? Qué dicen las pruebas</a></li>
+  </ul>
+  <p><a href="dossiers.html">Todos los dosieres</a></p>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="Navegación del pie de página">
+      <div>
+        <h2>Explorar</h2>
+        <ul>
+          <li><a href="search.html">Buscar en todas las colecciones</a></li>
+          <li><a href="../insights.html">Panel de análisis</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">Organizaciones y familias de modelos</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Usar los datos</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">Conjunto de datos y API</a></li>
+          <li><a href="dataset.html#mcp">Conectarse mediante MCP</a></li>
+          <li><a href="dataset.html#dataset-citation">Citar el catálogo</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contribuir</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">Sugerir un descubrimiento</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">Notificar un error</a></li>
+          <li><a href="contact.html">Contacto</a></li>
+        </ul>
+        <p class="footer-report-note">Los avisos en GitHub son públicos.</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">Acerca de</a>
+      <a href="methodology.html">Metodología</a>
+      <a href="guide.html">Guía</a>
+      <a href="contributors.html">Contribuidores</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>Privacidad</summary>
+        <p>Privacidad: este sitio no instala cookies. La lengua elegida se guarda solo en este navegador y no se envía a un servidor. El sitio usa Cloudflare Web Analytics para estadísticas agregadas de visita (página, referente, navegador, dirección IP) sobre la base del interés legítimo (RGPD art. 6(1)(f)). Cloudflare actúa como encargado del tratamiento y puede tratar datos en Estados Unidos en el marco del EU-US Data Privacy Framework. Para oponerse o ejercer sus derechos, use el <a href="contact.html">formulario de contacto</a>; una <a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">incidencia pública en GitHub</a> es opcional.</p>
+      </details>
+    </div>
+    <p class="footer-note">Cada ficha enlaza una fuente original. Las cifras las informan las fuentes y no se han verificado de forma independiente.</p>
+  </div>
+</footer>
+</body>
+</html>

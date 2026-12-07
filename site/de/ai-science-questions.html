@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>KI in der Wissenschaft: Fragen und Antworten · AI Science Tracker</title>
+<meta name="description" content="Kurze, quellenverknüpfte Antworten auf häufige Fragen zu KI in der Wissenschaft: Krebs, Medikamente, AlphaFold, Mathematik, Klima, Impfstoffe und was KI wirklich entdeckt hat.">
+<link rel="canonical" href="https://aisciencetracker.org/de/ai-science-questions.html">
+<meta property="og:title" content="KI in der Wissenschaft: Fragen und Antworten · AI Science Tracker">
+<meta property="og:description" content="Kurze, quellenverknüpfte Antworten auf häufige Fragen zu KI in der Wissenschaft: Krebs, Medikamente, AlphaFold, Mathematik, Klima, Impfstoffe und was KI wirklich entdeckt hat.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/editorial/dossiers.webp">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/editorial/dossiers.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Stich: ein Mikroskop, Muscheln, Kristalle und gebundene Schriften in einem Schrank">
+<meta name="twitter:image:alt" content="Stich: ein Mikroskop, Muscheln, Kristalle und gebundene Schriften in einem Schrank">
+<meta name="twitter:title" content="KI in der Wissenschaft: Fragen und Antworten · AI Science Tracker">
+<meta name="twitter:description" content="Kurze, quellenverknüpfte Antworten auf häufige Fragen zu KI in der Wissenschaft: Krebs, Medikamente, AlphaFold, Mathematik, Klima, Impfstoffe und was KI wirklich entdeckt hat.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/de/ai-science-questions.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/ai-science-questions.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/ai-science-questions.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/ai-science-questions.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/ai-science-questions.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/ai-science-questions.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/ai-science-questions.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json" id="faq-metadata">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"de","url":"https://aisciencetracker.org/de/ai-science-questions.html","mainEntity":[{"@type":"Question","name":"Was ist KI in der Wissenschaft?","acceptedAnswer":{"@type":"Answer","text":"KI in der Wissenschaft bedeutet, gelernte Modelle wie neuronale Netze, Sprachmodelle oder anderes maschinelles Lernen zu nutzen, um wissenschaftliche Ergebnisse zu finden, vorherzusagen oder zu prüfen. Sie kann eine Proteinstruktur vorhersagen, Wirkstoff- oder Materialkandidaten in eine Rangfolge bringen, Signale in Teleskop- oder seismischen Daten finden oder bei der Suche nach Beweisen helfen. Das Ergebnis braucht weiterhin eine Quelle und, für die meisten Aussagen, ein Experiment oder eine unabhängige Prüfung."}},{"@type":"Question","name":"Hat KI etwas Neues entdeckt?","acceptedAnswer":{"@type":"Answer","text":"Ja. Der Katalog verknüpft tausende Ergebnisse, bei denen ein KI-System geholfen hat, einen Befund zu erzielen, von neuen Antibiotikakandidaten und Materialien bis zu übersehenen Erdbeben und bestätigten Exoplaneten. Die meisten sind Vorhersagen oder Kandidaten, die durch Experimente bestätigt wurden; nur wenige sind fertige Produkte wie zugelassene Behandlungen. Jeder Eintrag nennt seinen Evidenzgrad und seine Grenzen."}},{"@type":"Question","name":"Hat KI Probleme gelöst, die Menschen nicht lösen konnten?","acceptedAnswer":{"@type":"Answer","text":"Bei einigen engen Aufgaben erreichte KI Ergebnisse, die Menschen nicht erzielt hatten: AlphaFold sagte Proteinstrukturen in großem Maßstab vorher, und KI-Systeme verbesserten explizite mathematische Konstruktionen. Diese Ergebnisse wurden durch Experimente, Benchmarks oder Beweisprüfer geprüft. Kein Millennium-Problem gilt als bestätigt durch KI gelöst; neuere KI-gestützte Beweisbehauptungen werden noch bewertet."}},{"@type":"Question","name":"Zu wie vielen wissenschaftlichen Entdeckungen hat KI beigetragen?","acceptedAnswer":{"@type":"Answer","text":"AI Science Tracker verzeichnet seit 2020 mehr als 5.500 quellenverknüpfte Einträge in 12 Fachgebieten; Medizin und Biologie sind die größten. Der Katalog ist kuratiert und nicht vollständig, daher ist dies eine Untergrenze dokumentierter Ergebnisse, keine Zählung aller KI-gestützten Forschung. Eintragszahlen sind keine Zahlen unabhängiger Befunde."}},{"@type":"Question","name":"Gibt es eine Liste der KI-Erfolge nach Kategorie?","acceptedAnswer":{"@type":"Answer","text":"Ja. Der Katalog lässt sich nach Fachgebiet, Jahr, Organisation und Modellfamilie filtern, und jedes Fachgebiet hat eine eigene Seite. Evidenzdossiers bündeln zentrale Ergebnisse nach Thema, etwa Antibiotika, Materialien, Astronomie und Mathematik."}},{"@type":"Question","name":"Hat KI einen Nobelpreis gewonnen?","acceptedAnswer":{"@type":"Answer","text":"Kein KI-System hat einen Nobelpreis erhalten; Preise gehen an Menschen. 2024 ging der Nobelpreis für Chemie an David Baker, Demis Hassabis und John Jumper, unter anderem für die Proteinstrukturvorhersage mit AlphaFold, und der Physikpreis an John Hopfield und Geoffrey Hinton für grundlegende Arbeiten zu neuronalen Netzen."}},{"@type":"Question","name":"Was ist die beste KI für die Forschung?","acceptedAnswer":{"@type":"Answer","text":"Es gibt keine einzige beste KI für die Forschung. Spezialisierte Modelle erledigen bestimmte Aufgaben, etwa AlphaFold für Proteinstrukturen oder Graphnetze für Materialien, während allgemeine Sprachmodelle immer häufiger als Forschungsassistenten und Agenten eingesetzt werden. Die Modellseite zeigt, welche Modellfamilien mit dokumentierten Entdeckungen verknüpft sind."}},{"@type":"Question","name":"Was ist AlphaFold?","acceptedAnswer":{"@type":"Answer","text":"AlphaFold ist ein KI-System von Google DeepMind, das die dreidimensionale Struktur eines Proteins aus seiner Aminosäuresequenz vorhersagt. In der Bewertung CASP14 kamen seine Vorhersagen experimentellen Strukturen nahe, und seine öffentliche Datenbank enthält über 200 Millionen vorhergesagte Modelle."}},{"@type":"Question","name":"Was hat AlphaFold entdeckt?","acceptedAnswer":{"@type":"Answer","text":"AlphaFold liefert Vorhersagen; Entdeckungen entstehen, wenn Experimente sie bestätigen. Mehr als 70 Katalogeinträge nennen AlphaFold, darunter eine Studie, die experimentelle Belege für sechs bisher nicht beschriebene Proteinschnittstellen meldete. Eine vorhergesagte Struktur allein ist kein bestätigtes Ergebnis."}},{"@type":"Question","name":"Was ist KI im Gesundheitswesen?","acceptedAnswer":{"@type":"Answer","text":"KI im Gesundheitswesen umfasst Modelle, die medizinische Bilder auswerten, Risiken aus Gesundheitsakten vorhersagen, die Diagnose unterstützen und bei der Suche nach Medikamenten helfen. Medizin ist das größte Fachgebiet im Katalog, doch die meisten Einträge sind retrospektive Studien; prospektive Studien, die einen Nutzen für Patienten zeigen, sind weit seltener."}},{"@type":"Question","name":"Wie wird KI in der Medizin eingesetzt?","acceptedAnswer":{"@type":"Answer","text":"Die häufigsten Anwendungen im Katalog sind Bildauswertung, etwa Radiologie, Pathologie und Augenuntersuchungen, Risikovorhersage aus klinischen Daten sowie Wirkstoff- und Proteindesign. Jeder Eintrag zeigt, ob das Ergebnis an vergangenen Daten, in einer prospektiven Studie oder in einer klinischen Studie getestet wurde."}},{"@type":"Question","name":"Kann KI Krankheiten diagnostizieren?","acceptedAnswer":{"@type":"Answer","text":"In veröffentlichten Studien können KI-Modelle Fachärzte bei bestimmten diagnostischen Aufgaben erreichen oder unterstützen, vor allem bei Bildern. Die meisten Belege stammen aus retrospektiven Daten; die Ergebnisse können in neuen Kliniken oder Bevölkerungsgruppen schlechter ausfallen, und nur wenige Studien zeigen bessere Ergebnisse für Patienten."}},{"@type":"Question","name":"Wie wird KI in der Radiologie eingesetzt?","acceptedAnswer":{"@type":"Answer","text":"In der Radiologie erkennt und bewertet KI Befunde in Röntgenbildern, CT, MRT und Mammografien und hilft bei der Priorisierung von Untersuchungen. Der Katalog verzeichnet Genauigkeitsstudien und einige prospektive Screeningstudien, mit Vorbehalten zur externen Validierung."}},{"@type":"Question","name":"Wird KI Ärzte ersetzen?","acceptedAnswer":{"@type":"Answer","text":"Die Belege zeigen das nicht. Die Studien im Katalog testen KI an engen Aufgaben, oft gemeinsam mit Klinikern, und die stärksten Ergebnisse unterstützen Ärzte, statt sie zu ersetzen. Diagnose, Behandlungsentscheidungen und die Verantwortung für Patienten bleiben bei den Klinikern."}},{"@type":"Question","name":"Hat KI schon Krankheiten geheilt?","acceptedAnswer":{"@type":"Answer","text":"Kein Katalogeintrag zeigt eine durch KI geheilte Krankheit. KI hat geholfen, Wirkstoffkandidaten zu finden, Proteine zu entwerfen und die Diagnostik zu verbessern, und einige Kandidaten haben klinische Tests erreicht, doch Heilungen erfordern zugelassene Behandlungen mit nachgewiesenem Nutzen für Patienten."}},{"@type":"Question","name":"Hat KI Krebs geheilt?","acceptedAnswer":{"@type":"Answer","text":"Nein. Der Katalog enthält keinen Nachweis, dass KI Krebs geheilt hat. KI hat in Studien die Krebserkennung verbessert, das Ansprechen auf Behandlungen vorhergesagt und geholfen, Zielstrukturen und Wirkstoffkandidaten zu finden, doch das sind Schritte zu einer Therapie, keine Heilungen."}},{"@type":"Question","name":"Wird KI Krebs heilen?","acceptedAnswer":{"@type":"Answer","text":"Das kann niemand sagen. Krebs umfasst viele Krankheiten, und eine Heilung erfordert in klinischen Studien belegte Behandlungen. KI kann Teile der Arbeit beschleunigen, etwa das Finden von Zielstrukturen, den Entwurf von Molekülen und die Früherkennung von Krebs; der Katalog hält fest, wie weit jedes Ergebnis geprüft wurde."}},{"@type":"Question","name":"KI und Krebs: Was hat sie gefunden?","acceptedAnswer":{"@type":"Answer","text":"Der Katalog verknüpft hunderte Einträge zu Krebs: Modelle, die Tumore in Bildern erkennen, Prognose oder Therapieansprechen vorhersagen und Gene oder Substanzen für die weitere Prüfung benennen. Die meisten sind retrospektive oder präklinische Ergebnisse, die noch eine prospektive Validierung brauchen."}},{"@type":"Question","name":"Kann KI Brustkrebs erkennen?","acceptedAnswer":{"@type":"Answer","text":"In großen Screeningprogrammen in Schweden, Deutschland und Ungarn entdeckte die KI-gestützte Befundung von Mammografien mehr Krebsfälle als die Standardbefundung. Die Ergebnisse hängen vom Programm und der Bevölkerung ab, und noch keine Studie hat weniger Todesfälle durch Brustkrebs gezeigt."}},{"@type":"Question","name":"Wird KI Diabetes heilen?","acceptedAnswer":{"@type":"Answer","text":"Dafür gibt es bisher keine Belege. Katalogeinträge zeigen KI, die das Diabetesrisiko und Komplikationen vorhersagt, Augenaufnahmen auf diabetische Retinopathie prüft und die Forschung zu Behandlungen unterstützt; keiner zeigt eine Heilung."}},{"@type":"Question","name":"Wird KI Alzheimer heilen?","acceptedAnswer":{"@type":"Answer","text":"Nach der derzeitigen Evidenz nicht. Im Katalog hilft KI, Alzheimer früher aus Bildgebung, Blutmarkern oder Sprache zu erkennen, und schlägt Wirkstoffziele vor, doch keines dieser Ergebnisse ist eine bei Patienten belegte Behandlung."}},{"@type":"Question","name":"Wird KI das Altern umkehren?","acceptedAnswer":{"@type":"Answer","text":"Es gibt keine Belege, dass KI das Altern beim Menschen umkehren kann. Katalogeinträge nutzen KI, um Altersuhren zu entwickeln, Substanzen zu finden, die das Altern in Zellen oder Tieren beeinflussen, und die Biologie des Alterns zu untersuchen; keiner zeigt eine Umkehrung beim Menschen."}},{"@type":"Question","name":"Hat KI neue Medikamente entdeckt?","acceptedAnswer":{"@type":"Answer","text":"KI hat geholfen, neue Wirkstoffkandidaten zu entdecken, und der Katalog verzeichnet mehrere, die Labor-, Tier- oder frühe klinische Tests erreicht haben. Ein Kandidat wird erst zum Medikament, wenn Studien zeigen, dass er sicher und wirksam ist."}},{"@type":"Question","name":"Wie wird KI in der Wirkstoffforschung eingesetzt?","acceptedAnswer":{"@type":"Answer","text":"KI durchsucht riesige chemische Bibliotheken, sagt vorher, wie Moleküle an Zielstrukturen binden, entwirft neue Moleküle und Proteine und sagt Toxizität vorher. Der Katalog zeigt, wie weit jeder Kandidat gekommen ist: Computervorhersage, Labortest, Tiermodell oder Studie am Menschen."}},{"@type":"Question","name":"Hat KI neue Antibiotika entdeckt?","acceptedAnswer":{"@type":"Answer","text":"KI half Forschenden, neue Antibiotikakandidaten wie Halicin und Abaucin auszuwählen oder zu entwerfen. Mehrere wirkten in Infektionsmodellen an Mäusen; Wirksamkeit und Sicherheit bei Patienten sind weiterhin offen."}},{"@type":"Question","name":"Hat KI den COVID-Impfstoff mitentwickelt?","acceptedAnswer":{"@type":"Answer","text":"Die zugelassenen COVID-19-Impfstoffe wurden von Wissenschaftlern entworfen, und kein Katalogeintrag zeigt ein KI-System, das einen davon entworfen hätte. KI und maschinelles Lernen unterstützten Teile der COVID-Forschung, etwa die Vorhersage viraler Proteinstrukturen und möglicher Zielstrukturen, wie im Katalog dokumentiert."}},{"@type":"Question","name":"Hilft KI bei der Entwicklung von Impfstoffen?","acceptedAnswer":{"@type":"Answer","text":"KI unterstützt die Impfstoffforschung, indem sie vorhersagt, welche Teile eines Erregers das Immunsystem erkennt, und stabile Proteine entwirft. Die Katalogeinträge befinden sich meist in einem frühen Stadium; Impfstoffe erfordern weiterhin klinische Studien."}},{"@type":"Question","name":"Hat KI neue Materialien entdeckt?","acceptedAnswer":{"@type":"Answer","text":"KI hat viele Materialkandidaten vorhergesagt, und einige wurden im Labor hergestellt. A-Lab meldete nach Korrektur 36 Erfolge bei 57 Syntheszielen, während die Neuheit einiger vorhergesagter Materialien angezweifelt wurde. Vorhersage, Synthese und Nutzen sind getrennte Schritte."}},{"@type":"Question","name":"Kann KI Erdbeben vorhersagen?","acceptedAnswer":{"@type":"Answer","text":"Noch nicht. KI kann in seismischen Aufzeichnungen übersehene Erdbeben finden und Karten aktiver Störungen schärfen. Eine verlässliche Warnung würde Vorhersagen erfordern, die an künftigen Ereignissen geprüft sind, einschließlich Zeiträumen ohne starkes Erdbeben."}},{"@type":"Question","name":"Wie wird KI in der Astronomie eingesetzt?","acceptedAnswer":{"@type":"Answer","text":"KI hilft Astronomen, in großen Himmelsdurchmusterungen Signale zu finden, die eine Nachverfolgung lohnen. ExoMiner unterstützte die statistische Validierung von Exoplaneten aus Kepler-Daten, und Rangfolgen aus maschinellem Lernen leiteten die Suche nach Gravitationslinsen in Euclid-Bildern."}},{"@type":"Question","name":"Kann KI die Kernfusion lösen?","acceptedAnswer":{"@type":"Answer","text":"Nein. KI unterstützt die Fusionsforschung, indem sie die Plasmaform in Forschungstokamaks steuert und eine Klasse von Instabilitäten unterdrückt, doch funktionierende Fusionsenergie hängt von Physik und Technik ab, die KI nicht gelöst hat."}},{"@type":"Question","name":"Kann KI den Klimawandel lösen?","acceptedAnswer":{"@type":"Answer","text":"Keine einzelne Technologie kann das. KI hilft bei Wetter- und Hochwasservorhersagen, bei der Klimamodellierung und bei der Suche nach Batterie-, Solar- und Katalysatormaterialien; die Senkung der Emissionen hängt weiterhin von Umsetzung und Politik ab."}},{"@type":"Question","name":"Trägt KI zum Klimawandel bei?","acceptedAnswer":{"@type":"Answer","text":"Das Training und der Betrieb großer KI-Modelle verbrauchen Strom, und Rechenzentren erhöhen die Emissionen dort, wo der Strom aus fossilen Quellen kommt. Dieser Katalog verfolgt wissenschaftliche Ergebnisse, nicht den Energieverbrauch von KI, und kann den Nettoeffekt daher nicht messen."}},{"@type":"Question","name":"Hat KI offene Mathematikprobleme oder Millennium-Probleme gelöst?","acceptedAnswer":{"@type":"Answer","text":"KI-Agenten haben maschinell geprüfte Beweise und Widerlegungen für einige offene Probleme erzeugt, meist für weniger bekannte Vermutungen, und KI hat explizite Konstruktionen verbessert. Kein Millennium-Problem gilt als bestätigt gelöst: P versus NP und die Riemannsche Vermutung bleiben offen, und ein behaupteter Beweis zu Navier–Stokes wird noch vom Clay Mathematics Institute geprüft."}},{"@type":"Question","name":"Hat KI Verschlüsselung geknackt?","acceptedAnswer":{"@type":"Answer","text":"Nein. Der Katalog enthält keinen Nachweis, dass KI moderne Verschlüsselung wie RSA oder AES gebrochen hat. KI-Modelle haben geholfen, Software-Schwachstellen zu finden und zu melden – ein anderes Problem, das durch Patchen von Code behoben wird."}},{"@type":"Question","name":"Gibt es einen Datensatz zu wissenschaftlichen Entdeckungen durch KI?","acceptedAnswer":{"@type":"Answer","text":"Ja. AI Science Tracker veröffentlicht seinen Katalog als offenes JSON und CSV unter CC BY 4.0, zudem gespiegelt auf Zenodo, Hugging Face und Kaggle. Jeder Eintrag hat eine stabile ID, den Link zur Originalquelle, Datum, Fachgebiet und Hinweise zur Evidenz."}},{"@type":"Question","name":"Gibt es eine API für wissenschaftliche Entdeckungen durch KI?","acceptedAnswer":{"@type":"Answer","text":"Ja. Eine kostenlose, nur lesende JSON-API liefert den Katalog ohne Schlüssel, mit einem Index, Dateien je Eintrag und einer OpenAPI-Beschreibung unter /api/v1/."}},{"@type":"Question","name":"Gibt es einen MCP-Server für wissenschaftliche Entdeckungen durch KI?","acceptedAnswer":{"@type":"Answer","text":"Ja. Der öffentliche MCP-Server von AI Science Tracker unter https://mcp.aisciencetracker.org/mcp erlaubt KI-Assistenten, Entdeckungen, offene Probleme und Schwachstellen samt Quellen zu durchsuchen. Er ist nur lesend und erfordert keine Anmeldung und keinen API-Schlüssel."}},{"@type":"Question","name":"Ist KI bei Bewusstsein?","acceptedAnswer":{"@type":"Answer","text":"Es gibt keinen wissenschaftlichen Konsens und keinen anerkannten Test, der zeigt, dass ein heutiges KI-System bei Bewusstsein ist. Dieser Katalog dokumentiert mit KI erzielte wissenschaftliche Ergebnisse; er enthält keine Belege zum Maschinenbewusstsein."}},{"@type":"Question","name":"Wird KI die Menschheit auslöschen?","acceptedAnswer":{"@type":"Answer","text":"Niemand kann das belegt vorhersagen. Forschende und Regierungen diskutieren die Risiken fortgeschrittener KI und arbeiten an Sicherheit und Aufsicht. Dieser Katalog sagt keine Risiken voraus; er verzeichnet, was KI zur Wissenschaft beigetragen hat, und die Grenzen dieser Belege."}}]}</script>
+<script src="runtime.js?v=b4011f761b68"></script>
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">Zum Inhalt springen</a>
+  <div class="wrap">
+    <a class="marchio" href="/de/" aria-label="AI Science Tracker, Startseite">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menü öffnen"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Menü schließen</p><nav class="menu" id="site-nav" aria-label="Bereiche der Website"><a href="/de/">Entdeckungen</a><a href="models.html">Modelle</a><a href="security.html">Schwachstellen</a><details class="nav-group"><summary>Offene Probleme</summary><div class="nav-group-links"><a href="../research-problems.html">Offene Probleme der Wissenschaft</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Analysen</summary><div class="nav-group-links"><a href="dossiers.html">Dossiers</a><a href="../articles.html">Artikel</a><a href="../reports.html">Berichte</a><a href="../insights.html">Insight-Dashboard</a><a href="ai-science-questions.html" aria-current="page">Fragen und Antworten</a></div></details><a href="dataset.html">Daten und MCP</a><details class="nav-group"><summary>Über das Projekt</summary><div class="nav-group-links"><a href="methodology.html">Methodik</a><a href="../about.html">Wer dahintersteht</a><a href="contributors.html">Beitragende</a><a href="featured.html">Erwähnungen</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Sprache wählen"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">DE</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Sprache"><a href="/ai-science-questions.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/ai-science-questions.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/ai-science-questions.html" hreflang="de" lang="de" data-lang="de" aria-current="true" aria-label="Deutsch">Deutsch</a><a href="/fr/ai-science-questions.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/ai-science-questions.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html", "materials-dossier.html", "mathematics-dossier.html", "seismology-dossier.html", "astronomy-dossier.html", "floods-dossier.html", "vulnerabilities-dossier.html", "model-releases-dossier.html", "open-problems-dossier.html", "math-attack-dossier.html", "ai-science-questions.html", "ai-cancer-dossier.html", "ai-medical-imaging-dossier.html", "ai-diabetes-dossier.html", "ai-vaccines-dossier.html", "ai-nuclear-fusion-dossier.html", "ai-climate-dossier.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);window.addEventListener("hashchange",function(){a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);});if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">KI in der Wissenschaft: Fragen und Antworten</h1><p class="lead">Kurze, quellenverknüpfte Antworten auf häufige Fragen zu KI in der Wissenschaft: Krebs, Medikamente, AlphaFold, Mathematik, Klima, Impfstoffe und was KI wirklich entdeckt hat.</p></div></section>
+<main id="content" tabindex="-1">
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html" class="dossier-breadcrumb">Analysen</a></p>
+  <p class="nota">Aktualisiert am <time class="dossier-updated" datetime="2026-12-07">7. Dez. 2026</time></p>
+  <p class="sez-sub">Kurze Antworten auf häufige Fragen zu KI in der Wissenschaft. Jede Antwort verweist auf das Dossier, den Bericht oder die Katalogseite mit den Quellen und den Grenzen der Belege.</p>
+  <nav aria-label="Themen"><ul>
+    <li><a href="#basics">KI in der Wissenschaft: die Grundlagen</a></li>
+    <li><a href="#alphafold">AlphaFold und Biologie</a></li>
+    <li><a href="#medicine">Medizin und Gesundheitswesen</a></li>
+    <li><a href="#cancer">Krebs</a></li>
+    <li><a href="#diseases">Diabetes, Alzheimer und Altern</a></li>
+    <li><a href="#drugs">Medikamente, Antibiotika und Impfstoffe</a></li>
+    <li><a href="#physical">Materialien, Erde, Weltraum und Energie</a></li>
+    <li><a href="#math">Mathematik und Informatik</a></li>
+    <li><a href="#data">Daten, API und MCP</a></li>
+    <li><a href="#big">Große Fragen</a></li>
+  </ul></nav>
+  <h2 id="basics">KI in der Wissenschaft: die Grundlagen</h2>
+  <h3 id="what-is-ai-in-science" class="qa-question">Was ist KI in der Wissenschaft?</h3>
+  <p class="qa-answer">KI in der Wissenschaft bedeutet, gelernte Modelle wie neuronale Netze, Sprachmodelle oder anderes maschinelles Lernen zu nutzen, um wissenschaftliche Ergebnisse zu finden, vorherzusagen oder zu prüfen. Sie kann eine Proteinstruktur vorhersagen, Wirkstoff- oder Materialkandidaten in eine Rangfolge bringen, Signale in Teleskop- oder seismischen Daten finden oder bei der Suche nach Beweisen helfen. Das Ergebnis braucht weiterhin eine Quelle und, für die meisten Aussagen, ein Experiment oder eine unabhängige Prüfung.</p>
+  <p class="nota">Mehr dazu: <a href="/de/">Katalog durchsuchen</a> · <a href="methodology.html">Wie Einträge ausgewählt werden</a></p>
+  <h3 id="has-ai-discovered-anything-new" class="qa-question">Hat KI etwas Neues entdeckt?</h3>
+  <p class="qa-answer">Ja. Der Katalog verknüpft tausende Ergebnisse, bei denen ein KI-System geholfen hat, einen Befund zu erzielen, von neuen Antibiotikakandidaten und Materialien bis zu übersehenen Erdbeben und bestätigten Exoplaneten. Die meisten sind Vorhersagen oder Kandidaten, die durch Experimente bestätigt wurden; nur wenige sind fertige Produkte wie zugelassene Behandlungen. Jeder Eintrag nennt seinen Evidenzgrad und seine Grenzen.</p>
+  <p class="nota">Mehr dazu: <a href="/de/">Alle Entdeckungen</a> · <a href="../insights.html">Insight-Dashboard</a></p>
+  <h3 id="problems-humans-could-not-solve" class="qa-question">Hat KI Probleme gelöst, die Menschen nicht lösen konnten?</h3>
+  <p class="qa-answer">Bei einigen engen Aufgaben erreichte KI Ergebnisse, die Menschen nicht erzielt hatten: AlphaFold sagte Proteinstrukturen in großem Maßstab vorher, und KI-Systeme verbesserten explizite mathematische Konstruktionen. Diese Ergebnisse wurden durch Experimente, Benchmarks oder Beweisprüfer geprüft. Kein Millennium-Problem gilt als bestätigt durch KI gelöst; neuere KI-gestützte Beweisbehauptungen werden noch bewertet.</p>
+  <p class="nota">Mehr dazu: <a href="alphafold-dossier.html">AlphaFold-Dossier</a> · <a href="mathematics-dossier.html">KI in der Mathematik</a></p>
+  <h3 id="how-many-discoveries" class="qa-question">Zu wie vielen wissenschaftlichen Entdeckungen hat KI beigetragen?</h3>
+  <p class="qa-answer">AI Science Tracker verzeichnet seit 2020 mehr als 5.500 quellenverknüpfte Einträge in 12 Fachgebieten; Medizin und Biologie sind die größten. Der Katalog ist kuratiert und nicht vollständig, daher ist dies eine Untergrenze dokumentierter Ergebnisse, keine Zählung aller KI-gestützten Forschung. Eintragszahlen sind keine Zahlen unabhängiger Befunde.</p>
+  <p class="nota">Mehr dazu: <a href="../insights.html">Diagramme des gesamten Katalogs</a> · <a href="../profiles/catalog-evidence.html">Grenzen von Abdeckung und Zählung</a></p>
+  <h3 id="list-by-category" class="qa-question">Gibt es eine Liste der KI-Erfolge nach Kategorie?</h3>
+  <p class="qa-answer">Ja. Der Katalog lässt sich nach Fachgebiet, Jahr, Organisation und Modellfamilie filtern, und jedes Fachgebiet hat eine eigene Seite. Evidenzdossiers bündeln zentrale Ergebnisse nach Thema, etwa Antibiotika, Materialien, Astronomie und Mathematik.</p>
+  <p class="nota">Mehr dazu: <a href="/de/">Entdeckungen mit Filtern</a> · <a href="dossiers.html">Evidenzdossiers</a></p>
+  <h3 id="nobel-prize" class="qa-question">Hat KI einen Nobelpreis gewonnen?</h3>
+  <p class="qa-answer">Kein KI-System hat einen Nobelpreis erhalten; Preise gehen an Menschen. 2024 ging der Nobelpreis für Chemie an David Baker, Demis Hassabis und John Jumper, unter anderem für die Proteinstrukturvorhersage mit AlphaFold, und der Physikpreis an John Hopfield und Geoffrey Hinton für grundlegende Arbeiten zu neuronalen Netzen.</p>
+  <p class="nota">Mehr dazu: <a href="alphafold-dossier.html">AlphaFold-Dossier</a></p>
+  <h3 id="best-ai-for-research" class="qa-question">Was ist die beste KI für die Forschung?</h3>
+  <p class="qa-answer">Es gibt keine einzige beste KI für die Forschung. Spezialisierte Modelle erledigen bestimmte Aufgaben, etwa AlphaFold für Proteinstrukturen oder Graphnetze für Materialien, während allgemeine Sprachmodelle immer häufiger als Forschungsassistenten und Agenten eingesetzt werden. Die Modellseite zeigt, welche Modellfamilien mit dokumentierten Entdeckungen verknüpft sind.</p>
+  <p class="nota">Mehr dazu: <a href="models.html">Modelle und Entdeckungen</a> · <a href="../profiles/index.html">Profile von Organisationen und Modellen</a></p>
+  <h2 id="alphafold">AlphaFold und Biologie</h2>
+  <h3 id="what-is-alphafold" class="qa-question">Was ist AlphaFold?</h3>
+  <p class="qa-answer">AlphaFold ist ein KI-System von Google DeepMind, das die dreidimensionale Struktur eines Proteins aus seiner Aminosäuresequenz vorhersagt. In der Bewertung CASP14 kamen seine Vorhersagen experimentellen Strukturen nahe, und seine öffentliche Datenbank enthält über 200 Millionen vorhergesagte Modelle.</p>
+  <p class="nota">Mehr dazu: <a href="alphafold-dossier.html">Was AlphaFold vorhersagt und was Experimente bestätigen</a></p>
+  <h3 id="what-has-alphafold-discovered" class="qa-question">Was hat AlphaFold entdeckt?</h3>
+  <p class="qa-answer">AlphaFold liefert Vorhersagen; Entdeckungen entstehen, wenn Experimente sie bestätigen. Mehr als 70 Katalogeinträge nennen AlphaFold, darunter eine Studie, die experimentelle Belege für sechs bisher nicht beschriebene Proteinschnittstellen meldete. Eine vorhergesagte Struktur allein ist kein bestätigtes Ergebnis.</p>
+  <p class="nota">Mehr dazu: <a href="alphafold-dossier.html">AlphaFold-Dossier</a> · <a href="profile.html?family=alphafold">AlphaFold-Profil</a></p>
+  <h2 id="medicine">Medizin und Gesundheitswesen</h2>
+  <h3 id="what-is-ai-in-healthcare" class="qa-question">Was ist KI im Gesundheitswesen?</h3>
+  <p class="qa-answer">KI im Gesundheitswesen umfasst Modelle, die medizinische Bilder auswerten, Risiken aus Gesundheitsakten vorhersagen, die Diagnose unterstützen und bei der Suche nach Medikamenten helfen. Medizin ist das größte Fachgebiet im Katalog, doch die meisten Einträge sind retrospektive Studien; prospektive Studien, die einen Nutzen für Patienten zeigen, sind weit seltener.</p>
+  <p class="nota">Mehr dazu: <a href="../report-medicine-biology-evidence.html">KI-Evidenz in Medizin und Biologie</a></p>
+  <h3 id="how-is-ai-used-in-medicine" class="qa-question">Wie wird KI in der Medizin eingesetzt?</h3>
+  <p class="qa-answer">Die häufigsten Anwendungen im Katalog sind Bildauswertung, etwa Radiologie, Pathologie und Augenuntersuchungen, Risikovorhersage aus klinischen Daten sowie Wirkstoff- und Proteindesign. Jeder Eintrag zeigt, ob das Ergebnis an vergangenen Daten, in einer prospektiven Studie oder in einer klinischen Studie getestet wurde.</p>
+  <p class="nota">Mehr dazu: <a href="../report-medicine-biology-evidence.html">KI-Evidenz in Medizin und Biologie</a> · <a href="../profiles/field-medicine.html">Einträge zur Medizin</a></p>
+  <h3 id="ai-diagnosis" class="qa-question">Kann KI Krankheiten diagnostizieren?</h3>
+  <p class="qa-answer">In veröffentlichten Studien können KI-Modelle Fachärzte bei bestimmten diagnostischen Aufgaben erreichen oder unterstützen, vor allem bei Bildern. Die meisten Belege stammen aus retrospektiven Daten; die Ergebnisse können in neuen Kliniken oder Bevölkerungsgruppen schlechter ausfallen, und nur wenige Studien zeigen bessere Ergebnisse für Patienten.</p>
+  <p class="nota">Mehr dazu: <a href="ai-medical-imaging-dossier.html">KI in Radiologie und Diagnostik</a></p>
+  <h3 id="ai-in-radiology" class="qa-question">Wie wird KI in der Radiologie eingesetzt?</h3>
+  <p class="qa-answer">In der Radiologie erkennt und bewertet KI Befunde in Röntgenbildern, CT, MRT und Mammografien und hilft bei der Priorisierung von Untersuchungen. Der Katalog verzeichnet Genauigkeitsstudien und einige prospektive Screeningstudien, mit Vorbehalten zur externen Validierung.</p>
+  <p class="nota">Mehr dazu: <a href="ai-medical-imaging-dossier.html">KI in Radiologie und Diagnostik</a></p>
+  <h3 id="will-ai-replace-doctors" class="qa-question">Wird KI Ärzte ersetzen?</h3>
+  <p class="qa-answer">Die Belege zeigen das nicht. Die Studien im Katalog testen KI an engen Aufgaben, oft gemeinsam mit Klinikern, und die stärksten Ergebnisse unterstützen Ärzte, statt sie zu ersetzen. Diagnose, Behandlungsentscheidungen und die Verantwortung für Patienten bleiben bei den Klinikern.</p>
+  <p class="nota">Mehr dazu: <a href="ai-medical-imaging-dossier.html">KI in Radiologie und Diagnostik</a></p>
+  <h3 id="has-ai-cured-any-diseases" class="qa-question">Hat KI schon Krankheiten geheilt?</h3>
+  <p class="qa-answer">Kein Katalogeintrag zeigt eine durch KI geheilte Krankheit. KI hat geholfen, Wirkstoffkandidaten zu finden, Proteine zu entwerfen und die Diagnostik zu verbessern, und einige Kandidaten haben klinische Tests erreicht, doch Heilungen erfordern zugelassene Behandlungen mit nachgewiesenem Nutzen für Patienten.</p>
+  <p class="nota">Mehr dazu: <a href="../report-medicine-biology-evidence.html">KI-Evidenz in Medizin und Biologie</a> · <a href="antibiotic-dossier.html">Antibiotikaentdeckung mit KI</a></p>
+  <h2 id="cancer">Krebs</h2>
+  <h3 id="has-ai-cured-cancer" class="qa-question">Hat KI Krebs geheilt?</h3>
+  <p class="qa-answer">Nein. Der Katalog enthält keinen Nachweis, dass KI Krebs geheilt hat. KI hat in Studien die Krebserkennung verbessert, das Ansprechen auf Behandlungen vorhergesagt und geholfen, Zielstrukturen und Wirkstoffkandidaten zu finden, doch das sind Schritte zu einer Therapie, keine Heilungen.</p>
+  <p class="nota">Mehr dazu: <a href="ai-cancer-dossier.html">KI und Krebs</a></p>
+  <h3 id="will-ai-cure-cancer" class="qa-question">Wird KI Krebs heilen?</h3>
+  <p class="qa-answer">Das kann niemand sagen. Krebs umfasst viele Krankheiten, und eine Heilung erfordert in klinischen Studien belegte Behandlungen. KI kann Teile der Arbeit beschleunigen, etwa das Finden von Zielstrukturen, den Entwurf von Molekülen und die Früherkennung von Krebs; der Katalog hält fest, wie weit jedes Ergebnis geprüft wurde.</p>
+  <p class="nota">Mehr dazu: <a href="ai-cancer-dossier.html">KI und Krebs</a></p>
+  <h3 id="ai-and-cancer" class="qa-question">KI und Krebs: Was hat sie gefunden?</h3>
+  <p class="qa-answer">Der Katalog verknüpft hunderte Einträge zu Krebs: Modelle, die Tumore in Bildern erkennen, Prognose oder Therapieansprechen vorhersagen und Gene oder Substanzen für die weitere Prüfung benennen. Die meisten sind retrospektive oder präklinische Ergebnisse, die noch eine prospektive Validierung brauchen.</p>
+  <p class="nota">Mehr dazu: <a href="ai-cancer-dossier.html">KI und Krebs</a></p>
+  <h3 id="ai-breast-cancer-detection" class="qa-question">Kann KI Brustkrebs erkennen?</h3>
+  <p class="qa-answer">In großen Screeningprogrammen in Schweden, Deutschland und Ungarn entdeckte die KI-gestützte Befundung von Mammografien mehr Krebsfälle als die Standardbefundung. Die Ergebnisse hängen vom Programm und der Bevölkerung ab, und noch keine Studie hat weniger Todesfälle durch Brustkrebs gezeigt.</p>
+  <p class="nota">Mehr dazu: <a href="ai-cancer-dossier.html">KI und Krebs</a></p>
+  <h2 id="diseases">Diabetes, Alzheimer und Altern</h2>
+  <h3 id="will-ai-cure-diabetes" class="qa-question">Wird KI Diabetes heilen?</h3>
+  <p class="qa-answer">Dafür gibt es bisher keine Belege. Katalogeinträge zeigen KI, die das Diabetesrisiko und Komplikationen vorhersagt, Augenaufnahmen auf diabetische Retinopathie prüft und die Forschung zu Behandlungen unterstützt; keiner zeigt eine Heilung.</p>
+  <p class="nota">Mehr dazu: <a href="ai-diabetes-dossier.html">KI und Diabetes</a></p>
+  <h3 id="will-ai-cure-alzheimers" class="qa-question">Wird KI Alzheimer heilen?</h3>
+  <p class="qa-answer">Nach der derzeitigen Evidenz nicht. Im Katalog hilft KI, Alzheimer früher aus Bildgebung, Blutmarkern oder Sprache zu erkennen, und schlägt Wirkstoffziele vor, doch keines dieser Ergebnisse ist eine bei Patienten belegte Behandlung.</p>
+  <p class="nota">Mehr dazu: <a href="../report-medicine-biology-evidence.html">KI-Evidenz in Medizin und Biologie</a> · <a href="search.html?q=alzheimer">Einträge zu Alzheimer</a></p>
+  <h3 id="will-ai-reverse-aging" class="qa-question">Wird KI das Altern umkehren?</h3>
+  <p class="qa-answer">Es gibt keine Belege, dass KI das Altern beim Menschen umkehren kann. Katalogeinträge nutzen KI, um Altersuhren zu entwickeln, Substanzen zu finden, die das Altern in Zellen oder Tieren beeinflussen, und die Biologie des Alterns zu untersuchen; keiner zeigt eine Umkehrung beim Menschen.</p>
+  <p class="nota">Mehr dazu: <a href="../report-medicine-biology-evidence.html">KI-Evidenz in Medizin und Biologie</a> · <a href="search.html?q=aging">Einträge zum Altern</a></p>
+  <h2 id="drugs">Medikamente, Antibiotika und Impfstoffe</h2>
+  <h3 id="has-ai-discovered-new-drugs" class="qa-question">Hat KI neue Medikamente entdeckt?</h3>
+  <p class="qa-answer">KI hat geholfen, neue Wirkstoffkandidaten zu entdecken, und der Katalog verzeichnet mehrere, die Labor-, Tier- oder frühe klinische Tests erreicht haben. Ein Kandidat wird erst zum Medikament, wenn Studien zeigen, dass er sicher und wirksam ist.</p>
+  <p class="nota">Mehr dazu: <a href="../report-medicine-biology-evidence.html">KI-Evidenz in Medizin und Biologie</a> · <a href="antibiotic-dossier.html">Antibiotikaentdeckung mit KI</a></p>
+  <h3 id="ai-in-drug-discovery" class="qa-question">Wie wird KI in der Wirkstoffforschung eingesetzt?</h3>
+  <p class="qa-answer">KI durchsucht riesige chemische Bibliotheken, sagt vorher, wie Moleküle an Zielstrukturen binden, entwirft neue Moleküle und Proteine und sagt Toxizität vorher. Der Katalog zeigt, wie weit jeder Kandidat gekommen ist: Computervorhersage, Labortest, Tiermodell oder Studie am Menschen.</p>
+  <p class="nota">Mehr dazu: <a href="../report-medicine-biology-evidence.html">KI-Evidenz in Medizin und Biologie</a> · <a href="antibiotic-dossier.html">Antibiotikaentdeckung mit KI</a></p>
+  <h3 id="new-antibiotics" class="qa-question">Hat KI neue Antibiotika entdeckt?</h3>
+  <p class="qa-answer">KI half Forschenden, neue Antibiotikakandidaten wie Halicin und Abaucin auszuwählen oder zu entwerfen. Mehrere wirkten in Infektionsmodellen an Mäusen; Wirksamkeit und Sicherheit bei Patienten sind weiterhin offen.</p>
+  <p class="nota">Mehr dazu: <a href="antibiotic-dossier.html">Antibiotikaentdeckung mit KI</a></p>
+  <h3 id="covid-vaccine" class="qa-question">Hat KI den COVID-Impfstoff mitentwickelt?</h3>
+  <p class="qa-answer">Die zugelassenen COVID-19-Impfstoffe wurden von Wissenschaftlern entworfen, und kein Katalogeintrag zeigt ein KI-System, das einen davon entworfen hätte. KI und maschinelles Lernen unterstützten Teile der COVID-Forschung, etwa die Vorhersage viraler Proteinstrukturen und möglicher Zielstrukturen, wie im Katalog dokumentiert.</p>
+  <p class="nota">Mehr dazu: <a href="ai-vaccines-dossier.html">KI in der Impfstoffforschung</a></p>
+  <h3 id="ai-vaccines" class="qa-question">Hilft KI bei der Entwicklung von Impfstoffen?</h3>
+  <p class="qa-answer">KI unterstützt die Impfstoffforschung, indem sie vorhersagt, welche Teile eines Erregers das Immunsystem erkennt, und stabile Proteine entwirft. Die Katalogeinträge befinden sich meist in einem frühen Stadium; Impfstoffe erfordern weiterhin klinische Studien.</p>
+  <p class="nota">Mehr dazu: <a href="ai-vaccines-dossier.html">KI in der Impfstoffforschung</a></p>
+  <h2 id="physical">Materialien, Erde, Weltraum und Energie</h2>
+  <h3 id="new-materials" class="qa-question">Hat KI neue Materialien entdeckt?</h3>
+  <p class="qa-answer">KI hat viele Materialkandidaten vorhergesagt, und einige wurden im Labor hergestellt. A-Lab meldete nach Korrektur 36 Erfolge bei 57 Syntheszielen, während die Neuheit einiger vorhergesagter Materialien angezweifelt wurde. Vorhersage, Synthese und Nutzen sind getrennte Schritte.</p>
+  <p class="nota">Mehr dazu: <a href="materials-dossier.html">Materialentdeckung mit KI</a></p>
+  <h3 id="predict-earthquakes" class="qa-question">Kann KI Erdbeben vorhersagen?</h3>
+  <p class="qa-answer">Noch nicht. KI kann in seismischen Aufzeichnungen übersehene Erdbeben finden und Karten aktiver Störungen schärfen. Eine verlässliche Warnung würde Vorhersagen erfordern, die an künftigen Ereignissen geprüft sind, einschließlich Zeiträumen ohne starkes Erdbeben.</p>
+  <p class="nota">Mehr dazu: <a href="seismology-dossier.html">Kann KI Erdbeben vorhersagen?</a></p>
+  <h3 id="ai-in-astronomy" class="qa-question">Wie wird KI in der Astronomie eingesetzt?</h3>
+  <p class="qa-answer">KI hilft Astronomen, in großen Himmelsdurchmusterungen Signale zu finden, die eine Nachverfolgung lohnen. ExoMiner unterstützte die statistische Validierung von Exoplaneten aus Kepler-Daten, und Rangfolgen aus maschinellem Lernen leiteten die Suche nach Gravitationslinsen in Euclid-Bildern.</p>
+  <p class="nota">Mehr dazu: <a href="astronomy-dossier.html">KI in der Astronomie</a></p>
+  <h3 id="nuclear-fusion" class="qa-question">Kann KI die Kernfusion lösen?</h3>
+  <p class="qa-answer">Nein. KI unterstützt die Fusionsforschung, indem sie die Plasmaform in Forschungstokamaks steuert und eine Klasse von Instabilitäten unterdrückt, doch funktionierende Fusionsenergie hängt von Physik und Technik ab, die KI nicht gelöst hat.</p>
+  <p class="nota">Mehr dazu: <a href="ai-nuclear-fusion-dossier.html">KI und Kernfusion</a></p>
+  <h3 id="solve-climate-change" class="qa-question">Kann KI den Klimawandel lösen?</h3>
+  <p class="qa-answer">Keine einzelne Technologie kann das. KI hilft bei Wetter- und Hochwasservorhersagen, bei der Klimamodellierung und bei der Suche nach Batterie-, Solar- und Katalysatormaterialien; die Senkung der Emissionen hängt weiterhin von Umsetzung und Politik ab.</p>
+  <p class="nota">Mehr dazu: <a href="ai-climate-dossier.html">KI und Klimawandel</a> · <a href="../ai-clean-energy-dossier.html">KI für saubere Energie</a> · <a href="materials-dossier.html">Materialentdeckung mit KI</a></p>
+  <h3 id="ai-climate-footprint" class="qa-question">Trägt KI zum Klimawandel bei?</h3>
+  <p class="qa-answer">Das Training und der Betrieb großer KI-Modelle verbrauchen Strom, und Rechenzentren erhöhen die Emissionen dort, wo der Strom aus fossilen Quellen kommt. Dieser Katalog verfolgt wissenschaftliche Ergebnisse, nicht den Energieverbrauch von KI, und kann den Nettoeffekt daher nicht messen.</p>
+  <p class="nota">Mehr dazu: <a href="ai-climate-dossier.html">KI und Klimawandel</a></p>
+  <h2 id="math">Mathematik und Informatik</h2>
+  <h3 id="open-math-problems" class="qa-question">Hat KI offene Mathematikprobleme oder Millennium-Probleme gelöst?</h3>
+  <p class="qa-answer">KI-Agenten haben maschinell geprüfte Beweise und Widerlegungen für einige offene Probleme erzeugt, meist für weniger bekannte Vermutungen, und KI hat explizite Konstruktionen verbessert. Kein Millennium-Problem gilt als bestätigt gelöst: P versus NP und die Riemannsche Vermutung bleiben offen, und ein behaupteter Beweis zu Navier–Stokes wird noch vom Clay Mathematics Institute geprüft.</p>
+  <p class="nota">Mehr dazu: <a href="math-attack-dossier.html">Hat KI offene Mathematikprobleme gelöst?</a> · <a href="mathematics-dossier.html">KI in der Mathematik</a></p>
+  <h3 id="break-encryption" class="qa-question">Hat KI Verschlüsselung geknackt?</h3>
+  <p class="qa-answer">Nein. Der Katalog enthält keinen Nachweis, dass KI moderne Verschlüsselung wie RSA oder AES gebrochen hat. KI-Modelle haben geholfen, Software-Schwachstellen zu finden und zu melden – ein anderes Problem, das durch Patchen von Code behoben wird.</p>
+  <p class="nota">Mehr dazu: <a href="vulnerabilities-dossier.html">KI-gestützte Schwachstellenmeldungen</a> · <a href="security.html">Globaler Schwachstellen-Datensatz</a></p>
+  <h2 id="data">Daten, API und MCP</h2>
+  <h3 id="dataset" class="qa-question">Gibt es einen Datensatz zu wissenschaftlichen Entdeckungen durch KI?</h3>
+  <p class="qa-answer">Ja. AI Science Tracker veröffentlicht seinen Katalog als offenes JSON und CSV unter CC BY 4.0, zudem gespiegelt auf Zenodo, Hugging Face und Kaggle. Jeder Eintrag hat eine stabile ID, den Link zur Originalquelle, Datum, Fachgebiet und Hinweise zur Evidenz.</p>
+  <p class="nota">Mehr dazu: <a href="dataset.html">Datensatz herunterladen</a></p>
+  <h3 id="api" class="qa-question">Gibt es eine API für wissenschaftliche Entdeckungen durch KI?</h3>
+  <p class="qa-answer">Ja. Eine kostenlose, nur lesende JSON-API liefert den Katalog ohne Schlüssel, mit einem Index, Dateien je Eintrag und einer OpenAPI-Beschreibung unter /api/v1/.</p>
+  <p class="nota">Mehr dazu: <a href="dataset.html">Daten und API</a> · <a href="../api/v1/openapi.json">OpenAPI-Beschreibung</a></p>
+  <h3 id="mcp" class="qa-question">Gibt es einen MCP-Server für wissenschaftliche Entdeckungen durch KI?</h3>
+  <p class="qa-answer">Ja. Der öffentliche MCP-Server von AI Science Tracker unter https://mcp.aisciencetracker.org/mcp erlaubt KI-Assistenten, Entdeckungen, offene Probleme und Schwachstellen samt Quellen zu durchsuchen. Er ist nur lesend und erfordert keine Anmeldung und keinen API-Schlüssel.</p>
+  <p class="nota">Mehr dazu: <a href="dataset.html#mcp">Einen KI-Assistenten verbinden</a></p>
+  <h2 id="big">Große Fragen</h2>
+  <h3 id="is-ai-conscious" class="qa-question">Ist KI bei Bewusstsein?</h3>
+  <p class="qa-answer">Es gibt keinen wissenschaftlichen Konsens und keinen anerkannten Test, der zeigt, dass ein heutiges KI-System bei Bewusstsein ist. Dieser Katalog dokumentiert mit KI erzielte wissenschaftliche Ergebnisse; er enthält keine Belege zum Maschinenbewusstsein.</p>
+  <p class="nota">Mehr dazu: <a href="methodology.html">Was der Katalog abdeckt</a></p>
+  <h3 id="will-ai-kill-humanity" class="qa-question">Wird KI die Menschheit auslöschen?</h3>
+  <p class="qa-answer">Niemand kann das belegt vorhersagen. Forschende und Regierungen diskutieren die Risiken fortgeschrittener KI und arbeiten an Sicherheit und Aufsicht. Dieser Katalog sagt keine Risiken voraus; er verzeichnet, was KI zur Wissenschaft beigetragen hat, und die Grenzen dieser Belege.</p>
+  <p class="nota">Mehr dazu: <a href="methodology.html">Was der Katalog abdeckt</a></p>
+  <p class="nota">War das hilfreich? Zitieren Sie die Originalquelle jedes Ergebnisses und geben Sie an, dass Sie es über AI Science Tracker gefunden haben, mit einem Link zur Seite des Eintrags.</p>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="Navigation in der Fußzeile">
+      <div>
+        <h2>Entdecken</h2>
+        <ul>
+          <li><a href="search.html">Alle Sammlungen durchsuchen</a></li>
+          <li><a href="../insights.html">Insight-Dashboard</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">Organisationen und Modellfamilien</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Daten nutzen</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">Datensatz und API</a></li>
+          <li><a href="dataset.html#mcp">Per MCP verbinden</a></li>
+          <li><a href="dataset.html#dataset-citation">Katalog zitieren</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Mitmachen</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">Entdeckung vorschlagen</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">Fehler melden</a></li>
+          <li><a href="contact.html">Kontakt</a></li>
+        </ul>
+        <p class="footer-report-note">Meldungen auf GitHub sind öffentlich.</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">Über das Projekt</a>
+      <a href="methodology.html">Methodik</a>
+      <a href="guide.html">Leitfaden</a>
+      <a href="contributors.html">Beitragende</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>Datenschutz</summary>
+        <p>Datenschutz: Diese Website setzt keine Cookies. Eine Sprachwahl wird nur in diesem Browser gespeichert und nicht an einen Server gesendet. Die Website nutzt Cloudflare Web Analytics für zusammengefasste Besuchsstatistiken (Seite, Referrer, Browser, IP-Adresse) auf Grundlage berechtigten Interesses (DSGVO Art. 6(1)(f)). Cloudflare handelt als Auftragsverarbeiter und kann Daten in den Vereinigten Staaten im Rahmen des EU-US Data Privacy Framework verarbeiten. Um zu widersprechen oder Ihre Rechte auszuüben, nutzen Sie das <a href="contact.html">Kontaktformular</a>; ein <a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">öffentliches GitHub-Issue</a> ist optional.</p>
+      </details>
+    </div>
+    <p class="footer-note">Jeder Eintrag verlinkt eine Originalquelle. Zahlen stammen von den Quellen und wurden nicht unabhängig geprüft.</p>
+  </div>
+</footer>
+</body>
+</html>

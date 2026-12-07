@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>L’IA et le cancer : qu’a-t-elle trouvé ? · AI Science Tracker</title>
+<meta name="description" content="L’IA dans la recherche sur le cancer : essais de dépistage, modèles de risque, outils de pathologie et premières pistes de médicaments du catalogue, et pourquoi aucun n’équivaut à une guérison.">
+<link rel="canonical" href="https://aisciencetracker.org/fr/ai-cancer-dossier.html">
+<meta property="og:title" content="L’IA et le cancer : qu’a-t-elle trouvé ? · AI Science Tracker">
+<meta property="og:description" content="L’IA dans la recherche sur le cancer : essais de dépistage, modèles de risque, outils de pathologie et premières pistes de médicaments du catalogue, et pourquoi aucun n’équivaut à une guérison.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/editorial/report-medicine-biology-evidence.webp">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/editorial/report-medicine-biology-evidence.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Gravure : microscope en laiton avec spécimens végétaux et lames de verre">
+<meta name="twitter:image:alt" content="Gravure : microscope en laiton avec spécimens végétaux et lames de verre">
+<meta name="twitter:title" content="L’IA et le cancer : qu’a-t-elle trouvé ? · AI Science Tracker">
+<meta name="twitter:description" content="L’IA dans la recherche sur le cancer : essais de dépistage, modèles de risque, outils de pathologie et premières pistes de médicaments du catalogue, et pourquoi aucun n’équivaut à une guérison.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/fr/ai-cancer-dossier.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/ai-cancer-dossier.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/ai-cancer-dossier.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/ai-cancer-dossier.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/ai-cancer-dossier.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/ai-cancer-dossier.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/ai-cancer-dossier.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale" content="fr_FR">
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"L’IA et le cancer : qu’a-t-elle trouvé ?","description":"L’IA dans la recherche sur le cancer : essais de dépistage, modèles de risque, outils de pathologie et premières pistes de médicaments du catalogue, et pourquoi aucun n’équivaut à une guérison.","inLanguage":"fr","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/fr/ai-cancer-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-12-07"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/fr/dossiers.html","name":"Dossiers"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/fr/ai-cancer-dossier.html","name":"L’IA et le cancer : qu’a-t-elle trouvé ?"}]}]}</script>
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">Aller au contenu</a>
+  <div class="wrap">
+    <a class="marchio" href="/fr/" aria-label="AI Science Tracker, page d’accueil">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Ouvrir le menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Fermer le menu</p><nav class="menu" id="site-nav" aria-label="Sections du site"><a href="/fr/">Découvertes</a><a href="models.html">Modèles</a><a href="security.html">Vulnérabilités</a><details class="nav-group"><summary>Problèmes ouverts</summary><div class="nav-group-links"><a href="../research-problems.html">Problèmes ouverts en science</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Rapports</summary><div class="nav-group-links"><a href="dossiers.html">Dossiers</a><a href="../articles.html">Articles</a><a href="../reports.html">Rapports</a><a href="../insights.html">Tableau de bord des analyses</a><a href="ai-science-questions.html">Questions et réponses</a></div></details><a href="dataset.html">Données et MCP</a><details class="nav-group"><summary>À propos</summary><div class="nav-group-links"><a href="methodology.html">Méthodologie</a><a href="../about.html">Qui est derrière le projet</a><a href="contributors.html">Contributeurs</a><a href="featured.html">Mentions</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Choisir la langue"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">FR</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Langue"><a href="/ai-cancer-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/ai-cancer-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/ai-cancer-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/ai-cancer-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-current="true" aria-label="Français">Français</a><a href="/es/ai-cancer-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html", "materials-dossier.html", "mathematics-dossier.html", "seismology-dossier.html", "astronomy-dossier.html", "floods-dossier.html", "vulnerabilities-dossier.html", "model-releases-dossier.html", "open-problems-dossier.html", "math-attack-dossier.html", "ai-science-questions.html", "ai-cancer-dossier.html", "ai-medical-imaging-dossier.html", "ai-diabetes-dossier.html", "ai-vaccines-dossier.html", "ai-nuclear-fusion-dossier.html", "ai-climate-dossier.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);window.addEventListener("hashchange",function(){a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);});if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">L’IA et le cancer : qu’a-t-elle trouvé ?</h1><p class="lead">L’IA dans la recherche sur le cancer : essais de dépistage, modèles de risque, outils de pathologie et premières pistes de médicaments du catalogue, et pourquoi aucun n’équivaut à une guérison.</p></div></section>
+<main id="content" tabindex="-1">
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html" class="dossier-breadcrumb">Dossiers</a></p>
+  <p class="nota">Mis à jour le <time class="dossier-updated" datetime="2026-12-07">7 déc. 2026</time></p>
+  <figure class="figura">
+    <img class="dossier-cover" src="/assets/editorial/report-medicine-biology-evidence.webp" srcset="/assets/editorial/report-medicine-biology-evidence-600.webp 600w, /assets/editorial/report-medicine-biology-evidence.webp 1200w" sizes="(max-width: 720px) calc(100vw - 2rem), 650px" alt="Gravure : microscope en laiton avec spécimens végétaux et lames de verre" width="288" height="151" loading="lazy" decoding="async">
+    <figcaption class="nota">Illustration éditoriale générée par IA</figcaption>
+  </figure>
+<h2>L’IA a-t-elle guéri le cancer ?</h2>
+  <p>Non. Le catalogue ne contient aucune fiche d’un système d’IA ayant guéri un cancer, et aucune des fiches retenues ici ne rapporte de bénéfice sur la survie ou la mortalité. Ses preuves les plus solides sur le cancer concernent la détection : dans des programmes de dépistage du cancer du sein en Suède et en Allemagne, la lecture assistée par l’IA a trouvé plus de cancers que la double lecture standard. Les découvertes de cibles et de médicaments en sont au stade cellulaire, animal ou de conception ; le catalogue ne peut donc pas dire si ni quand l’IA aidera à guérir le cancer.</p>
+  <h2>Ce que montre le catalogue</h2>
+  <p>Le catalogue actif contient 855 fiches dont le titre ou le résumé mentionne cancer, tumeurs, oncologie, carcinome ou malignité. Il s’agit d’un décompte approximatif fondé sur des mots-clés. Parmi elles, 670 sont classées comme études rétrospectives ou benchmarks, 151 comme tests directs et 34 comme vérifications prospectives ou indépendantes.</p>
+  <h3>Dépistage du cancer du sein</h3>
+  <p>Quatre-vingt-dix-sept fiches mentionnent le cancer du sein ou la mammographie ; quatre sont classées comme vérifications prospectives ou indépendantes.</p>
+  <ul>
+    <li><a href="../share/2023-08-masai-mammografia.html">MASAI: AI-assisted mammography screening in a randomized trial</a>. Dans l’analyse finale portant sur 105 915 femmes, le dépistage assisté par l’IA avait une sensibilité plus élevée (80,5 % contre 73,8 %) avec la même spécificité (98,5 %), et l’analyse intermédiaire a rapporté une charge de lecture des radiologues réduite de 44 %. La mortalité par cancer du sein n’a pas été mesurée.</li>
+    <li><a href="../share/2025-01-praim-mammografia.html">PRAIM: AI finds more breast cancers in German screening</a>. Sur 461 818 examens dans 12 unités de dépistage, le taux de détection ajusté était de 6,7 pour 1 000 avec une double lecture assistée par l’IA et de 5,7 sans. Les radiologues choisissaient d’utiliser ou non l’IA, et le bénéfice sur la survie n’a pas été évalué.</li>
+    <li><a href="../share/2023-11-ai-additional-reader-breast-screening-hungary.html">AI additional reader found 0.7-1.6 extra cancers per 1,000 in prospective Hungarian mammography screening rollout</a>. Utilisé comme lecteur supplémentaire après la double lecture, le système a trouvé de 0,7 à 1,6 cancer supplémentaire pour 1 000 examens et a augmenté les rappels ; l’évaluation n’était pas randomisée.</li>
+    <li><a href="../share/2021-01-mirai-rischio-seno.html">Mirai: future breast cancer risk from mammograms</a>. Dans une comparaison rétrospective des groupes à haut risque, le modèle a repéré près de deux fois plus de diagnostics futurs que le modèle de Tyrer-Cuzick. Il ne démontre pas de baisse de la mortalité.</li>
+  </ul>
+  <h3>Détection et diagnostic d’autres cancers</h3>
+  <ul>
+    <li><a href="../share/2020-01-stimulated-raman-brain-tumor-diagnosis.html">Deep neural networks diagnose brain tumours in minutes from stimulated Raman histology</a>. Dans un essai mené dans trois centres avec 278 patients analysés, la précision était de 94,6 % avec le réseau et de 93,9 % avec l’anatomopathologie peropératoire classique.</li>
+    <li><a href="../share/2022-09-pancreatic-cancer-ct-nationwide.html">Deep learning detects pancreatic cancer on CT in a nationwide study</a>. Sur 1 473 scanners issus de la pratique courante, la sensibilité était de 89,7 %, mais elle tombait à 74,7 % pour les tumeurs de moins de 2 cm ; l’étude est rétrospective.</li>
+    <li><a href="../share/2023-01-sybil-polmone.html">Sybil: lung-cancer risk prediction up to six years from a low-dose CT</a>. Dans une évaluation rétrospective, les indices C à six ans allaient de 0,75 à 0,81 dans trois cohortes ; l’utilité clinique exige des tests prospectifs.</li>
+    <li><a href="../share/2026-03-prospective-multicentre-study-combines-ev-protein-biomarkers-and-machine-learning-for-preclinical-oesophageal-cancer-detection.html">Prospective multicentre study combines EV protein biomarkers and machine learning for preclinical oesophageal cancer detection</a>. Des échantillons initiaux conservés de 30 personnes ayant ensuite développé un cancer de l’œsophage ont donné une AUC de 0,864 et une avance médiane de 34,9 mois ; le bénéfice du dépistage n’est pas établi.</li>
+    <li><a href="../share/2024-06-deep-learning-on-routine-pathology-slides-prescreens-fgfr-altered-bladder-cancers-in-a-global-study.html">Deep learning on routine pathology slides prescreens FGFR-altered bladder cancers in a global study</a>. Sur un ensemble enrichi de 350 lames, la sensibilité était de 88,7 % et la spécificité de 31,8 % ; l’outil aide à la présélection pour les tests moléculaires et ne constitue pas un diagnostic autonome.</li>
+  </ul>
+  <h3>Cibles et pistes de médicaments</h3>
+  <ul>
+    <li><a href="../share/2023-01-hcc-pharma-ai.html">A liver-cancer target and molecule identified with Pharma.AI</a>. Un composé du second cycle s’est lié à CDK20 dans la gamme submicromolaire et a inhibé la croissance d’une lignée cellulaire de cancer du foie ; aucune efficacité clinique n’est démontrée.</li>
+    <li><a href="../share/2026-09-microsoft-quine-pancreatic-cancer.html">Quine ranks compounds that shift pancreatic cancer cells toward a basal state</a>. Les composés les mieux classés ont orienté des lignées cellulaires de cancer du pancréas vers un état basal. La source est une annonce sans chiffres quantitatifs de laboratoire, et elle mesure des états cellulaires, pas une efficacité clinique.</li>
+    <li><a href="../share/2026-12-epic-immunotherapy-cross-reactive-self-antigens.html">EPIC screening identifies experimentally active off-targets for designed cancer binders</a>. Le criblage a désigné des auto-antigènes qui activaient des lymphocytes T rapporteurs, signalant des risques possibles pour la sécurité des liants conçus ; le travail est une prépublication et ne montre pas de toxicité chez des patients.</li>
+  </ul>
+  <h2>Ce qui n’est pas encore établi</h2>
+  <p>Aucune des études de dépistage du cancer du sein ci-dessus n’a mesuré si la lecture assistée par l’IA réduit les décès par cancer du sein. Trouver plus de cancers peut inclure des cancers qui n’auraient causé aucun tort, et les études rapportent des effets sur les rappels et la charge de travail qui varient selon les programmes. Les résultats obtenus en Suède, en Allemagne ou en Hongrie peuvent ne pas se transposer à des systèmes de dépistage aux calendriers ou aux circuits de lecture différents.</p>
+  <p>La plupart des fiches du catalogue consacrées au cancer sont des études rétrospectives ou des benchmarks : elles montrent comment un modèle se comporte sur des données existantes, pas ce qui se passe quand des médecins agissent d’après ses résultats. Les modèles de risque comme Mirai et Sybil ont encore besoin de preuves prospectives d’usage clinique. Les fiches sur les médicaments et les cibles s’arrêtent à des tests de liaison, des lignées cellulaires ou des molécules conçues ; aucune ne rapporte un traitement testé chez des patients. Le catalogue est sélectif et non exhaustif : l’absence d’une fiche ne prouve pas qu’aucune étude de ce type n’existe.</p>
+  <h2>Comment approfondir</h2>
+  <ul>
+    <li><a href="search.html?q=cancer">Rechercher les fiches sur le cancer dans le catalogue</a> ou <a href="search.html?q=mammography">sur la mammographie</a>.</li>
+    <li><a href="../report-medicine-biology-evidence.html">Lisez le rapport sur les preuves en médecine et en biologie</a>.</li>
+    <li><a href="ai-medical-imaging-dossier.html">L’IA en radiologie et en diagnostic : ce que montrent les preuves</a></li>
+    <li><a href="dataset.html">Téléchargez le jeu de données complet</a> et <a href="methodology.html">découvrez comment les fiches sont sélectionnées et notées</a>.</li>
+  </ul>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="Navigation de pied de page">
+      <div>
+        <h2>Explorer</h2>
+        <ul>
+          <li><a href="search.html">Rechercher dans toutes les collections</a></li>
+          <li><a href="../insights.html">Tableau de bord des analyses</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">Organisations et familles de modèles</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Utiliser les données</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">Jeu de données et API</a></li>
+          <li><a href="dataset.html#mcp">Se connecter via MCP</a></li>
+          <li><a href="dataset.html#dataset-citation">Citer le catalogue</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contribuer</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">Suggérer une découverte</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">Signaler une erreur</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <p class="footer-report-note">Les signalements sur GitHub sont publics.</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">À propos</a>
+      <a href="methodology.html">Méthodologie</a>
+      <a href="guide.html">Guide</a>
+      <a href="contributors.html">Contributeurs</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>Confidentialité</summary>
+        <p>Vie privée : ce site ne dépose pas de cookies. Le choix de langue est enregistré seulement dans ce navigateur et n’est pas envoyé à un serveur. Le site utilise Cloudflare Web Analytics pour des statistiques agrégées de visite (page, référent, navigateur, adresse IP) sur la base de l’intérêt légitime (RGPD art. 6(1)(f)). Cloudflare agit comme sous-traitant et peut traiter des données aux États-Unis dans le cadre de l’EU-US Data Privacy Framework. Pour vous opposer ou exercer vos droits, utilisez le <a href="contact.html">formulaire de contact</a> ; un <a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">ticket GitHub public</a> est facultatif.</p>
+      </details>
+    </div>
+    <p class="footer-note">Chaque fiche renvoie à une source originale. Les chiffres sont ceux des sources et n’ont pas été vérifiés de façon indépendante.</p>
+  </div>
+</footer>
+</body>
+</html>

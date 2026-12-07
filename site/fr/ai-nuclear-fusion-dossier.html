@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>L’IA peut-elle résoudre la fusion nucléaire ? · AI Science Tracker</title>
+<meta name="description" content="L’IA a piloté des plasmas de tokamak et estimé un tir d’allumage au NIF avant son exécution. Trois entrées du catalogue portent sur la fusion : pilotage et prédiction, pas un réacteur.">
+<link rel="canonical" href="https://aisciencetracker.org/fr/ai-nuclear-fusion-dossier.html">
+<meta property="og:title" content="L’IA peut-elle résoudre la fusion nucléaire ? Ce que montrent les preuves · AI Science Tracker">
+<meta property="og:description" content="L’IA a piloté des plasmas de tokamak et estimé un tir d’allumage au NIF avant son exécution. Trois entrées du catalogue portent sur la fusion : pilotage et prédiction, pas un réacteur.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/editorial/ai-clean-energy.webp">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/editorial/ai-clean-energy.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Gravure : bobines et instruments autour d’une chambre toroïdale">
+<meta name="twitter:image:alt" content="Gravure : bobines et instruments autour d’une chambre toroïdale">
+<meta name="twitter:title" content="L’IA peut-elle résoudre la fusion nucléaire ? Ce que montrent les preuves · AI Science Tracker">
+<meta name="twitter:description" content="L’IA a piloté des plasmas de tokamak et estimé un tir d’allumage au NIF avant son exécution. Trois entrées du catalogue portent sur la fusion : pilotage et prédiction, pas un réacteur.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/fr/ai-nuclear-fusion-dossier.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/ai-nuclear-fusion-dossier.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/ai-nuclear-fusion-dossier.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/ai-nuclear-fusion-dossier.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/ai-nuclear-fusion-dossier.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/ai-nuclear-fusion-dossier.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/ai-nuclear-fusion-dossier.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale" content="fr_FR">
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"L’IA peut-elle résoudre la fusion nucléaire ? Ce que montrent les preuves","description":"L’IA a piloté des plasmas de tokamak et estimé un tir d’allumage au NIF avant son exécution. Trois entrées du catalogue portent sur la fusion : pilotage et prédiction, pas un réacteur.","inLanguage":"fr","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/fr/ai-nuclear-fusion-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-12-07"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/fr/dossiers.html","name":"Dossiers"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/fr/ai-nuclear-fusion-dossier.html","name":"L’IA peut-elle résoudre la fusion nucléaire ? Ce que montrent les preuves"}]}]}</script>
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">Aller au contenu</a>
+  <div class="wrap">
+    <a class="marchio" href="/fr/" aria-label="AI Science Tracker, page d’accueil">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Ouvrir le menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Fermer le menu</p><nav class="menu" id="site-nav" aria-label="Sections du site"><a href="/fr/">Découvertes</a><a href="models.html">Modèles</a><a href="security.html">Vulnérabilités</a><details class="nav-group"><summary>Problèmes ouverts</summary><div class="nav-group-links"><a href="../research-problems.html">Problèmes ouverts en science</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Rapports</summary><div class="nav-group-links"><a href="dossiers.html">Dossiers</a><a href="../articles.html">Articles</a><a href="../reports.html">Rapports</a><a href="../insights.html">Tableau de bord des analyses</a><a href="ai-science-questions.html">Questions et réponses</a></div></details><a href="dataset.html">Données et MCP</a><details class="nav-group"><summary>À propos</summary><div class="nav-group-links"><a href="methodology.html">Méthodologie</a><a href="../about.html">Qui est derrière le projet</a><a href="contributors.html">Contributeurs</a><a href="featured.html">Mentions</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Choisir la langue"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">FR</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Langue"><a href="/ai-nuclear-fusion-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/ai-nuclear-fusion-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/ai-nuclear-fusion-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/ai-nuclear-fusion-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-current="true" aria-label="Français">Français</a><a href="/es/ai-nuclear-fusion-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html", "materials-dossier.html", "mathematics-dossier.html", "seismology-dossier.html", "astronomy-dossier.html", "floods-dossier.html", "vulnerabilities-dossier.html", "model-releases-dossier.html", "open-problems-dossier.html", "math-attack-dossier.html", "ai-science-questions.html", "ai-cancer-dossier.html", "ai-medical-imaging-dossier.html", "ai-diabetes-dossier.html", "ai-vaccines-dossier.html", "ai-nuclear-fusion-dossier.html", "ai-climate-dossier.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);window.addEventListener("hashchange",function(){a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);});if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">L’IA peut-elle résoudre la fusion nucléaire ? Ce que montrent les preuves</h1><p class="lead">L’IA a piloté des plasmas sur des tokamaks de recherche et estimé le résultat d’une expérience de fusion laser avant son exécution. Le catalogue n’enregistre aucune énergie de fusion obtenue grâce à l’IA.</p></div></section>
+<main id="content" tabindex="-1">
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html" class="dossier-breadcrumb">Dossiers</a></p>
+  <p class="nota">Mis à jour le <time class="dossier-updated" datetime="2026-12-07">7 déc. 2026</time></p>
+  <p class="sez-sub">Trois fiches de ce catalogue portent sur l’énergie de fusion, retenues après examen des mentions de fusion et de tokamak. Deux décrivent des contrôleurs appris sur des tokamaks de recherche et une décrit la prédiction d’un tir de fusion laser avant l’expérience. Aucune ne décrit une centrale à fusion, un dispositif à l’échelle d’un réacteur ni un bilan énergétique pour une installation entière.</p>
+  <figure class="figura">
+    <picture>
+      <source type="image/webp" srcset="/assets/editorial/ai-clean-energy-600.webp 600w, /assets/editorial/ai-clean-energy.webp 1200w" sizes="(max-width: 720px) calc(100vw - 2rem), 650px">
+      <img class="dossier-cover" src="/assets/editorial/ai-clean-energy.webp" alt="Gravure : bobines et instruments autour d’une chambre toroïdale" width="288" height="151" loading="lazy" decoding="async">
+    </picture>
+    <figcaption class="nota">Illustration éditoriale générée par IA</figcaption>
+  </figure>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <h2 id="dossier-evidence">Ce que montre le catalogue</h2>
+  <h3>Pilotage du plasma sur des machines de recherche</h3>
+  <p>Un seul réseau de neurones entraîné par Google DeepMind et le Swiss Plasma Center de l’EPFL a commandé les bobines magnétiques du tokamak TCV de Lausanne et a formé des plasmas dans différentes configurations, dont les formes en flocon de neige, de type ITER et en double gouttelette. Il a été entraîné principalement en simulation, puis testé sur la machine réelle. Les limites indiquées sont que le plasma dure environ trois secondes et que la machine change d’un jour à l’autre ; le transfert vers des installations plus grandes ou à l’échelle d’un réacteur n’est pas rapporté dans le résumé.</p>
+  <p>Sur le tokamak DIII-D, un contrôleur entraîné sur des données expérimentales historiques a réduit l’instabilité de déchirement lors des essais, et une analyse a posteriori d’un tir a signalé l’instabilité 300 millisecondes avant une disruption. Les auteurs décrivent une preuve de concept sur une machine et pour un seul type d’instabilité.</p>
+  <ul>
+    <li><a href="../share/2022-02-fusione-tokamak.html">Tokamak plasma control with reinforcement learning</a></li>
+    <li><a href="../share/2024-02-tokamak-instabilita.html">Preventing tearing-mode instabilities in a tokamak with AI</a></li>
+  </ul>
+  <h3>Prédire une expérience d’allumage</h3>
+  <p>Au Lawrence Livermore National Laboratory, des réseaux de neurones, l’inférence bayésienne et des simulations physiques ont aidé à évaluer, avant l’expérience, la configuration de la National Ignition Facility qui a produit, le 5 décembre 2022, 3,15 MJ d’énergie de fusion à partir de 2,05 MJ d’énergie laser délivrée à la cible. Des experts ont conçu l’expérience ; les modèles en ont estimé le résultat et les incertitudes. Ces deux chiffres ne sont pas le bilan énergétique de l’installation entière. L’entrée note qu’une bonne prédiction ne valide pas un modèle et que l’étude a ensuite été publiée dans Science en 2025.</p>
+  <ul>
+    <li><a href="../share/2023-06-llnl-cogsim-ignizione.html">CogSim helps predict fusion ignition at the NIF</a></li>
+  </ul>
+  <h3>Plasmas de laboratoire hors fusion</h3>
+  <p>Une entrée voisine porte sur la physique des plasmas et non sur l’énergie de fusion : un réseau de neurones construit avec des contraintes physiques a été entraîné sur des données de suivi de particules en trois dimensions dans un plasma poussiéreux de laboratoire et a déduit les forces non réciproques entre particules, montrant que certaines hypothèses théoriques courantes à leur sujet sont inexactes. Les lois de force déduites ont été confrontées à des expériences de laboratoire dans un seul appareil, sur cinq tirs.</p>
+  <ul>
+    <li><a href="../share/2025-07-dusty-plasma-forces.html">Physics-tailored machine learning reveals unexpected non-reciprocal forces in dusty plasmas</a></li>
+  </ul>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <h2 id="dossier-analysis">Ce qui n’est pas encore établi</h2>
+  <p>Rien dans ce catalogue ne montre une IA fournissant une énergie de fusion durable, ni un contrôleur appris fonctionnant sur une installation à l’échelle d’un réacteur. Les deux résultats de pilotage ont été mesurés sur des tokamaks de recherche isolés, avec des plasmas de quelques secondes et des variations de la machine d’un jour à l’autre ; l’un ne porte que sur une classe d’instabilité. Aucune des deux entrées n’indique comment les contrôleurs se comportent sur une autre installation.</p>
+  <p>L’entrée sur l’allumage est un résultat de prédiction. Elle indique que des modèles ont estimé le résultat et les incertitudes d’une configuration avant le tir, non que l’IA a produit l’allumage ou amélioré le bilan énergétique de l’installation. L’entrée précise explicitement que l’approche ne garantit pas le succès et que des tests sur d’autres expériences étaient prévus.</p>
+  <p>Le catalogue ne contient pas non plus d’entrée sur un matériau conçu par IA et qualifié pour un réacteur à fusion. Les résultats d’apprentissage automatique sur les supraconducteurs, les alliages et d’autres matériaux figurent dans les entrées sur les matériaux, où la validation s’arrête à la synthèse et à la mesure en laboratoire.</p>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <h2>Comment approfondir</h2>
+  <ul>
+    <li><a href="search.html">Rechercher dans toutes les collections</a> une installation, un laboratoire ou une méthode.</li>
+    <li><a href="dataset.html">Jeu de données et API</a> pour les entrées à l’origine de cette page.</li>
+    <li><a href="methodology.html">Méthodologie</a> sur l’attribution des niveaux de preuve.</li>
+  </ul>
+  <h3>Dossiers sur des sujets proches</h3>
+  <ul>
+    <li><a href="../ai-clean-energy-dossier.html">L’IA pour l’énergie propre : vent, solaire et demande</a></li>
+    <li><a href="materials-dossier.html">Matériaux et IA : GNoME, A-Lab et MatterGen</a></li>
+    <li><a href="ai-climate-dossier.html">L’IA peut-elle résoudre le changement climatique ? Preuves et limites</a></li>
+  </ul>
+  <p><a href="dossiers.html">Tous les dossiers</a></p>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="Navigation de pied de page">
+      <div>
+        <h2>Explorer</h2>
+        <ul>
+          <li><a href="search.html">Rechercher dans toutes les collections</a></li>
+          <li><a href="../insights.html">Tableau de bord des analyses</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">Organisations et familles de modèles</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Utiliser les données</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">Jeu de données et API</a></li>
+          <li><a href="dataset.html#mcp">Se connecter via MCP</a></li>
+          <li><a href="dataset.html#dataset-citation">Citer le catalogue</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contribuer</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">Suggérer une découverte</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">Signaler une erreur</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <p class="footer-report-note">Les signalements sur GitHub sont publics.</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">À propos</a>
+      <a href="methodology.html">Méthodologie</a>
+      <a href="guide.html">Guide</a>
+      <a href="contributors.html">Contributeurs</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>Confidentialité</summary>
+        <p>Vie privée : ce site ne dépose pas de cookies. Le choix de langue est enregistré seulement dans ce navigateur et n’est pas envoyé à un serveur. Le site utilise Cloudflare Web Analytics pour des statistiques agrégées de visite (page, référent, navigateur, adresse IP) sur la base de l’intérêt légitime (RGPD art. 6(1)(f)). Cloudflare agit comme sous-traitant et peut traiter des données aux États-Unis dans le cadre de l’EU-US Data Privacy Framework. Pour vous opposer ou exercer vos droits, utilisez le <a href="contact.html">formulaire de contact</a> ; un <a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">ticket GitHub public</a> est facultatif.</p>
+      </details>
+    </div>
+    <p class="footer-note">Chaque fiche renvoie à une source originale. Les chiffres sont ceux des sources et n’ont pas été vérifiés de façon indépendante.</p>
+  </div>
+</footer>
+</body>
+</html>

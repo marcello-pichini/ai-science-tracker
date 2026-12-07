@@ -59,10 +59,17 @@ SHARED_PAGES = (
     'model-progress.html', 'profile.html', 'alphafold-dossier.html', 'antibiotic-dossier.html',
     '404.html',
 )
+# Q&A page and its short answer dossiers: translated like dossiers, without the figure-and-cases layout.
+ANSWER_PAGES = (
+    'ai-science-questions.html', 'ai-cancer-dossier.html', 'ai-medical-imaging-dossier.html',
+    'ai-diabetes-dossier.html', 'ai-vaccines-dossier.html', 'ai-nuclear-fusion-dossier.html',
+    'ai-climate-dossier.html',
+)
 NEW_DOSSIER_PAGES = (
     'materials-dossier.html', 'mathematics-dossier.html', 'seismology-dossier.html',
     'astronomy-dossier.html', 'floods-dossier.html', 'vulnerabilities-dossier.html',
     'model-releases-dossier.html', 'open-problems-dossier.html', 'math-attack-dossier.html',
+    *ANSWER_PAGES,
 )
 # Standalone pages carry their own language route, so adding one does not rewrite every page's chrome.
 STANDALONE_PAGES = ('featured.html',)
@@ -375,7 +382,8 @@ def refresh_chrome(text: str, switcher: str, page: str) -> str:
             + group('Open problems', (('research-problems.html', 'Open problems in science'),
                                       ('open-problems.html', 'Math attack')))
             + group('Analysis', (('dossiers.html', 'Dossiers'), ('articles.html', 'Articles'),
-                                  ('reports.html', 'Reports'), ('insights.html', 'Insight Dashboard')))
+                                  ('reports.html', 'Reports'), ('insights.html', 'Insight Dashboard'),
+                                  ('ai-science-questions.html', 'Questions &amp; Answers')))
             + link('dataset.html', 'Data &amp; MCP')
             + group('About', (('methodology.html', 'Methodology'), ('about.html', 'People behind'),
                                ('contributors.html', 'Contributors'), ('featured.html', 'Featured in')))
@@ -427,8 +435,29 @@ def dossier_modified_date(text: str) -> str:
     return date.fromisoformat(updated[1]).isoformat() if updated else ''
 
 
+QA_PAGE = 'ai-science-questions.html'
+
+
+def set_faq_metadata(text: str, page: str, lang: str) -> str:
+    """FAQPage JSON-LD built from the rendered questions, so every language edition describes its own text."""
+    def plain(fragment: str) -> str:
+        return html.unescape(re.sub(r'<[^>]+>', '', fragment)).strip()
+    pairs = re.findall(r'<h3 id="[^"]+" class="qa-question">(.*?)</h3>\s*<p class="qa-answer">(.*?)</p>', text, re.S)
+    data = {'@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': lang, 'url': public_url(page, lang),
+            'mainEntity': [{'@type': 'Question', 'name': plain(q),
+                            'acceptedAnswer': {'@type': 'Answer', 'text': plain(a)}} for q, a in pairs]}
+    payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+    metadata = f'<script type="application/ld+json" id="faq-metadata">{payload}</script>'
+    pattern = r'<script type="application/ld\+json" id="faq-metadata">.*?</script>'
+    if re.search(pattern, text):
+        return re.sub(pattern, lambda _: metadata, text, count=1)
+    return text.replace('</head>', metadata + '\n</head>', 1)
+
+
 def set_dossier_metadata(text: str, page: str, lang: str) -> str:
     """Keep structured article and breadcrumb metadata aligned with the rendered edition."""
+    if page == QA_PAGE:
+        return set_faq_metadata(text, page, lang)
     if not page.endswith('-dossier.html'):
         return text
     h1 = re.search(r'<h1 id="page-title">([^<]+)</h1>', text)
@@ -1249,7 +1278,7 @@ def write_locale_pages(root: Path | None = None, strict: bool = True) -> None:
             text = source.read_text(encoding='utf-8')
             if 'id="lang-switch"' not in text:
                 continue
-            has_dossier_copy = 'dossier' in page or page in (
+            has_dossier_copy = 'dossier' in page or page == QA_PAGE or page in (
                 'guide.html', 'models.html', 'model-progress.html', 'security.html', 'methodology.html',
                 'contributors.html', 'featured.html',
             )

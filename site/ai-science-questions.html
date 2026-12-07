@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>AI in Science: Questions and Answers · AI Science Tracker</title>
+<meta name="description" content="Short, source-linked answers to common questions about AI in science: cancer, drugs, AlphaFold, math, climate, vaccines and what AI has really discovered.">
+<link rel="canonical" href="https://aisciencetracker.org/ai-science-questions.html">
+<meta property="og:title" content="AI in Science: Questions and Answers · AI Science Tracker">
+<meta property="og:description" content="Short, source-linked answers to common questions about AI in science: cancer, drugs, AlphaFold, math, climate, vaccines and what AI has really discovered.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/editorial/dossiers.webp">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/editorial/dossiers.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Engraving: a microscope, shells, crystals and bound papers in a cabinet">
+<meta name="twitter:image:alt" content="Engraving: a microscope, shells, crystals and bound papers in a cabinet">
+<meta name="twitter:title" content="AI in Science: Questions and Answers · AI Science Tracker">
+<meta name="twitter:description" content="Short, source-linked answers to common questions about AI in science: cancer, drugs, AlphaFold, math, climate, vaccines and what AI has really discovered.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/ai-science-questions.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=595dcd69ac37"><link rel="stylesheet" href="assets/i18n.css?v=4681fe656058">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/ai-science-questions.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/ai-science-questions.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/ai-science-questions.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/ai-science-questions.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/ai-science-questions.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/ai-science-questions.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale" content="en_GB">
+<script type="application/ld+json" id="faq-metadata">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://aisciencetracker.org/ai-science-questions.html","mainEntity":[{"@type":"Question","name":"What is AI in science?","acceptedAnswer":{"@type":"Answer","text":"AI in science means using learned models, such as neural networks, language models or other machine learning, to find, predict or test scientific results. It can predict a protein structure, rank drug or material candidates, find signals in telescope or seismic data, or help search for proofs. The result still needs a source and, for most claims, an experiment or independent check."}},{"@type":"Question","name":"Has AI discovered anything new?","acceptedAnswer":{"@type":"Answer","text":"Yes. The catalog links thousands of results in which an AI system helped produce a finding, from new antibiotic candidates and materials to missed earthquakes and validated exoplanets. Most are predictions or candidates confirmed by experiments; few are finished products such as approved treatments. Each entry states its evidence level and limits."}},{"@type":"Question","name":"Has AI solved problems humans could not?","acceptedAnswer":{"@type":"Answer","text":"In some narrow tasks AI reached results people had not: AlphaFold predicted protein structures at scale, and AI systems improved explicit mathematical constructions. These results were checked by experiments, benchmarks or proof checkers. No Millennium Prize problem has been confirmed as solved by AI; recent AI-assisted proof claims are still being evaluated."}},{"@type":"Question","name":"How many scientific discoveries has AI contributed to?","acceptedAnswer":{"@type":"Answer","text":"AI Science Tracker lists more than 5,500 source-linked entries since 2020, across 12 fields; medicine and biology are the largest. The catalog is curated and not exhaustive, so this is a lower bound of documented results, not a count of all AI-assisted research. Entry counts are not counts of independent findings."}},{"@type":"Question","name":"Is there a list of AI achievements by category?","acceptedAnswer":{"@type":"Answer","text":"Yes. The catalog can be filtered by field, year, organization and model family, and every field has its own page. Evidence dossiers group key results by topic, such as antibiotics, materials, astronomy and mathematics."}},{"@type":"Question","name":"Has AI won a Nobel Prize?","acceptedAnswer":{"@type":"Answer","text":"No AI system has received a Nobel Prize; prizes go to people. In 2024 the Nobel Prize in Chemistry went to David Baker, Demis Hassabis and John Jumper, in part for AlphaFold protein-structure prediction, and the Physics prize went to John Hopfield and Geoffrey Hinton for foundational work on neural networks."}},{"@type":"Question","name":"What is the best AI for research?","acceptedAnswer":{"@type":"Answer","text":"There is no single best AI for research. Specialized models do specific jobs, such as AlphaFold for protein structure or graph networks for materials, while general language models are increasingly used as research assistants and agents. The Models page shows which model families are linked to documented discoveries."}},{"@type":"Question","name":"What is AlphaFold?","acceptedAnswer":{"@type":"Answer","text":"AlphaFold is a Google DeepMind AI system that predicts the three-dimensional structure of a protein from its amino-acid sequence. In the CASP14 assessment its predictions came close to experimental structures, and its public database holds over 200 million predicted models."}},{"@type":"Question","name":"What has AlphaFold discovered?","acceptedAnswer":{"@type":"Answer","text":"AlphaFold produces predictions; discoveries come when experiments confirm them. More than 70 catalog entries name AlphaFold, including a study that reported experimental support for six previously unreported protein interfaces. A predicted structure alone is not a confirmed result."}},{"@type":"Question","name":"What is AI in healthcare?","acceptedAnswer":{"@type":"Answer","text":"AI in healthcare covers models that read medical images, predict risk from health records, support diagnosis, and help find drugs. Medicine is the largest field in the catalog, but most entries are retrospective studies; far fewer are prospective trials showing benefit for patients."}},{"@type":"Question","name":"How is AI used in medicine?","acceptedAnswer":{"@type":"Answer","text":"The most common uses in the catalog are image analysis, such as radiology, pathology and eye scans, risk prediction from clinical data, and drug and protein design. Each entry shows whether the result was tested on past data, in a prospective study or in a trial."}},{"@type":"Question","name":"Can AI diagnose diseases?","acceptedAnswer":{"@type":"Answer","text":"AI models can match or support specialists on specific diagnostic tasks in published studies, especially with images. Most evidence comes from retrospective data; results can drop in new hospitals or populations, and few studies show better patient outcomes."}},{"@type":"Question","name":"How is AI used in radiology?","acceptedAnswer":{"@type":"Answer","text":"In radiology AI detects and grades findings in X-rays, CT, MRI and mammograms, and helps prioritize scans. The catalog records accuracy studies and some prospective screening studies, with caveats about external validation."}},{"@type":"Question","name":"Will AI replace doctors?","acceptedAnswer":{"@type":"Answer","text":"The evidence does not show that. Catalog studies test AI on narrow tasks, often alongside clinicians, and the strongest results support doctors rather than replace them. Diagnosis, treatment decisions and responsibility for patients remain with clinicians."}},{"@type":"Question","name":"Has AI cured any diseases?","acceptedAnswer":{"@type":"Answer","text":"No catalog entry shows a disease cured by AI. AI has helped find drug candidates, design proteins and improve diagnosis, and some candidates have reached clinical testing, but cures require approved treatments with proven patient benefit."}},{"@type":"Question","name":"Has AI cured cancer?","acceptedAnswer":{"@type":"Answer","text":"No. The catalog holds no record of AI curing cancer. AI has improved cancer detection in studies, predicted treatment response and helped find drug targets and candidates, but these are steps toward treatment, not cures."}},{"@type":"Question","name":"Will AI cure cancer?","acceptedAnswer":{"@type":"Answer","text":"No one can say. Cancer is many diseases, and a cure needs treatments proven in clinical trials. AI may speed up parts of the work, such as finding targets, designing molecules and detecting cancer earlier; the catalog tracks how far each result has been tested."}},{"@type":"Question","name":"AI and cancer: what has it found?","acceptedAnswer":{"@type":"Answer","text":"The catalog links hundreds of cancer entries: models that detect tumors in images, predict prognosis or treatment response, and nominate genes or compounds for follow-up. Most are retrospective or preclinical results that still need prospective validation."}},{"@type":"Question","name":"Can AI detect breast cancer?","acceptedAnswer":{"@type":"Answer","text":"In large screening programs in Sweden, Germany and Hungary, AI-supported reading of mammograms detected more cancers than standard reading. Results depend on the program and population, and no study has yet shown fewer breast cancer deaths."}},{"@type":"Question","name":"Will AI cure diabetes?","acceptedAnswer":{"@type":"Answer","text":"There is no evidence of that so far. Catalog entries show AI predicting diabetes risk and complications, screening eye scans for diabetic retinopathy and supporting research on treatments; none shows a cure."}},{"@type":"Question","name":"Will AI cure Alzheimer’s?","acceptedAnswer":{"@type":"Answer","text":"Not on current evidence. AI in the catalog helps detect Alzheimer’s earlier from scans, blood markers or speech, and proposes drug targets, but none of these results is a treatment proven in patients."}},{"@type":"Question","name":"Will AI reverse aging?","acceptedAnswer":{"@type":"Answer","text":"There is no evidence that AI can reverse aging in humans. Catalog entries use AI to build aging clocks, find compounds that affect aging in cells or animals, and study aging biology; none shows reversal in people."}},{"@type":"Question","name":"Has AI discovered new drugs?","acceptedAnswer":{"@type":"Answer","text":"AI has helped discover new drug candidates, and the catalog records several that reached laboratory, animal or early clinical tests. A candidate becomes a drug only after trials show it is safe and effective."}},{"@type":"Question","name":"How is AI used in drug discovery?","acceptedAnswer":{"@type":"Answer","text":"AI screens huge chemical libraries, predicts how molecules bind to targets, designs new molecules and proteins, and predicts toxicity. The catalog shows how far each candidate went: computer prediction, laboratory test, animal model or human trial."}},{"@type":"Question","name":"Has AI discovered new antibiotics?","acceptedAnswer":{"@type":"Answer","text":"AI helped researchers choose or design new antibiotic candidates, such as halicin and abaucin. Several worked in mouse infection models; effectiveness and safety in patients remain open."}},{"@type":"Question","name":"Did AI help create the COVID vaccine?","acceptedAnswer":{"@type":"Answer","text":"The authorized COVID-19 vaccines were designed by scientists, and no catalog record shows an AI system designing one. AI and machine learning supported parts of COVID research, such as predicting viral protein structures and candidate targets, as documented in the catalog."}},{"@type":"Question","name":"Does AI help create vaccines?","acceptedAnswer":{"@type":"Answer","text":"AI helps vaccine research by predicting which parts of a pathogen the immune system will recognize and by designing stable proteins. Catalog entries are mostly early-stage; vaccines still require clinical trials."}},{"@type":"Question","name":"Has AI discovered new materials?","acceptedAnswer":{"@type":"Answer","text":"AI has predicted many candidate materials, and some were made in the lab. A-Lab reported 36 successes from 57 synthesis targets after correction, while the novelty of some predicted materials has been challenged. Prediction, synthesis and usefulness are separate steps."}},{"@type":"Question","name":"Can AI predict earthquakes?","acceptedAnswer":{"@type":"Answer","text":"Not yet. AI can find missed earthquakes in seismic records and sharpen maps of active faults. A reliable warning would need forecasts tested on future events, including periods with no large earthquake."}},{"@type":"Question","name":"How is AI used in astronomy?","acceptedAnswer":{"@type":"Answer","text":"AI helps astronomers find signals worth following up in large surveys. ExoMiner supported the statistical validation of exoplanets from Kepler data, and machine-learning rankings guided the search for gravitational lenses in Euclid images."}},{"@type":"Question","name":"Can AI solve nuclear fusion?","acceptedAnswer":{"@type":"Answer","text":"No. AI helps fusion research by controlling plasma shape in research tokamaks and by suppressing one class of instability, but working fusion power depends on physics and engineering that AI has not solved."}},{"@type":"Question","name":"Can AI solve climate change?","acceptedAnswer":{"@type":"Answer","text":"No single technology can. AI helps with weather and flood forecasting, climate modeling, and the search for battery, solar and catalyst materials; cutting emissions still depends on deployment and policy."}},{"@type":"Question","name":"Is AI contributing to climate change?","acceptedAnswer":{"@type":"Answer","text":"Training and running large AI models uses electricity, and data centres add to emissions where power comes from fossil fuels. This catalog tracks scientific results, not AI’s energy use, so it cannot measure the net effect."}},{"@type":"Question","name":"Has AI solved any open math problems or Millennium Prize problems?","acceptedAnswer":{"@type":"Answer","text":"AI agents have produced machine-checked proofs and disproofs for some open problems, mostly lesser-known conjectures, and AI has improved explicit constructions. No Millennium Prize problem has been confirmed as solved: P versus NP and the Riemann hypothesis remain open, and a claimed proof about Navier–Stokes is still under evaluation by the Clay Mathematics Institute."}},{"@type":"Question","name":"Did AI break encryption?","acceptedAnswer":{"@type":"Answer","text":"No. The catalog holds no record of AI breaking modern encryption such as RSA or AES. AI models have helped find and report software vulnerabilities, a different problem that is fixed by patching code."}},{"@type":"Question","name":"Is there a dataset of AI-enabled scientific discoveries?","acceptedAnswer":{"@type":"Answer","text":"Yes. AI Science Tracker publishes its catalog as open JSON and CSV under CC BY 4.0, also mirrored on Zenodo, Hugging Face and Kaggle. Every record has a stable ID, its original source link, date, field and evidence notes."}},{"@type":"Question","name":"Is there an API for AI-enabled scientific discoveries?","acceptedAnswer":{"@type":"Answer","text":"Yes. A free, read-only JSON API serves the catalog without a key, with an index, per-record files and an OpenAPI description at /api/v1/."}},{"@type":"Question","name":"Is there an MCP server for AI-enabled scientific discoveries?","acceptedAnswer":{"@type":"Answer","text":"Yes. The public AI Science Tracker MCP server at https://mcp.aisciencetracker.org/mcp lets AI assistants search discoveries, open problems and vulnerabilities with their sources. It is read-only and needs no sign-in or API key."}},{"@type":"Question","name":"Is AI conscious?","acceptedAnswer":{"@type":"Answer","text":"There is no scientific consensus or accepted test showing that any current AI system is conscious. This catalog documents scientific results produced with AI; it holds no evidence on machine consciousness."}},{"@type":"Question","name":"Will AI kill humanity?","acceptedAnswer":{"@type":"Answer","text":"No one can forecast that with evidence. Researchers and governments debate the risks of advanced AI and work on safety and oversight. This catalog does not forecast risks; it records what AI has contributed to science and the limits of that evidence."}}]}</script>
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">Skip to content</a>
+  <div class="wrap">
+    <a class="marchio" href="/" aria-label="AI Science Tracker, home page">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Close menu</p><nav class="menu" id="site-nav" aria-label="Site sections"><a href="/">Discoveries</a><a href="models.html">Models</a><a href="security.html">Vulnerabilities</a><details class="nav-group"><summary>Open problems</summary><div class="nav-group-links"><a href="research-problems.html">Open problems in science</a><a href="open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Analysis</summary><div class="nav-group-links"><a href="dossiers.html">Dossiers</a><a href="articles.html">Articles</a><a href="reports.html">Reports</a><a href="insights.html">Insight Dashboard</a><a href="ai-science-questions.html" aria-current="page">Questions &amp; Answers</a></div></details><a href="dataset.html">Data &amp; MCP</a><details class="nav-group"><summary>About</summary><div class="nav-group-links"><a href="methodology.html">Methodology</a><a href="about.html">People behind</a><a href="contributors.html">Contributors</a><a href="featured.html">Featured in</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Choose language"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">EN</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Language"><a href="/ai-science-questions.html" hreflang="en" lang="en" data-lang="en" aria-label="English" aria-current="true">English</a><a href="/it/ai-science-questions.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/ai-science-questions.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/ai-science-questions.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/ai-science-questions.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html", "materials-dossier.html", "mathematics-dossier.html", "seismology-dossier.html", "astronomy-dossier.html", "floods-dossier.html", "vulnerabilities-dossier.html", "model-releases-dossier.html", "open-problems-dossier.html", "math-attack-dossier.html", "ai-science-questions.html", "ai-cancer-dossier.html", "ai-medical-imaging-dossier.html", "ai-diabetes-dossier.html", "ai-vaccines-dossier.html", "ai-nuclear-fusion-dossier.html", "ai-climate-dossier.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);window.addEventListener("hashchange",function(){a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);});if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">AI in Science: Questions and Answers</h1><p class="lead">Short, source-linked answers to common questions about AI in science: cancer, drugs, AlphaFold, math, climate, vaccines and what AI has really discovered.</p></div></section>
+<main id="content" tabindex="-1">
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html" class="dossier-breadcrumb">Analysis</a></p>
+  <p class="nota">Updated <time class="dossier-updated" datetime="2026-12-07">7 Dec 2026</time></p>
+  <p class="sez-sub">Short answers to common questions about AI in science. Each answer links to the dossier, report or catalog page with the sources and evidence limits.</p>
+  <nav aria-label="Topics"><ul>
+    <li><a href="#basics">AI in science: the basics</a></li>
+    <li><a href="#alphafold">AlphaFold and biology</a></li>
+    <li><a href="#medicine">Medicine and healthcare</a></li>
+    <li><a href="#cancer">Cancer</a></li>
+    <li><a href="#diseases">Diabetes, Alzheimer’s and aging</a></li>
+    <li><a href="#drugs">Drugs, antibiotics and vaccines</a></li>
+    <li><a href="#physical">Materials, Earth, space and energy</a></li>
+    <li><a href="#math">Mathematics and computing</a></li>
+    <li><a href="#data">Data, API and MCP</a></li>
+    <li><a href="#big">Big questions</a></li>
+  </ul></nav>
+  <h2 id="basics">AI in science: the basics</h2>
+  <h3 id="what-is-ai-in-science" class="qa-question">What is AI in science?</h3>
+  <p class="qa-answer">AI in science means using learned models, such as neural networks, language models or other machine learning, to find, predict or test scientific results. It can predict a protein structure, rank drug or material candidates, find signals in telescope or seismic data, or help search for proofs. The result still needs a source and, for most claims, an experiment or independent check.</p>
+  <p class="nota">Read more: <a href="/">Browse the catalog</a> · <a href="methodology.html">How entries are selected</a></p>
+  <h3 id="has-ai-discovered-anything-new" class="qa-question">Has AI discovered anything new?</h3>
+  <p class="qa-answer">Yes. The catalog links thousands of results in which an AI system helped produce a finding, from new antibiotic candidates and materials to missed earthquakes and validated exoplanets. Most are predictions or candidates confirmed by experiments; few are finished products such as approved treatments. Each entry states its evidence level and limits.</p>
+  <p class="nota">Read more: <a href="/">All discoveries</a> · <a href="insights.html">Insight Dashboard</a></p>
+  <h3 id="problems-humans-could-not-solve" class="qa-question">Has AI solved problems humans could not?</h3>
+  <p class="qa-answer">In some narrow tasks AI reached results people had not: AlphaFold predicted protein structures at scale, and AI systems improved explicit mathematical constructions. These results were checked by experiments, benchmarks or proof checkers. No Millennium Prize problem has been confirmed as solved by AI; recent AI-assisted proof claims are still being evaluated.</p>
+  <p class="nota">Read more: <a href="alphafold-dossier.html">AlphaFold dossier</a> · <a href="mathematics-dossier.html">AI in mathematics</a></p>
+  <h3 id="how-many-discoveries" class="qa-question">How many scientific discoveries has AI contributed to?</h3>
+  <p class="qa-answer">AI Science Tracker lists more than 5,500 source-linked entries since 2020, across 12 fields; medicine and biology are the largest. The catalog is curated and not exhaustive, so this is a lower bound of documented results, not a count of all AI-assisted research. Entry counts are not counts of independent findings.</p>
+  <p class="nota">Read more: <a href="insights.html">Charts of the whole catalog</a> · <a href="profiles/catalog-evidence.html">Coverage and counting limits</a></p>
+  <h3 id="list-by-category" class="qa-question">Is there a list of AI achievements by category?</h3>
+  <p class="qa-answer">Yes. The catalog can be filtered by field, year, organization and model family, and every field has its own page. Evidence dossiers group key results by topic, such as antibiotics, materials, astronomy and mathematics.</p>
+  <p class="nota">Read more: <a href="/">Discoveries with filters</a> · <a href="dossiers.html">Evidence dossiers</a></p>
+  <h3 id="nobel-prize" class="qa-question">Has AI won a Nobel Prize?</h3>
+  <p class="qa-answer">No AI system has received a Nobel Prize; prizes go to people. In 2024 the Nobel Prize in Chemistry went to David Baker, Demis Hassabis and John Jumper, in part for AlphaFold protein-structure prediction, and the Physics prize went to John Hopfield and Geoffrey Hinton for foundational work on neural networks.</p>
+  <p class="nota">Read more: <a href="alphafold-dossier.html">AlphaFold dossier</a></p>
+  <h3 id="best-ai-for-research" class="qa-question">What is the best AI for research?</h3>
+  <p class="qa-answer">There is no single best AI for research. Specialized models do specific jobs, such as AlphaFold for protein structure or graph networks for materials, while general language models are increasingly used as research assistants and agents. The Models page shows which model families are linked to documented discoveries.</p>
+  <p class="nota">Read more: <a href="models.html">Models and discoveries</a> · <a href="profiles/index.html">Organization and model profiles</a></p>
+  <h2 id="alphafold">AlphaFold and biology</h2>
+  <h3 id="what-is-alphafold" class="qa-question">What is AlphaFold?</h3>
+  <p class="qa-answer">AlphaFold is a Google DeepMind AI system that predicts the three-dimensional structure of a protein from its amino-acid sequence. In the CASP14 assessment its predictions came close to experimental structures, and its public database holds over 200 million predicted models.</p>
+  <p class="nota">Read more: <a href="alphafold-dossier.html">What AlphaFold predicts and what experiments confirm</a></p>
+  <h3 id="what-has-alphafold-discovered" class="qa-question">What has AlphaFold discovered?</h3>
+  <p class="qa-answer">AlphaFold produces predictions; discoveries come when experiments confirm them. More than 70 catalog entries name AlphaFold, including a study that reported experimental support for six previously unreported protein interfaces. A predicted structure alone is not a confirmed result.</p>
+  <p class="nota">Read more: <a href="alphafold-dossier.html">AlphaFold dossier</a> · <a href="profile.html?family=alphafold">AlphaFold profile</a></p>
+  <h2 id="medicine">Medicine and healthcare</h2>
+  <h3 id="what-is-ai-in-healthcare" class="qa-question">What is AI in healthcare?</h3>
+  <p class="qa-answer">AI in healthcare covers models that read medical images, predict risk from health records, support diagnosis, and help find drugs. Medicine is the largest field in the catalog, but most entries are retrospective studies; far fewer are prospective trials showing benefit for patients.</p>
+  <p class="nota">Read more: <a href="report-medicine-biology-evidence.html">AI evidence in medicine and biology</a></p>
+  <h3 id="how-is-ai-used-in-medicine" class="qa-question">How is AI used in medicine?</h3>
+  <p class="qa-answer">The most common uses in the catalog are image analysis, such as radiology, pathology and eye scans, risk prediction from clinical data, and drug and protein design. Each entry shows whether the result was tested on past data, in a prospective study or in a trial.</p>
+  <p class="nota">Read more: <a href="report-medicine-biology-evidence.html">AI evidence in medicine and biology</a> · <a href="profiles/field-medicine.html">Medicine entries</a></p>
+  <h3 id="ai-diagnosis" class="qa-question">Can AI diagnose diseases?</h3>
+  <p class="qa-answer">AI models can match or support specialists on specific diagnostic tasks in published studies, especially with images. Most evidence comes from retrospective data; results can drop in new hospitals or populations, and few studies show better patient outcomes.</p>
+  <p class="nota">Read more: <a href="ai-medical-imaging-dossier.html">AI in radiology and diagnosis</a></p>
+  <h3 id="ai-in-radiology" class="qa-question">How is AI used in radiology?</h3>
+  <p class="qa-answer">In radiology AI detects and grades findings in X-rays, CT, MRI and mammograms, and helps prioritize scans. The catalog records accuracy studies and some prospective screening studies, with caveats about external validation.</p>
+  <p class="nota">Read more: <a href="ai-medical-imaging-dossier.html">AI in radiology and diagnosis</a></p>
+  <h3 id="will-ai-replace-doctors" class="qa-question">Will AI replace doctors?</h3>
+  <p class="qa-answer">The evidence does not show that. Catalog studies test AI on narrow tasks, often alongside clinicians, and the strongest results support doctors rather than replace them. Diagnosis, treatment decisions and responsibility for patients remain with clinicians.</p>
+  <p class="nota">Read more: <a href="ai-medical-imaging-dossier.html">AI in radiology and diagnosis</a></p>
+  <h3 id="has-ai-cured-any-diseases" class="qa-question">Has AI cured any diseases?</h3>
+  <p class="qa-answer">No catalog entry shows a disease cured by AI. AI has helped find drug candidates, design proteins and improve diagnosis, and some candidates have reached clinical testing, but cures require approved treatments with proven patient benefit.</p>
+  <p class="nota">Read more: <a href="report-medicine-biology-evidence.html">AI evidence in medicine and biology</a> · <a href="antibiotic-dossier.html">AI antibiotic discovery</a></p>
+  <h2 id="cancer">Cancer</h2>
+  <h3 id="has-ai-cured-cancer" class="qa-question">Has AI cured cancer?</h3>
+  <p class="qa-answer">No. The catalog holds no record of AI curing cancer. AI has improved cancer detection in studies, predicted treatment response and helped find drug targets and candidates, but these are steps toward treatment, not cures.</p>
+  <p class="nota">Read more: <a href="ai-cancer-dossier.html">AI and cancer</a></p>
+  <h3 id="will-ai-cure-cancer" class="qa-question">Will AI cure cancer?</h3>
+  <p class="qa-answer">No one can say. Cancer is many diseases, and a cure needs treatments proven in clinical trials. AI may speed up parts of the work, such as finding targets, designing molecules and detecting cancer earlier; the catalog tracks how far each result has been tested.</p>
+  <p class="nota">Read more: <a href="ai-cancer-dossier.html">AI and cancer</a></p>
+  <h3 id="ai-and-cancer" class="qa-question">AI and cancer: what has it found?</h3>
+  <p class="qa-answer">The catalog links hundreds of cancer entries: models that detect tumors in images, predict prognosis or treatment response, and nominate genes or compounds for follow-up. Most are retrospective or preclinical results that still need prospective validation.</p>
+  <p class="nota">Read more: <a href="ai-cancer-dossier.html">AI and cancer</a></p>
+  <h3 id="ai-breast-cancer-detection" class="qa-question">Can AI detect breast cancer?</h3>
+  <p class="qa-answer">In large screening programs in Sweden, Germany and Hungary, AI-supported reading of mammograms detected more cancers than standard reading. Results depend on the program and population, and no study has yet shown fewer breast cancer deaths.</p>
+  <p class="nota">Read more: <a href="ai-cancer-dossier.html">AI and cancer</a></p>
+  <h2 id="diseases">Diabetes, Alzheimer’s and aging</h2>
+  <h3 id="will-ai-cure-diabetes" class="qa-question">Will AI cure diabetes?</h3>
+  <p class="qa-answer">There is no evidence of that so far. Catalog entries show AI predicting diabetes risk and complications, screening eye scans for diabetic retinopathy and supporting research on treatments; none shows a cure.</p>
+  <p class="nota">Read more: <a href="ai-diabetes-dossier.html">AI and diabetes</a></p>
+  <h3 id="will-ai-cure-alzheimers" class="qa-question">Will AI cure Alzheimer’s?</h3>
+  <p class="qa-answer">Not on current evidence. AI in the catalog helps detect Alzheimer’s earlier from scans, blood markers or speech, and proposes drug targets, but none of these results is a treatment proven in patients.</p>
+  <p class="nota">Read more: <a href="report-medicine-biology-evidence.html">AI evidence in medicine and biology</a> · <a href="search.html?q=alzheimer">Alzheimer’s entries</a></p>
+  <h3 id="will-ai-reverse-aging" class="qa-question">Will AI reverse aging?</h3>
+  <p class="qa-answer">There is no evidence that AI can reverse aging in humans. Catalog entries use AI to build aging clocks, find compounds that affect aging in cells or animals, and study aging biology; none shows reversal in people.</p>
+  <p class="nota">Read more: <a href="report-medicine-biology-evidence.html">AI evidence in medicine and biology</a> · <a href="search.html?q=aging">Aging entries</a></p>
+  <h2 id="drugs">Drugs, antibiotics and vaccines</h2>
+  <h3 id="has-ai-discovered-new-drugs" class="qa-question">Has AI discovered new drugs?</h3>
+  <p class="qa-answer">AI has helped discover new drug candidates, and the catalog records several that reached laboratory, animal or early clinical tests. A candidate becomes a drug only after trials show it is safe and effective.</p>
+  <p class="nota">Read more: <a href="report-medicine-biology-evidence.html">AI evidence in medicine and biology</a> · <a href="antibiotic-dossier.html">AI antibiotic discovery</a></p>
+  <h3 id="ai-in-drug-discovery" class="qa-question">How is AI used in drug discovery?</h3>
+  <p class="qa-answer">AI screens huge chemical libraries, predicts how molecules bind to targets, designs new molecules and proteins, and predicts toxicity. The catalog shows how far each candidate went: computer prediction, laboratory test, animal model or human trial.</p>
+  <p class="nota">Read more: <a href="report-medicine-biology-evidence.html">AI evidence in medicine and biology</a> · <a href="antibiotic-dossier.html">AI antibiotic discovery</a></p>
+  <h3 id="new-antibiotics" class="qa-question">Has AI discovered new antibiotics?</h3>
+  <p class="qa-answer">AI helped researchers choose or design new antibiotic candidates, such as halicin and abaucin. Several worked in mouse infection models; effectiveness and safety in patients remain open.</p>
+  <p class="nota">Read more: <a href="antibiotic-dossier.html">AI antibiotic discovery</a></p>
+  <h3 id="covid-vaccine" class="qa-question">Did AI help create the COVID vaccine?</h3>
+  <p class="qa-answer">The authorized COVID-19 vaccines were designed by scientists, and no catalog record shows an AI system designing one. AI and machine learning supported parts of COVID research, such as predicting viral protein structures and candidate targets, as documented in the catalog.</p>
+  <p class="nota">Read more: <a href="ai-vaccines-dossier.html">AI in vaccine research</a></p>
+  <h3 id="ai-vaccines" class="qa-question">Does AI help create vaccines?</h3>
+  <p class="qa-answer">AI helps vaccine research by predicting which parts of a pathogen the immune system will recognize and by designing stable proteins. Catalog entries are mostly early-stage; vaccines still require clinical trials.</p>
+  <p class="nota">Read more: <a href="ai-vaccines-dossier.html">AI in vaccine research</a></p>
+  <h2 id="physical">Materials, Earth, space and energy</h2>
+  <h3 id="new-materials" class="qa-question">Has AI discovered new materials?</h3>
+  <p class="qa-answer">AI has predicted many candidate materials, and some were made in the lab. A-Lab reported 36 successes from 57 synthesis targets after correction, while the novelty of some predicted materials has been challenged. Prediction, synthesis and usefulness are separate steps.</p>
+  <p class="nota">Read more: <a href="materials-dossier.html">AI materials discovery</a></p>
+  <h3 id="predict-earthquakes" class="qa-question">Can AI predict earthquakes?</h3>
+  <p class="qa-answer">Not yet. AI can find missed earthquakes in seismic records and sharpen maps of active faults. A reliable warning would need forecasts tested on future events, including periods with no large earthquake.</p>
+  <p class="nota">Read more: <a href="seismology-dossier.html">Can AI predict earthquakes?</a></p>
+  <h3 id="ai-in-astronomy" class="qa-question">How is AI used in astronomy?</h3>
+  <p class="qa-answer">AI helps astronomers find signals worth following up in large surveys. ExoMiner supported the statistical validation of exoplanets from Kepler data, and machine-learning rankings guided the search for gravitational lenses in Euclid images.</p>
+  <p class="nota">Read more: <a href="astronomy-dossier.html">AI in astronomy</a></p>
+  <h3 id="nuclear-fusion" class="qa-question">Can AI solve nuclear fusion?</h3>
+  <p class="qa-answer">No. AI helps fusion research by controlling plasma shape in research tokamaks and by suppressing one class of instability, but working fusion power depends on physics and engineering that AI has not solved.</p>
+  <p class="nota">Read more: <a href="ai-nuclear-fusion-dossier.html">AI and nuclear fusion</a></p>
+  <h3 id="solve-climate-change" class="qa-question">Can AI solve climate change?</h3>
+  <p class="qa-answer">No single technology can. AI helps with weather and flood forecasting, climate modeling, and the search for battery, solar and catalyst materials; cutting emissions still depends on deployment and policy.</p>
+  <p class="nota">Read more: <a href="ai-climate-dossier.html">AI and climate change</a> · <a href="ai-clean-energy-dossier.html">AI for clean energy</a> · <a href="materials-dossier.html">AI materials discovery</a></p>
+  <h3 id="ai-climate-footprint" class="qa-question">Is AI contributing to climate change?</h3>
+  <p class="qa-answer">Training and running large AI models uses electricity, and data centres add to emissions where power comes from fossil fuels. This catalog tracks scientific results, not AI’s energy use, so it cannot measure the net effect.</p>
+  <p class="nota">Read more: <a href="ai-climate-dossier.html">AI and climate change</a></p>
+  <h2 id="math">Mathematics and computing</h2>
+  <h3 id="open-math-problems" class="qa-question">Has AI solved any open math problems or Millennium Prize problems?</h3>
+  <p class="qa-answer">AI agents have produced machine-checked proofs and disproofs for some open problems, mostly lesser-known conjectures, and AI has improved explicit constructions. No Millennium Prize problem has been confirmed as solved: P versus NP and the Riemann hypothesis remain open, and a claimed proof about Navier–Stokes is still under evaluation by the Clay Mathematics Institute.</p>
+  <p class="nota">Read more: <a href="math-attack-dossier.html">Has AI solved open math problems?</a> · <a href="mathematics-dossier.html">AI in mathematics</a></p>
+  <h3 id="break-encryption" class="qa-question">Did AI break encryption?</h3>
+  <p class="qa-answer">No. The catalog holds no record of AI breaking modern encryption such as RSA or AES. AI models have helped find and report software vulnerabilities, a different problem that is fixed by patching code.</p>
+  <p class="nota">Read more: <a href="vulnerabilities-dossier.html">AI-assisted vulnerability disclosures</a> · <a href="security.html">Global vulnerability dataset</a></p>
+  <h2 id="data">Data, API and MCP</h2>
+  <h3 id="dataset" class="qa-question">Is there a dataset of AI-enabled scientific discoveries?</h3>
+  <p class="qa-answer">Yes. AI Science Tracker publishes its catalog as open JSON and CSV under CC BY 4.0, also mirrored on Zenodo, Hugging Face and Kaggle. Every record has a stable ID, its original source link, date, field and evidence notes.</p>
+  <p class="nota">Read more: <a href="dataset.html">Download the dataset</a></p>
+  <h3 id="api" class="qa-question">Is there an API for AI-enabled scientific discoveries?</h3>
+  <p class="qa-answer">Yes. A free, read-only JSON API serves the catalog without a key, with an index, per-record files and an OpenAPI description at /api/v1/.</p>
+  <p class="nota">Read more: <a href="dataset.html">Data and API</a> · <a href="api/v1/openapi.json">OpenAPI description</a></p>
+  <h3 id="mcp" class="qa-question">Is there an MCP server for AI-enabled scientific discoveries?</h3>
+  <p class="qa-answer">Yes. The public AI Science Tracker MCP server at https://mcp.aisciencetracker.org/mcp lets AI assistants search discoveries, open problems and vulnerabilities with their sources. It is read-only and needs no sign-in or API key.</p>
+  <p class="nota">Read more: <a href="dataset.html#mcp">Connect an AI assistant</a></p>
+  <h2 id="big">Big questions</h2>
+  <h3 id="is-ai-conscious" class="qa-question">Is AI conscious?</h3>
+  <p class="qa-answer">There is no scientific consensus or accepted test showing that any current AI system is conscious. This catalog documents scientific results produced with AI; it holds no evidence on machine consciousness.</p>
+  <p class="nota">Read more: <a href="methodology.html">What the catalog covers</a></p>
+  <h3 id="will-ai-kill-humanity" class="qa-question">Will AI kill humanity?</h3>
+  <p class="qa-answer">No one can forecast that with evidence. Researchers and governments debate the risks of advanced AI and work on safety and oversight. This catalog does not forecast risks; it records what AI has contributed to science and the limits of that evidence.</p>
+  <p class="nota">Read more: <a href="methodology.html">What the catalog covers</a></p>
+  <p class="nota">Found this useful? Cite the original source of each result and say you found it through AI Science Tracker, with a link to the entry page.</p>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <div>
+        <h2>Explore</h2>
+        <ul>
+          <li><a href="search.html">Search all collections</a></li>
+          <li><a href="insights.html">Insight Dashboard</a></li>
+          <li><a href="open-problems.html">Math attack</a></li>
+          <li><a href="profiles/index.html">Organizations and model families</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Use the data</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">Dataset and API</a></li>
+          <li><a href="dataset.html#mcp">Connect via MCP</a></li>
+          <li><a href="dataset.html#dataset-citation">Cite the catalog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contribute</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">Suggest a discovery</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">Report a correction</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <p class="footer-report-note">GitHub reports are public.</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="about.html">About</a>
+      <a href="methodology.html">Methodology</a>
+      <a href="guide.html">Guide</a>
+      <a href="contributors.html">Contributors</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>Privacy</summary>
+        <p>Privacy: this site sets no cookies. A language choice is stored only in this browser and is not sent to a server. The site uses Cloudflare Web Analytics for aggregate visit statistics (page, referrer, browser, IP address) under legitimate interest (GDPR Art. 6(1)(f)). Cloudflare acts as our processor and may process data in the United States under the EU-US Data Privacy Framework. To object or exercise your rights, use the <a href="contact.html">contact form</a>; a <a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">public GitHub issue</a> is optional.</p>
+      </details>
+    </div>
+    <p class="footer-note">Each entry links to an original source. Figures are reported by sources and have not been independently verified.</p>
+  </div>
+</footer>
+</body>
+</html>
