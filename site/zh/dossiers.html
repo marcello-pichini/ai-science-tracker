@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>AI科学证据档案 · AI Science Tracker</title>
+<meta name="description" content="比较生物学、医学、材料、地球与空间科学、数学、模型发布和软件安全领域中 AI 发现背后的证据。">
+<link rel="canonical" href="https://aisciencetracker.org/zh/dossiers.html">
+<meta property="og:title" content="AI科学证据档案 · AI Science Tracker">
+<meta property="og:description" content="比较生物学、医学、材料、地球与空间科学、数学、模型发布和软件安全领域中 AI 发现背后的证据。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://aisciencetracker.org/assets/editorial/dossiers.webp">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/editorial/dossiers.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="版画：显微镜、菊石和标本夹">
+<meta name="twitter:image:alt" content="版画：显微镜、菊石和标本夹">
+<meta name="twitter:title" content="AI科学证据档案 · AI Science Tracker">
+<meta name="twitter:description" content="比较生物学、医学、材料、地球与空间科学、数学、模型发布和软件安全领域中 AI 发现背后的证据。">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/zh/dossiers.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<script type="application/ld+json">{"@context":"https://schema.org/","@type":"CollectionPage","name":"AI科学证据档案","description":"比较生物学、医学、材料、地球与空间科学、数学、模型发布和软件安全领域中 AI 发现背后的证据。","url":"https://aisciencetracker.org/zh/dossiers.html","inLanguage":"zh","image":"https://aisciencetracker.org/assets/editorial/dossiers.webp","isPartOf":{"@id":"https://aisciencetracker.org/#website"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AI Science Tracker","item":"https://aisciencetracker.org/zh/"},{"@type":"ListItem","position":2,"name":"AI科学证据档案","item":"https://aisciencetracker.org/zh/dossiers.html"}]}}</script>
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/dossiers.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/dossiers.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/dossiers.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/dossiers.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/dossiers.html">
+<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/dossiers.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/dossiers.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale" content="zh_CN">
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">跳到正文</a>
+  <div class="wrap">
+    <a class="marchio" href="/zh/" aria-label="AI Science Tracker 首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html" aria-current="page">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">AI科学证据档案</h1><p class="lead">聚焦评述：AI帮助研究人员发现了什么，以及他们如何加以检验。</p></div></section>
+<main id="content" tabindex="-1">
+<section class="sez" aria-labelledby="dossier-topics">
+<div class="wrap">
+  <h2 id="dossier-topics">按主题浏览专题</h2>
+  <p class="sez-sub">每个专题比较研究人员检验了什么、什么可作为该主张的证据，以及仍需检查什么。</p>
+  <p>想快速获得答案？请阅读<a href="ai-science-questions.html">AI 在科学中的应用：问答</a>，其中以简短回答解答常见问题，并附有证据链接。</p>
+  <nav class="editorial-jumps" aria-label="专题主题"><a href="#life-materials">生物学、医学与材料</a> <a href="#earth-space">地球与空间科学</a> <a href="#math-research">数学与研究问题</a> <a href="#models-security">模型与软件安全</a> <a href="#environment-food-energy">农业、野生动物与能源</a> <a href="#health-climate">健康、疫苗、聚变与气候</a> <a href="#experiments-and-archives">实验与档案</a></nav>
+</div>
+</section>
+<section class="sez" aria-labelledby="life-materials"><div class="wrap">
+  <h2 id="life-materials">生物学、医学与材料</h2>
+  <div class="dossier-grid dossier-topic-grid">
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/dossiers/alphafold.webp" srcset="/assets/dossiers/alphafold-600.webp 600w, /assets/dossiers/alphafold.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" decoding="async">
+      <h3><a href="alphafold-dossier.html">AlphaFold 预测了什么，实验证实了什么</a></h3>
+      <p>将六个获得实验支持的蛋白质界面与 CASP14 的证据以及 AlphaFold Database 的覆盖范围进行比较。</p>
+    </article>
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/dossiers/antibiotic.webp" srcset="/assets/dossiers/antibiotic-600.webp 600w, /assets/dossiers/antibiotic.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="antibiotic-dossier.html">AI 抗生素发现：实验室、动物与人体证据</a></h3>
+      <p>比较四项研究，了解哪些发现已在实验室或小鼠感染模型中得到测试，以及对患者而言还有哪些问题尚待解决。</p>
+    </article>
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/dossiers/materials.webp" srcset="/assets/dossiers/materials-600.webp 600w, /assets/dossiers/materials.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="materials-dossier.html">AI 材料发现：GNoME、A-Lab 与 MatterGen</a></h3>
+      <p>比较GNoME、A-Lab和MatterGen报告的晶体预测、合成结果和性质测量。</p>
+    </article>
+  </div>
+</div></section>
+<section class="sez" aria-labelledby="earth-space"><div class="wrap">
+  <h2 id="earth-space">地球与空间科学</h2>
+  <div class="dossier-grid dossier-topic-grid">
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/dossiers/floods.webp" srcset="/assets/dossiers/floods-600.webp 600w, /assets/dossiers/floods.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="floods-dossier.html">AI 洪水预报：五天与七天意味着什么</a></h3>
+      <p>了解研究人员如何在本地数据稀缺的流域测量预报提前期。</p>
+    </article>
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/dossiers/seismology.webp" srcset="/assets/dossiers/seismology-600.webp 600w, /assets/dossiers/seismology.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="seismology-dossier.html">AI 能预测地震吗？来自三项研究的证据</a></h3>
+      <p>比较被遗漏的地震、断层测绘以及在过去地震前发现的模式。</p>
+    </article>
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/dossiers/astronomy.webp" srcset="/assets/dossiers/astronomy-600.webp 600w, /assets/dossiers/astronomy.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="astronomy-dossier.html">AI 在天文学中的应用：系外行星与引力透镜</a></h3>
+      <p>跟随Kepler凌星信号和Euclid透镜候选者，了解不同类型的科学核查。</p>
+    </article>
+  </div>
+</div></section>
+<section class="sez" aria-labelledby="math-research"><div class="wrap">
+  <h2 id="math-research">数学与研究问题</h2>
+  <div class="dossier-grid dossier-topic-grid">
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/dossiers/mathematics.webp" srcset="/assets/dossiers/mathematics-600.webp 600w, /assets/dossiers/mathematics.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="mathematics-dossier.html">AI 在数学中的应用：发现与证明主张</a></h3>
+      <p>了解FunSearch、AlphaEvolve和AlphaProof的成果，并追踪Riemann hypothesis和Navier–Stokes证明的宣布。</p>
+    </article>
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/dossiers/math-attack.webp" srcset="/assets/dossiers/math-attack-600.webp 600w, /assets/dossiers/math-attack.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="math-attack-dossier.html">AI 解决了开放数学问题吗？</a></h3>
+      <p>统计 AI 智能体以经 Lean 检查的证明解决的开放数学问题，按结果、集合和模型分类。</p>
+    </article>
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/dossiers/open-problems.webp" srcset="/assets/dossiers/open-problems-600.webp 600w, /assets/dossiers/open-problems.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="open-problems-dossier.html">开放问题是如何发现的</a></h3>
+      <p>了解如何从近期论文中提取开放研究问题、如何对照引用论文进行筛选并划分领域。</p>
+    </article>
+  </div>
+</div></section>
+<section class="sez" aria-labelledby="models-security"><div class="wrap">
+  <h2 id="models-security">模型与软件安全</h2>
+  <div class="dossier-grid">
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/dossiers/model-releases.webp" srcset="/assets/dossiers/model-releases-600.webp 600w, /assets/dossiers/model-releases.webp 1200w" sizes="(max-width:600px) 100vw, (max-width:1200px) 50vw, 560px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="model-releases-dossier.html">按实验室划分的 AI 模型发布及研究关联</a></h3>
+      <p>了解哪些实验室的已记录发布最多，以及哪些机构和模型家族在发现记录中出现最频繁。</p>
+    </article>
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/dossiers/vulnerabilities.webp" srcset="/assets/dossiers/vulnerabilities-600.webp 600w, /assets/dossiers/vulnerabilities.webp 1200w" sizes="(max-width:600px) 100vw, (max-width:1200px) 50vw, 560px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="vulnerabilities-dossier.html">AI 发现的漏洞：披露与补丁</a></h3>
+      <p>比较SQLite和Firefox中关于AI署名、人工审查和已发布修复的公开证据。</p>
+    </article>
+  </div>
+</div></section>
+<section class="sez" aria-labelledby="environment-food-energy"><div class="wrap">
+  <h2 id="environment-food-energy">农业、野生动物与能源</h2>
+  <div class="dossier-grid dossier-topic-grid">
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/editorial/ai-crop-monitoring.webp" srcset="/assets/editorial/ai-crop-monitoring-600.webp 600w, /assets/editorial/ai-crop-monitoring.webp 1200w" sizes="(max-width:600px) 100vw, (max-width:949px) 50vw, (max-width:1200px) 33vw, 360px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="../ai-crop-monitoring-dossier.html" hreflang="en">AI 用于作物监测</a></h3>
+      <p>追踪从卫星图像到作物分布图和产量估计的证据，并了解哪些检查使用了田间观测。</p>
+    </article>
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/editorial/ai-wildlife-monitoring.webp" srcset="/assets/editorial/ai-wildlife-monitoring-600.webp 600w, /assets/editorial/ai-wildlife-monitoring.webp 1200w" sizes="(max-width:600px) 100vw, (max-width:949px) 50vw, (max-width:1200px) 33vw, 360px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="../ai-wildlife-monitoring-dossier.html" hreflang="en">AI 用于野生动物监测</a></h3>
+      <p>比较相机陷阱、航空影像和声学传感器能够确定哪些野生动物信息，以及哪些环节仍需人工审核。</p>
+    </article>
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/editorial/ai-clean-energy.webp" srcset="/assets/editorial/ai-clean-energy-600.webp 600w, /assets/editorial/ai-clean-energy.webp 1200w" sizes="(max-width:600px) 100vw, (max-width:949px) 50vw, (max-width:1200px) 33vw, 360px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="../ai-clean-energy-dossier.html" hreflang="en">AI 用于清洁能源</a></h3>
+      <p>将可再生能源预测与其背后的测量、基线和运行检查进行比较。</p>
+    </article>
+  </div>
+</div></section>
+<section class="sez" aria-labelledby="experiments-and-archives"><div class="wrap">
+  <h2 id="experiments-and-archives">实验与档案</h2>
+  <div class="dossier-grid">
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/editorial/ai-autonomous-materials-labs.webp" srcset="/assets/editorial/ai-autonomous-materials-labs-600.webp 600w, /assets/editorial/ai-autonomous-materials-labs.webp 1200w" sizes="(max-width:600px) 100vw, (max-width:949px) 50vw, (max-width:1200px) 33vw, 360px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="../ai-autonomous-materials-labs-dossier.html" hreflang="en">AI 与自主材料实验室</a></h3>
+      <p>追踪由谁选择下一个实验、仪器测量什么，以及闭环演示能证明什么。</p>
+    </article>
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/editorial/ai-cultural-heritage.webp" srcset="/assets/editorial/ai-cultural-heritage-600.webp 600w, /assets/editorial/ai-cultural-heritage.webp 1200w" sizes="(max-width:600px) 100vw, (max-width:949px) 50vw, (max-width:1200px) 33vw, 360px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="../ai-cultural-heritage-dossier.html" hreflang="en">AI 用于文化遗产</a></h3>
+      <p>比较读取隐藏文字、恢复缺失字符和绘制候选考古特征图的工作。</p>
+    </article>
+  </div>
+</div></section>
+<section class="sez" aria-labelledby="health-climate"><div class="wrap">
+  <h2 id="health-climate">健康、疫苗、聚变与气候</h2>
+  <div class="dossier-grid dossier-topic-grid">
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/editorial/report-medicine-biology-evidence.webp" srcset="/assets/editorial/report-medicine-biology-evidence-600.webp 600w, /assets/editorial/report-medicine-biology-evidence.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="ai-cancer-dossier.html">AI 与癌症：它发现了什么？</a></h3>
+      <p>癌症研究中的 AI：目录中的筛查试验、风险模型、病理工具和早期药物先导物，以及为何它们都不等于治愈。</p>
+    </article>
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/editorial/report-medicine-biology-evidence.webp" srcset="/assets/editorial/report-medicine-biology-evidence-600.webp 600w, /assets/editorial/report-medicine-biology-evidence.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="ai-medical-imaging-dossier.html">放射学与诊断中的 AI：证据显示了什么</a></h3>
+      <p>AI 在放射学和诊断中的表现：随机筛查和结肠镜试验、已部署的 X 线工具，以及让医生继续参与的局限。</p>
+    </article>
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/editorial/report-medicine-biology-evidence.webp" srcset="/assets/editorial/report-medicine-biology-evidence-600.webp 600w, /assets/editorial/report-medicine-biology-evidence.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="ai-diabetes-dossier.html">AI 能治愈糖尿病吗？证据显示了什么</a></h3>
+      <p>AI 对糖尿病诊疗和研究的贡献：视网膜病变筛查、风险与血糖预测，以及早期药物设计。没有记录显示治愈。</p>
+    </article>
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/dossiers/antibiotic.webp" srcset="/assets/dossiers/antibiotic-600.webp 600w, /assets/dossiers/antibiotic.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="ai-vaccines-dossier.html">AI 帮助研制了 COVID 疫苗吗？疫苗研究中的 AI</a></h3>
+      <p>AI 预测了病毒蛋白结构、优化了 mRNA 序列并设计了抗体。本目录中没有记录描述获批用于人类的 AI 设计疫苗。</p>
+    </article>
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/editorial/ai-clean-energy.webp" srcset="/assets/editorial/ai-clean-energy-600.webp 600w, /assets/editorial/ai-clean-energy.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="ai-nuclear-fusion-dossier.html">AI 能解决核聚变吗？证据显示了什么</a></h3>
+      <p>AI 已在研究型托卡马克上控制等离子体，并在一次激光核聚变实验进行前估计了其结果。目录中没有 AI 实现核聚变发电的记录。</p>
+    </article>
+    <article class="pannello">
+      <img class="dossier-thumb" src="/assets/editorial/ai-clean-energy.webp" srcset="/assets/editorial/ai-clean-energy-600.webp 600w, /assets/editorial/ai-clean-energy.webp 1200w" sizes="(max-width:600px) calc(100vw - 4rem), (max-width:949px) 43vw, (max-width:1200px) 28vw, 338px" alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <h3><a href="ai-climate-dossier.html">AI 能解决气候变化吗？证据与局限</a></h3>
+      <p>AI 改进了天气和洪水预报，绘制了甲烷排放源和森林地图，并估计了排放对极端高温的影响。没有记录测量到由 AI 带来的减排。</p>
+    </article>
+  </div>
+</div></section>
+<section class="sez" aria-labelledby="reports-charts"><div class="wrap prosa">
+  <h2 id="reports-charts">报告、图表和文章</h2>
+  <ul>
+    <li><a href="../insights.html">洞察仪表板</a>：以通俗图表呈现的完整目录。</li>
+    <li><a href="../reports.html">报告</a>：注明日期的目录快照及其证据细分。</li>
+    <li><a href="model-progress.html">模型进展</a>：比较确切模型及其发布节奏。</li>
+    <li><a href="../articles.html">文章</a>：关于如何检验 AI 赋能发现的方法说明。</li>
+  </ul>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="页脚导航">
+      <div>
+        <h2>探索</h2>
+        <ul>
+          <li><a href="search.html">搜索全部合集</a></li>
+          <li><a href="../insights.html">洞察仪表板</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">机构与模型家族</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>使用数据</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">数据集与 API</a></li>
+          <li><a href="dataset.html#mcp">通过 MCP 连接</a></li>
+          <li><a href="dataset.html#dataset-citation">引用本目录</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>参与贡献</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">推荐一项发现</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">报告更正</a></li>
+          <li><a href="contact.html">联系我们</a></li>
+        </ul>
+        <p class="footer-report-note">GitHub 上的报告是公开的。</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">关于</a>
+      <a href="methodology.html">方法论</a>
+      <a href="guide.html">指南</a>
+      <a href="contributors.html">贡献者</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>隐私</summary>
+        <p>隐私：本网站不设置 Cookie。语言选择仅保存在此浏览器中，不会发送到服务器。本网站基于合法利益（GDPR 第 6(1)(f) 条）使用 Cloudflare Web Analytics 进行汇总访问统计（页面、来源页、浏览器、IP 地址）。Cloudflare 作为我们的处理者，可能依据欧盟-美国数据隐私框架在美国处理数据。如需提出异议或行使您的权利，请使用<a href="contact.html">联系表单</a>；也可选择提交<a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">公开的 GitHub issue</a>。</p>
+      </details>
+    </div>
+    <p class="footer-note">每个条目都链接到原始来源。数据由来源报告，未经独立核实。</p>
+  </div>
+</footer>
+</body>
+</html>

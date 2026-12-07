@@ -13,9 +13,14 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+
+def width(text):
+    """Snippet length; a CJK character takes about two Latin character widths in search results."""
+    return sum(2 if '\u2e80' <= ch <= '\u9fff' or '\uff00' <= ch <= '\uffef' else 1 for ch in text)
+
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'site'
-LOCALES = ('it', 'de', 'fr', 'es')
+LOCALES = ('it', 'de', 'fr', 'es', 'zh')
 MAX_BYTES = 2 * 1024 * 1024
 TITLE_MAX = 60
 DESC_MIN, DESC_MAX = 110, 160
@@ -54,11 +59,11 @@ class RootPageSeoTest(unittest.TestCase):
         problems = []
         for path, text in root_pages():
             title = TITLE.search(text)
-            if title and len(html.unescape(title.group(1))) > TITLE_MAX:
-                problems.append(f'{path.name}: title {len(html.unescape(title.group(1)))}')
+            if title and width(html.unescape(title.group(1))) > TITLE_MAX:
+                problems.append(f'{path.name}: title {width(html.unescape(title.group(1)))}')
             desc = DESC.search(text)
-            if desc and not DESC_MIN <= len(html.unescape(desc.group(1))) <= DESC_MAX:
-                problems.append(f'{path.name}: description {len(html.unescape(desc.group(1)))}')
+            if desc and not DESC_MIN <= width(html.unescape(desc.group(1))) <= DESC_MAX:
+                problems.append(f'{path.name}: description {width(html.unescape(desc.group(1)))}')
         self.assertEqual(problems, [])
 
 
@@ -140,11 +145,11 @@ class GeneratedSeoTest(unittest.TestCase):
             h1 = H1.search(text)
             full = html.unescape(re.sub(r'<[^>]+>', '', h1.group(1))).strip() if h1 else ''
             # Archived entries and still-duplicate short titles fall back to the full title by design.
-            if len(title) > TITLE_MAX and not title.startswith('Archived:') and title != full:
-                problems.append(f'{name}: title {len(title)}')
+            if width(title) > TITLE_MAX and not title.startswith('Archived:') and title != full:
+                problems.append(f'{name}: title {width(title)}')
             desc = DESC.search(text)
-            if desc and not DESC_MIN <= len(html.unescape(desc.group(1))) <= DESC_MAX:
-                problems.append(f'{name}: description {len(html.unescape(desc.group(1)))}')
+            if desc and not DESC_MIN <= width(html.unescape(desc.group(1))) <= DESC_MAX:
+                problems.append(f'{name}: description {width(html.unescape(desc.group(1)))}')
         self.assertEqual(problems[:20], [])
 
     def test_sitemap_lists_only_indexable_pages(self):

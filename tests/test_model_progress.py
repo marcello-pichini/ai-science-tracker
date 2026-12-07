@@ -24,7 +24,7 @@ class ModelProgressTests(unittest.TestCase):
 
     def test_initial_html_includes_the_eci_example_in_every_language(self):
         pair = [self.models[name] for name in ('GPT-6 Sol', 'GPT-6.1 Sol')]
-        for locale in ('', 'it', 'de', 'fr', 'es'):
+        for locale in ('', 'it', 'de', 'fr', 'es', 'zh'):
             with self.subTest(locale=locale):
                 page = (SITE / locale / 'model-progress.html').read_text()
                 example = page.split('<!-- eci-example:start -->', 1)[-1].split('<!-- eci-example:end -->', 1)[0]

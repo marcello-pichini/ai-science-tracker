@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>AI 在天文学中的应用 · AI Science Tracker</title>
+<meta name="description" content="ExoMiner如何在Kepler数据中验证行星，以及Euclid如何结合AI与人工审查挑选引力透镜候选者。">
+<link rel="canonical" href="https://aisciencetracker.org/zh/astronomy-dossier.html">
+<meta property="og:title" content="天文学中的AI：系外行星与引力透镜 · AI Science Tracker">
+<meta property="og:description" content="ExoMiner如何在Kepler数据中验证行星，以及Euclid如何结合AI与人工审查挑选引力透镜候选者。">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/astronomy.jpg">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/astronomy.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="版画：对准行星凌星的望远镜">
+<meta name="twitter:image:alt" content="版画：对准行星凌星的望远镜">
+<meta name="twitter:title" content="天文学中的AI：系外行星与引力透镜 · AI Science Tracker">
+<meta name="twitter:description" content="ExoMiner如何在Kepler数据中验证行星，以及Euclid如何结合AI与人工审查挑选引力透镜候选者。">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/zh/astronomy-dossier.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/astronomy-dossier.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/astronomy-dossier.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/astronomy-dossier.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/astronomy-dossier.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/astronomy-dossier.html">
+<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/astronomy-dossier.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/astronomy-dossier.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale" content="zh_CN">
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"天文学中的AI：系外行星与引力透镜","description":"ExoMiner如何在Kepler数据中验证行星，以及Euclid如何结合AI与人工审查挑选引力透镜候选者。","inLanguage":"zh","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/zh/astronomy-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-22","image":"https://aisciencetracker.org/assets/dossiers/astronomy.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/zh/dossiers.html","name":"专题"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/zh/astronomy-dossier.html","name":"天文学中的AI：系外行星与引力透镜"}]}]}</script>
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">跳到正文</a>
+  <div class="wrap">
+    <a class="marchio" href="/zh/" aria-label="AI Science Tracker 首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/astronomy-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/astronomy-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/astronomy-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/astronomy-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/astronomy-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/astronomy-dossier.html" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html", "materials-dossier.html", "mathematics-dossier.html", "seismology-dossier.html", "astronomy-dossier.html", "floods-dossier.html", "vulnerabilities-dossier.html", "model-releases-dossier.html", "open-problems-dossier.html", "math-attack-dossier.html", "ai-science-questions.html", "ai-cancer-dossier.html", "ai-medical-imaging-dossier.html", "ai-diabetes-dossier.html", "ai-vaccines-dossier.html", "ai-nuclear-fusion-dossier.html", "ai-climate-dossier.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);window.addEventListener("hashchange",function(){a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);});if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">天文学中的AI：系外行星与引力透镜</h1><p class="lead">ExoMiner如何在Kepler数据中验证行星，以及Euclid如何结合AI与人工审查挑选引力透镜候选者。</p></div></section>
+<main id="content" tabindex="-1">
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html" class="dossier-breadcrumb">专题</a></p>
+  <p class="nota">更新于 <time class="dossier-updated" datetime="2026-11-22">2026年11月22日</time></p>
+  <p class="sez-sub">AI帮助天文学家在大型巡天中找出值得后续观测的信号。ExoMiner利用Kepler数据支持系外行星的统计验证。Euclid的机器学习排序引导审查者关注可能的引力透镜，随后由专家根据图像进行分级。</p>
+  <figure class="figura">
+    <picture>
+      <source type="image/webp" srcset="/assets/dossiers/astronomy.webp">
+      <source media="(min-width: 800px)" srcset="/assets/dossiers/astronomy.jpg" width="640" height="336">
+      <source media="(min-width: 540px)" srcset="/assets/dossiers/astronomy.jpg" width="480" height="252">
+      <img class="dossier-cover" src="/assets/dossiers/astronomy.jpg" alt="版画：对准行星凌星的望远镜" width="288" height="151" loading="lazy" decoding="async">
+    </picture>
+    <figcaption class="nota">AI生成的编辑配图</figcaption>
+  </figure>
+  <h2 id="dossier-evidence">ExoMiner找回了多少已知行星？</h2>
+  <div class="pannello" id="dossier-figure" role="figure" aria-labelledby="dossier-evidence">
+    <h3><a href="#exominer">ExoMiner</a></h3>
+    <p><strong>93.6%</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 5V15M300 5V15M446 5V15M592 5V15"/><path class="linea" d="M8 10H554.62"/><circle class="col" cx="554.62" cy="10" r="5"/></svg>
+    <p class="descr">99%精确率下的召回率。</p>
+    <h3><a href="#exominer">GPC 分类器</a></h3>
+    <p><strong>76.3%</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 5V15M300 5V15M446 5V15M592 5V15"/><path class="linea" d="M8 10H453.59"/><circle class="col" cx="453.59" cy="10" r="5"/></svg>
+    <p class="descr">相同测试集和精确率。</p>
+    <p class="descr">两项结果均为在ExoMiner论文测试集上、相同99%精确率下的召回率。召回率衡量被找回的已标记行星所占比例。精确率衡量所选测试集样本中已标记行星所占比例。</p>
+  </div>
+  <p><a href="#dossier-analysis">阅读分析</a></p>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html">全部专题</a></p>
+  <h2>来自选定案例的证据</h2>
+  <p class="nota">编辑审核 <time datetime="2026-11-22">11月22日，2026年</time>。</p>
+  <ul>
+    <li><a href="#exominer">ExoMiner：Kepler 信号的统计验证</a></li>
+    <li><a href="#kepler-multiplicity">Kepler：多个信号如何改变证据</a></li>
+    <li><a href="#euclid">Euclid：寻找候选引力透镜</a></li>
+  </ul>
+  <h3 id="exominer">ExoMiner：对Kepler信号的统计验证</h3>
+  <p>ExoMiner利用Kepler数据和诊断测量，学习区分潜在的行星凌星与假阳性。作者报告对301颗行星进行了统计验证。该结果依赖于研究中的统计证据。个别行星也可以通过独立观测加以研究。</p>
+  <p><a href="https://arxiv.org/abs/2111.10009">阅读 ExoMiner 论文</a> · <a href="/zh/#discovery=2021-11-exominer">打开目录记录</a></p>
+  <h3 id="kepler-multiplicity">Kepler：多个信号如何改变证据</h3>
+  <p>一项后续研究将ExoMiner评分与同一系统中凌星信号的数量和类型信息相结合。作者在拥有多个Kepler关注天体的系统中，对另外69颗行星进行了统计验证。这是同一研究项目的后续工作。</p>
+  <p><a href="https://arxiv.org/abs/2305.02470">阅读后续论文</a> · <a href="/zh/#discovery=2023-05-exominer-69">打开目录记录</a></p>
+  <h3 id="euclid">Euclid：寻找候选引力透镜</h3>
+  <p>Euclid的搜索结合了机器学习排序、志愿者筛选和专家分级。其Quick Release 1研究报告了497个强透镜候选者，其中250个被评为最高等级。这些等级表达的是基于现有图像的置信度。后续观测和透镜建模可以为个别候选者提供进一步证据。</p>
+  <p><a href="https://arxiv.org/abs/2503.15324">阅读 Euclid 合作组论文</a> · <a href="/zh/#discovery=2025-03-euclid-lenti">打开目录记录</a></p>
+  <h2>读者应如何比较这些计数？</h2>
+  <p>经筛选的候选者是被挑选出来接受审查的信号。统计验证依赖于明确说明的假阳性评估。专家分级反映的是特定审查规程下的判断。每个计数都属于产生它的巡天及其证据标准。</p>
+</div></section>
+<section class="sez"><div class="wrap prosa"><h2 id="dossier-analysis">如何解读证据</h2>
+  <h3>ExoMiner 基准测试能告诉我们什么</h3>
+  <p>恒星亮度的下降可能来自一颗从其前方经过的行星。食双星、邻近天体或仪器伪影也可能产生类似信号。ExoMiner结合了多种诊断指标，在巡天发现可能的凌星信号之后，协助完成审查步骤。</p>
+  <p>固定精确率下的比较考察的是，每个分类器在保持所选集合同样纯净的前提下，能找回多少已标记样本。17.3个百分点的差异仅适用于所报告的测试。另外的301项统计验证涉及按该研究标准选出的、此前未经验证的Kepler关注天体。</p>
+  <p><a href="https://arxiv.org/abs/2111.10009">ExoMiner 原始研究</a></p>
+  <h3>为什么多个周期性信号会改变评估</h3>
+  <p>与同一颗恒星相关的多个类凌星信号所携带的背景信息，可能被只看单个信号的分类器遗漏。多重性研究将系统中信号的数量和状态与分类器评分结合使用。这使作者能够检验系统层面的信息是否使现有筛选更具信息量。</p>
+  <p>所报告的69项验证来自拥有多个Kepler关注天体的系统。不能假定孤立信号也能获得同样的统计提升，也不能在未核查另一巡天的假阳性及其如何按宿主恒星对信号分组的情况下，将其迁移到该巡天。</p>
+  <p><a href="https://arxiv.org/abs/2305.02470">ExoMiner 多重性研究</a></p>
+  <h3>Euclid的排序会漏掉可信的透镜吗？</h3>
+  <p>Euclid对其图像提出的是另一个问题。来自背景星系的光可能在前景星系周围发生弯曲，形成弧或多重像。该流程使用机器学习对图像切片进行优先排序，然后由志愿者和专家检查。所选的497个候选者包括250个A级和247个B级条目。</p>
+  <p>为考察排序遗漏了什么，Euclid 还向志愿者展示了约 40,000 个源的随机样本。作者估计，由模型优先排序的搜索找回了详尽目视审查可能发现的候选体中的约 60%。这一估计描述的是 Q1 的筛选程序。独立观测可为单个透镜提供更多证据。</p>
+  <p><a href="https://arxiv.org/html/2503.15324v1">Euclid Q1 分级与完整性分析</a></p>
+  <h3>相关证据档案</h3>
+  <ul>
+    <li><a href="seismology-dossier.html">AI 能预测地震吗？来自三项研究的证据</a></li>
+    <li><a href="alphafold-dossier.html">AlphaFold 预测了什么，实验证实了什么</a></li>
+  </ul>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="页脚导航">
+      <div>
+        <h2>探索</h2>
+        <ul>
+          <li><a href="search.html">搜索全部合集</a></li>
+          <li><a href="../insights.html">洞察仪表板</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">机构与模型家族</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>使用数据</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">数据集与 API</a></li>
+          <li><a href="dataset.html#mcp">通过 MCP 连接</a></li>
+          <li><a href="dataset.html#dataset-citation">引用本目录</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>参与贡献</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">推荐一项发现</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">报告更正</a></li>
+          <li><a href="contact.html">联系我们</a></li>
+        </ul>
+        <p class="footer-report-note">GitHub 上的报告是公开的。</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">关于</a>
+      <a href="methodology.html">方法论</a>
+      <a href="guide.html">指南</a>
+      <a href="contributors.html">贡献者</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>隐私</summary>
+        <p>隐私：本网站不设置 Cookie。语言选择仅保存在此浏览器中，不会发送到服务器。本网站基于合法利益（GDPR 第 6(1)(f) 条）使用 Cloudflare Web Analytics 进行汇总访问统计（页面、来源页、浏览器、IP 地址）。Cloudflare 作为我们的处理者，可能依据欧盟-美国数据隐私框架在美国处理数据。如需提出异议或行使您的权利，请使用<a href="contact.html">联系表单</a>；也可选择提交<a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">公开的 GitHub issue</a>。</p>
+      </details>
+    </div>
+    <p class="footer-note">每个条目都链接到原始来源。数据由来源报告，未经独立核实。</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -109,7 +109,7 @@ class EditorialTest(unittest.TestCase):
             self.assertIn('report_analysis.py', brief)
 
     def test_local_dossiers_structured_data_matches_the_canonical_locale(self):
-        for code in ('it', 'de', 'fr', 'es'):
+        for code in ('it', 'de', 'fr', 'es', 'zh'):
             with self.subTest(code=code):
                 route = f'{code}/dossiers.html'
                 site = (SITE / route).read_text()

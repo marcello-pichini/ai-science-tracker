@@ -58,7 +58,7 @@ globalThis.CatalogSearch = {
   home() {
     let lang = 'en';
     try { lang = String(document.documentElement.lang || 'en').toLowerCase(); } catch (e) {}
-    return ['it', 'de', 'fr', 'es'].includes(lang) ? '/' + lang + '/' : '/';
+    return ['it', 'de', 'fr', 'es', 'zh'].includes(lang) ? '/' + lang + '/' : '/';
   },
   collections(discoveries, vulnerabilities, models, progress, citations = {}) {
     const root = globalThis.AST_SITE_ROOT || '';

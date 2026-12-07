@@ -1,0 +1,1 @@
+globalThis.AST_DISCOVERIES={};

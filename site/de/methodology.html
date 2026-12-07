@@ -8,12 +8,12 @@
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
-  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
   if (home) return '/' + home[1] + '/';
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
   var ua = input.ua || '';
   var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
   var raw = input.path || '/';
@@ -23,7 +23,7 @@ globalThis.astResolveLanguage = function (input) {
   var cleaned = path + search + hash;
   // Crawlers are not sent to another language. They are sent from /index.html to /.
   if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
   var pages = input.pages || [];
   var saved = input.saved || '';
   var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
@@ -42,7 +42,8 @@ globalThis.astResolveLanguage = function (input) {
       'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
       'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
       'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
     };
     if (hint[input.timezone || '']) target = hint[input.timezone];
   }
@@ -61,7 +62,7 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
   hash = hash || '';
   pages = pages || [];
-  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
   var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
   if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
   var prefix = lang === 'en' ? '' : '/' + lang;
@@ -102,12 +103,14 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/methodology.html">
 <link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/methodology.html">
 <link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/methodology.html">
+<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/methodology.html">
 <link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/methodology.html">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
 <meta property="og:locale:alternate" content="de_DE">
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale" content="de_DE">
 <script src="runtime.js?v=061c534fdafe"></script>
 </head>
@@ -118,16 +121,16 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span>AI Science Tracker</span>
     </a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menü öffnen"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Menü schließen</p><nav class="menu" id="site-nav" aria-label="Bereiche der Website"><a href="/de/">Entdeckungen</a><a href="models.html">Modelle</a><a href="security.html">Schwachstellen</a><details class="nav-group"><summary>Offene Probleme</summary><div class="nav-group-links"><a href="../research-problems.html">Offene Probleme der Wissenschaft</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Analysen</summary><div class="nav-group-links"><a href="dossiers.html">Dossiers</a><a href="../articles.html">Artikel</a><a href="../reports.html">Berichte</a><a href="../insights.html">Insight-Dashboard</a><a href="ai-science-questions.html">Fragen und Antworten</a></div></details><a href="dataset.html">Daten und MCP</a><details class="nav-group"><summary>Über das Projekt</summary><div class="nav-group-links"><a href="methodology.html" aria-current="page">Methodik</a><a href="../about.html">Wer dahintersteht</a><a href="contributors.html">Beitragende</a><a href="featured.html">Erwähnungen</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Sprache wählen"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">DE</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Sprache"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-current="true" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a></nav></details><script>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menü öffnen"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Menü schließen</p><nav class="menu" id="site-nav" aria-label="Bereiche der Website"><a href="/de/">Entdeckungen</a><a href="models.html">Modelle</a><a href="security.html">Schwachstellen</a><details class="nav-group"><summary>Offene Probleme</summary><div class="nav-group-links"><a href="../research-problems.html">Offene Probleme der Wissenschaft</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>Analysen</summary><div class="nav-group-links"><a href="dossiers.html">Dossiers</a><a href="../articles.html">Artikel</a><a href="../reports.html">Berichte</a><a href="../insights.html">Insight-Dashboard</a><a href="ai-science-questions.html">Fragen und Antworten</a></div></details><a href="dataset.html">Daten und MCP</a><details class="nav-group"><summary>Über das Projekt</summary><div class="nav-group-links"><a href="methodology.html" aria-current="page">Methodik</a><a href="../about.html">Wer dahintersteht</a><a href="contributors.html">Beitragende</a><a href="featured.html">Erwähnungen</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="Sprache wählen"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">DE</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="Sprache"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-current="true" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-label="简体中文">简体中文</a></nav></details><script>
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
-  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
   if (home) return '/' + home[1] + '/';
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
   var ua = input.ua || '';
   var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
   var raw = input.path || '/';
@@ -137,7 +140,7 @@ globalThis.astResolveLanguage = function (input) {
   var cleaned = path + search + hash;
   // Crawlers are not sent to another language. They are sent from /index.html to /.
   if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
   var pages = input.pages || [];
   var saved = input.saved || '';
   var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
@@ -156,7 +159,8 @@ globalThis.astResolveLanguage = function (input) {
       'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
       'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
       'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
     };
     if (hint[input.timezone || '']) target = hint[input.timezone];
   }
@@ -175,7 +179,7 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
   hash = hash || '';
   pages = pages || [];
-  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
   var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
   if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
   var prefix = lang === 'en' ? '' : '/' + lang;

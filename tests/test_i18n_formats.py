@@ -117,7 +117,8 @@ class LocaleFormatTests(unittest.TestCase):
         dossiers = json.loads((ROOT / 'i18n' / 'dossiers.json').read_text(encoding='utf-8'))
         key = next(k for k in dossiers if k.startswith('At 28 Nov 2026, a model had extracted'))
         for lang, text in dossiers[key].items():
-            self.assertTrue(110 <= len(text) <= 160, (lang, len(text)))
+            size = sum(2 if '\u2e80' <= ch <= '\u9fff' or '\uff00' <= ch <= '\uffef' else 1 for ch in text)
+            self.assertTrue(110 <= size <= 160, (lang, size))
 
     def test_italian_dates_elide_the_article_before_8_and_11(self):
         text = i18n_site.localize_dates('il <time datetime="2026-11-11">2026-11-11</time>; <p>Al 2026-12-08</p>; il 18 dic', 'it')
@@ -164,7 +165,7 @@ class LocaleFormatTests(unittest.TestCase):
 
     def test_locale_404_declares_its_own_og_locale(self):
         page = '<html lang="en"><meta property="og:locale" content="en_GB">'
-        for lang in ('it', 'de', 'fr', 'es'):
+        for lang in ('it', 'de', 'fr', 'es', 'zh'):
             out = i18n_site.retarget_head(page, '404.html', lang)
             self.assertIn(f'<meta property="og:locale" content="{i18n_site.LOCALE_META[lang]["og"]}">', out)
 

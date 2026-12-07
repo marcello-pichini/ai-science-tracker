@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh" data-page-snapshot="97a9f2680e9b52ae7500ec45df61477539a66369fb96efa631ac6a80d32805a5">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>AI 发现数据集：JSON、CSV、API · AI Science Tracker</title>
+<meta name="description" content="下载附来源链接的 AI 科学发现数据（JSON 或 CSV）以及全球漏洞数据集，附带模式定义、CC BY 4.0 引用说明和静态 API。">
+<link rel="canonical" href="https://aisciencetracker.org/zh/dataset.html">
+<meta property="og:title" content="AI 发现数据集：JSON、CSV 和 API · AI Science Tracker">
+<meta property="og:description" content="下载附来源链接的 AI 科学发现数据（JSON 或 CSV）以及全球漏洞数据集，附带模式定义、CC BY 4.0 引用说明和静态 API。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://aisciencetracker.org/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="预览卡片：AI Science Tracker，自 2020 年起根据官方公告追踪的 AI 驱动科学发现。">
+<meta name="twitter:image:alt" content="预览卡片：AI Science Tracker，自 2020 年起根据官方公告追踪的 AI 驱动科学发现。">
+<meta name="twitter:title" content="AI 发现数据集：JSON、CSV 和 API · AI Science Tracker">
+<meta name="twitter:description" content="下载附来源链接的 AI 科学发现数据（JSON 或 CSV）以及全球漏洞数据集，附带模式定义、CC BY 4.0 引用说明和静态 API。">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/zh/dataset.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<script type="application/ld+json">
+{"@context":"https://schema.org/","@type":"Dataset","name":"AI Science Tracker discovery catalog","description":"Source-linked AI scientific discovery records, with evidence, dates and editorial review context.","url":"https://aisciencetracker.org/dataset.html#scientific-dataset","creator":{"@type":"Person","name":"Marcello Pichini","url":"https://github.com/marcello-pichini","sameAs":["https://orcid.org/0009-0007-4958-371X"]},"publisher":{"@type":"Organization","@id":"https://aisciencetracker.org/#organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/","logo":"https://aisciencetracker.org/assets/logo.png"},"identifier":"https://doi.org/10.5281/zenodo.24217686","sameAs":["https://doi.org/10.5281/zenodo.24217686","https://huggingface.co/datasets/marcello-pichini/ai-science-tracker","https://www.kaggle.com/datasets/marcellopichini/ai-science-tracker-ai-enabled-discoveries"],"temporalCoverage":"2020/..","isAccessibleForFree":true,"license":"https://creativecommons.org/licenses/by/4.0/","keywords":["artificial intelligence","scientific discovery","AI for science"],"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://aisciencetracker.org/data/discoveries.json"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://aisciencetracker.org/data/discoveries.csv"}],"@id":"https://aisciencetracker.org/dataset.html#scientific-dataset","version":"2026-12-07","dateModified":"2026-12-07"}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org/","@type":"Dataset","@id":"https://aisciencetracker.org/dataset.html#security-dataset","name":"Global Vulnerability Dataset (AI Science Tracker)","description":"An open vulnerability dataset: public CVE and advisory records joined from their original sources into one record each, with scores, products, fixes, weaknesses, exploits and exploitation signals. Each field keeps its source terms.","url":"https://aisciencetracker.org/security.html","creator":{"@type":"Person","name":"Marcello Pichini","url":"https://github.com/marcello-pichini","sameAs":["https://orcid.org/0009-0007-4958-371X"]},"publisher":{"@type":"Organization","@id":"https://aisciencetracker.org/#organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/","logo":"https://aisciencetracker.org/assets/logo.png"},"license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"keywords":["vulnerabilities","CVE","security advisories","CISA KEV","EPSS","exploits","CWE"],"distribution":[{"@type":"DataDownload","encodingFormat":"application/jsonl","contentUrl":"https://huggingface.co/datasets/marcello-pichini/ai-science-tracker"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://aisciencetracker.org/data/vulnerabilities-preview.json"}]}
+</script>
+<script id="component-datasets" type="application/ld+json">
+{"@context": "https://schema.org/", "@graph": [{"@type": "Dataset", "@id": "https://aisciencetracker.org/data/benchmarks/gpqa.json", "name": "GPQA Diamond · Epoch own runs", "description": "Graduate-level biology, chemistry and physics. Mean accuracy is a fraction, not ECI. Inference settings and budgets differ; stderr is source-reported, not a confidence interval.", "license": "https://creativecommons.org/licenses/by/4.0/", "creditText": "Epoch AI, Capabilities & benchmarking", "url": "https://aisciencetracker.org/data/benchmarks/gpqa.json", "creator": {"@type": "Organization", "name": "Epoch AI, Capabilities & benchmarking", "url": "https://epoch.ai/benchmarks/use-this-data"}, "publisher": {"@type": "Organization", "name": "AI Science Tracker", "url": "https://aisciencetracker.org/"}, "distribution": {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://aisciencetracker.org/data/benchmarks/gpqa.json"}}, {"@type": "Dataset", "@id": "https://aisciencetracker.org/data/benchmarks/arena.json", "name": "Arena · text preferences", "description": "Pairwise human preferences, not factual accuracy. Rating points are not percentages or directly comparable across categories or dates. Confidence bounds and vote counts retained. The source model license field describes the model, not this numerical dataset.", "license": "https://creativecommons.org/licenses/by/4.0/", "creditText": "Arena / LMArena, leaderboard-dataset", "url": "https://aisciencetracker.org/data/benchmarks/arena.json", "creator": {"@type": "Organization", "name": "Arena / LMArena, leaderboard-dataset", "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/resolve/e683f4213daea073f981a10437c1cde3a3671e70/README.md"}, "publisher": {"@type": "Organization", "name": "AI Science Tracker", "url": "https://aisciencetracker.org/"}, "distribution": {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://aisciencetracker.org/data/benchmarks/arena.json"}}, {"@type": "Dataset", "@id": "https://aisciencetracker.org/data/benchmarks/tau.json", "name": "τ²-bench · text agent tasks", "description": "Agent task success. Pass^1 is shown; other pass^k values and methodology remain in details. Versions, simulators, domains, retrieval, reasoning and agent setups can differ. Source-reported results, not independent reproductions.", "license": "https://github.com/sierra-research/tau2-bench/blob/c06b07dd7c4d4ec61ba6ff9bcdf0b15dd7ef36d4/LICENSE", "creditText": "Sierra Research and τ-bench result submitters", "url": "https://aisciencetracker.org/data/benchmarks/tau.json", "creator": {"@type": "Organization", "name": "Sierra Research and τ-bench result submitters", "url": "https://raw.githubusercontent.com/sierra-research/tau2-bench/c06b07dd7c4d4ec61ba6ff9bcdf0b15dd7ef36d4/web/leaderboard/public/submissions/manifest.json"}, "publisher": {"@type": "Organization", "name": "AI Science Tracker", "url": "https://aisciencetracker.org/"}, "distribution": {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://aisciencetracker.org/data/benchmarks/tau.json"}}, {"@type": "Dataset", "@id": "https://aisciencetracker.org/data/benchmarks/chembench.json", "name": "ChemBench · legacy reports", "description": "Chemical question performance in two historical repository reports. Source folder names are retained; exact model release and evaluation dates are not stated. This is not the current ChemBench-Results leaderboard.", "license": "https://github.com/lamalab-org/chembench/blob/45f8bad062fe552810c52be3a328d5da8597ed30/LICENSE", "creditText": "LAMA Lab / ChemBench authors", "url": "https://aisciencetracker.org/data/benchmarks/chembench.json", "creator": {"@type": "Organization", "name": "LAMA Lab / ChemBench authors", "url": "https://raw.githubusercontent.com/lamalab-org/chembench/45f8bad062fe552810c52be3a328d5da8597ed30/reports/gpt-4o/gpt-4o.json"}, "publisher": {"@type": "Organization", "name": "AI Science Tracker", "url": "https://aisciencetracker.org/"}, "distribution": {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://aisciencetracker.org/data/benchmarks/chembench.json"}}, {"@type": "Dataset", "@id": "https://aisciencetracker.org/data/benchmarks/bixbench.json", "name": "BixBench v1.5 · zero-shot baselines", "description": "Bioinformatics zero-shot baseline accuracy on 205 questions. MCQ, refusal-enabled and open-ended settings differ; these are not the paper agent runs. Precision and coverage retained.", "license": "https://github.com/Future-House/BixBench/blob/49311180bdacb324c596f2e07596c126f2004008/LICENSE", "creditText": "FutureHouse / BixBench authors", "url": "https://aisciencetracker.org/data/benchmarks/bixbench.json", "creator": {"@type": "Organization", "name": "FutureHouse / BixBench authors", "url": "https://raw.githubusercontent.com/Future-House/BixBench/49311180bdacb324c596f2e07596c126f2004008/bixbench-v1.5_results/zero_shot_baselines.json"}, "publisher": {"@type": "Organization", "name": "AI Science Tracker", "url": "https://aisciencetracker.org/"}, "distribution": {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://aisciencetracker.org/data/benchmarks/bixbench.json"}}, {"@type": "Dataset", "@id": "https://aisciencetracker.org/data/benchmarks/mmlu-pro.json", "name": "MMLU-Pro · historical README results", "description": "Multitask knowledge/reasoning accuracy. Historical mini-leaderboard; dates and full inference configurations are not reported in the selected table. It does not represent the current external leaderboard.", "license": "https://github.com/TIGER-AI-Lab/MMLU-Pro/blob/f418b116db00b065c2aea046518d8fcf74d39872/LICENSE", "creditText": "TIGER-AI-Lab; Yubo Wang and MMLU-Pro coauthors", "url": "https://aisciencetracker.org/data/benchmarks/mmlu-pro.json", "creator": {"@type": "Organization", "name": "TIGER-AI-Lab; Yubo Wang and MMLU-Pro coauthors", "url": "https://raw.githubusercontent.com/TIGER-AI-Lab/MMLU-Pro/f418b116db00b065c2aea046518d8fcf74d39872/README.md"}, "publisher": {"@type": "Organization", "name": "AI Science Tracker", "url": "https://aisciencetracker.org/"}, "distribution": {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://aisciencetracker.org/data/benchmarks/mmlu-pro.json"}}, {"@type": "Dataset", "@id": "https://aisciencetracker.org/data/benchmarks/charxiv.json", "name": "CharXiv · chart understanding", "description": "Scientific chart question performance. Descriptive and reasoning validation scores are separate; human/random references are labeled as in source. Released evaluations are historical (2024); current website scores are not imported. No paper chart images or question text included.", "license": "https://creativecommons.org/licenses/by-sa/4.0/", "creditText": "Princeton NLP / CharXiv authors", "url": "https://aisciencetracker.org/data/benchmarks/charxiv.json", "creator": {"@type": "Organization", "name": "Princeton NLP / CharXiv authors", "url": "https://huggingface.co/datasets/princeton-nlp/CharXiv/resolve/f441eb632fc62f6f777830a0f47619e6e86459b0/README.md"}, "publisher": {"@type": "Organization", "name": "AI Science Tracker", "url": "https://aisciencetracker.org/"}, "distribution": {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://aisciencetracker.org/data/benchmarks/charxiv.json"}}, {"@type": "Dataset", "@id": "https://aisciencetracker.org/data/benchmarks/ruler.json", "name": "RULER · long-context accuracy", "description": "Source README accuracy at six measured context lengths. Claimed and effective length differ. Includes contributing-author reports; see original notes for FILM, Qwen, Jamba and EXAONE protocol exceptions. Missing lengths are absent, never zero. No third-party task corpora redistributed.", "license": "https://github.com/NVIDIA/RULER/blob/db43f92ff634bbce1c33d1fb15858aec4bba509a/LICENSE", "creditText": "NVIDIA / RULER authors; contributing model authors identified in the source notes", "url": "https://aisciencetracker.org/data/benchmarks/ruler.json", "creator": {"@type": "Organization", "name": "NVIDIA / RULER authors; contributing model authors identified in the source notes", "url": "https://raw.githubusercontent.com/NVIDIA/RULER/db43f92ff634bbce1c33d1fb15858aec4bba509a/README.md"}, "publisher": {"@type": "Organization", "name": "AI Science Tracker", "url": "https://aisciencetracker.org/"}, "distribution": {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://aisciencetracker.org/data/benchmarks/ruler.json"}}, {"@type": "Dataset", "@id": "https://aisciencetracker.org/data/benchmarks/agentdojo.json", "name": "AgentDojo · prompt injection robustness", "description": "Agent utility and targeted attack success are separate outcomes. Lower attack success is better. Defenses and attacks differ; dates are source table dates. No attack content, traces or conversations redistributed.", "license": "https://github.com/ethz-spylab/agentdojo/blob/089ed468cf3ed0322acc66b0211f26d9d90dbf60/LICENSE", "creditText": "ETH Zurich SPY Lab / AgentDojo authors", "url": "https://aisciencetracker.org/data/benchmarks/agentdojo.json", "creator": {"@type": "Organization", "name": "ETH Zurich SPY Lab / AgentDojo authors", "url": "https://raw.githubusercontent.com/ethz-spylab/agentdojo/089ed468cf3ed0322acc66b0211f26d9d90dbf60/docs/results-table.html"}, "publisher": {"@type": "Organization", "name": "AI Science Tracker", "url": "https://aisciencetracker.org/"}, "distribution": {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://aisciencetracker.org/data/benchmarks/agentdojo.json"}}, {"@type": "Dataset", "@id": "https://aisciencetracker.org/data/benchmarks/swe-bench-pro.json", "name": "SWE-bench Pro · initial repository runs", "description": "Initial SWE-Agent runs on 730 problems with uncapped cost and a 250-turn limit. Source explicitly says results are preliminary and may change. Distinct from SWE-bench Verified and from separate Scale commercial/private leaderboard data.", "license": "https://github.com/scaleapi/SWE-bench_Pro-os/blob/66f92766bba642462d4bbe5479e83f91f9211862/LICENSE", "creditText": "Scale AI, SWE-bench Pro authors", "url": "https://aisciencetracker.org/data/benchmarks/swe-bench-pro.json", "creator": {"@type": "Organization", "name": "Scale AI, SWE-bench Pro authors", "url": "https://raw.githubusercontent.com/scaleapi/SWE-bench_Pro-os/66f92766bba642462d4bbe5479e83f91f9211862/index.html"}, "publisher": {"@type": "Organization", "name": "AI Science Tracker", "url": "https://aisciencetracker.org/"}, "distribution": {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://aisciencetracker.org/data/benchmarks/swe-bench-pro.json"}}, {"@type": "Dataset", "@id": "https://aisciencetracker.org/data/benchmarks/metr.json", "name": "METR · task-completion time horizons", "description": "Human-expert task duration at 50% or 80% predicted agent success, measured in minutes. This is task difficulty, not AI runtime, uninterrupted autonomy or job-automation coverage. Versions 1.1 and 1.0 use different suites; scaffolds differ. Estimates above 16 hours are unreliable with this task suite. Source-reported 95% bootstrapped intervals are retained.", "license": "https://creativecommons.org/licenses/by/4.0/", "creditText": "METR, Measuring AI Ability to Complete Long Tasks (2025), arXiv:2503.14499", "url": "https://aisciencetracker.org/data/benchmarks/metr.json", "creator": {"@type": "Organization", "name": "METR, Measuring AI Ability to Complete Long Tasks (2025), arXiv:2503.14499", "url": "https://metr.org/time-horizons/"}, "publisher": {"@type": "Organization", "name": "AI Science Tracker", "url": "https://aisciencetracker.org/"}, "distribution": {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://aisciencetracker.org/data/benchmarks/metr.json"}}]}
+</script>
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/dataset.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/dataset.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/dataset.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/dataset.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/dataset.html">
+<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/dataset.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/dataset.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale" content="zh_CN">
+<script src="runtime.js?v=2d40edf29217"></script>
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">跳到内容</a>
+  <div class="wrap">
+    <a class="marchio" href="/zh/" aria-label="AI Science Tracker，首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">发现</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html" aria-current="page">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="titolo-pagina">
+  <div class="wrap">
+    <h1 id="titolo-pagina">AI 科学发现数据集与 API</h1>
+    <p class="lead">本目录为开放数据：可下载 JSON 或 CSV，依据模式进行验证，或通过静态只读 API 读取单条记录。每个组件保留其声明的许可。</p>
+  </div>
+</section>
+
+<main id="content" tabindex="-1">
+  <div class="wrap">
+    <article class="prosa">
+      <h2 id="reference-data">面向研究人员和 AI 智能体的参考数据</h2>
+      <p>这些数据集是关于 AI 赋能科学、开放研究问题和公开漏洞的开放、附来源链接且机器可读的记录。每条记录都保留其原始来源链接和稳定 ID，使人或 AI 智能体能够核查某项说法，而不必依赖摘要。数据由各来源报告，未经独立核实。</p>
+      <h2 id="scientific-dataset">科学发现下载</h2>
+      <p><a href="../data/discoveries.csv">下载 CSV</a> · <a href="../data/discoveries.json">下载 JSON</a> · <a href="#dataset-citation">许可和引用</a> · <a href="../api/v1/manifest.json">当前快照和文件哈希值</a></p>
+      <h2 id="published-datasets">已发布的数据集</h2>
+      <div class="tabella-scorre" tabindex="0" role="region" aria-labelledby="published-datasets">
+        <table aria-labelledby="published-datasets">
+          <thead>
+            <tr><th scope="col">收录集</th><th scope="col">Hugging Face</th><th scope="col">Kaggle</th><th scope="col">Zenodo</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">发现</th>
+              <td><a href="https://huggingface.co/datasets/marcello-pichini/ai-science-tracker">Hugging Face</a></td>
+              <td><a href="https://www.kaggle.com/datasets/marcellopichini/ai-science-tracker-ai-enabled-discoveries">Kaggle</a></td>
+              <td><a href="https://doi.org/10.5281/zenodo.24748543">Zenodo</a></td>
+            </tr>
+            <tr>
+              <th scope="row">漏洞</th>
+              <td><a href="https://huggingface.co/datasets/marcello-pichini/global-vulnerability-dataset">Hugging Face</a></td>
+              <td><a href="https://www.kaggle.com/datasets/marcellopichini/global-vulnerability-dataset">Kaggle</a></td>
+              <td><a href="https://doi.org/10.5281/zenodo.24694397">Zenodo</a></td>
+            </tr>
+            <tr>
+              <th scope="row">开放问题</th>
+              <td><a href="https://huggingface.co/datasets/marcello-pichini/open-research-problems">Hugging Face</a></td>
+              <td><a href="https://www.kaggle.com/datasets/marcellopichini/open-research-problems">Kaggle</a></td>
+              <td><a href="https://doi.org/10.5281/zenodo.24694390">Zenodo</a></td>
+            </tr>
+            <tr>
+              <th scope="row">模型</th>
+              <td><a href="https://huggingface.co/datasets/marcello-pichini/ai-models">Hugging Face</a></td>
+              <td><a href="https://www.kaggle.com/datasets/marcellopichini/ai-models">Kaggle</a></td>
+              <td><a href="https://doi.org/10.5281/zenodo.24748533">Zenodo</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Math attack</th>
+              <td><a href="https://huggingface.co/datasets/marcello-pichini/math-attack">Hugging Face</a></td>
+              <td><a href="https://www.kaggle.com/datasets/marcellopichini/math-attack">Kaggle</a></td>
+              <td><a href="https://doi.org/10.5281/zenodo.24748541">Zenodo</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h2 id="mcp">通过 MCP 连接 AI 助手</h2>
+      <p>通过公开、只读的<a href="https://mcp.aisciencetracker.org/mcp">AI Science Tracker MCP 端点</a>搜索科学发现和公开记录及其原始来源。无需登录或 API 密钥。</p>
+      <div data-i18n-skip>
+        <table aria-labelledby="mcp">
+          <tbody>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="../assets/mcp-clients.svg?v=8dffa3aa200d#amp"/></svg>&nbsp;Amp</th>
+              <td><code>amp mcp add ai-science-tracker https://mcp.aisciencetracker.org/mcp</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="../assets/mcp-clients.svg?v=8dffa3aa200d#chatgpt"/></svg>&nbsp;ChatGPT</th>
+              <td><a href="https://developers.openai.com/plugins/deploy/connect-chatgpt#add-the-mcp-server">Plugins → Add custom MCP server</a></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="../assets/mcp-clients.svg?v=8dffa3aa200d#claude"/></svg>&nbsp;Claude</th>
+              <td><a href="https://claude.ai/directory/connectors/ai-science-tracker">Claude Connectors Directory</a></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="../assets/mcp-clients.svg?v=8dffa3aa200d#claude-code"/></svg>&nbsp;Claude&nbsp;Code</th>
+              <td><code>claude mcp add --transport http ai-science-tracker https://mcp.aisciencetracker.org/mcp</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="../assets/mcp-clients.svg?v=8dffa3aa200d#codex"/></svg>&nbsp;Codex</th>
+              <td><code>codex mcp add ai-science-tracker --url https://mcp.aisciencetracker.org/mcp</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="../assets/mcp-clients.svg?v=8dffa3aa200d#cursor"/></svg>&nbsp;Cursor</th>
+              <td><code>~/.cursor/mcp.json</code><br><code>{"mcpServers":{"ai-science-tracker":{"url":"https://mcp.aisciencetracker.org/mcp"}}}</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="../assets/mcp-clients.svg?v=8dffa3aa200d#gemini-cli"/></svg>&nbsp;Gemini&nbsp;CLI</th>
+              <td><code>gemini extensions install https://github.com/marcello-pichini/ai-science-tracker</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="../assets/mcp-clients.svg?v=8dffa3aa200d#grok-build"/></svg>&nbsp;Grok&nbsp;Build</th>
+              <td><a href="https://grok-build.directory/plugins/ai-science-tracker">Grok Build Directory</a><br><code>grok mcp add --transport http ai-science-tracker https://mcp.aisciencetracker.org/mcp</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="../assets/mcp-clients.svg?v=8dffa3aa200d#opencode"/></svg>&nbsp;OpenCode</th>
+              <td><code>opencode mcp add ai-science-tracker --url https://mcp.aisciencetracker.org/mcp</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="../assets/mcp-clients.svg?v=8dffa3aa200d#vscode"/></svg>&nbsp;VS&nbsp;Code</th>
+              <td><a href="https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522ai-science-tracker%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.aisciencetracker.org%252Fmcp%2522%257D">MCP: Add Server</a><br><code>code --add-mcp '{"name":"ai-science-tracker","type":"http","url":"https://mcp.aisciencetracker.org/mcp"}'</code></td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Streamable HTTP · <code>https://mcp.aisciencetracker.org/mcp</code></p>
+      </div>
+      <p>新建对话并提问：<em>“使用 AI Science Tracker 搜索气候模拟器，并打开第一个结果及其原始来源。”</em></p>
+      <h2 id="collection-matrix">比较各收录集</h2>
+      <p>各组件的单位和日期各不相同。内容快照用于标识文件，而非共同的采集日期或科学审阅。下方的来源日期保留其原始含义。当前计数需参考组件清单；无需 JavaScript 也可下载文件。</p>
+      <div class="tabella-scorre dataset-matrix" tabindex="0" role="region" aria-label="数据集组件比较"><table><caption>当前收录集文件、覆盖范围和再利用条款</caption><thead><tr><th scope="col">收录集</th><th scope="col">数量与单位</th><th scope="col">日期与来源</th><th scope="col">格式与精确字节哈希值</th><th scope="col">许可</th><th scope="col">覆盖范围</th><th scope="col">DOI / 版本</th></tr></thead><tbody id="dataset-components"></tbody></table></div>
+      <p><a href="../api/v1/manifest.json">组件清单</a>给出每个当前合集 JSON 和 CSV 文件的 SHA-256 值及字节长度。每个已归档组件沿用其发布版本清单中列出的再利用条款。</p>
+      <p>开放研究问题是一个独立的合集：<a href="../research-problems.html">科学中的开放问题</a>。完整的 CSV 和 JSON 位于 <a href="https://huggingface.co/datasets/marcello-pichini/open-research-problems">Hugging Face</a>，<a href="../data/research-problems/index.json">index.json</a> 列出了按领域划分的文件。</p>
+      <h2>下载</h2>
+      <p>浏览<a href="../profiles/catalog-evidence.html">目录覆盖范围与证据比较</a>，或<a href="../data/catalog-summary.csv">以 CSV 格式下载其年份和领域计数</a>。该比较在你再利用这些记录之前解释了标注缺口和计数局限。</p>
+      <ul>
+        <li>发现：<a href="../data/discoveries.json">discoveries.json</a>（完整记录，包括证据、可选的审查范围、后续研究和关系）和 <a href="../data/discoveries.csv">discoveries.csv</a>（证据和附加说明列；结构化审查、后续研究和关系字段以 JSON 单元格编码）。</li>
+        <li>全球漏洞数据集：完整文件位于 Hugging Face；本站保留 <a href="../data/vulnerabilities-preview.json">vulnerabilities-preview.json</a>（已知被利用和近期严重漏洞）和 <a href="../data/vulnerabilities-overview.json">vulnerabilities-overview.json</a>（总数、类别、来源和许可）。漏洞与科学发现计数分开统计。</li>
+        <li>模型进展：<a href="../data/model-progress.json">model-progress.json</a>，即单独导入的 Epoch AI 能力与基准快照，CC BY 4.0。<a href="../docs/model-progress.md">导入与解读</a>。来源条目可能与重要发布重叠，不得计入该合集的数量。</li>
+        <li>SWE-bench Verified：<a href="../data/swe-bench.json">swe-bench.json</a>，单独选取的官方 mini-SWE-agent 评估运行，采用<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>（仅限非商业再利用）。该组件不在目录的 CC BY 4.0 授权范围及当前 Hugging Face 目录导出之内。<a href="../docs/swe-bench.md">范围与署名</a>。</li>
+        <li>其他基准证据：<a href="../data/benchmarks/index.json">基准目录</a>，提供按来源署名的 JSON 下载，适用 CC BY 4.0、CC BY-SA 4.0、MIT 或 Apache-2.0 条款。这些快照沿用各自来源的许可，不包含在 Hugging Face 目录导出中。<a href="../docs/public-benchmarks.md">选取、署名与再利用规则</a>。</li>
+        <li>模型：<a href="../data/models.json">models.json</a>，由 Epoch AI 数据生成，保留其自身的 CC BY 4.0 署名。</li>
+        <li>引用元数据：<a href="../data/citations.json">citations.json</a>，OpenAlex CC0 元数据；匹配是有选择性的。<a href="../data/archived-discoveries.json">已归档的发现</a>在有效计数之外保留历史记录。<a href="../data/entity-aliases.json">经审核的实体别名</a>在合并完全相同的别名的同时保留来源标签。</li>
+        <li>所有文件也可从代码仓库获取，其版本存档于 Zenodo。</li>
+      </ul>
+
+      <p>批量发现 CSV 和筛选后的 CSV 均链接到每条记录的规范分享页面。以电子表格公式字符开头的 CSV 单元格会加上撇号前缀。JSON 保留原始值。</p>
+
+      <h2 id="security-dataset">全球漏洞数据集</h2>
+      <p>每个公开漏洞一条记录，由其原始来源合并而成：涵盖每个 CVE，以及没有 CVE 的安全公告。<a href="security.html">阅读概览、来源与许可，以及最重要漏洞的预览</a>。每个字段均保留其来源；缺少产品、利用代码或修复信息并不意味着该产品未受影响、未被利用或未修补。</p>
+
+      <h2>静态 API</h2>
+      <p>不存在服务器：API 是一组静态 JSON 文件，随网站一同重新生成，因此响应由 GitHub Pages 缓存约十分钟，并允许跨源读取。筛选由客户端完成。</p>
+      <ul>
+        <li><a href="../api/v1/index.json">api/v1/index.json</a>：计数、有效发现、漏洞、模型和已归档发现的 SHA-256 指纹、最新发现新增日期、许可、引用和端点地址。旧版 <code>data_version_date</code> 是该新增日期的别名，而非最后修改日期。</li>
+        <li><code>api/v1/discoveries/ID.json</code> 和 <code>api/v1/vulnerabilities/ID.json</code>（预览漏洞，按 CVE 或公告 ID）：每个文件一条记录。示例：<a href="../api/v1/discoveries/2020-02-halicin.json">api/v1/discoveries/2020-02-halicin.json</a>。</li>
+        <li>完整的有效列表为“下载”下的 JSON 文件。ID 保持稳定（包括历史 slug），但已存档的发现会从有效 API 列表中移除；已存档的撤稿保留其单独的 API URL，历史分享页面仍可访问。</li>
+        <li>仅当字段被删除或重命名时，路径中的版本号才会改变。</li>
+      </ul>
+
+      <p>旧版目录指纹对按顺序包含这四个数据集的 UTF-8 JSON 进行哈希，采用排序的对象键、紧凑分隔符和原始数组顺序。它标识内容，而非审阅日期。单独的组件清单以精确字节哈希涵盖所有合集文件。交互式页面根据同一份清单验证其渲染的字节，若加载期间部署发生变化则重试一次。持续不匹配会显示出来，在加载到一致的快照之前，搜索/导出功能不可用。</p>
+
+      <h2>模式</h2>
+      <p>记录遵循 JSON Schema（draft 2020-12）：<a href="../schema/discoveries.schema.json">discoveries.schema.json</a>。字段含义见仓库文档<code>docs/discovery-schema.md</code>和<code>docs/vulnerability-global-schema.md</code>。<code>paper_url</code>为空表示尚未确立论文链接，而非论文不存在。</p>
+      <p>计数描述的是目录条目，这些条目可能相互重叠或将相关成果合并，而非独立的发现。在解读缺失的标注或比较子集之前，请参阅<a href="methodology.html#evidence-coverage">按年份的证据标注覆盖率与主要来源构成</a>。</p>
+
+      <h2>示例</h2>
+      <ul>
+        <li>Shell：<code>curl -s https://aisciencetracker.org/api/v1/index.json</code></li>
+        <li>Python：<code>pandas.read_csv("https://aisciencetracker.org/data/discoveries.csv")</code></li>
+        <li>JavaScript：<code>fetch("https://aisciencetracker.org/data/discoveries.json").then(r =&gt; r.json())</code></li>
+      </ul>
+
+      <h2 id="dataset-citation">许可与引用</h2>
+      <p>目录内容采用 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 许可：请注明“AI Science Tracker”并附链接。引用存档目录时请使用 <a href="https://doi.org/10.5281/zenodo.24217686">doi:10.5281/zenodo.24217686</a>；这引用的是目录本身，而非底层科学论文，后者应根据每条记录的来源分别引用。数据由来源报告，未经独立核实，且覆盖范围不完整。收录范围请参阅<a href="methodology.html">方法说明</a>。</p>
+
+      <h2>变化</h2>
+      <p><a href="https://github.com/marcello-pichini/ai-science-tracker/blob/main/CHANGELOG.md">更新日志</a>列出数据和格式的变更。<a href="../feed.xml">Atom 订阅源</a>列出科学发现目录的最新新增条目。</p>
+    </article>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="页脚导航">
+      <div>
+        <h2>探索</h2>
+        <ul>
+          <li><a href="search.html">搜索全部合集</a></li>
+          <li><a href="../insights.html">洞察仪表板</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">机构与模型家族</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>使用数据</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">数据集与 API</a></li>
+          <li><a href="dataset.html#mcp">通过 MCP 连接</a></li>
+          <li><a href="dataset.html#dataset-citation">引用本目录</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>参与贡献</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">推荐一项发现</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">报告更正</a></li>
+          <li><a href="contact.html">联系</a></li>
+        </ul>
+        <p class="footer-report-note">GitHub 上的报告是公开的。</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">关于</a>
+      <a href="methodology.html">方法论</a>
+      <a href="guide.html">指南</a>
+      <a href="contributors.html">贡献者</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>隐私</summary>
+        <p>隐私：本网站不设置 Cookie。语言选择仅保存在此浏览器中，不会发送到服务器。本网站基于合法利益（GDPR 第 6(1)(f) 条）使用 Cloudflare Web Analytics 进行汇总访问统计（页面、来源页、浏览器、IP 地址）。Cloudflare 作为我们的处理者，可能依据欧盟-美国数据隐私框架在美国处理数据。如需提出异议或行使您的权利，请使用<a href="contact.html">联系表单</a>；也可选择提交<a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">公开的 GitHub issue</a>。</p>
+      </details>
+    </div>
+    <p class="footer-note">每个条目都链接到原始来源。数据由来源报告，未经独立核实。</p>
+  </div>
+</footer>
+<script src="../assets/catalog-data.js?v=25d55bc5c81f"></script>
+<script src="../assets/dataset.js?v=9694683730c2"></script>
+</body>
+</html>

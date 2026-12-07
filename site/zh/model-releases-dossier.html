@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>各实验室的 AI 模型发布 · AI Science Tracker</title>
+<meta name="description" content="在一份Epoch AI快照中比较OpenAI、Google DeepMind、Alibaba、Meta AI和Anthropic，然后查看本目录如何将模型家族与研究关联起来。">
+<link rel="canonical" href="https://aisciencetracker.org/zh/model-releases-dossier.html">
+<meta property="og:title" content="按实验室划分的AI模型发布及研究关联 · AI Science Tracker">
+<meta property="og:description" content="在一份Epoch AI快照中比较OpenAI、Google DeepMind、Alibaba、Meta AI和Anthropic，然后查看本目录如何将模型家族与研究关联起来。">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/model-releases.jpg">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/model-releases.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="版画：堆叠的计算模块">
+<meta name="twitter:image:alt" content="版画：堆叠的计算模块">
+<meta name="twitter:title" content="按实验室划分的AI模型发布及研究关联 · AI Science Tracker">
+<meta name="twitter:description" content="在一份Epoch AI快照中比较OpenAI、Google DeepMind、Alibaba、Meta AI和Anthropic，然后查看本目录如何将模型家族与研究关联起来。">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/zh/model-releases-dossier.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/model-releases-dossier.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/model-releases-dossier.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/model-releases-dossier.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/model-releases-dossier.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/model-releases-dossier.html">
+<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/model-releases-dossier.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/model-releases-dossier.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale" content="zh_CN">
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"按实验室划分的AI模型发布及研究关联","description":"在一份Epoch AI快照中比较OpenAI、Google DeepMind、Alibaba、Meta AI和Anthropic，然后查看本目录如何将模型家族与研究关联起来。","inLanguage":"zh","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/zh/model-releases-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-29","image":"https://aisciencetracker.org/assets/dossiers/model-releases.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/zh/dossiers.html","name":"专题"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/zh/model-releases-dossier.html","name":"按实验室划分的AI模型发布及研究关联"}]}]}</script>
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">跳到正文</a>
+  <div class="wrap">
+    <a class="marchio" href="/zh/" aria-label="AI Science Tracker 首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/model-releases-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/model-releases-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/model-releases-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/model-releases-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/model-releases-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/model-releases-dossier.html" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html", "materials-dossier.html", "mathematics-dossier.html", "seismology-dossier.html", "astronomy-dossier.html", "floods-dossier.html", "vulnerabilities-dossier.html", "model-releases-dossier.html", "open-problems-dossier.html", "math-attack-dossier.html", "ai-science-questions.html", "ai-cancer-dossier.html", "ai-medical-imaging-dossier.html", "ai-diabetes-dossier.html", "ai-vaccines-dossier.html", "ai-nuclear-fusion-dossier.html", "ai-climate-dossier.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);window.addEventListener("hashchange",function(){a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);});if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">按实验室划分的AI模型发布及研究关联</h1><p class="lead">在一份Epoch AI快照中比较OpenAI、Google DeepMind、Alibaba、Meta AI和Anthropic，然后查看本目录如何将模型家族与研究关联起来。</p></div></section>
+<main id="content" tabindex="-1">
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html" class="dossier-breadcrumb">专题</a></p>
+  <p class="nota">更新于<time class="dossier-updated" datetime="2026-11-29">2026年11月29日</time></p>
+  <p class="sez-sub">在本选集中，OpenAI的已记录模型条目最多。在发现记录的具名第一署名机构中，Google DeepMind居首，而AlphaFold的家族关联最多。每项结果统计的是不同的单位。</p>
+  <figure class="figura">
+    <picture>
+      <source type="image/webp" srcset="/assets/dossiers/model-releases.webp">
+      <source media="(min-width: 800px)" srcset="/assets/dossiers/model-releases.jpg" width="640" height="336">
+      <source media="(min-width: 540px)" srcset="/assets/dossiers/model-releases.jpg" width="480" height="252">
+      <img class="dossier-cover" src="/assets/dossiers/model-releases.jpg" alt="版画：堆叠的计算模块" width="288" height="151" loading="lazy" decoding="async">
+    </picture>
+    <figcaption class="nota">AI生成的编辑配图</figcaption>
+  </figure>
+  <h2 id="dossier-evidence">各实验室已记录的模型条目</h2>
+  <div class="pannello" id="dossier-figure" role="figure" aria-labelledby="dossier-evidence">
+    <h3><a href="#release-leaders">OpenAI</a></h3>
+    <p><strong>72</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H592.00"/><circle class="col" cx="592.00" cy="10" r="5"/></svg>
+    <p class="descr">占所选条目的16.4%。</p>
+    <h3><a href="#release-leaders">Google DeepMind</a></h3>
+    <p><strong>37</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H308.11"/><circle class="col" cx="308.11" cy="10" r="5"/></svg>
+    <p class="descr">Google和DeepMind标签分开统计。</p>
+    <h3><a href="#release-leaders">Alibaba</a></h3>
+    <p><strong>36</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H300.00"/><circle class="col" cx="300.00" cy="10" r="5"/></svg>
+    <p class="descr">比Google DeepMind少一条记录。</p>
+    <h3><a href="#release-leaders">Meta AI</a></h3>
+    <p><strong>32</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H267.56"/><circle class="col" cx="267.56" cy="10" r="5"/></svg>
+    <p class="descr">按记录的来源标签。</p>
+    <h3><a href="#release-leaders">Anthropic</a></h3>
+    <p><strong>25</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H210.78"/><circle class="col" cx="210.78" cy="10" r="5"/></svg>
+    <p class="descr">已记录的条目包含变体。</p>
+    <p class="descr">2026年11月26日下载的440条Epoch AI快照中最常见的五个来源标签。各柱共用零基线。列表计数和选取说明见下文。</p>
+  </div>
+  <p><a href="#dossier-analysis">阅读分析</a></p>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html">全部专题</a></p>
+  <h2>统计目录中活动的三种方式</h2>
+  <p class="nota">目录快照：<time datetime="2026-11-29">11月29日，2026年</time>。</p>
+  <ul>
+    <li><a href="#release-leaders">按已记录模型发布数排列的实验室</a></li>
+    <li><a href="#discovery-organizations">发现记录中的机构</a></li>
+    <li><a href="#model-families">与发现关联的模型系列</a></li>
+  </ul>
+  <h3 id="release-leaders">按已记录模型发布数排列的实验室</h3>
+  <p>本Tracker的选集包含440条重要模型记录，其中73条日期为2024年，88条为2025年，81条为2026年（截至11月10日）。日期可能指发表、宣布或发布。变体可以有各自的记录。</p>
+  <table>
+    <thead><tr><th scope="col">机构标签</th><th scope="col">模型记录</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">OpenAI</th><td>72</td></tr>
+      <tr><th scope="row">Google DeepMind</th><td>37</td></tr>
+      <tr><th scope="row">Alibaba</th><td>36</td></tr>
+      <tr><th scope="row">Meta AI</th><td>32</td></tr>
+      <tr><th scope="row">Anthropic</th><td>25</td></tr>
+    </tbody>
+  </table>
+  <p>这是 Tracker 从 Epoch AI 选取的数据中出现频次最高的五个机构标签。Google、DeepMind 与 Google DeepMind 等标签按记录原样计数。所选数据涵盖知名模型，并反映 Tracker 自身的收录规则。</p>
+  <p><a href="models.html">浏览模型发布</a> · <a href="model-progress.html">比较模型进展</a></p>
+  <p><a href="https://epoch.ai/data/ai-models">模型数据来自 Epoch AI</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+  <h3 id="discovery-organizations">发现记录中的机构</h3>
+  <p>截至 2026 年 11 月 29 日，科学目录包含 5,356 条有效记录。在已命名的机构标签中，按标准化后的第一署名机构对记录分组（与网站机构档案相同），以下三个出现得最多。</p>
+  <table>
+    <thead><tr><th scope="col">机构标签</th><th scope="col">发现记录</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Google DeepMind</th><td>55</td></tr>
+      <tr><th scope="row">Massachusetts Institute of Technology</th><td>43</td></tr>
+      <tr><th scope="row">Stanford University</th><td>37</td></tr>
+    </tbody>
+  </table>
+  <p>此视图不包括缺失的机构归属，并将每条记录计入单一标签。它反映第一机构归属的可见度，但无法在合作者之间分配贡献，也无法估计科研产出。</p>
+  <p><a href="../profiles/index.html">浏览机构概况</a> · <a href="../profiles/catalog-evidence.html">了解目录覆盖范围</a></p>
+  <h3 id="model-families">与发现关联的模型家族</h3>
+  <p>截至 2026 年 11 月 29 日，5,356 条有效记录中有 341 条关联到至少一个模型家族。在此快照中，AlphaFold、Claude 和 GPT-5 的关联记录最多。</p>
+  <table>
+    <thead><tr><th scope="col">模型家族</th><th scope="col">关联的发现记录</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="../profiles/family-alphafold.html">AlphaFold</a></th><td>61</td></tr>
+      <tr><th scope="row"><a href="../profiles/family-claude.html">Claude</a></th><td>42</td></tr>
+      <tr><th scope="row"><a href="../profiles/family-gpt5.html">GPT-5</a></th><td>33</td></tr>
+    </tbody>
+  </table>
+  <p>家族关联基于目录文本；当一条记录提到多个家族时，关联可能重叠。使用某个模型的研究团队可能不同于发布该模型的机构。这些关联显示目录在何处提到某个家族，并不能确定究竟是哪个具体变体产生了结果。</p>
+</div></section>
+<section class="sez"><div class="wrap prosa"><h2 id="dossier-analysis">如何解读证据</h2>
+  <h3>AI 模型发布数量代表什么？</h3>
+  <p>图中的五个标签占440条记录中的202条，即本选集的45.9%。一条记录即底层数据中的一个条目。特定版本可能有各自的条目，机构重组后来源标签可能不同，模型的记录日期可能指宣布、发表或发布。</p>
+  <p>在此快照中，日期为2026年的81个条目截至11月10日。日期为2025年的88个条目涵盖整个日历年。比较发布节奏需要相同的日历时间窗口和一致的版本收录规则。</p>
+  <p><a href="https://epoch.ai/data/ai-models">查看 Epoch AI 的原始模型数据</a></p>
+  <h3>为什么模型排名与研究排名不同</h3>
+  <p>发布记录上署名的机构与科学记录中署名的机构扮演着不同角色。机构视图统计的是标签规范化后每条记录的第一署名机构。署名顺序可能反映报告惯例，外部团队也可能使用并非由其发布的模型开展研究。</p>
+  <p>两组序列描述的都是本选集的覆盖情况。比较生产力或科学价值需要独立的结果指标和更广泛的覆盖。</p>
+  <p><a href="../profiles/index.html">浏览研究机构概况</a></p>
+  <h3>模型家族关联在研究目录中有多普遍？</h3>
+  <p>目录将 5,356 条有效记录中的 341 条关联到至少一个模型家族，在此快照中约占 6.4%。这衡量的是已记录关联的覆盖率。研究可能使用了目录未关联到任何家族的模型，单项研究也可能提及多个家族。</p>
+  <p>家族简介页显示支持每个计数的条目。要评估某个特定模型的贡献，请打开相应的发现记录和原始研究。查看研究人员报告的作用，以及他们是指明了模型版本还是仅指明了家族。</p>
+  <p><a href="../profiles/family-alphafold.html">浏览 AlphaFold 系列概况</a></p>
+  <h3>相关证据档案</h3>
+  <ul>
+    <li><a href="vulnerabilities-dossier.html">AI 发现的漏洞：披露与补丁</a></li>
+    <li><a href="mathematics-dossier.html">AI 在数学中的应用：发现与证明主张</a></li>
+  </ul>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="页脚导航">
+      <div>
+        <h2>探索</h2>
+        <ul>
+          <li><a href="search.html">搜索全部合集</a></li>
+          <li><a href="../insights.html">洞察仪表板</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">机构与模型家族</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>使用数据</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">数据集与 API</a></li>
+          <li><a href="dataset.html#mcp">通过 MCP 连接</a></li>
+          <li><a href="dataset.html#dataset-citation">引用本目录</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>参与贡献</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">推荐一项发现</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">报告更正</a></li>
+          <li><a href="contact.html">联系我们</a></li>
+        </ul>
+        <p class="footer-report-note">GitHub 上的报告是公开的。</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">关于</a>
+      <a href="methodology.html">方法论</a>
+      <a href="guide.html">指南</a>
+      <a href="contributors.html">贡献者</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>隐私</summary>
+        <p>隐私：本网站不设置 Cookie。语言选择仅保存在此浏览器中，不会发送到服务器。本网站基于合法利益（GDPR 第 6(1)(f) 条）使用 Cloudflare Web Analytics 进行汇总访问统计（页面、来源页、浏览器、IP 地址）。Cloudflare 作为我们的处理者，可能依据欧盟-美国数据隐私框架在美国处理数据。如需提出异议或行使您的权利，请使用<a href="contact.html">联系表单</a>；也可选择提交<a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">公开的 GitHub issue</a>。</p>
+      </details>
+    </div>
+    <p class="footer-note">每个条目都链接到原始来源。数据由来源报告，未经独立核实。</p>
+  </div>
+</footer>
+</body>
+</html>

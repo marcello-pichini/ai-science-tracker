@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>科学中的 AI：问题与解答 · AI Science Tracker</title>
+<meta name="description" content="关于科学中 AI 常见问题的简短解答，并附来源链接：癌症、药物、AlphaFold、数学、气候、疫苗，以及 AI 真正发现了什么。">
+<link rel="canonical" href="https://aisciencetracker.org/zh/ai-science-questions.html">
+<meta property="og:title" content="科学中的 AI：问题与解答 · AI Science Tracker">
+<meta property="og:description" content="关于科学中 AI 常见问题的简短解答，并附来源链接：癌症、药物、AlphaFold、数学、气候、疫苗，以及 AI 真正发现了什么。">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/editorial/dossiers.webp">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/editorial/dossiers.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="版画：柜中的显微镜、贝壳、晶体和装订文稿">
+<meta name="twitter:image:alt" content="版画：柜中的显微镜、贝壳、晶体和装订文稿">
+<meta name="twitter:title" content="科学中的 AI：问题与解答 · AI Science Tracker">
+<meta name="twitter:description" content="关于科学中 AI 常见问题的简短解答，并附来源链接：癌症、药物、AlphaFold、数学、气候、疫苗，以及 AI 真正发现了什么。">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/zh/ai-science-questions.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/ai-science-questions.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/ai-science-questions.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/ai-science-questions.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/ai-science-questions.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/ai-science-questions.html">
+<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/ai-science-questions.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/ai-science-questions.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale" content="zh_CN">
+<script type="application/ld+json" id="faq-metadata">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"zh","url":"https://aisciencetracker.org/zh/ai-science-questions.html","mainEntity":[{"@type":"Question","name":"什么是科学中的 AI？","acceptedAnswer":{"@type":"Answer","text":"科学中的 AI 是指利用学习得到的模型（如神经网络、语言模型或其他机器学习方法）来发现、预测或检验科学结果。它可以预测蛋白质结构，对药物或材料候选物进行排序，在望远镜或地震数据中寻找信号，或协助搜索证明。结果仍需有来源，且大多数结论需要实验或独立核查。"}},{"@type":"Question","name":"AI 发现过任何新事物吗？","acceptedAnswer":{"@type":"Answer","text":"是的。目录链接了数千项由 AI 系统协助取得发现的成果，从新的候选抗生素和材料，到被遗漏的地震和经过验证的系外行星。其中大多数是经实验证实的预测或候选物；已获批治疗方法等成品很少。每个条目都注明其证据等级和局限。"}},{"@type":"Question","name":"AI 解决过人类无法解决的问题吗？","acceptedAnswer":{"@type":"Answer","text":"在一些狭窄的任务中，AI 取得了人类尚未取得的结果：AlphaFold 大规模预测了蛋白质结构，AI 系统改进了明确的数学构造。这些结果经过了实验、基准测试或证明检验器的检查。目前没有任何千禧年大奖难题被确认由 AI 解决；近期关于 AI 辅助证明的说法仍在评估之中。"}},{"@type":"Question","name":"AI 为多少项科学发现做出了贡献？","acceptedAnswer":{"@type":"Answer","text":"截至 2026-12-07，AI Science Tracker 在 5,572 个领域中收录了 12 条目录条目，每条均链接到其原始来源。医学和生物学是最大的领域。本目录经过人工筛选且并非详尽无遗，因此这是已记录成果的下限，而非所有 AI 辅助研究的数量。条目数并不等于独立发现的数量。"}},{"@type":"Question","name":"是否有按类别整理的 AI 成就清单？","acceptedAnswer":{"@type":"Answer","text":"是的。目录可按领域、年份、机构和模型家族筛选，每个领域都有自己的页面。证据专题按主题汇总关键结果，例如抗生素、材料、天文学和数学。"}},{"@type":"Question","name":"AI 获得过诺贝尔奖吗？","acceptedAnswer":{"@type":"Answer","text":"没有任何 AI 系统获得过诺贝尔奖；奖项授予的是人。2024 年诺贝尔化学奖授予 David Baker、Demis Hassabis 和 John Jumper，部分原因是 AlphaFold 蛋白质结构预测；物理学奖授予 John Hopfield 和 Geoffrey Hinton，以表彰他们在神经网络方面的奠基性工作。"}},{"@type":"Question","name":"什么是最好的科研 AI？","acceptedAnswer":{"@type":"Answer","text":"不存在单一最好的科研 AI。专用模型承担特定任务，例如用于蛋白质结构的 AlphaFold 或用于材料的图网络，而通用语言模型正越来越多地被用作研究助手和智能体。“模型”页面显示哪些模型家族与已记录的发现相关联。"}},{"@type":"Question","name":"什么是 AlphaFold？","acceptedAnswer":{"@type":"Answer","text":"AlphaFold 是 Google DeepMind 的 AI 系统，可根据蛋白质的氨基酸序列预测其三维结构。在 CASP14 评估中，其预测接近实验结构，其公开数据库收录了超过 2 亿个预测模型。"}},{"@type":"Question","name":"AlphaFold 发现了什么？","acceptedAnswer":{"@type":"Answer","text":"AlphaFold 产生的是预测；只有经实验证实才成为发现。目录中有 70 多个条目提到 AlphaFold，其中一项研究报告了六个此前未报道的蛋白质界面获得实验支持。仅有预测结构并不等于已证实的结果。"}},{"@type":"Question","name":"什么是医疗健康中的 AI？","acceptedAnswer":{"@type":"Answer","text":"医疗中的 AI 包括读取医学影像、根据健康记录预测风险、辅助诊断和帮助发现药物的模型。医学是目录中最大的领域，但大多数条目是回顾性研究；显示对患者有益的前瞻性试验要少得多。"}},{"@type":"Question","name":"AI 在医学中如何应用？","acceptedAnswer":{"@type":"Answer","text":"目录中最常见的用途是图像分析（如放射学、病理学和眼部扫描）、基于临床数据的风险预测，以及药物和蛋白质设计。每个条目都说明该结果是在历史数据上、在前瞻性研究中还是在试验中检验的。"}},{"@type":"Question","name":"AI 能诊断疾病吗？","acceptedAnswer":{"@type":"Answer","text":"在已发表的研究中，AI 模型可在特定诊断任务上达到或辅助专科医生的水平，尤其是影像任务。大多数证据来自回顾性数据；在新的医院或人群中结果可能下降，且很少有研究显示患者结局得到改善。"}},{"@type":"Question","name":"AI 在放射学中如何应用？","acceptedAnswer":{"@type":"Answer","text":"在放射学中，AI 用于检测 X 光、CT、MRI 和乳腺 X 线照片中的发现并对其分级，也帮助确定扫描的优先顺序。目录收录了准确性研究和一些前瞻性筛查研究，并附有关于外部验证的说明。"}},{"@type":"Question","name":"AI 会取代医生吗？","acceptedAnswer":{"@type":"Answer","text":"证据并未表明这一点。目录中的研究在狭窄的任务上测试 AI，通常与临床医生协同进行，最有力的结果支持的是辅助医生而非取代医生。诊断、治疗决策以及对患者的责任仍由临床医生承担。"}},{"@type":"Question","name":"AI 治愈过任何疾病吗？","acceptedAnswer":{"@type":"Answer","text":"目录中没有任何条目显示有疾病被 AI 治愈。AI 帮助寻找候选药物、设计蛋白质并改进诊断，一些候选药物已进入临床测试，但治愈需要经批准且已证实对患者有益的治疗。"}},{"@type":"Question","name":"AI 治愈过癌症吗？","acceptedAnswer":{"@type":"Answer","text":"没有。目录中没有 AI 治愈癌症的记录。在研究中，AI 改进了癌症检测、预测了治疗反应，并帮助寻找药物靶点和候选药物，但这些只是迈向治疗的步骤，而不是治愈。"}},{"@type":"Question","name":"AI 能治愈癌症吗？","acceptedAnswer":{"@type":"Answer","text":"没有人能够断言。癌症是多种疾病的统称，治愈需要经临床试验证明有效的治疗。AI 可能加快其中部分工作，例如寻找靶点、设计分子和更早发现癌症；目录会追踪每项结果已被检验到何种程度。"}},{"@type":"Question","name":"AI 与癌症：它发现了什么？","acceptedAnswer":{"@type":"Answer","text":"目录链接了数百条癌症相关条目：在图像中检测肿瘤、预测预后或治疗反应，以及提名基因或化合物供后续研究的模型。其中大多数是回顾性或临床前结果，仍需前瞻性验证。"}},{"@type":"Question","name":"AI 能检测乳腺癌吗？","acceptedAnswer":{"@type":"Answer","text":"在瑞典、德国和匈牙利的大型筛查项目中，AI 辅助阅读乳腺 X 线照片比标准阅片发现了更多癌症。结果取决于具体项目和人群，目前还没有研究表明乳腺癌死亡人数因此减少。"}},{"@type":"Question","name":"AI 能治愈糖尿病吗？","acceptedAnswer":{"@type":"Answer","text":"迄今尚无相关证据。目录条目显示 AI 可预测糖尿病风险和并发症、筛查眼部扫描以发现糖尿病视网膜病变并支持治疗研究；没有一条显示治愈。"}},{"@type":"Question","name":"AI 能治愈阿尔茨海默病吗？","acceptedAnswer":{"@type":"Answer","text":"就现有证据而言没有。目录中的 AI 有助于通过扫描、血液标志物或语音更早发现阿尔茨海默病，并提出药物靶点，但这些结果都不是已在患者身上证实有效的治疗。"}},{"@type":"Question","name":"AI 能逆转衰老吗？","acceptedAnswer":{"@type":"Answer","text":"没有证据表明 AI 能逆转人类衰老。目录条目利用 AI 构建衰老时钟、寻找在细胞或动物中影响衰老的化合物以及研究衰老生物学；没有一条显示在人身上实现逆转。"}},{"@type":"Question","name":"AI 发现过新药吗？","acceptedAnswer":{"@type":"Answer","text":"AI 已帮助发现新的候选药物，目录记录了其中若干进入实验室、动物或早期临床测试的候选物。候选物只有在试验证明安全有效后才能成为药物。"}},{"@type":"Question","name":"AI 在药物发现中如何应用？","acceptedAnswer":{"@type":"Answer","text":"AI 可筛选庞大的化学库，预测分子与靶点的结合方式，设计新的分子和蛋白质，并预测毒性。目录显示每个候选物推进到了哪一步：计算机预测、实验室测试、动物模型或人体试验。"}},{"@type":"Question","name":"AI 发现过新的抗生素吗？","acceptedAnswer":{"@type":"Answer","text":"AI 帮助研究人员挑选或设计新的候选抗生素，例如 halicin 和 abaucin。其中几种在小鼠感染模型中有效；在患者中的有效性和安全性仍未确定。"}},{"@type":"Question","name":"AI 帮助研发了新冠疫苗吗？","acceptedAnswer":{"@type":"Answer","text":"已获授权的 COVID-19 疫苗由科学家设计，目录中没有记录显示有 AI 系统设计了其中任何一种。正如目录所记载，AI 和机器学习支持了 COVID 研究的部分工作，例如预测病毒蛋白结构和候选靶点。"}},{"@type":"Question","name":"发现","acceptedAnswer":{"@type":"Answer","text":"AI 通过预测免疫系统会识别病原体的哪些部分以及设计稳定蛋白质来协助疫苗研究。目录条目大多处于早期阶段；疫苗仍需经过临床试验。"}},{"@type":"Question","name":"AI 发现过新材料吗？","acceptedAnswer":{"@type":"Answer","text":"AI 已预测了许多候选材料，其中一些已在实验室中合成。A-Lab 在更正后报告 57 个合成目标中有 36 个成功，而部分预测材料的新颖性受到质疑。预测、合成与实用性是彼此独立的步骤。"}},{"@type":"Question","name":"AI 能预测地震吗？","acceptedAnswer":{"@type":"Answer","text":"目前还不能。AI 可以在地震记录中找出被遗漏的地震，并使活动断层图更清晰。可靠的预警需要对未来事件进行检验的预测，包括没有大地震发生的时期。"}},{"@type":"Question","name":"AI 在天文学中如何应用？","acceptedAnswer":{"@type":"Answer","text":"AI 帮助天文学家在大型巡天中找出值得跟进的信号。ExoMiner 支持了基于 Kepler 数据的系外行星统计验证，机器学习排序则指导了在 Euclid 图像中搜寻引力透镜。"}},{"@type":"Question","name":"AI 能解决核聚变吗？","acceptedAnswer":{"@type":"Answer","text":"没有。AI 通过在研究型托卡马克中控制等离子体形状以及抑制一类不稳定性来帮助聚变研究，但可运行的聚变发电取决于 AI 尚未解决的物理和工程问题。"}},{"@type":"Question","name":"AI 能解决气候变化吗？","acceptedAnswer":{"@type":"Answer","text":"没有任何单一技术能够做到。AI 有助于天气和洪水预报、气候建模，以及电池、太阳能和催化剂材料的探索；减少排放仍取决于部署和政策。"}},{"@type":"Question","name":"AI 是否加剧了气候变化？","acceptedAnswer":{"@type":"Answer","text":"训练和运行大型 AI 模型需要消耗电力，在电力来自化石燃料的地方，数据中心会增加排放。本目录追踪的是科学成果，而非 AI 的能源使用，因此无法测量其净效应。"}},{"@type":"Question","name":"AI 解决过任何开放数学问题或千禧年大奖难题吗？","acceptedAnswer":{"@type":"Answer","text":"AI 智能体已为部分开放问题（多为不太知名的猜想）给出机器检查的证明和反证，AI 也改进了一些显式构造。尚无千禧年大奖难题被确认已解决：P versus NP 和黎曼猜想仍未解决，一项关于 Navier–Stokes 的声称证明仍在 Clay Mathematics Institute 评估之中。"}},{"@type":"Question","name":"AI 破解了加密吗？","acceptedAnswer":{"@type":"Answer","text":"没有。目录中没有 AI 破解 RSA 或 AES 等现代加密的记录。AI 模型曾帮助发现并报告软件漏洞，但那是另一类问题，通过修补代码来解决。"}},{"@type":"Question","name":"是否有 AI 促成的科学发现数据集？","acceptedAnswer":{"@type":"Answer","text":"是的。AI Science Tracker 以 CC BY 4.0 许可将其目录发布为开放的 JSON 和 CSV，并在 Zenodo、Hugging Face 和 Kaggle 上设有镜像。每条记录都有稳定的 ID、原始来源链接、日期、领域和证据说明。"}},{"@type":"Question","name":"是否有 AI 促成的科学发现的 API？","acceptedAnswer":{"@type":"Answer","text":"是的。一个免费、只读的 JSON API 无需密钥即可提供目录数据，包括索引、逐条记录文件以及位于 /api/v1/ 的 OpenAPI 描述。"}},{"@type":"Question","name":"是否有 AI 促成的科学发现的 MCP 服务器？","acceptedAnswer":{"@type":"Answer","text":"是的。位于 https://mcp.aisciencetracker.org/mcp 的公共 AI Science Tracker MCP 服务器让 AI 助手可以检索发现、开放问题和漏洞及其来源。它是只读的，无需登录或 API 密钥。"}},{"@type":"Question","name":"AI 有意识吗？","acceptedAnswer":{"@type":"Answer","text":"目前没有任何科学共识或公认的测试表明任何现有 AI 系统具有意识。本目录记录的是借助 AI 产生的科学成果，不包含关于机器意识的证据。"}},{"@type":"Question","name":"AI 会毁灭人类吗？","acceptedAnswer":{"@type":"Answer","text":"没有人能依据证据对此作出预测。研究人员和政府正在讨论先进 AI 的风险，并致力于安全与监管。本目录不预测风险；它记录的是 AI 对科学的贡献以及这些证据的局限。"}}]}</script>
+<script src="runtime.js?v=2d40edf29217"></script>
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">跳到正文</a>
+  <div class="wrap">
+    <a class="marchio" href="/zh/" aria-label="AI Science Tracker 首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html" aria-current="page">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/ai-science-questions.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/ai-science-questions.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/ai-science-questions.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/ai-science-questions.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/ai-science-questions.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/ai-science-questions.html" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html", "materials-dossier.html", "mathematics-dossier.html", "seismology-dossier.html", "astronomy-dossier.html", "floods-dossier.html", "vulnerabilities-dossier.html", "model-releases-dossier.html", "open-problems-dossier.html", "math-attack-dossier.html", "ai-science-questions.html", "ai-cancer-dossier.html", "ai-medical-imaging-dossier.html", "ai-diabetes-dossier.html", "ai-vaccines-dossier.html", "ai-nuclear-fusion-dossier.html", "ai-climate-dossier.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);window.addEventListener("hashchange",function(){a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);});if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">科学中的 AI：问题与解答</h1><p class="lead">关于科学中 AI 常见问题的简短解答，并附来源链接：癌症、药物、AlphaFold、数学、气候、疫苗，以及 AI 真正发现了什么。</p></div></section>
+<main id="content" tabindex="-1">
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html" class="dossier-breadcrumb">分析</a></p>
+  <p class="nota">更新于 <time class="dossier-updated" datetime="2026-12-07">2026年12月7日</time></p>
+  <p class="sez-sub">关于科学中 AI 的常见问题简答。每个回答都链接到列有来源和证据局限的专题、报告或目录页面。</p>
+  <nav aria-label="主题"><ul>
+    <li><a href="#basics">科学中的 AI：基础知识</a></li>
+    <li><a href="#alphafold">AlphaFold 与生物学</a></li>
+    <li><a href="#medicine">医学与医疗健康</a></li>
+    <li><a href="#cancer">癌症</a></li>
+    <li><a href="#diseases">糖尿病、阿尔茨海默病与衰老</a></li>
+    <li><a href="#drugs">药物、抗生素与疫苗</a></li>
+    <li><a href="#physical">材料、地球、太空与能源</a></li>
+    <li><a href="#math">数学与计算</a></li>
+    <li><a href="#data">数据、API 与 MCP</a></li>
+    <li><a href="#big">重大问题</a></li>
+  </ul></nav>
+  <h2 id="basics">科学中的 AI：基础知识</h2>
+  <h3 id="what-is-ai-in-science" class="qa-question">什么是科学中的 AI？</h3>
+  <p class="qa-answer">科学中的 AI 是指利用学习得到的模型（如神经网络、语言模型或其他机器学习方法）来发现、预测或检验科学结果。它可以预测蛋白质结构，对药物或材料候选物进行排序，在望远镜或地震数据中寻找信号，或协助搜索证明。结果仍需有来源，且大多数结论需要实验或独立核查。</p>
+  <p class="nota">延伸阅读：<a href="/zh/">浏览目录</a> · <a href="methodology.html">条目如何遴选</a></p>
+  <h3 id="has-ai-discovered-anything-new" class="qa-question">AI 发现过任何新事物吗？</h3>
+  <p class="qa-answer">是的。目录链接了数千项由 AI 系统协助取得发现的成果，从新的候选抗生素和材料，到被遗漏的地震和经过验证的系外行星。其中大多数是经实验证实的预测或候选物；已获批治疗方法等成品很少。每个条目都注明其证据等级和局限。</p>
+  <p class="nota">延伸阅读：<a href="/zh/">全部发现</a> · <a href="../insights.html">Insight Dashboard</a></p>
+  <h3 id="problems-humans-could-not-solve" class="qa-question">AI 解决过人类无法解决的问题吗？</h3>
+  <p class="qa-answer">在一些狭窄的任务中，AI 取得了人类尚未取得的结果：AlphaFold 大规模预测了蛋白质结构，AI 系统改进了明确的数学构造。这些结果经过了实验、基准测试或证明检验器的检查。目前没有任何千禧年大奖难题被确认由 AI 解决；近期关于 AI 辅助证明的说法仍在评估之中。</p>
+  <p class="nota">延伸阅读：<a href="alphafold-dossier.html">AlphaFold 专题</a> · <a href="mathematics-dossier.html">数学中的 AI</a></p>
+  <h3 id="how-many-discoveries" class="qa-question">AI 为多少项科学发现做出了贡献？</h3>
+  <p class="qa-answer"><span class="qa-count">截至 2026-12-07，AI Science Tracker 在 5,572 个领域中收录了 12 条目录条目，每条均链接到其原始来源。</span>医学和生物学是最大的领域。本目录经过人工筛选且并非详尽无遗，因此这是已记录成果的下限，而非所有 AI 辅助研究的数量。条目数并不等于独立发现的数量。</p>
+  <p class="nota">延伸阅读：<a href="../insights.html">整个目录的图表</a> · <a href="../profiles/catalog-evidence.html">覆盖范围与计数限制</a></p>
+  <h3 id="list-by-category" class="qa-question">是否有按类别整理的 AI 成就清单？</h3>
+  <p class="qa-answer">是的。目录可按领域、年份、机构和模型家族筛选，每个领域都有自己的页面。证据专题按主题汇总关键结果，例如抗生素、材料、天文学和数学。</p>
+  <p class="nota">延伸阅读：<a href="/zh/">带筛选的发现列表</a> · <a href="dossiers.html">证据专题</a></p>
+  <h3 id="nobel-prize" class="qa-question">AI 获得过诺贝尔奖吗？</h3>
+  <p class="qa-answer">没有任何 AI 系统获得过诺贝尔奖；奖项授予的是人。2024 年诺贝尔化学奖授予 David Baker、Demis Hassabis 和 John Jumper，部分原因是 AlphaFold 蛋白质结构预测；物理学奖授予 John Hopfield 和 Geoffrey Hinton，以表彰他们在神经网络方面的奠基性工作。</p>
+  <p class="nota">延伸阅读：<a href="alphafold-dossier.html">AlphaFold 专题</a></p>
+  <h3 id="best-ai-for-research" class="qa-question">什么是最好的科研 AI？</h3>
+  <p class="qa-answer">不存在单一最好的科研 AI。专用模型承担特定任务，例如用于蛋白质结构的 AlphaFold 或用于材料的图网络，而通用语言模型正越来越多地被用作研究助手和智能体。“模型”页面显示哪些模型家族与已记录的发现相关联。</p>
+  <p class="nota">延伸阅读：<a href="models.html">模型与发现</a> · <a href="../profiles/index.html">机构与模型简介</a></p>
+  <h2 id="alphafold">AlphaFold 与生物学</h2>
+  <h3 id="what-is-alphafold" class="qa-question">什么是 AlphaFold？</h3>
+  <p class="qa-answer">AlphaFold 是 Google DeepMind 的 AI 系统，可根据蛋白质的氨基酸序列预测其三维结构。在 CASP14 评估中，其预测接近实验结构，其公开数据库收录了超过 2 亿个预测模型。</p>
+  <p class="nota">延伸阅读：<a href="alphafold-dossier.html">AlphaFold 预测了什么，实验证实了什么</a></p>
+  <h3 id="what-has-alphafold-discovered" class="qa-question">AlphaFold 发现了什么？</h3>
+  <p class="qa-answer">AlphaFold 产生的是预测；只有经实验证实才成为发现。目录中有 70 多个条目提到 AlphaFold，其中一项研究报告了六个此前未报道的蛋白质界面获得实验支持。仅有预测结构并不等于已证实的结果。</p>
+  <p class="nota">延伸阅读：<a href="alphafold-dossier.html">AlphaFold 专题</a> · <a href="profile.html?family=alphafold">AlphaFold 简介</a></p>
+  <h2 id="medicine">医学与医疗保健</h2>
+  <h3 id="what-is-ai-in-healthcare" class="qa-question">什么是医疗健康中的 AI？</h3>
+  <p class="qa-answer">医疗中的 AI 包括读取医学影像、根据健康记录预测风险、辅助诊断和帮助发现药物的模型。医学是目录中最大的领域，但大多数条目是回顾性研究；显示对患者有益的前瞻性试验要少得多。</p>
+  <p class="nota">延伸阅读：<a href="../report-medicine-biology-evidence.html">医学和生物学中的 AI 证据</a></p>
+  <h3 id="how-is-ai-used-in-medicine" class="qa-question">AI 在医学中如何应用？</h3>
+  <p class="qa-answer">目录中最常见的用途是图像分析（如放射学、病理学和眼部扫描）、基于临床数据的风险预测，以及药物和蛋白质设计。每个条目都说明该结果是在历史数据上、在前瞻性研究中还是在试验中检验的。</p>
+  <p class="nota">延伸阅读：<a href="../report-medicine-biology-evidence.html">医学和生物学中的 AI 证据</a> · <a href="../profiles/field-medicine.html">医学条目</a></p>
+  <h3 id="ai-diagnosis" class="qa-question">AI 能诊断疾病吗？</h3>
+  <p class="qa-answer">在已发表的研究中，AI 模型可在特定诊断任务上达到或辅助专科医生的水平，尤其是影像任务。大多数证据来自回顾性数据；在新的医院或人群中结果可能下降，且很少有研究显示患者结局得到改善。</p>
+  <p class="nota">延伸阅读：<a href="ai-medical-imaging-dossier.html">放射学与诊断中的 AI</a></p>
+  <h3 id="ai-in-radiology" class="qa-question">AI 在放射学中如何应用？</h3>
+  <p class="qa-answer">在放射学中，AI 用于检测 X 光、CT、MRI 和乳腺 X 线照片中的发现并对其分级，也帮助确定扫描的优先顺序。目录收录了准确性研究和一些前瞻性筛查研究，并附有关于外部验证的说明。</p>
+  <p class="nota">延伸阅读：<a href="ai-medical-imaging-dossier.html">放射学与诊断中的 AI</a></p>
+  <h3 id="will-ai-replace-doctors" class="qa-question">AI 会取代医生吗？</h3>
+  <p class="qa-answer">证据并未表明这一点。目录中的研究在狭窄的任务上测试 AI，通常与临床医生协同进行，最有力的结果支持的是辅助医生而非取代医生。诊断、治疗决策以及对患者的责任仍由临床医生承担。</p>
+  <p class="nota">延伸阅读：<a href="ai-medical-imaging-dossier.html">放射学与诊断中的 AI</a></p>
+  <h3 id="has-ai-cured-any-diseases" class="qa-question">AI 治愈过任何疾病吗？</h3>
+  <p class="qa-answer">目录中没有任何条目显示有疾病被 AI 治愈。AI 帮助寻找候选药物、设计蛋白质并改进诊断，一些候选药物已进入临床测试，但治愈需要经批准且已证实对患者有益的治疗。</p>
+  <p class="nota">延伸阅读：<a href="../report-medicine-biology-evidence.html">医学和生物学中的 AI 证据</a> · <a href="antibiotic-dossier.html">AI 抗生素发现</a></p>
+  <h2 id="cancer">癌症</h2>
+  <h3 id="has-ai-cured-cancer" class="qa-question">AI 治愈过癌症吗？</h3>
+  <p class="qa-answer">没有。目录中没有 AI 治愈癌症的记录。在研究中，AI 改进了癌症检测、预测了治疗反应，并帮助寻找药物靶点和候选药物，但这些只是迈向治疗的步骤，而不是治愈。</p>
+  <p class="nota">延伸阅读：<a href="ai-cancer-dossier.html">AI 与癌症</a></p>
+  <h3 id="will-ai-cure-cancer" class="qa-question">AI 能治愈癌症吗？</h3>
+  <p class="qa-answer">没有人能够断言。癌症是多种疾病的统称，治愈需要经临床试验证明有效的治疗。AI 可能加快其中部分工作，例如寻找靶点、设计分子和更早发现癌症；目录会追踪每项结果已被检验到何种程度。</p>
+  <p class="nota">延伸阅读：<a href="ai-cancer-dossier.html">AI 与癌症</a></p>
+  <h3 id="ai-and-cancer" class="qa-question">AI 与癌症：它发现了什么？</h3>
+  <p class="qa-answer">目录链接了数百条癌症相关条目：在图像中检测肿瘤、预测预后或治疗反应，以及提名基因或化合物供后续研究的模型。其中大多数是回顾性或临床前结果，仍需前瞻性验证。</p>
+  <p class="nota">延伸阅读：<a href="ai-cancer-dossier.html">AI 与癌症</a></p>
+  <h3 id="ai-breast-cancer-detection" class="qa-question">AI 能检测乳腺癌吗？</h3>
+  <p class="qa-answer">在瑞典、德国和匈牙利的大型筛查项目中，AI 辅助阅读乳腺 X 线照片比标准阅片发现了更多癌症。结果取决于具体项目和人群，目前还没有研究表明乳腺癌死亡人数因此减少。</p>
+  <p class="nota">延伸阅读：<a href="ai-cancer-dossier.html">AI 与癌症</a></p>
+  <h2 id="diseases">糖尿病、阿尔茨海默病与衰老</h2>
+  <h3 id="will-ai-cure-diabetes" class="qa-question">AI 能治愈糖尿病吗？</h3>
+  <p class="qa-answer">迄今尚无相关证据。目录条目显示 AI 可预测糖尿病风险和并发症、筛查眼部扫描以发现糖尿病视网膜病变并支持治疗研究；没有一条显示治愈。</p>
+  <p class="nota">延伸阅读：<a href="ai-diabetes-dossier.html">AI 与糖尿病</a></p>
+  <h3 id="will-ai-cure-alzheimers" class="qa-question">AI 能治愈阿尔茨海默病吗？</h3>
+  <p class="qa-answer">就现有证据而言没有。目录中的 AI 有助于通过扫描、血液标志物或语音更早发现阿尔茨海默病，并提出药物靶点，但这些结果都不是已在患者身上证实有效的治疗。</p>
+  <p class="nota">延伸阅读：<a href="../report-medicine-biology-evidence.html">医学和生物学中的 AI 证据</a> · <a href="search.html?q=alzheimer">阿尔茨海默病相关条目</a></p>
+  <h3 id="will-ai-reverse-aging" class="qa-question">AI 能逆转衰老吗？</h3>
+  <p class="qa-answer">没有证据表明 AI 能逆转人类衰老。目录条目利用 AI 构建衰老时钟、寻找在细胞或动物中影响衰老的化合物以及研究衰老生物学；没有一条显示在人身上实现逆转。</p>
+  <p class="nota">延伸阅读：<a href="../report-medicine-biology-evidence.html">医学和生物学中的 AI 证据</a> · <a href="search.html?q=aging">衰老相关条目</a></p>
+  <h2 id="drugs">药物、抗生素与疫苗</h2>
+  <h3 id="has-ai-discovered-new-drugs" class="qa-question">AI 发现过新药吗？</h3>
+  <p class="qa-answer">AI 已帮助发现新的候选药物，目录记录了其中若干进入实验室、动物或早期临床测试的候选物。候选物只有在试验证明安全有效后才能成为药物。</p>
+  <p class="nota">延伸阅读：<a href="../report-medicine-biology-evidence.html">医学和生物学中的 AI 证据</a> · <a href="antibiotic-dossier.html">AI 抗生素发现</a></p>
+  <h3 id="ai-in-drug-discovery" class="qa-question">AI 在药物发现中如何应用？</h3>
+  <p class="qa-answer">AI 可筛选庞大的化学库，预测分子与靶点的结合方式，设计新的分子和蛋白质，并预测毒性。目录显示每个候选物推进到了哪一步：计算机预测、实验室测试、动物模型或人体试验。</p>
+  <p class="nota">延伸阅读：<a href="../report-medicine-biology-evidence.html">医学和生物学中的 AI 证据</a> · <a href="antibiotic-dossier.html">AI 抗生素发现</a></p>
+  <h3 id="new-antibiotics" class="qa-question">AI 发现过新的抗生素吗？</h3>
+  <p class="qa-answer">AI 帮助研究人员挑选或设计新的候选抗生素，例如 halicin 和 abaucin。其中几种在小鼠感染模型中有效；在患者中的有效性和安全性仍未确定。</p>
+  <p class="nota">延伸阅读：<a href="antibiotic-dossier.html">AI 抗生素发现</a></p>
+  <h3 id="covid-vaccine" class="qa-question">AI 帮助研发了新冠疫苗吗？</h3>
+  <p class="qa-answer">已获授权的 COVID-19 疫苗由科学家设计，目录中没有记录显示有 AI 系统设计了其中任何一种。正如目录所记载，AI 和机器学习支持了 COVID 研究的部分工作，例如预测病毒蛋白结构和候选靶点。</p>
+  <p class="nota">延伸阅读：<a href="ai-vaccines-dossier.html">疫苗研究中的 AI</a></p>
+  <h3 id="ai-vaccines" class="qa-question">发现</h3>
+  <p class="qa-answer">AI 通过预测免疫系统会识别病原体的哪些部分以及设计稳定蛋白质来协助疫苗研究。目录条目大多处于早期阶段；疫苗仍需经过临床试验。</p>
+  <p class="nota">延伸阅读：<a href="ai-vaccines-dossier.html">疫苗研究中的 AI</a></p>
+  <h2 id="physical">材料、地球、太空与能源</h2>
+  <h3 id="new-materials" class="qa-question">AI 发现过新材料吗？</h3>
+  <p class="qa-answer">AI 已预测了许多候选材料，其中一些已在实验室中合成。A-Lab 在更正后报告 57 个合成目标中有 36 个成功，而部分预测材料的新颖性受到质疑。预测、合成与实用性是彼此独立的步骤。</p>
+  <p class="nota">延伸阅读：<a href="materials-dossier.html">AI 材料发现</a></p>
+  <h3 id="predict-earthquakes" class="qa-question">AI 能预测地震吗？</h3>
+  <p class="qa-answer">目前还不能。AI 可以在地震记录中找出被遗漏的地震，并使活动断层图更清晰。可靠的预警需要对未来事件进行检验的预测，包括没有大地震发生的时期。</p>
+  <p class="nota">延伸阅读：<a href="seismology-dossier.html">AI 能预测地震吗？</a></p>
+  <h3 id="ai-in-astronomy" class="qa-question">AI 在天文学中如何应用？</h3>
+  <p class="qa-answer">AI 帮助天文学家在大型巡天中找出值得跟进的信号。ExoMiner 支持了基于 Kepler 数据的系外行星统计验证，机器学习排序则指导了在 Euclid 图像中搜寻引力透镜。</p>
+  <p class="nota">延伸阅读：<a href="astronomy-dossier.html">天文学中的 AI</a></p>
+  <h3 id="nuclear-fusion" class="qa-question">AI 能解决核聚变吗？</h3>
+  <p class="qa-answer">没有。AI 通过在研究型托卡马克中控制等离子体形状以及抑制一类不稳定性来帮助聚变研究，但可运行的聚变发电取决于 AI 尚未解决的物理和工程问题。</p>
+  <p class="nota">延伸阅读：<a href="ai-nuclear-fusion-dossier.html">AI 与核聚变</a></p>
+  <h3 id="solve-climate-change" class="qa-question">AI 能解决气候变化吗？</h3>
+  <p class="qa-answer">没有任何单一技术能够做到。AI 有助于天气和洪水预报、气候建模，以及电池、太阳能和催化剂材料的探索；减少排放仍取决于部署和政策。</p>
+  <p class="nota">延伸阅读：<a href="ai-climate-dossier.html">AI 与气候变化</a> · <a href="../ai-clean-energy-dossier.html">AI 与清洁能源</a> · <a href="materials-dossier.html">AI 材料发现</a></p>
+  <h3 id="ai-climate-footprint" class="qa-question">AI 是否加剧了气候变化？</h3>
+  <p class="qa-answer">训练和运行大型 AI 模型需要消耗电力，在电力来自化石燃料的地方，数据中心会增加排放。本目录追踪的是科学成果，而非 AI 的能源使用，因此无法测量其净效应。</p>
+  <p class="nota">延伸阅读：<a href="ai-climate-dossier.html">AI 与气候变化</a></p>
+  <h2 id="math">数学与计算</h2>
+  <h3 id="open-math-problems" class="qa-question">AI 解决过任何开放数学问题或千禧年大奖难题吗？</h3>
+  <p class="qa-answer">AI 智能体已为部分开放问题（多为不太知名的猜想）给出机器检查的证明和反证，AI 也改进了一些显式构造。尚无千禧年大奖难题被确认已解决：P versus NP 和黎曼猜想仍未解决，一项关于 Navier–Stokes 的声称证明仍在 Clay Mathematics Institute 评估之中。</p>
+  <p class="nota">延伸阅读：<a href="math-attack-dossier.html">AI 解决了数学开放问题吗？</a> · <a href="mathematics-dossier.html">数学中的 AI</a></p>
+  <h3 id="break-encryption" class="qa-question">AI 破解了加密吗？</h3>
+  <p class="qa-answer">没有。目录中没有 AI 破解 RSA 或 AES 等现代加密的记录。AI 模型曾帮助发现并报告软件漏洞，但那是另一类问题，通过修补代码来解决。</p>
+  <p class="nota">延伸阅读：<a href="vulnerabilities-dossier.html">AI 辅助的漏洞披露</a> · <a href="security.html">全球漏洞数据集</a></p>
+  <h2 id="data">数据、API 与 MCP</h2>
+  <h3 id="dataset" class="qa-question">是否有 AI 促成的科学发现数据集？</h3>
+  <p class="qa-answer">是的。AI Science Tracker 以 CC BY 4.0 许可将其目录发布为开放的 JSON 和 CSV，并在 Zenodo、Hugging Face 和 Kaggle 上设有镜像。每条记录都有稳定的 ID、原始来源链接、日期、领域和证据说明。</p>
+  <p class="nota">延伸阅读：<a href="dataset.html">下载数据集</a></p>
+  <h3 id="api" class="qa-question">是否有 AI 促成的科学发现的 API？</h3>
+  <p class="qa-answer">是的。一个免费、只读的 JSON API 无需密钥即可提供目录数据，包括索引、逐条记录文件以及位于 /api/v1/ 的 OpenAPI 描述。</p>
+  <p class="nota">延伸阅读：<a href="dataset.html">数据与 API</a> · <a href="../api/v1/openapi.json">OpenAPI 描述</a></p>
+  <h3 id="mcp" class="qa-question">是否有 AI 促成的科学发现的 MCP 服务器？</h3>
+  <p class="qa-answer">是的。位于 https://mcp.aisciencetracker.org/mcp 的公共 AI Science Tracker MCP 服务器让 AI 助手可以检索发现、开放问题和漏洞及其来源。它是只读的，无需登录或 API 密钥。</p>
+  <p class="nota">延伸阅读：<a href="dataset.html#mcp">连接 AI 助手</a></p>
+  <h2 id="big">重大问题</h2>
+  <h3 id="is-ai-conscious" class="qa-question">AI 有意识吗？</h3>
+  <p class="qa-answer">目前没有任何科学共识或公认的测试表明任何现有 AI 系统具有意识。本目录记录的是借助 AI 产生的科学成果，不包含关于机器意识的证据。</p>
+  <p class="nota">延伸阅读：<a href="methodology.html">目录涵盖哪些内容</a></p>
+  <h3 id="will-ai-kill-humanity" class="qa-question">AI 会毁灭人类吗？</h3>
+  <p class="qa-answer">没有人能依据证据对此作出预测。研究人员和政府正在讨论先进 AI 的风险，并致力于安全与监管。本目录不预测风险；它记录的是 AI 对科学的贡献以及这些证据的局限。</p>
+  <p class="nota">延伸阅读：<a href="methodology.html">目录涵盖哪些内容</a></p>
+  <p class="nota">觉得有用？请引用每项结果的原始来源，并注明您是通过 AI Science Tracker 找到的，附上条目页面链接。</p>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="页脚导航">
+      <div>
+        <h2>探索</h2>
+        <ul>
+          <li><a href="search.html">搜索全部合集</a></li>
+          <li><a href="../insights.html">洞察仪表板</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">机构与模型家族</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>使用数据</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">数据集与 API</a></li>
+          <li><a href="dataset.html#mcp">通过 MCP 连接</a></li>
+          <li><a href="dataset.html#dataset-citation">引用本目录</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>参与贡献</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">推荐一项发现</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">报告更正</a></li>
+          <li><a href="contact.html">联系我们</a></li>
+        </ul>
+        <p class="footer-report-note">GitHub 上的报告是公开的。</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">关于</a>
+      <a href="methodology.html">方法论</a>
+      <a href="guide.html">指南</a>
+      <a href="contributors.html">贡献者</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>隐私</summary>
+        <p>隐私：本网站不设置 Cookie。语言选择仅保存在此浏览器中，不会发送到服务器。本网站基于合法利益（GDPR 第 6(1)(f) 条）使用 Cloudflare Web Analytics 进行汇总访问统计（页面、来源页、浏览器、IP 地址）。Cloudflare 作为我们的处理者，可能依据欧盟-美国数据隐私框架在美国处理数据。如需提出异议或行使您的权利，请使用<a href="contact.html">联系表单</a>；也可选择提交<a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">公开的 GitHub issue</a>。</p>
+      </details>
+    </div>
+    <p class="footer-note">每个条目都链接到原始来源。数据由来源报告，未经独立核实。</p>
+  </div>
+</footer>
+</body>
+</html>

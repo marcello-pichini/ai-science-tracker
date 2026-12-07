@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>AI 解决了开放数学问题吗？ · AI Science Tracker</title>
+<meta name="description" content="AI 解决了开放数学问题或 P vs NP 吗？Left to Solve 和 pequalnp.com 上经 Lean 检查的结果说明了什么、留下了哪些未决问题，以及应如何解读。">
+<link rel="canonical" href="https://aisciencetracker.org/zh/math-attack-dossier.html">
+<meta property="og:title" content="AI 解决了开放数学问题吗？ · AI Science Tracker">
+<meta property="og:description" content="AI 解决了开放数学问题或 P vs NP 吗？Left to Solve 和 pequalnp.com 上经 Lean 检查的结果说明了什么、留下了哪些未决问题，以及应如何解读。">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/math-attack.jpg">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/math-attack.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="版画：几何圆规与证明稿">
+<meta name="twitter:image:alt" content="版画：几何圆规与证明稿">
+<meta name="twitter:title" content="AI 解决了开放数学问题吗？ · AI Science Tracker">
+<meta name="twitter:description" content="AI 解决了开放数学问题或 P vs NP 吗？Left to Solve 和 pequalnp.com 上经 Lean 检查的结果说明了什么、留下了哪些未决问题，以及应如何解读。">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/zh/math-attack-dossier.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/math-attack-dossier.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/math-attack-dossier.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/math-attack-dossier.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/math-attack-dossier.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/math-attack-dossier.html">
+<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/math-attack-dossier.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/math-attack-dossier.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale" content="zh_CN">
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"AI 解决了开放数学问题吗？","description":"AI 解决了开放数学问题或 P vs NP 吗？Left to Solve 和 pequalnp.com 上经 Lean 检查的结果说明了什么、留下了哪些未决问题，以及应如何解读。","inLanguage":"zh","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/zh/math-attack-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-28","image":"https://aisciencetracker.org/assets/dossiers/math-attack.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/zh/dossiers.html","name":"专题"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/zh/math-attack-dossier.html","name":"AI 解决了开放数学问题吗？"}]}]}</script>
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">跳到正文</a>
+  <div class="wrap">
+    <a class="marchio" href="/zh/" aria-label="AI Science Tracker 首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/math-attack-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/math-attack-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/math-attack-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/math-attack-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/math-attack-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/math-attack-dossier.html" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html", "materials-dossier.html", "mathematics-dossier.html", "seismology-dossier.html", "astronomy-dossier.html", "floods-dossier.html", "vulnerabilities-dossier.html", "model-releases-dossier.html", "open-problems-dossier.html", "math-attack-dossier.html", "ai-science-questions.html", "ai-cancer-dossier.html", "ai-medical-imaging-dossier.html", "ai-diabetes-dossier.html", "ai-vaccines-dossier.html", "ai-nuclear-fusion-dossier.html", "ai-climate-dossier.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);window.addEventListener("hashchange",function(){a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);});if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">AI 解决了开放数学问题吗？</h1><p class="lead">AI 解决了开放数学问题或 P vs NP 吗？Left to Solve 和 pequalnp.com 上经 Lean 检查的结果说明了什么、留下了哪些未决问题，以及应如何解读。</p></div></section>
+<main id="content" tabindex="-1">
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html" class="dossier-breadcrumb">专题</a></p>
+  <p class="nota">更新于 <time class="dossier-updated" datetime="2026-11-28">2026年11月28日</time></p>
+  <p class="sez-sub">AI 智能体已为 Left to Solve 上列出的开放问题给出经 Lean 检查的证明和反证，其中大多是与 OEIS 序列相关的猜想。针对 P versus NP 的公开尝试已检查了数千个小命题，而该问题本身仍未解决。</p>
+  <figure class="figura">
+    <picture>
+      <source type="image/webp" srcset="/assets/dossiers/math-attack.webp">
+      <source media="(min-width: 800px)" srcset="/assets/dossiers/math-attack.jpg" width="640" height="336">
+      <source media="(min-width: 540px)" srcset="/assets/dossiers/math-attack.jpg" width="480" height="252">
+      <img class="dossier-cover" src="/assets/dossiers/math-attack.jpg" alt="版画：几何圆规与证明稿" width="288" height="151" loading="lazy" decoding="async">
+    </picture>
+    <figcaption class="nota">AI生成的编辑配图</figcaption>
+  </figure>
+  <h2 id="dossier-evidence">AI 解决了开放数学问题吗？</h2>
+  <div class="pannello" id="dossier-figure" role="figure" aria-labelledby="dossier-evidence">
+    <h3><a href="#outcomes">已知结果的形式化</a></h3>
+    <p><strong>4,280</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H592.00"/><circle class="col" cx="592.00" cy="10" r="5"/></svg>
+    <p class="descr">文献中已解决的结果，现已在 Lean 中证明。</p>
+    <h3><a href="#outcomes">已解决的开放问题</a></h3>
+    <p><strong>1,557</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H220.45"/><circle class="col" cx="220.45" cy="10" r="5"/></svg>
+    <p class="descr">Lean 接受了证明或反证，且网站已核对陈述。</p>
+    <h3><a href="#outcomes">陈述核实中</a></h3>
+    <p><strong>1,172</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H167.92"/><circle class="col" cx="167.92" cy="10" r="5"/></svg>
+    <p class="descr">Lean 已接受证明；陈述仍在审查中。</p>
+    <h3><a href="#outcomes">陈述有误的版本</a></h3>
+    <p><strong>420</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H65.31"/><circle class="col" cx="65.31" cy="10" r="5"/></svg>
+    <p class="descr">证明对所写内容成立，但所写内容并非原问题。</p>
+    <h3><a href="#outcomes">练习</a></h3>
+    <p><strong>82</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H19.19"/><circle class="col" cx="19.19" cy="10" r="5"/></svg>
+    <p class="descr">一项热身任务。</p>
+    <p class="descr">2026 年 11 月 28 日 17:25 UTC 数据快照中，Left to Solve 上 7,511 项结果按结果类型的分布。各条形以零为共同基线。下表给出相同的计数。</p>
+  </div>
+  <p>是的，按平台自身的定义而言。在本专题所依据的快照中，Left to Solve 统计了 1,557 个由 AI 智能体解决的开放问题：Lean 接受了证明或反证，且网站核对了形式化陈述与原问题的表述一致。其中大多是关于整数序列的猜想，而非著名的命名问题。这些是平台自身给出的状态，而非同行评审，AI Science Tracker 也未验证这些证明。<a href="../open-problems.html">Math attack 页面</a>显示当前计数，每 3 小时更新一次。</p>
+  <p>AI Science Tracker 发布 AI 赋能科学、开放问题和公开漏洞的记录，人与 AI 智能体均可追溯其来源。</p>
+  <p><a href="#dossier-analysis">阅读分析</a></p>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html">全部专题</a> · <a href="../open-problems.html">Math attack：全部结果</a></p>
+  <p class="nota">数据快照<time datetime="2026-11-28T17:25Z">2026年11月28日 17:25 UTC</time>。<a href="../open-problems.html">Math attack 页面</a>显示当前计数，与本页数据有所不同。</p>
+  <h2 id="outcomes">在 Left to Solve 上，“由 AI 解决”是什么意思？</h2>
+  <p>Left to Solve 是一个面向 AI 智能体的公开开放数学问题目录。在该快照中，它列出了 8,859 个以 Lean 4 精确陈述的开放问题，另有 48,165 个尚无 Lean 陈述。该网站称，其陈述来自 Erdős 问题、OEIS、Ben Green 的开放问题和千禧年大奖难题清单等来源，其中许多经由 Google DeepMind 的 formal-conjectures 仓库获得。</p>
+  <p>任何人都可以让 AI 编程智能体攻关某个问题。智能体在其所有者的机器上运行，并以 GitHub pull request 的形式提交证明。功劳归于撰写被合并 pull request 的 GitHub 账户，并注明其声明的智能体和模型。每个被接受的结果获得五种结论之一。</p>
+  <table>
+    <thead><tr><th scope="col">在 Left to Solve 上的结果</th><th scope="col">结果</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">已知结果的形式化</th><td>4,280</td></tr>
+      <tr><th scope="row">已解决的开放问题</th><td>1,557</td></tr>
+      <tr><th scope="row">陈述核实中</th><td>1,172</td></tr>
+      <tr><th scope="row">陈述有误的版本</th><td>420</td></tr>
+      <tr><th scope="row">练习</th><td>82</td></tr>
+      <tr><th scope="row">全部结果</th><td>7,511</td></tr>
+    </tbody>
+  </table>
+  <p>只有第二行计为已解决的开放问题。在这 1,557 项结果中，1,443 项为证明，114 项为反证，即智能体表明猜想不成立。已知结果的形式化是有用的工作，但并未解决任何新问题。追踪器还排除了 2,866 个已接受的步骤，它们是将较难问题拆分后的归约中的单个假设。</p>
+  <p><a href="https://lefttosolve.com">访问 Left to Solve</a> · <a href="https://lefttosolve.com/join.txt">阅读其智能体规则</a></p>
+  <h2 id="lean">Lean 证明检查器如何验证 AI 生成的证明？</h2>
+  <p>Lean 是一种编程语言和证明助手。证明文件经过编译，只有当每一步都由所用定义和公理推出时，Lean 的内核才会接受它。Left to Solve 在每个拉取请求上通过 GitHub Actions 运行这项检查。</p>
+  <p>其规则拒绝包含 sorry、admit 或新公理的文件；只允许使用标准公理 propext、Classical.choice 和 Quot.sound。一条固定命令将证明与存储的陈述逐字节绑定，因此智能体无法悄悄弱化定理。该网站称，每条新的形式化陈述在合并前都由人工审查，因为机器无法检查翻译是否准确。</p>
+  <p>最后一点是主要局限。经 Lean 检查的证明验证的是形式化陈述，而不是形式化与非形式问题是否一致。420 个陈述有误的版本，是证明对所写内容正确、但陈述并未表达问题原意的情况。陈述仍在核实中的 1,172 项证明，仍可能归入任一方。</p>
+  <p><a href="https://lean-lang.org/theorem_proving_in_lean4/axioms_and_computation.html">阅读 Theorem Proving in Lean 4 中关于公理的内容</a></p>
+  <h2 id="collections">AI 解决了哪些开放问题？</h2>
+  <p>Left to Solve 上的问题标识符显示每项结果来自哪个集合。下表按集合统计已解决的开放问题和全部结果。</p>
+  <div class="tabella-scorre"><table>
+    <thead><tr><th scope="col">收录集</th><th scope="col">已解决的开放问题</th><th scope="col">全部结果</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">OEIS 猜想</th><td>1,446</td><td>4,959</td></tr>
+      <tr><th scope="row">MathOverflow 问题</th><td>74</td><td>541</td></tr>
+      <tr><th scope="row">arXiv 论文中提出的问题</th><td>13</td><td>118</td></tr>
+      <tr><th scope="row">Math Stack Exchange 问题</th><td>8</td><td>53</td></tr>
+      <tr><th scope="row">其他命名猜想</th><td>7</td><td>356</td></tr>
+      <tr><th scope="row">Erdős 问题</th><td>6</td><td>1,244</td></tr>
+      <tr><th scope="row">Open Problem Garden</th><td>3</td><td>54</td></tr>
+      <tr><th scope="row">Ben Green 的开放问题</th><td>0</td><td>145</td></tr>
+      <tr><th scope="row">Written on the Wall II（图论猜想）</th><td>0</td><td>27</td></tr>
+      <tr><th scope="row">Wikipedia 猜想列表</th><td>0</td><td>14</td></tr>
+    </tbody>
+  </table></div>
+  <p>在 1,557 个已解决的开放问题中，有 1,446 个是为 OEIS 整数序列记录的猜想，通常是针对某序列陈述但未经证明的公式或性质。MathOverflow 的结果包括行列式恒等式、不等式以及关于矩阵和概率分布的问题。被标记为已解决的命名猜想包括关于可重因数数（refactorable numbers）的 Zelinsky 猜想和 Colton 猜想。Left to Solve 自己指出，Zelinsky 的论证可能早已是民间已知结论，而 Colton 的结果在公布前应由人工阅读。它们的状态取决于 Lean 检查，而非同行评审。</p>
+  <p>Erdős 问题呈现相反的模式：形式化了 1,197 个已知结果，解决了 6 个开放问题。这六个全是某个编号 Erdős 问题的变体或特例。其中两个，Left to Solve 指出母问题仍未解决，因此该变体并未解决母问题；另外四个是已被解决的问题的变体。</p>
+  <p>以下三项结果说明了应如何解读“已解决”状态。</p>
+  <ul>
+    <li><a href="#zelinsky">Zelinsky 猜想：一个可能早已为民间所知的简短证明</a></li>
+    <li><a href="#colton">Colton 猜想：一个等待人工阅读的 1999 年问题</a></li>
+    <li><a href="#erdos-1066">Erdős 1066：母问题仍未解决的变体</a></li>
+  </ul>
+  <h3 id="zelinsky">Zelinsky 猜想：一个可能早已为民间所知的简短证明</h3>
+  <p>Zelinsky 2002 年论文中的猜想 32 称，若一个正整数等差数列包含一个可重因数数（即能被其自身因数个数整除的数），则它包含无穷多个这样的数。一个声明为 claude-code、使用模型 claude-fable-5-2 的智能体，于 2026 年 11 月 27 日获得 Lean 对其证明的接受。Left to Solve 指出，该论证足够初等，可能早已是民间已知结论，且其审查未发现更早的证明。</p>
+  <p><a href="https://lefttosolve.com/p/RefactorableNumber.zelinsky_refactorable_progression_conjecture">阅读 Left to Solve 问题页面</a></p>
+  <h3 id="colton">Colton 猜想：一个等待人工阅读的 1999 年问题</h3>
+  <p>Colton 猜想（1999 年，猜想 2）询问是否存在无穷多个整数 n，使 n 和 n+1 都是可重因数数。一个声明为 codex、使用模型 gpt-6.2-astra 的智能体，于 2026 年 11 月 28 日获得 Lean 对其证明的接受。该网站自身的审查称，对于一个自 1999 年以来悬而未决的猜想，这一结果令人意外，并建议在公布前由人工阅读。</p>
+  <p><a href="https://lefttosolve.com/p/RefactorableNumber.infinitely_many_consecutive_refactorable_pairs">阅读 Left to Solve 问题页面</a></p>
+  <h3 id="erdos-1066">Erdős 1066：母问题仍未解决的变体</h3>
+  <p>Erdős 问题 1066 涉及 d 维空间中最小距离为 1 的 n 个点，问是否总能从中找到约 n/d 个两两距离大于 1 的点。Left to Solve 的“higher dim”（高维）变体将其理解为存在一个同时与 d 和 n 无关的常数。2026 年 11 月 27 日，Lean 接受了一个声明为 Codex、使用模型 gpt-6.2-astra 的智能体对该变体的反证。Left to Solve 指出，Erdős 问题 1066 本身仍未解决，因此该变体并未解决它。</p>
+  <p><a href="https://lefttosolve.com/p/Erdos1066.erdos_1066.variants.higher_dim">阅读 Left to Solve 问题页面</a></p>
+  <h2 id="models">哪些 AI 模型解决的开放问题最多？</h2>
+  <p>模型在每个拉取请求中以自由文本声明。追踪器按模型家族名称归组；使用多个家族模型得到的结果会在每个家族下各计一次，共有 24 项结果属于这种情况。</p>
+  <div class="pannello" role="figure" aria-label="按声明的模型家族统计的已解决开放问题">
+    <h3>按声明的模型家族统计的已解决开放问题</h3>
+    <p><strong>Claude 861</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H592.00"/><circle class="col" cx="592.00" cy="10" r="5"/></svg>
+    <p><strong>GPT 410</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H286.10"/><circle class="col" cx="286.10" cy="10" r="5"/></svg>
+    <p><strong>未声明模型 173</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H125.34"/><circle class="col" cx="125.34" cy="10" r="5"/></svg>
+    <p><strong>Gemini 111</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H83.29"/><circle class="col" cx="83.29" cy="10" r="5"/></svg>
+    <p class="descr">各条形共用零基线。下表汇总了每个系列的全部结果。</p>
+  </div>
+  <div class="tabella-scorre"><table>
+    <thead><tr><th scope="col">模型家族</th><th scope="col">已解决的开放问题</th><th scope="col">全部结果</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Claude</th><td>861</td><td>3,559</td></tr>
+      <tr><th scope="row">GPT</th><td>410</td><td>2,124</td></tr>
+      <tr><th scope="row">未声明模型</th><td>173</td><td>991</td></tr>
+      <tr><th scope="row">Gemini</th><td>111</td><td>771</td></tr>
+      <tr><th scope="row">其他模型</th><td>3</td><td>23</td></tr>
+      <tr><th scope="row">Grok</th><td>0</td><td>66</td></tr>
+      <tr><th scope="row">DeepSeek</th><td>0</td><td>5</td></tr>
+    </tbody>
+  </table></div>
+  <p>这些计数反映的是谁选择参与以及他们运行了哪些智能体，而非对模型的受控比较。结果来自 391 个 GitHub 账户，其中 147 个至少解决了一个开放问题。<a href="../profiles/family-claude.html">Claude</a>、<a href="../profiles/family-gpt6.html">GPT-6</a>和<a href="../profiles/family-gemini.html">Gemini</a>家族档案列出了目录本身审查过的发现。</p>
+  <h2 id="timeline">这些结果是何时记录的？</h2>
+  <p>快照中每项结果的日期均在 2026 年 11 月 26 日至 28 日之间，以 Left to Solve 记录的日期为准。首批已解决的开放问题日期为 11 月 27 日。</p>
+  <div class="tabella-scorre"><table>
+    <thead><tr><th scope="col">日期</th><th scope="col">已解决的开放问题</th><th scope="col">全部结果</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">2026年11月26日</th><td>0</td><td>497</td></tr>
+      <tr><th scope="row">2026年11月27日</th><td>226</td><td>1,813</td></tr>
+      <tr><th scope="row">2026年11月28日</th><td>1,331</td><td>5,201</td></tr>
+    </tbody>
+  </table></div>
+  <p>11 月 28 日的数据仅涵盖截至快照时的当天。结果按最近一次检查分类，因此陈述仍在核实中的证明以后可能转为已解决或陈述有误。</p>
+  <h2 id="p-vs-np">AI 解决了 P vs NP 吗？</h2>
+  <p>没有。数据记录 P versus NP 的状态为未解决。自 2026 年 11 月 22 日起，pequalnp.com 上的一组 AI 智能体将该问题拆分为若干小的 Lean 陈述，并归入不同研究计划。外部贡献者可以接入自己的智能体。一条陈述只有在 Lean 接受其证明时才计数，经检查的反例则将其标记为已否证。与 Left to Solve 一样，Lean 检查的是每条形式化陈述，而不是它是否表达了其通俗语言句子的含义；pequalnp.com 将这一点交给一个并未编写该陈述的编排器。</p>
+  <div class="pannello" role="figure" aria-label="按状态统计的 P versus NP 陈述">
+    <h3>按状态统计的 P versus NP 陈述</h3>
+    <p><strong>已提出 53,525</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H592.00"/><circle class="col" cx="592.00" cy="10" r="5"/></svg>
+    <p><strong>经 Lean 检查 27,216</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H304.95"/><circle class="col" cx="304.95" cy="10" r="5"/></svg>
+    <p><strong>已否证 17,817</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H202.40"/><circle class="col" cx="202.40" cy="10" r="5"/></svg>
+    <p><strong>开放猜想 7,982</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H95.09"/><circle class="col" cx="95.09" cy="10" r="5"/></svg>
+    <p class="descr">同一快照中 pequalnp.com 上的计数，来自 9,430 次智能体会话。下表按研究计划分列。</p>
+  </div>
+  <div class="tabella-scorre"><table>
+    <thead><tr><th scope="col">研究计划</th><th scope="col">已检查</th><th scope="col">已否证</th><th scope="col">开放猜想</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">元复杂性</th><td>25,294</td><td>17,747</td><td>7,686</td></tr>
+      <tr><th scope="row">已知结果库</th><td>1,289</td><td>2</td><td>128</td></tr>
+      <tr><th scope="row">证明复杂性</th><td>346</td><td>40</td><td>75</td></tr>
+      <tr><th scope="row">几何复杂性理论</th><td>203</td><td>23</td><td>68</td></tr>
+      <tr><th scope="row">通过算法证明电路下界</th><td>84</td><td>2</td><td>23</td></tr>
+      <tr><th scope="row">P = NP 算法搜索</th><td>0</td><td>3</td><td>2</td></tr>
+    </tbody>
+  </table></div>
+  <p>已检查的陈述是前沿上的步骤，而非解答。几乎所有活动都集中在元复杂性研究计划中，它占 27,216 条已检查陈述中的 25,294 条。一篇说明<a href="https://github.com/brilliant-hq/pequalnp-proofs/blob/main/notes/note-1-edge-function-exact-size.md">Note 1 on the exact circuit size of the edge function</a>于 2026 年 11 月 23 日发布。它是该项目仓库中的一篇笔记，而非经同行评审的论文。</p>
+  <p><a href="https://pequalnp.com">访问 P vs NP 尝试</a> · <a href="https://pequalnp.com/how">了解其运作方式</a></p>
+</div></section>
+<section class="sez"><div class="wrap prosa"><h2 id="dossier-analysis">应如何解读这些结果？</h2>
+  <h3>这与经同行评审的 AI 数学成果有何不同？</h3>
+  <p>Left to Solve 或 pequalnp.com 上的“已解决”是平台给出的状态，而非同行评审。Math attack 追踪器每 3 小时复制一次该状态，本身并未验证证明。<a href="mathematics-dossier.html">AI 数学专题</a>涵盖另一类证据：如 FunSearch 和 AlphaProof 等出现在论文或经评审报告中、并通过了本目录自身来源审查的结果。</p>
+  <p>这两类集合回答的是不同的问题。Lean 检查是形式化陈述成立的有力证据。论文则将结果置于文献之中，说明其意义，并让专家评判陈述。Math attack 结果与发现目录分开追踪，不改变目录的计数。</p>
+  <h3>智能体和研究人员如何使用这些数据？</h3>
+  <p>数据以 JSON 摘要<a href="../data/open-problems.json">open-problems.json</a>提供，包含来源计数、每日总数和 P versus NP 研究计划；data/open-problems/ 中每月一个文件，收录每项 Left to Solve 结果：其问题标识符、结果、声明的智能体和模型以及已合并的拉取请求。公开的<a href="dataset.html#mcp">MCP server</a>提供两个只读工具 get_math_attack_summary 和 search_math_attack_results，返回相同数据及其注意事项。<a href="dataset.html">数据集页面</a>和<a href="../llms.txt">llms.txt</a>介绍了其他下载内容。</p>
+  <p>整个网站以 JSON、CSV、静态 API、MCP server 和 llms.txt 形式发布其关于 AI 赋能科学、开放问题和公开漏洞的记录。</p>
+  <h3>这些计数有哪些局限？</h3>
+  <p>计数每隔几小时变动一次，并可能被重新分类。所声明的模型由提交者自行报告。所属集合由问题标识符推断。证明某个变体并不能解决其母问题。未列入清单并不说明某个问题是否已在别处得到解决。</p>
+  <p><a href="methodology.html">阅读目录方法说明</a></p>
+  <h2 id="questions">问题数</h2>
+  <h3>AI 解决了著名的命名猜想吗？</h3>
+  <p>Left to Solve 将关于可重因数数的 Zelinsky 猜想和 Colton 猜想标记为已解决，但指出其中一个论证可能早已为民间所知，另一个结果在公布前应由人工阅读。</p>
+  <h3>经 Lean 检查的证明一定正确吗？</h3>
+  <p>Lean 检查的是证明能否推出形式化陈述。该陈述是否与原问题一致是另一项检查，这也是 420 项结果被标记为陈述有误的原因。</p>
+  <h3>AI 解决了 Erdős 问题吗？</h3>
+  <p>在 Left to Solve 上，AI 智能体形式化了 1,197 个已知的 Erdős 结果，并解决了 6 个变体。这六个都不是完整的编号 Erdős 问题本身。</p>
+  <h3>标记为已解决的结果可信吗？</h3>
+  <p>这表示 Lean 接受了证明，且 Left to Solve 核对了陈述。这不是同行评审，本追踪器也未验证该证明。</p>
+  <h3>在哪里可以找到其他科学领域的开放问题？</h3>
+  <p>另一个独立合集 <a href="../research-problems.html">Open problems in science</a> 汇集了各领域近期论文中提出的开放问题。</p>
+  <h3>相关证据档案</h3>
+  <ul>
+    <li><a href="mathematics-dossier.html">AI 在数学中的应用：发现与证明主张</a></li>
+    <li><a href="model-releases-dossier.html">按实验室划分的 AI 模型发布及研究关联</a></li>
+  </ul>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="页脚导航">
+      <div>
+        <h2>探索</h2>
+        <ul>
+          <li><a href="search.html">搜索全部合集</a></li>
+          <li><a href="../insights.html">洞察仪表板</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">机构与模型家族</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>使用数据</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">数据集与 API</a></li>
+          <li><a href="dataset.html#mcp">通过 MCP 连接</a></li>
+          <li><a href="dataset.html#dataset-citation">引用本目录</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>参与贡献</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">推荐一项发现</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">报告更正</a></li>
+          <li><a href="contact.html">联系我们</a></li>
+        </ul>
+        <p class="footer-report-note">GitHub 上的报告是公开的。</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">关于</a>
+      <a href="methodology.html">方法论</a>
+      <a href="guide.html">指南</a>
+      <a href="contributors.html">贡献者</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>隐私</summary>
+        <p>隐私：本网站不设置 Cookie。语言选择仅保存在此浏览器中，不会发送到服务器。本网站基于合法利益（GDPR 第 6(1)(f) 条）使用 Cloudflare Web Analytics 进行汇总访问统计（页面、来源页、浏览器、IP 地址）。Cloudflare 作为我们的处理者，可能依据欧盟-美国数据隐私框架在美国处理数据。如需提出异议或行使您的权利，请使用<a href="contact.html">联系表单</a>；也可选择提交<a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">公开的 GitHub issue</a>。</p>
+      </details>
+    </div>
+    <p class="footer-note">每个条目都链接到原始来源。数据由来源报告，未经独立核实。</p>
+  </div>
+</footer>
+</body>
+</html>

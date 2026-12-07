@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh" data-page-snapshot="97a9f2680e9b52ae7500ec45df61477539a66369fb96efa631ac6a80d32805a5">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>AI 模型进展与基准测试 · AI Science Tracker</title>
+<meta name="description" content="比较八家实验室的具体 AI 模型版本。追踪基准分数、Epoch AI 能力估计和发布节奏随时间的变化。">
+<meta property="og:title" content="AI 模型进展与基准测试 · AI Science Tracker">
+<meta property="og:description" content="比较八家实验室的具体 AI 模型版本。追踪基准分数、Epoch AI 能力估计和发布节奏随时间的变化。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://aisciencetracker.org/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="预览卡片：AI Science Tracker，自 2020 年起根据官方公告追踪的 AI 驱动科学发现。">
+<meta name="twitter:image:alt" content="预览卡片：AI Science Tracker，自 2020 年起根据官方公告追踪的 AI 驱动科学发现。">
+<meta name="twitter:title" content="AI 模型进展与基准测试 · AI Science Tracker">
+<meta name="twitter:description" content="比较八家实验室的具体 AI 模型版本。追踪基准分数、Epoch AI 能力估计和发布节奏随时间的变化。">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://aisciencetracker.org/zh/model-progress.html">
+<meta property="og:url" content="https://aisciencetracker.org/zh/model-progress.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/model-progress.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/model-progress.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/model-progress.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/model-progress.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/model-progress.html">
+<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/model-progress.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/model-progress.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale" content="zh_CN">
+<script src="runtime.js?v=2d40edf29217"></script>
+</head>
+<body class="model-progress"><header class="header"><a class="skip-link" href="#content">跳到正文</a>
+  <div class="wrap">
+    <a class="marchio" href="/zh/" aria-label="AI Science Tracker 首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+<section class="banda" aria-labelledby="title"><div class="wrap"><p class="progress-label">模型进展 · <span id="coverage">正在加载模型覆盖情况…</span></p><h1 id="title">比较 AI 模型随时间的进展</h1><p class="lead">比较八家实验室的具体 AI 模型版本。探索基准分数、能力估计和已记录发布节奏随时间的变化。</p><nav class="progress-jumps" aria-label="本页内容"><a href="#compare-heading">比较模型</a><a href="#benchmark-heading">基准</a><a href="#swe-heading">SWE-bench</a><a href="#metrics-heading">其他指标（包括 METR）</a><a href="#inventory-heading">模型清单</a><a href="#cadence-heading">发布节奏</a><a href="#progress-sources">来源与局限</a></nav></div></section>
+<main id="content" tabindex="-1">
+<!-- eci-example:start -->
+<section class="sez" aria-labelledby="eci-example"><div class="wrap prosa">
+<h2 id="eci-example">AI 模型比较示例</h2>
+<table><thead><tr><th scope="col">模型版本</th><th scope="col">记录日期</th><th scope="col">ECI</th></tr></thead>
+<tbody><tr><th scope="row">GPT-6 Sol</th><td><time datetime="2026-09-22">2026年9月22日</time></td><td>163,54 (161,22–166,11)</td></tr><tr><th scope="row">GPT-6.1 Sol</th><td><time datetime="2026-09-29">2026年9月29日</time></td><td>168,29 (165,52–171,41)</td></tr></tbody></table>
+<p>两者的估计值相差 4.75 个 ECI 点，记录日期相隔 7 天。</p>
+<p>ECI 以点数刻度概括基准表现。括号内的数值为 90% 可信区间，不构成对差异的显著性检验。</p>
+<p>数据来自<a href="https://epoch.ai/benchmarks">Epoch AI</a>（CC BY 4.0），快照导入于<time datetime="2026-12-07">2026年12月7日</time>。<a href="?baseline=GPT-6+Sol&amp;model=GPT-6.1+Sol&amp;lab=OpenAI#compare-heading">打开此交互式比较</a>。</p>
+</div></section>
+<!-- eci-example:end -->
+<noscript><div class="wrap prosa"><p>交互式比较需要 JavaScript。<a href="../data/model-progress.json">下载注明来源的模型数据</a>或<a href="models.html">浏览模型发布</a>。</p></div></noscript>
+<section class="sez progress-section"><div class="wrap"><div class="section-heading"><div><h2 id="compare-heading">比较具体模型</h2><p class="sez-sub">选择一个实验室和两个模型。Epoch Capabilities Index（ECI）将各基准分数统一到同一分值尺度上；它不是准确率百分比。</p><p id="selection-coverage" class="selection-coverage"></p></div><button id="theme" class="progress-button" type="button">切换主题</button></div>
+<div class="lab-tabs" id="lab-tabs" role="group" aria-label="选择实验室"></div><label class="date-picker mobile-lab-picker">机构<select id="lab-select"><option>加载中…</option></select></label>
+<div class="progress-layout"><div class="pannello"><div class="chart-heading"><h3>能力随时间的变化</h3><label class="period-label">图表时段 <select id="plot-period"><option value="recent">最近 12 个月</option><option value="all">完整历史</option></select></label></div><div id="progress-chart"></div><div id="pair-overview" class="pair-overview" aria-label="比较所选的版本对"></div><p class="descr"><span id="plot-caption"></span> 虚线连接仅表示所选的比较；并不意味着代际传承关系。</p><details class="source-details"><summary>查看绘图数据</summary><div class="table-scroll"><table class="tab-mini" id="plot-data"></table></div></details></div>
+<div class="pannello comparison" id="comparison"></div></div>
+<details class="reading-guide source-details"><summary>这些数字意味着什么？</summary><div class="reading-grid"><p><b>条目还是发布？</b>条目是导入的模型组或目录标签。别名可能重叠。评估配置按组归并，不计为新的代际。</p><p><b>ECI 还是准确率？</b><a href="https://epoch.ai/eci" rel="noopener">Epoch Capabilities Index</a>将多个基准合并为一个任意点数刻度。提高 5 分并不意味着“聪明 5%”。缺少 ECI 并不意味着模型能力弱。</p><p><b>采用哪个日期？</b>优先采用基准发布日期；目录发表日期用于填补空缺。日期间隔描述的是这些来源，而非完整的发布日历。</p></div></details>
+<div class="comparison-presets" id="comparison-presets" role="group" aria-label="模型比较示例"></div>
+<aside class="pannello interpretation" id="comparison-readout" aria-live="polite"></aside>
+<div class="pannello benchmark-panel"><div class="chart-heading"><div><h3 id="benchmark-heading">基准发生了哪些变化？</h3><p class="descr">统一 0–100% 刻度上的原始基准分数。空心：基线。实心：对比模型。每个模型取观测到的最佳配置；设置可能不同。</p></div><span class="etich" id="pair-lab"></span></div><div id="benchmark-chart"></div><details class="source-details"><summary>以表格查看精确分数</summary><div class="table-scroll"><table class="benchmark-table" id="benchmarks"></table></div></details><p class="nota">变化以百分点表示。缺失分数是指导入的基准导出中没有该项，并非为零。每个分数下方显示取得最佳成绩的评估配置。设置和推理预算可能不同；这些分数并不衡量整个领域的准确性。</p></div>
+<section class="model-history-section" aria-labelledby="history-title"><h2 id="history-title">参与比较的模型</h2><p class="sez-sub">两个所选模型的来源报告身份、日期、评估配置和可用元数据。</p><div id="model-history" class="model-history"></div></section>
+</div></section>
+<section class="sez" aria-labelledby="swe-heading"><div class="wrap"><h2 id="swe-heading">SWE-bench Verified：软件问题解决</h2><p class="sez-sub">来源报告的在 500 个经人工筛选的软件问题上使用 mini-SWE-agent 的结果。此独立合集保留确切的评估运行；未与 Epoch 模型名称关联，也未纳入 ECI 比较。</p><div class="inventory-controls"><label class="date-picker">智能体版本<select id="swe-version" disabled><option>加载中…</option></select></label><label>搜索评估运行<input type="search" id="swe-search" placeholder="模型、机构或设置…" disabled></label></div><p class="nota">初始选中最新可用的智能体版本。1.x 和 2.x 版本不一定可比；同一版本内的推理设置和预算也可能不同。成本为来源报告的每项任务平均美元费用，而非当前 API 价格。日期指评估日期，而非模型发布日期。这些是报告的结果，并非本站的独立核实。</p><p id="swe-count" aria-live="polite">正在加载 SWE-bench 覆盖情况…</p><div class="table-scroll inventory-table" tabindex="0" role="region" aria-label="SWE-bench 评估运行"><table class="benchmark-table" id="swe-results"></table></div><p class="nota">来源：<a href="https://www.swebench.com/verified.html">SWE-bench Team</a>，<a href="https://github.com/SWE-bench/swe-bench.github.io/blob/master/data/leaderboards.json">官方排行榜数据</a>，<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>（仅限非商业再利用）。选取的 mini-SWE-agent 运行；字段已重命名并排序；分数未改动。<a href="../data/swe-bench.json">下载注明出处的 JSON</a> · <a href="../docs/swe-bench-license.txt">许可文本</a> · <a href="../docs/swe-bench.md">范围与维护</a>。</p></div></section>
+<section class="sez" id="public-metrics" aria-labelledby="metrics-heading"><div class="wrap"><h2 id="metrics-heading">其他指标：11 个独立证据来源</h2><p class="sez-sub">浏览科学推理、人类偏好、智能体任务、METR 时间跨度、编程、图表理解、长上下文和提示注入鲁棒性。每个收录集保留其原始分数尺度和再利用条款。这些来源观测与 ECI 和发现目录相互独立。</p><p class="nota">这些是经审阅的快照，而非实时排名。其中若干包含历史或初步结果。共享的评估子集会缩小视图范围；它并不保证预算、提示词或智能体相互匹配。缺失值不等于零。来源名称予以保留，未推断与 Epoch 条目的关联。</p><div class="inventory-controls"><label class="date-picker chart-choice">指标来源<select id="metric-source" disabled><option>正在加载来源…</option></select></label><label class="date-picker chart-choice">评估切片<select id="metric-slice" disabled><option>正在加载切片…</option></select></label><label>搜索来源标签<input id="metric-search" type="search" placeholder="模型或配置…" disabled></label></div><div id="metric-context" class="pannello prosa"></div><p id="metric-count" aria-live="polite">正在加载独立数值证据…</p><details class="source-details" id="metric-observations"><summary>查看详细观测 · <span id="metric-count-summary">正在加载计数…</span></summary><div class="table-scroll inventory-table" tabindex="0" role="region" aria-label="独立指标来源观测"><table id="metric-results" class="benchmark-table"></table></div></details><details class="reading-guide source-details"><summary>全部 11 个来源、选取范围和许可</summary><div id="metric-directory"></div></details><p class="nota">请按各组件声明的许可再利用，并保留其来源署名和修改说明。CharXiv 改编数据采用 CC BY-SA 4.0；其他组件保留 CC BY 4.0、MIT 或 Apache-2.0。这些组件不在目录统一许可及其 Hugging Face 导出范围内。不暗示来源作者的任何认可。<a href="../docs/public-benchmarks.md">完整的来源、许可与维护目录</a> · <a href="../data/benchmarks/index.json">机器可读的组件目录</a>。</p><noscript><p>阅读<a href="../docs/public-benchmarks.md">11 个来源的目录</a>并下载各自注明出处的 JSON；交互式表格需要 JavaScript。</p></noscript></div></section>
+<section class="sez"><div class="wrap"><h2 id="inventory-heading">浏览模型清单</h2><p class="sez-sub">提供全部来源条目，包括无 ECI 的模型。API 推理设置归入来源模型之下，不计为新一代模型。</p><div class="inventory-controls"><label>搜索模型<input type="search" id="model-search" placeholder="Astra、Luna、6.1、Sonnet…"></label><label class="check-label"><input type="checkbox" id="only-eci"> 仅含 ECI</label><button id="clear-model-search" class="progress-button" type="button">重置清单筛选</button><p id="inventory-count" aria-live="polite"></p></div><div class="table-scroll inventory-table" tabindex="0" role="region" aria-label="模型清单"><table class="benchmark-table" id="model-inventory"></table></div></div></section>
+<section class="sez"><div class="wrap"><h2 id="cadence-heading">已记录的发布节奏是什么样的？</h2><p class="sez-sub">截至导入日期<span id="cadence-period">2026-12-07</span>的一年。日期合并了基准发布日期，以及在无发布日期时使用的目录发布日期。</p><div class="pannelli cadence-layout"><div class="pannello" id="cadence"></div><div class="pannello"><h3 id="release-title" tabindex="-1">发表日期</h3><p class="descr">同一日期的模型计为一次事件。这些是来源记录的日期，并非对主要代际的完整统计。</p><div id="cadence-summary"></div><div id="release-list"></div></div></div></div></section>
+<section class="sez"><div class="wrap prosa"><h2 id="progress-sources">结合两个信号解读</h2><p>间隔越短表示发布越频繁。ECI 增幅越大表示综合基准估计值的变化越大。这是两种不同的信号；两者都不衡量实验室的科研产出。</p><p>来源：<a href="https://epoch.ai/benchmarks">Epoch AI</a>，CC BY 4.0。<a href="https://epoch.ai/data/benchmark_data.zip">基准导出数据</a>于<span id="import-date">2026-12-07</span>导入，并与现有重要模型目录合并。ECI 采用任意点数刻度：差值为点数，而非百分比。误差线显示来源提供的 90% 可信区间（如有）；我们不据此估计成对差异的置信度。保留来源模型分组和确切的目录标签；可能仍存在别名和重叠的发布记录。<span id="source-coverage"></span></p><p>Epoch AI 模型数据：CC BY 4.0。单独的 SWE-bench 选取：CC BY-NC 4.0；仅限非商业再利用。其他基准组件保留其各自的 CC BY 4.0、CC BY-SA 4.0、MIT 或 Apache-2.0 条款；请参阅来源目录。发现链接和选取由本站提供。</p></div></section>
+</main><footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="页脚导航">
+      <div>
+        <h2>探索</h2>
+        <ul>
+          <li><a href="search.html">搜索全部合集</a></li>
+          <li><a href="../insights.html">洞察仪表板</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">机构与模型家族</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>使用数据</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">数据集与 API</a></li>
+          <li><a href="dataset.html#mcp">通过 MCP 连接</a></li>
+          <li><a href="dataset.html#dataset-citation">引用本目录</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>参与贡献</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">推荐一项发现</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">报告更正</a></li>
+          <li><a href="contact.html">联系我们</a></li>
+        </ul>
+        <p class="footer-report-note">GitHub 上的报告是公开的。</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">关于</a>
+      <a href="methodology.html">方法论</a>
+      <a href="guide.html">指南</a>
+      <a href="contributors.html">贡献者</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>隐私</summary>
+        <p>隐私：本网站不设置 Cookie。语言选择仅保存在此浏览器中，不会发送到服务器。本网站基于合法利益（GDPR 第 6(1)(f) 条）使用 Cloudflare Web Analytics 进行汇总访问统计（页面、来源页、浏览器、IP 地址）。Cloudflare 作为我们的处理者，可能依据欧盟-美国数据隐私框架在美国处理数据。如需提出异议或行使您的权利，请使用<a href="contact.html">联系表单</a>；也可选择提交<a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">公开的 GitHub issue</a>。</p>
+      </details>
+    </div>
+    <p class="footer-note">每个条目都链接到原始来源。数据由来源报告，未经独立核实。</p>
+  </div>
+</footer><script src="../assets/catalog-data.js?v=25d55bc5c81f"></script>
+<script src="../assets/catalog-entities.js?v=0c51c8fa4441"></script>
+<script src="../assets/catalog-ui.js?v=9b62742740f0"></script><script src="../assets/model-progress-facts.js?v=16c4cc422215"></script><script src="../assets/swe-bench.js?v=4ed0d363ccd8"></script><script src="../assets/public-benchmarks.js?v=0d6f3f5199bb"></script><script src="../assets/model-progress.js?v=2a6cbb2aab4d"></script></body></html>

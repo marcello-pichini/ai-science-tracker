@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="zh" data-page-snapshot="97a9f2680e9b52ae7500ec45df61477539a66369fb96efa631ac6a80d32805a5">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>全球漏洞数据集 · AI Science Tracker</title>
+<meta name="description" content="开放漏洞数据集：将来自 21 个来源的公开 CVE 和安全公告记录整合为每个漏洞一条记录，包含产品、漏洞利用和修复信息。">
+<link rel="canonical" href="https://aisciencetracker.org/zh/security.html">
+<meta property="og:title" content="全球漏洞数据集 · AI Science Tracker">
+<meta property="og:description" content="开放漏洞数据集：将来自 21 个来源的公开 CVE 和安全公告记录整合为每个漏洞一条记录，包含产品、漏洞利用和修复信息。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://aisciencetracker.org/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="预览卡片：AI Science Tracker，自 2020 年起根据官方公告追踪的 AI 驱动科学发现。">
+<meta name="twitter:image:alt" content="预览卡片：AI Science Tracker，自 2020 年起根据官方公告追踪的 AI 驱动科学发现。">
+<meta name="twitter:title" content="全球漏洞数据集 · AI Science Tracker">
+<meta name="twitter:description" content="开放漏洞数据集：将来自 21 个来源的公开 CVE 和安全公告记录整合为每个漏洞一条记录，包含产品、漏洞利用和修复信息。">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/zh/security.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="alternate" type="application/atom+xml" title="AI Science Tracker：新增条目与来源核查" href="../feed.xml">
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<script type="application/ld+json">
+{"@context":"https://schema.org/","@type":"Dataset","name":"Global Vulnerability Dataset","description":"An open vulnerability dataset: public CVE and advisory records joined from 21 sources into one record each, with products, exploits and fixes.","url":"https://aisciencetracker.org/security.html","inLanguage":"zh","isAccessibleForFree":true,"license":"https://github.com/marcello-pichini/ai-science-tracker/blob/main/docs/vulnerability-sources.md","creator":{"@type":"Person","name":"Marcello Pichini","url":"https://github.com/marcello-pichini","sameAs":["https://orcid.org/0009-0007-4958-371X"]},"isPartOf":{"@id":"https://aisciencetracker.org/#website"},"keywords":["vulnerabilities","CVE","security advisories","CISA KEV","EPSS","exploits","CWE","software supply chain"],"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://aisciencetracker.org/data/vulnerabilities-preview.json"},{"@type":"DataDownload","encodingFormat":"application/jsonl","contentUrl":"https://huggingface.co/datasets/marcello-pichini/global-vulnerability-dataset"}],"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AI Science Tracker","item":"https://aisciencetracker.org/"},{"@type":"ListItem","position":2,"name":"Global vulnerability dataset","item":"https://aisciencetracker.org/security.html"}]}}
+</script>
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/security.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/security.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/security.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/security.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/security.html">
+<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/security.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/security.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale" content="zh_CN">
+<script src="runtime.js?v=2d40edf29217"></script>
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">跳到正文</a>
+  <div class="wrap">
+    <a class="marchio" href="/zh/" aria-label="AI Science Tracker 首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html" aria-current="page">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title">
+  <div class="wrap">
+    <h1 id="page-title">整合公共来源的开放漏洞数据集</h1>
+<!-- vuln:start -->
+    <p class="lead">476,825 条漏洞记录，由 21 个公开来源合并为每个漏洞一条记录，其中 19,466 条为已拒绝的 CVE ID，保留以供参考：CVE List、NVD、GitHub 和 OSV 公告、CISA KEV、ENISA EUVD、EPSS、漏洞利用、修复、产品和弱点。</p>
+    <dl class="collection-facts" aria-label="数据集规模"><div><dt>漏洞</dt><dd>476,825</dd></div><div><dt>CVE 记录</dt><dd>438,705</dd></div><div><dt>无 CVE</dt><dd>38,120</dd></div><div><dt>产品家族</dt><dd>208,549</dd></div><div><dt>有公开利用代码</dt><dd>41,626</dd></div><div><dt>已列入 CISA KEV</dt><dd>1,814</dd></div><div><dt>合并来源</dt><dd>21</dd></div><div><dt>见下方预览</dt><dd>13,758</dd></div></dl>
+<!-- vuln:end -->
+    <p class="security-tasks"><a href="#t-get">获取数据集</a> · <a href="#t-overview">浏览概览</a> · <a href="#t-preview">浏览最重要的漏洞</a></p>
+  </div>
+</section>
+<main id="content" tabindex="-1">
+  <noscript><div class="wrap"><p class="vuoto">图表和预览列表需要 JavaScript。你仍可下载<a href="../data/vulnerabilities-overview.json">概览数据</a>和<a href="../data/vulnerabilities-preview.json">预览列表</a>（JSON）。</p></div></noscript>
+  <section class="sez" aria-labelledby="t-get"><div class="wrap prosa">
+    <h2 id="t-get">获取数据集</h2>
+    <p>每个漏洞一条记录，保留并注明每个来源的数据：各评分方的分数、受影响产品和版本范围、修复与补丁、弱点与攻击模式、公开利用代码、利用信号以及所有安全公告的链接。本站列出预览；完整文件发布于此。</p>
+    <ul>
+      <li><a href="https://huggingface.co/datasets/marcello-pichini/global-vulnerability-dataset" rel="noopener">Hugging Face</a>：带数据集查看器的 JSON Lines 文件。</li>
+      <li><a href="https://www.kaggle.com/datasets/marcellopichini/global-vulnerability-dataset" rel="noopener">Kaggle</a>：供笔记本使用的相同文件。</li>
+      <li><a href="https://doi.org/10.5281/zenodo.24694397" rel="noopener">Zenodo</a>：完整漏洞数据集的版本化归档。</li>
+      <li>面向 AI 智能体的<a href="https://mcp.aisciencetracker.org/mcp" rel="noopener">MCP 服务器</a>以及面向预览记录的<a href="../api/v1/index.json">只读 JSON API</a>。</li>
+      <li><a href="../docs/vulnerability-global-schema.md">字段参考</a>和<a href="../docs/vulnerability-sources.md">来源及再利用条款</a>。</li>
+    </ul>
+  </div></section>
+  <section class="sez" aria-labelledby="t-overview"><div class="wrap">
+    <h2 id="t-overview">整个数据集概览</h2>
+    <p class="sez-sub">计数涵盖数据集中除已拒绝 CVE ID 之外的所有记录。点击柱条可筛选下方的预览列表；再次点击即可清除。计数既反映质量，也同样反映披露情况和研究关注度：它们不是安全性排名。</p>
+    <p class="sez-sub" id="vuln-fresh" hidden></p>
+    <div class="pannelli" id="charts"><p class="vuoto">正在加载概览…</p></div>
+<!-- vuln-categories:start -->
+    <h3>按产品类别概览</h3><p class="descr">各类别的漏洞，每类一页。</p><ul class="elenco-profili" data-i18n-skip><li><a href="../profiles/vulnerabilities-operating-system.html">操作系统</a> · <span>72,582</span></li><li><a href="../profiles/vulnerabilities-browser.html">浏览器</a> · <span>16,483</span></li><li><a href="../profiles/vulnerabilities-device-firmware.html">设备固件</a> · <span>15,131</span></li><li><a href="../profiles/vulnerabilities-router-and-network-device-firmware.html">路由器和网络设备固件</a> · <span>8,214</span></li><li><a href="../profiles/vulnerabilities-cms.html">CMS</a> · <span>5,747</span></li><li><a href="../profiles/vulnerabilities-collaboration.html">合作</a> · <span>5,455</span></li><li><a href="../profiles/vulnerabilities-erp-and-business-software.html">ERP 与企业软件</a> · <span>5,027</span></li><li><a href="../profiles/vulnerabilities-devops-and-ci.html">DevOps 与 CI</a> · <span>4,641</span></li><li><a href="../profiles/vulnerabilities-network-operating-system.html">网络操作系统</a> · <span>4,502</span></li><li><a href="../profiles/vulnerabilities-media-and-image-library.html">媒体和图像库</a> · <span>4,495</span></li><li><a href="../profiles/vulnerabilities-database.html">数据库</a> · <span>4,380</span></li><li><a href="../profiles/vulnerabilities-pdf-software.html">PDF 软件</a> · <span>4,277</span></li><li><a href="../profiles/vulnerabilities-application-server.html">应用服务器</a> · <span>4,157</span></li><li><a href="../profiles/vulnerabilities-industrial-control-and-ot-system.html">工业控制和 OT 系统</a> · <span>3,873</span></li><li><a href="../profiles/vulnerabilities-chipset-firmware.html">芯片组固件</a> · <span>3,828</span></li><li><a href="../profiles/vulnerabilities-mobile-chipset-firmware.html">移动芯片组固件</a> · <span>3,804</span></li><li><a href="../profiles/vulnerabilities-monitoring.html">监控</a> · <span>3,441</span></li><li><a href="../profiles/vulnerabilities-media-player.html">媒体播放器</a> · <span>3,259</span></li><li><a href="../profiles/vulnerabilities-network-service.html">网络服务</a> · <span>3,037</span></li><li><a href="../profiles/vulnerabilities-language-runtime.html">语言运行时</a> · <span>2,769</span></li><li><a href="../profiles/vulnerabilities-email-client.html">电子邮件客户端</a> · <span>2,645</span></li><li><a href="../profiles/vulnerabilities-virtualization.html">虚拟化</a> · <span>2,548</span></li><li><a href="../profiles/vulnerabilities-office-suite.html">办公套件</a> · <span>2,316</span></li><li><a href="../profiles/vulnerabilities-developer-tool.html">开发者工具</a> · <span>2,266</span></li><li><a href="../profiles/vulnerabilities-creative-software.html">创意软件</a> · <span>2,184</span></li><li><a href="../profiles/vulnerabilities-ai-and-ml-framework.html">AI 与机器学习框架</a> · <span>2,002</span></li><li><a href="../profiles/vulnerabilities-container-platform.html">容器平台</a> · <span>1,822</span></li><li><a href="../profiles/vulnerabilities-firewall-and-vpn-appliance.html">防火墙和 VPN 设备</a> · <span>1,619</span></li><li><a href="../profiles/vulnerabilities-identity-and-access.html">身份与访问</a> · <span>1,432</span></li><li><a href="../profiles/vulnerabilities-web-framework.html">Web 框架</a> · <span>1,048</span></li><li><a href="../profiles/vulnerabilities-tls-and-crypto-library.html">TLS 与加密库</a> · <span>988</span></li><li><a href="../profiles/vulnerabilities-web-server.html">Web 服务器</a> · <span>765</span></li><li><a href="../profiles/vulnerabilities-mail-server.html">邮件服务器</a> · <span>753</span></li><li><a href="../profiles/vulnerabilities-storage.html">存储</a> · <span>598</span></li><li><a href="../profiles/vulnerabilities-hosting-control-panel.html">主机控制面板</a> · <span>594</span></li><li><a href="../profiles/vulnerabilities-endpoint-management-and-security.html">端点管理与安全</a> · <span>542</span></li><li><a href="../profiles/vulnerabilities-browser-engine.html">浏览器引擎</a> · <span>534</span></li><li><a href="../profiles/vulnerabilities-nas-operating-system.html">NAS 操作系统</a> · <span>462</span></li><li><a href="../profiles/vulnerabilities-reverse-proxy-and-load-balancer.html">反向代理和负载均衡器</a> · <span>450</span></li><li><a href="../profiles/vulnerabilities-api-management.html">API 管理</a> · <span>420</span></li><li><a href="../profiles/vulnerabilities-gpu-driver.html">GPU 驱动程序</a> · <span>406</span></li><li><a href="../profiles/vulnerabilities-medical-and-health-software.html">医疗与健康软件</a> · <span>376</span></li><li><a href="../profiles/vulnerabilities-network-library.html">网络库</a> · <span>359</span></li><li><a href="../profiles/vulnerabilities-telephony-and-uc.html">电话与统一通信</a> · <span>273</span></li><li><a href="../profiles/vulnerabilities-mobile-network-core.html">移动网络核心</a> · <span>210</span></li><li><a href="../profiles/vulnerabilities-system-library.html">系统库</a> · <span>184</span></li><li><a href="../profiles/vulnerabilities-antivirus.html">杀毒软件</a> · <span>163</span></li><li><a href="../profiles/vulnerabilities-printing.html">打印</a> · <span>116</span></li></ul>
+<!-- vuln-categories:end -->
+  </div></section>
+  <section class="sez" aria-labelledby="t-preview">
+    <div class="wrap">
+      <h2 id="t-preview" tabindex="-1">最重要的漏洞</h2>
+      <p class="descr" id="preview-rule">预览列出所有已知被利用的漏洞（CISA KEV、ENISA EUVD 或 CISA SSVC 标记为“active”），以及所有严重漏洞（评分 9 或以上，于过去 12 个月内发布）。其余漏洞均在完整数据集中。</p>
+      <p id="coverage" class="coverage-note" aria-live="polite">正在加载预览…</p>
+    </div>
+    <div class="filtri"><div class="wrap">
+      <div class="campi">
+        <input id="q" type="search" placeholder="搜索 CVE、产品或弱点" aria-label="搜索预览">
+        <select id="category" aria-label="产品类别"><option value="">所有类别</option></select>
+        <select id="band" aria-label="严重程度"><option value="">所有严重程度</option><option value="critical">严重</option><option value="high">高</option><option value="medium">中</option><option value="low">低</option><option value="none">无</option><option value="unscored">未评分</option></select>
+        <select id="priority" aria-label="优先级"><option value="">所有优先级</option><option value="act now">立即处理（已知被利用）</option><option value="high">高</option><option value="medium">中</option><option value="low">低</option><option value="unknown">未知</option></select>
+        <select id="year" aria-label="发表年份"><option value="">所有年份</option></select>
+        <select id="cls" aria-label="弱点类别"><option value="">所有缺陷类别</option></select>
+        <button id="reset" type="button">清除筛选</button>
+      </div>
+      <div class="riepilogo"><span id="count" aria-live="polite"></span></div>
+    </div></div>
+    <div class="wrap"><div id="cases"><span data-i18n>加载中…</span></div></div>
+  </section>
+  <section class="sez" aria-labelledby="t-context"><div class="wrap prosa">
+    <h2 id="t-context">如何解读</h2>
+    <p><strong>缺失不等于安全。</strong>记录中缺少某个产品、漏洞利用或修复，意味着没有任何已合并的来源说明该信息，而不表示该产品未受影响、未被利用或未打补丁。请查阅厂商公告以了解您自己的安装情况。</p>
+    <p><strong>分数保持归属。</strong>每条记录保留每个分数及其来源和版本；此处显示的分数优先采用厂商（CNA）的，其次为 CISA 的，再次为 NVD 的，并优先采用最新的 CVSS 版本。由已发布向量计算得出的分数会标注为计算值。</p>
+    <p><strong>优先级是一种启发式判断。</strong>“立即处理”表示某个公开列表报告了漏洞被利用（CISA KEV、ENISA EUVD 或 CISA SSVC）；其他等级综合了公开漏洞利用、EPSS、暴露程度和评分。这不是厂商建议。</p>
+    <p><strong>产品家族和类别由我们划定。</strong>来自不同来源的名称被归入同一产品家族和一个精选类别；按产品或类别统计的数量衡量的是披露情况和研究关注度，而非质量。</p>
+    <p><a href="methodology.html">目录方法论</a> · <a href="../docs/vulnerability-global-schema.md">逐字段说明</a></p>
+    <p><a href="vulnerabilities-dossier.html">了解 AI 辅助发现的漏洞如何被确认和修复</a></p>
+  </div></section>
+  <section class="sez" aria-labelledby="t-sources"><div class="wrap prosa">
+    <h2 id="t-sources">来源与许可</h2>
+    <p>各来源保留其自身条款。未公布再利用条款的来源仅提供标识符和链接。我们的衍生字段采用 CC BY 4.0，归属 AI Science Tracker。</p>
+<!-- vuln-sources:start -->
+    <div class="security-table" data-i18n-skip><table><caption>数据集中汇总的来源，及其条款和必需声明。</caption><thead><tr><th scope="col">来源</th><th scope="col">条款</th><th scope="col">声明</th></tr></thead><tbody><tr><th scope="row"><a href="https://www.cve.org/Legal/TermsOfUse" rel="noopener">CVE List (MITRE, CVE Program)</a></th><td>CVE Terms of Use</td><td>CVE® records © The MITRE Corporation, reproduced under the CVE Terms of Use.</td></tr><tr><th scope="row"><a href="https://www.cve.org/Legal/TermsOfUse" rel="noopener">CISA ADP (in CVE records)</a></th><td>CVE Terms of Use</td><td>由 CISA 添加到 CVE 记录中的 SSVC 决策点、CWE 和受影响产品。</td></tr><tr><th scope="row"><a href="https://nvd.nist.gov/developers/terms-of-use" rel="noopener">NVD (NIST)</a></th><td>NVD terms of use</td><td>This product uses the NVD API but is not endorsed or certified by the NVD.</td></tr><tr><th scope="row"><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">CISA Known Exploited Vulnerabilities</a></th><td>CC0 1.0</td><td>CISA KEV 目录，公共领域贡献。</td></tr><tr><th scope="row"><a href="https://www.first.org/epss/" rel="noopener">FIRST EPSS</a></th><td>要求署名</td><td>EPSS 分数由 FIRST（first.org/epss）提供，附评分日期。</td></tr><tr><th scope="row"><a href="https://euvd.enisa.europa.eu/" rel="noopener">ENISA EU Vulnerability Database</a></th><td>ENISA legal notice</td><td>Source: ENISA, EU Vulnerability Database (euvd.enisa.europa.eu).</td></tr><tr><th scope="row"><a href="https://github.com/github/advisory-database" rel="noopener">GitHub Advisory Database (via OSV)</a></th><td>CC BY 4.0</td><td>GitHub Advisory Database，CC BY 4.0；每一行均保留公告链接。</td></tr><tr><th scope="row"><a href="https://osv.dev/" rel="noopener">PyPI, PSF, Go, RustSec, OSS-Fuzz, Haskell, Julia, opam, Drupal advisories (via OSV)</a></th><td>CC BY 4.0 或 CC0，视来源而定</td><td>每一行均保留其原始来源名称、许可和公告链接。</td></tr><tr><th scope="row"><a href="https://cwe.mitre.org/about/termsofuse.html" rel="noopener">MITRE CWE</a></th><td>CWE Terms of Use</td><td>CWE™ © The MITRE Corporation, reproduced under the CWE Terms of Use.</td></tr><tr><th scope="row"><a href="https://capec.mitre.org/about/termsofuse.html" rel="noopener">MITRE CAPEC (with its ATT&amp;CK mappings)</a></th><td>CAPEC Terms of Use</td><td>CAPEC™ © The MITRE Corporation, reproduced under the CAPEC Terms of Use.</td></tr><tr><th scope="row"><a href="https://github.com/rapid7/metasploit-framework" rel="noopener">Metasploit module metadata</a></th><td>BSD-3-Clause</td><td>模块名称和链接来自 Metasploit Framework，BSD-3-Clause。</td></tr><tr><th scope="row"><a href="https://github.com/projectdiscovery/nuclei-templates" rel="noopener">Nuclei templates</a></th><td>MIT</td><td>模板路径和链接来自 projectdiscovery/nuclei-templates，MIT。</td></tr><tr><th scope="row"><a href="https://github.com/nomi-sec/PoC-in-GitHub" rel="noopener">PoC-in-GitHub (nomi-sec)</a></th><td>CC0 1.0</td><td>仓库链接，未经核实：可能是虚假或恶意的。</td></tr><tr><th scope="row"><a href="https://www.exploit-db.com/" rel="noopener">Exploit-DB</a></th><td>仅供参考</td><td>仅含漏洞利用 ID 和链接；不含标题或代码。</td></tr><tr><th scope="row"><a href="https://cert.cyber.gouv.fr/" rel="noopener">CERT-FR</a></th><td>Licence Ouverte 2.0</td><td>Source: CERT-FR (ANSSI), Licence Ouverte 2.0.</td></tr><tr><th scope="row"><a href="https://vulnerability.circl.lu/" rel="noopener">CIRCL GCVE (GNA-1) and sightings</a></th><td>CC BY 4.0</td><td>来源：CIRCL Vulnerability-Lookup，CC BY 4.0；目击记录仅以计数形式提供。</td></tr><tr><th scope="row"><a href="https://vulnerability.circl.lu/" rel="noopener">Vendor and CERT CSAF feeds (via CIRCL)</a></th><td>仅供参考</td><td>仅含公告 ID 和链接。</td></tr><tr><th scope="row"><a href="https://vulnerability.circl.lu/" rel="noopener">JVN iPedia, CNVD, FSTEC BDU, VARIoT</a></th><td>仅供参考</td><td>仅含 ID 和链接。</td></tr><tr><th scope="row"><a href="https://endoflife.date/" rel="noopener">endoflife.date</a></th><td>MIT</td><td>产品生命周期日期来自 endoflife.date，MIT。</td></tr><tr><th scope="row"><a href="https://github.com/FIRSTdotorg/cvss-v4-calculator" rel="noopener">FIRST CVSS v4.0 calculator tables</a></th><td>BSD-2-Clause</td><td>CVSS v4.0 scoring tables © FIRST, Red Hat and contributors, BSD-2-Clause.</td></tr><tr><th scope="row"><a href="https://aisciencetracker.org/" rel="noopener">AI Science Tracker 衍生字段</a></th><td>CC BY 4.0</td><td>产品家族、类别、主要严重程度、优先级、摘要和计数由本站整理，采用 CC BY 4.0。</td></tr></tbody></table></div>
+<!-- vuln-sources:end -->
+  </div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="页脚导航">
+      <div>
+        <h2>探索</h2>
+        <ul>
+          <li><a href="search.html">搜索全部合集</a></li>
+          <li><a href="../insights.html">洞察仪表板</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">机构与模型家族</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>使用数据</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">数据集与 API</a></li>
+          <li><a href="dataset.html#mcp">通过 MCP 连接</a></li>
+          <li><a href="dataset.html#dataset-citation">引用本目录</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>参与贡献</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">推荐一项发现</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">报告更正</a></li>
+          <li><a href="contact.html">联系我们</a></li>
+        </ul>
+        <p class="footer-report-note">GitHub 上的报告是公开的。</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">关于</a>
+      <a href="methodology.html">方法论</a>
+      <a href="guide.html">指南</a>
+      <a href="contributors.html">贡献者</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>隐私</summary>
+        <p>隐私：本网站不设置 Cookie。语言选择仅保存在此浏览器中，不会发送到服务器。本网站基于合法利益（GDPR 第 6(1)(f) 条）使用 Cloudflare Web Analytics 进行汇总访问统计（页面、来源页、浏览器、IP 地址）。Cloudflare 作为我们的处理者，可能依据欧盟-美国数据隐私框架在美国处理数据。如需提出异议或行使您的权利，请使用<a href="contact.html">联系表单</a>；也可选择提交<a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">公开的 GitHub issue</a>。</p>
+      </details>
+    </div>
+    <p class="footer-note">每个条目都链接到原始来源。数据由来源报告，未经独立核实。</p>
+  </div>
+</footer>
+<script>
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = value => /^https?:\/\//.test(value || "") ? value : "#";
+// This page does not load catalog-ui.js, so it reads the locale runtime table directly.
+const tr = (en, vars) => {
+  const table = globalThis.AST_MESSAGES;
+  let s = table && Object.prototype.hasOwnProperty.call(table, en) && typeof table[en] === "string" ? table[en] : en;
+  if (vars) for (const key of Object.keys(vars)) s = s.split("{" + key + "}").join(String(vars[key]));
+  return s;
+};
+const LOC = globalThis.AST_INTL_LOCALE || "en-GB";
+const num = n => new Intl.NumberFormat(LOC).format(n);
+const date = value => new Intl.DateTimeFormat(LOC, {day:"numeric",month:"short",year:"numeric"}).format(new Date(value + "T12:00:00"));
+const filters = ["category", "band", "priority", "year", "cls"];
+const bandLabels = {critical:tr("Critical"), high:tr("High"), medium:tr("Medium"), low:tr("Low"), none:tr("None"), unscored:tr("Unscored")};
+const priorityLabels = {"act now":tr("Act now"), high:tr("High"), medium:tr("Medium"), low:tr("Low"), unknown:tr("Unknown")};
+const maturityLabels = {"none known":tr("None known"), "proof of concept":tr("Proof of concept"), weaponized:tr("Weaponized"), "exploited in the wild":tr("Exploited in the wild"), "detection template":tr("Detection template")};
+const WEAKNESS = { "HTTP request smuggling": tr("HTTP request smuggling"), "OS command injection": tr("OS command injection"), "SQL injection": tr("SQL injection"), "UI misrepresentation and clickjacking": tr("UI misrepresentation and clickjacking"), "XML external entity": tr("XML external entity"), "access control": tr("access control"), "active debug code": tr("active debug code"), "authentication bypass": tr("authentication bypass"), "business logic": tr("business logic"), "cleartext or missing encryption": tr("cleartext or missing encryption"), "code injection": tr("code injection"), "cross-site request forgery": tr("cross-site request forgery"), "cross-site scripting": tr("cross-site scripting"), "cryptographic weakness": tr("cryptographic weakness"), "data processing errors": tr("data processing errors"), "denial of service": tr("denial of service"), "deserialization": tr("deserialization"), "embedded malicious code": tr("embedded malicious code"), "exception handling": tr("exception handling"), "externally controlled reference": tr("externally controlled reference"), "file inclusion": tr("file inclusion"), "hardcoded or weak credentials": tr("hardcoded or weak credentials"), "improper input validation": tr("improper input validation"), "improper synchronization": tr("improper synchronization"), "incomplete denylist": tr("incomplete denylist"), "information disclosure": tr("information disclosure"), "insecure temporary file": tr("insecure temporary file"), "insufficient logging": tr("insufficient logging"), "interpretation conflict": tr("interpretation conflict"), "link following": tr("link following"), "logic error": tr("logic error"), "mass assignment": tr("mass assignment"), "memory corruption": tr("memory corruption"), "misconfiguration": tr("misconfiguration"), "missing or incorrect authorization": tr("missing or incorrect authorization"), "null pointer dereference": tr("null pointer dereference"), "numeric error": tr("numeric error"), "open redirect": tr("open redirect"), "other injection": tr("other injection"), "out-of-bounds read": tr("out-of-bounds read"), "path traversal": tr("path traversal"), "privilege management": tr("privilege management"), "prototype pollution": tr("prototype pollution"), "race condition": tr("race condition"), "reachable assertion": tr("reachable assertion"), "resource lifetime": tr("resource lifetime"), "server-side request forgery": tr("server-side request forgery"), "session management": tr("session management"), "uninitialized resource": tr("uninitialized resource"), "unintended proxy": tr("unintended proxy"), "unrestricted file upload": tr("unrestricted file upload"), "untrusted search path": tr("untrusted search path"), "vulnerable third-party component": tr("vulnerable third-party component") };
+const CATEGORY = { "AI and ML framework": tr("AI and ML framework"), "API management": tr("API management"), "CMS": tr("CMS"), "DevOps and CI": tr("DevOps and CI"), "ERP and business software": tr("ERP and business software"), "GPU driver": tr("GPU driver"), "NAS operating system": tr("NAS operating system"), "PDF software": tr("PDF software"), "TLS and crypto library": tr("TLS and crypto library"), "antivirus": tr("antivirus"), "application server": tr("application server"), "browser": tr("browser"), "browser engine": tr("browser engine"), "chipset firmware": tr("chipset firmware"), "collaboration": tr("collaboration"), "container platform": tr("container platform"), "creative software": tr("creative software"), "database": tr("database"), "developer tool": tr("developer tool"), "device firmware": tr("device firmware"), "email client": tr("email client"), "endpoint management and security": tr("endpoint management and security"), "firewall and VPN appliance": tr("firewall and VPN appliance"), "hosting control panel": tr("hosting control panel"), "identity and access": tr("identity and access"), "industrial control and OT system": tr("industrial control and OT system"), "language runtime": tr("language runtime"), "mail server": tr("mail server"), "media and image library": tr("media and image library"), "media player": tr("media player"), "medical and health software": tr("medical and health software"), "mobile chipset firmware": tr("mobile chipset firmware"), "mobile network core": tr("mobile network core"), "monitoring": tr("monitoring"), "network library": tr("network library"), "network operating system": tr("network operating system"), "network service": tr("network service"), "office suite": tr("office suite"), "operating system": tr("operating system"), "printing": tr("printing"), "reverse proxy and load balancer": tr("reverse proxy and load balancer"), "router and network device firmware": tr("router and network device firmware"), "storage": tr("storage"), "system library": tr("system library"), "telephony and UC": tr("telephony and UC"), "virtualization": tr("virtualization"), "web framework": tr("web framework"), "web server": tr("web server") };
+const label = (map, value) => map[value] || value;
+const cap = text => text ? text[0].toLocaleUpperCase(LOC) + text.slice(1) : text;
+const pct = value => new Intl.NumberFormat(LOC, {style:"percent", minimumFractionDigits:1, maximumFractionDigits:1}).format(value);
+let preview = [], shown = 40;
+
+function links(id) {
+  if (id.startsWith("CVE-")) return [["CVE.org", `https://www.cve.org/CVERecord?id=${id}`], ["NVD", `https://nvd.nist.gov/vuln/detail/${id}`]];
+  if (/^(CNVD|VAR|BDU|JVNDB)/.test(id)) return [];
+  return [["OSV", `https://osv.dev/vulnerability/${encodeURIComponent(id)}`]];
+}
+function product(key) {
+  const [vendor, name] = key.split(/:(.*)/s);
+  return vendor ? `${name} (${vendor})` : name;
+}
+function heading(r) {
+  if (r.title) return r.title;
+  if (r.description) return r.description.length >= 80 ? r.description.replace(/\s+\S*$/, "") + "…" : r.description;
+  const what = (r.classes || [])[0];
+  const where = (r.products || []).map(product)[0];
+  const kind = what ? cap(label(WEAKNESS, what)) : tr("Vulnerability");
+  return where ? tr("{what} in {where}", {what: kind, where}) : kind;
+}
+function rows(key, entries, interactive = true) {
+  const max = Math.max(1, ...entries.map(entry => entry[2]));
+  return `<div class="righe">` + entries.map(([value, label, n]) => {
+    const inner = `<span class="et" title="${esc(label)}">${esc(label)}</span><span class="bin"><span class="bar" style="width:${(n / max * 100).toFixed(1)}%;min-width:${n ? 3 : 0}px"></span></span><span class="val">${num(n)}</span>`;
+    return interactive
+      ? `<button class="riga" type="button" data-k="${key}" data-v="${esc(value)}" aria-pressed="false" aria-label="${esc(label)}: ${tr("{n} vulnerabilities", {n: num(n)})}">${inner}</button>`
+      : `<div class="riga">${inner}</div>`;
+  }).join("") + `</div>`;
+}
+function table(entries) {
+  return `<details><summary>${tr("View data as a table")}</summary><div class="security-table"><table><thead><tr><th scope="col">${tr("Label")}</th><th scope="col">${tr("Vulnerabilities")}</th></tr></thead><tbody>${entries.map(([, label, n]) => `<tr><th scope="row">${esc(label)}</th><td>${num(n)}</td></tr>`).join("")}</tbody></table></div></details>`;
+}
+function panel(title, note, key, entries, interactive = true, wide = false) {
+  return `<div class="pannello${wide ? " largo" : ""}"><h3>${esc(title)}</h3><p class="descr">${esc(note)}</p>${rows(key, entries, interactive)}${table(entries)}</div>`;
+}
+function charts(o) {
+  const years = Object.entries(o.by_year).filter(([y]) => /^\d{4}$/.test(y) && y >= "1999").map(([y, n]) => [y, y, n]);
+  const bands = ["critical", "high", "medium", "low", "none", "unscored"].map(b => [b, bandLabels[b], o.by_band[b] || 0]);
+  const priorities = ["act now", "high", "medium", "low", "unknown"].map(p => [p, priorityLabels[p], o.by_priority[p] || 0]);
+  const maturity = Object.entries(o.by_maturity).sort((a, b) => b[1] - a[1]).map(([m, n]) => [m, cap(label(maturityLabels, m)), n]);
+  const classes = o.top_classes.map(c => [c.name, cap(label(WEAKNESS, c.name)), c.total]);
+  const categories = o.categories.slice(0, 15).map(c => [c.name, cap(label(CATEGORY, c.name)), c.total]);
+  $("charts").innerHTML =
+    panel(tr("Published vulnerabilities by year"), tr("Year of publication in the CVE List or the source advisory, since {n}.", {n: 1999}), "year", years.reverse(), true, true) +
+    panel(tr("By severity"), tr("Primary score band; unscored means no source published a score or a vector."), "band", bands) +
+    panel(tr("By priority"), tr("Our heuristic from exploitation, exploit, EPSS, exposure and score signals."), "priority", priorities) +
+    panel(tr("Exploitation"), tr("Strongest public signal per vulnerability; not shown in the preview filters."), "maturity", maturity, false) +
+    panel(tr("Most common weakness classes"), tr("Plain classes grouped from CWE; a vulnerability can have several."), "cls", classes) +
+    panel(tr("Largest product categories"), tr("Curated categories; a vulnerability counts once per category it touches."), "category", categories, true, true);
+}
+function syncUrl() {
+  const url = new URL(location.href);
+  for (const id of ["q", ...filters]) {
+    if ($(id).value) url.searchParams.set(id, $(id).value); else url.searchParams.delete(id);
+  }
+  history.replaceState(null, "", url);
+}
+function render() {
+  syncUrl();
+  document.querySelectorAll("#charts [data-k]").forEach(b => b.setAttribute("aria-pressed", String($(b.dataset.k)?.value === b.dataset.v)));
+  const query = $("q").value.trim().toLowerCase().replace(/[–—]/g, "-");
+  const v = Object.fromEntries(filters.map(id => [id, $(id).value]));
+  const selected = preview.filter(r => (!v.category || r.category === v.category) && (!v.band || r.band === v.band) &&
+    (!v.priority || r.priority === v.priority) && (!v.year || (r.published || "").startsWith(v.year)) &&
+    (!v.cls || (r.classes || []).includes(v.cls)) &&
+    (!query || [r.id, r.title, r.description, ...(r.products || []), ...(r.classes || [])].join(" ").toLowerCase().includes(query)));
+  $("count").textContent = tr("{shown} of {total} preview vulnerabilities", {shown: num(selected.length), total: num(preview.length)});
+  $("cases").innerHTML = selected.slice(0, shown).map(r => `<article class="voce" id="${esc(r.id)}" tabindex="-1">
+    <div class="voce-meta">${r.published ? `<time datetime="${esc(r.published)}">${esc(tr("Published {date}", {date: date(r.published)}))}</time>` : (r.state === "NOT_IN_CVE_LIST_SNAPSHOT" ? `<span>${tr("Not in the CVE List snapshot")}</span>` : `<span>${tr("Publication date not stated by the sources")}</span>`)}${heading(r) === r.id ? "" : `<span>${esc(r.id)}</span>`}</div>
+    <h3>${esc(heading(r))}</h3>
+    <p class="tech"><span>${tr("Products:")}</span> ${(r.products || []).length ? r.products.map(p => esc(product(p))).join(", ") : tr("not stated by the sources")}${r.category ? ` · <span>${tr("Category:")}</span> ${esc(label(CATEGORY, r.category))}` : ""}</p>
+    <p class="tech"><span>${tr("Score:")}</span> ${r.score != null ? `${esc(num(r.score))} (${esc(bandLabels[r.band] || r.band)}, ${esc(r.score_source)})` : (r.state ? tr("not scored yet") : tr("not scored by the sources"))}${r.epss != null ? ` · <span>${tr("EPSS:")}</span> ${esc(pct(r.epss))}` : ""}${(r.classes || []).length ? ` · <span>${tr("Weakness:")}</span> ${r.classes.map(c => esc(label(WEAKNESS, c))).join(", ")}` : ""}</p>
+    <div class="voce-footer">${r.priority ? `<span class="etich">${esc(tr("Priority: {value}", {value: label(priorityLabels, r.priority).toLocaleLowerCase(LOC)}))}</span>` : ""}${r.kev_added ? `<span class="etich">${esc(tr("In CISA KEV since {date}", {date: date(r.kev_added)}))}</span>` : ""}
+      <span class="collegamenti">${links(r.id).map(([label, url]) => `<a href="${esc(url)}" rel="noopener" aria-label="${esc(label + ", " + r.id)}">${label}</a>`).join("")}${r.advisory ? `<a href="${esc(safeUrl(r.advisory))}" rel="noopener" aria-label="${esc(tr("Vendor advisory") + ", " + r.id)}">${tr("Vendor advisory")}</a>` : ""}</span></div>
+  </article>`).join("") + (selected.length > shown ? `<p><button class="piu" id="more" type="button">${selected.length - shown > 40 ? tr("Show 40 more of {n} remaining", {n: num(selected.length - shown)}) : tr("Show {n} more", {n: num(selected.length - shown)})}</button></p>` : "")
+    || `<p class="vuoto">${tr("No vulnerabilities in the preview match these filters. Try clearing a filter, or query the full dataset.")}</p>`;
+}
+function options(id, values) {
+  $(id).insertAdjacentHTML("beforeend", values.map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join(""));
+}
+$("charts").addEventListener("click", e => {
+  const b = e.target.closest("button[data-k]");
+  if (!b || !$(b.dataset.k)) return;
+  $(b.dataset.k).value = $(b.dataset.k).value === b.dataset.v ? "" : b.dataset.v;
+  shown = 40;
+  render();
+  $("t-preview").focus();
+  $("t-preview").scrollIntoView({block:"start"});
+});
+$("cases").addEventListener("click", e => { if (e.target.id === "more") { shown += 40; render(); } });
+for (const id of ["q", ...filters]) $(id).addEventListener(id === "q" ? "input" : "change", () => { shown = 40; render(); });
+$("reset").addEventListener("click", () => { ["q", ...filters].forEach(id => $(id).value = ""); shown = 40; render(); });
+
+fetch("../data/vulnerabilities-overview.json").then(r => r.json()).then(o => {
+  const fresh = document.getElementById("vuln-fresh"), cut = o.source_cutoff, dl = o.sources_downloaded || o.built;
+  const when = cut ? date(cut.slice(0, 10)) + " " + cut.slice(11, 16) : "";
+  const text = cut ? (o.kev_catalog ? tr("CVE List snapshot {when} UTC, CISA KEV catalog {kev}.", {when, kev: date(o.kev_catalog.replaceAll(".", "-"))}) : tr("CVE List snapshot {when} UTC.", {when}))
+    : dl ? tr("Sources downloaded {date}.", {date: date(dl.slice(0, 10))}) : "";
+  if (text) { fresh.textContent = text; fresh.hidden = false; }
+  charts(o);
+  options("category", o.categories.map(c => [c.name, cap(label(CATEGORY, c.name))]));
+  options("cls", o.top_classes.map(c => [c.name, label(WEAKNESS, c.name)]));
+  options("year", Object.keys(o.by_year).filter(y => /^\d{4}$/.test(y)).sort().reverse().map(y => [y, y]));
+  return fetch("../data/vulnerabilities-preview.json");
+}).then(r => r.json()).then(data => {
+  preview = data;
+  const params = new URLSearchParams(location.search);
+  for (const id of ["q", ...filters]) if (params.get(id)) $(id).value = params.get(id);
+  $("coverage").textContent = tr("{n} vulnerabilities in the preview.", {n: num(data.length)});
+  render();
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (id && document.getElementById(id)) document.getElementById(id).focus();
+}).catch(() => {
+  $("coverage").textContent = tr("The data could not be loaded. Download it from the links above.");
+  $("cases").textContent = "";
+});
+</script>
+</body>
+</html>

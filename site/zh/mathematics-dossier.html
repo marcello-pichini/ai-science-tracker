@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "mathematics-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>AI 在数学中的应用 · AI Science Tracker</title>
+<meta name="description" content="AI 在数学上证明了什么？将 FunSearch、AlphaEvolve 和 AlphaProof 与 Riemann 猜想及 Navier–Stokes 证明公告进行比较。">
+<link rel="canonical" href="https://aisciencetracker.org/zh/mathematics-dossier.html">
+<meta property="og:title" content="数学中的AI：发现与证明声明 · AI Science Tracker">
+<meta property="og:description" content="AI 在数学上证明了什么？将 FunSearch、AlphaEvolve 和 AlphaProof 与 Riemann 猜想及 Navier–Stokes 证明公告进行比较。">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/mathematics.jpg">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/mathematics.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="版画：环面与几何构造">
+<meta name="twitter:image:alt" content="版画：环面与几何构造">
+<meta name="twitter:title" content="数学中的AI：发现与证明声明 · AI Science Tracker">
+<meta name="twitter:description" content="AI 在数学上证明了什么？将 FunSearch、AlphaEvolve 和 AlphaProof 与 Riemann 猜想及 Navier–Stokes 证明公告进行比较。">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/zh/mathematics-dossier.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/mathematics-dossier.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/mathematics-dossier.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/mathematics-dossier.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/mathematics-dossier.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/mathematics-dossier.html">
+<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/mathematics-dossier.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/mathematics-dossier.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale" content="zh_CN">
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"数学中的AI：发现与证明声明","description":"AI 在数学上证明了什么？将 FunSearch、AlphaEvolve 和 AlphaProof 与 Riemann 猜想及 Navier–Stokes 证明公告进行比较。","inLanguage":"zh","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/zh/mathematics-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-12-02","image":"https://aisciencetracker.org/assets/dossiers/mathematics.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/zh/dossiers.html","name":"专题"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/zh/mathematics-dossier.html","name":"数学中的AI：发现与证明声明"}]}]}</script>
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">跳到正文</a>
+  <div class="wrap">
+    <a class="marchio" href="/zh/" aria-label="AI Science Tracker 首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/mathematics-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/mathematics-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/mathematics-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/mathematics-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/mathematics-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/mathematics-dossier.html" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html", "materials-dossier.html", "mathematics-dossier.html", "seismology-dossier.html", "astronomy-dossier.html", "floods-dossier.html", "vulnerabilities-dossier.html", "model-releases-dossier.html", "open-problems-dossier.html", "math-attack-dossier.html", "ai-science-questions.html", "ai-cancer-dossier.html", "ai-medical-imaging-dossier.html", "ai-diabetes-dossier.html", "ai-vaccines-dossier.html", "ai-nuclear-fusion-dossier.html", "ai-climate-dossier.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);window.addEventListener("hashchange",function(){a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);});if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">数学中的AI：发现与证明声明</h1><p class="lead">AI 在数学上证明了什么？将 FunSearch、AlphaEvolve 和 AlphaProof 与 Riemann 猜想及 Navier–Stokes 证明公告进行比较。</p></div></section>
+<main id="content" tabindex="-1">
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html" class="dossier-breadcrumb">专题</a></p>
+  <p class="nota">更新于<time class="dossier-updated" datetime="2026-12-02">2026年12月2日</time></p>
+  <p class="sez-sub">AI已经改进了明确的数学构造，并解出了经过评分的奥林匹克竞赛题。关于Riemann hypothesis（黎曼猜想）和Navier–Stokes的研究性论断，需要核查其确切定理，并另有证据表明其已被接受。</p>
+  <figure class="figura">
+    <picture>
+      <source type="image/webp" srcset="/assets/dossiers/mathematics.webp">
+      <source media="(min-width: 800px)" srcset="/assets/dossiers/mathematics.jpg" width="640" height="336">
+      <source media="(min-width: 540px)" srcset="/assets/dossiers/mathematics.jpg" width="480" height="252">
+      <img class="dossier-cover" src="/assets/dossiers/mathematics.jpg" alt="版画：环面与几何构造" width="288" height="151" loading="lazy" decoding="async">
+    </picture>
+    <figcaption class="nota">AI生成的编辑配图</figcaption>
+  </figure>
+  <h2 id="dossier-evidence">四类数学证据</h2>
+  <div class="pannello" id="dossier-figure" role="figure" aria-labelledby="dossier-evidence">
+    <div class="dossier-grid">
+      <div class="pannello"><h3><a href="#funsearch">FunSearch</a></h3>
+        <p><strong>构造</strong></p>
+        <p class="descr">一个具体例子改进了下界。</p></div>
+      <div class="pannello"><h3><a href="#alphaproof">AlphaProof</a></h3>
+        <p><strong>42 分中得 28 分</strong></p>
+        <p class="descr">在2024年奥林匹克竞赛题集上的得分。</p></div>
+      <div class="pannello"><h3><a href="#riemann">Riemann 猜想</a></h3>
+        <p><strong>主张公布</strong></p>
+        <p class="descr">Clay将该问题列为未解决。</p></div>
+      <div class="pannello"><h3><a href="#navier-stokes">Navier–Stokes</a></h3>
+        <p><strong>评估中的主张</strong></p>
+        <p class="descr">Clay的问题页面仍为有效状态。</p></div>
+    </div>
+    <p class="descr">按证据类型解读每个标记。明确构造、竞赛得分和已宣布的证明回答的是不同的问题。</p>
+  </div>
+  <p><a href="#dossier-analysis">阅读分析</a></p>
+</div></section>
+<section class="sez" aria-labelledby="evidence-overview"><div class="wrap">
+  <h2 id="evidence-overview">从竞赛题到拟议证明</h2>
+  <p class="sez-sub">奥林匹克竞赛结果有一个得分。研究性证明的宣布则属于另一类证据。</p>
+  <div class="dossier-grid">
+    <article class="pannello">
+      <h3><a href="#alphaproof">2024 年数学奥林匹克竞赛</a></h3>
+      <p><strong>得 28 分（满分 42 分）</strong>，涉及四道已解题目</p>
+      <svg viewBox="0 0 260 58" role="img" aria-labelledby="imo-chart-title imo-chart-desc">
+        <title id="imo-chart-title">AlphaProof和AlphaGeometry 2的得分</title>
+        <desc id="imo-chart-desc">这些系统得分为28分（满分42分）。29分的金牌线比其得分高一分。</desc>
+        <rect class="base" x="4" y="5" width="252" height="18" rx="4" fill="none"/>
+        <rect class="col" x="4" y="5" width="168" height="18" rx="4"/>
+        <line class="linea" x1="178" y1="1" x2="178" y2="31"/>
+        <text class="ax" x="4" y="43">0</text>
+        <text class="lab" x="178" y="44" text-anchor="middle">29 金牌线</text>
+        <text class="ax" x="256" y="43" text-anchor="end">42</text>
+      </svg>
+      <p class="descr">团队手工翻译题目。部分解答耗时长达三天。</p>
+    </article>
+    <article class="pannello">
+      <h3>千禧年大奖难题</h3>
+      <a class="inev" href="#riemann"><b>Riemann 猜想</b><span>Alpöge 公布了借助 Claude 完成的 Lean 证明。审阅时 Clay 仍将该问题列为未解决。</span></a>
+      <a class="inev" href="#navier-stokes"><b>Navier–Stokes</b><span>OpenAI 公布了一项关于光滑外力下破裂的证明。Clay 表示将走其评估程序。</span></a>
+    </article>
+  </div>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html">全部专题</a> · <a href="../profiles/field-mathematics.html">数学领域发现</a></p>
+  <h2>AI 帮助发现了哪些新的数学结果？</h2>
+  <p>FunSearch找到了改进cap set（帽集）下界的明确构造。AlphaEvolve在67个问题上搜索构造，作者报告在其中若干问题上有所改进。AlphaProof的奥林匹克竞赛结果说明的是另一类任务，即求解并证明答案已知的竞赛题。</p>
+  <p>一篇2026年的预印本将语言模型与符号计算相结合，证明了一个<a href="../share/2026-03-ai-assisted-work-proves-a-latin-square-imbalance-bound-with-optimal-examples-through-order-52.html"><span data-i18n>拉丁方不平衡界</span></a>；一般定理已在Lean 4中检验，并且对从4到52的每个相关阶都找到了相符的例子。</p>
+  <p class="nota">编辑审核 <time datetime="2026-11-26">11月26日，2026年</time>。所选示例比较了构造、竞赛解答和拟议证明。</p>
+  <h2>这些系统产出了什么，又是如何检验的</h2>
+  <h3 id="funsearch">FunSearch产生了更大的cap set构造</h3>
+  <p>一个语言模型提出程序，再由评估器检查所得集合是否满足所需性质。一个明确给出的更大集合提高了最大规模的已知下界。要确定精确的最大值，还需要一个与该构造相匹配的上界。</p>
+  <p><a href="https://www.nature.com/articles/s41586-023-06924-6">阅读 FunSearch 论文</a> · <a href="../share/2023-12-funsearch.html"><span data-i18n>FunSearch 目录记录</span></a></p>
+  <h3 id="alphaevolve">AlphaEvolve改进了一些已知构造</h3>
+  <p>研究作者使用自动评分来引导对程序的进化搜索。他们报告，在67个问题中，该系统在大多数情况下找回了已知最佳构造，并改进了其中若干个。该预印本区分了单个构造与将模式推广为公式的情形。每项结果的范围取决于其构造及论证。</p>
+  <p><a href="https://arxiv.org/abs/2511.02864v3">阅读 AlphaEvolve 预印本</a> · <a href="../share/2025-11-alphaevolve-tao.html"><span data-i18n>AlphaEvolve 目录记录</span></a></p>
+  <h3 id="alphaproof">AlphaProof和AlphaGeometry 2解出了竞赛题</h3>
+  <p>Google DeepMind报告称，这些系统解出了2024年国际数学奥林匹克竞赛六道题中的四道。两位数学家为这些解答评分，得分为28分（满分42分）。团队手工将题目翻译成形式化语言，部分解答耗时长达三天。这衡量的是在团队所述条件下针对特定题集的表现。</p>
+  <p><a href="https://deepmind.google/blog/ai-solves-imo-problems-at-silver-medal-level/">阅读团队的奥林匹克竞赛报告</a> · <a href="../share/2024-07-alphaproof-imo.html"><span data-i18n>AlphaProof 和 AlphaGeometry 2 目录记录</span></a></p>
+  <h2>Riemann hypothesis和Navier–Stokes证明的宣布</h2>
+  <h3 id="riemann">Riemann hypothesis（黎曼猜想）</h3>
+  <p>该猜想断言，Riemann zeta函数的每个非平凡零点的实部均为½。2026年8月，Alpöge和Ralph Furman发布了一篇预印本，在Claude工作的基础上，给出了位于临界线上的单零点所占比例的下界。该下界涉及零点的一个比例，而该猜想涉及每一个非平凡零点。</p>
+  <p>2026年11月，Levent Alpöge宣布他与Claude找到了Riemann hypothesis及其对Dirichlet L函数推广的证明。他的公告描述了双方的合作，并以Lean呈现了该论证。在编辑核查时，Clay Mathematics Institute仍将Riemann hypothesis列为未解决问题。在本档案中，所宣布的证明仍属论断。</p>
+  <p><a href="https://arxiv.org/abs/2608.13637">阅读较早的下界预印本</a> · <a href="https://alpo.ge/remark.pdf">阅读 Alpöge 的公告</a> · <a href="https://www.claymath.org/millennium/Riemann-Hypothesis/">查看 Clay 问题陈述与状态</a></p>
+  <h3 id="navier-stokes">Navier–Stokes方程解的存在性与光滑性</h3>
+  <p>OpenAI报告称，使用一个内部模型的智能体为光滑外力作用下的三维不可压缩Navier–Stokes流的有限时间奇点给出了证明及其Lean形式化。OpenAI将此对应于官方问题表述中的破坏情形C和D。外力项是所述结果的组成部分。</p>
+  <p>在9月11日（2026年），Clay Mathematics Institute在对该宣布的回应中称该问题似乎已解决，并请读者参阅其评估流程。该回应与已发布的证明材料用途不同。本目录记录将该结果作为拟议解答进行追踪。</p>
+  <p><a href="https://openai.com/index/navier-stokes-solution/">阅读 OpenAI 的公告及证明链接</a> · <a href="https://www.claymath.org/news/navier-stokes-announcement/">阅读 Clay 的回应</a> · <a href="../share/2026-09-openai-navier-stokes.html"><span data-i18n>Navier–Stokes 目录记录</span></a></p>
+</div></section>
+<section class="sez"><div class="wrap prosa"><h2 id="dossier-analysis">如何解读证据</h2>
+  <h3>什么算作新的数学构造？</h3>
+  <p>如果一篇论文给出了某一规模的明确集合，并证明它满足规则，那么该集合就是最优值至少有那么大的证据。要确定最优值，数学家仍需要一个排除更大集合的上界。这一区别说明了为何即使底层优化问题仍未解决，AI辅助的构造也可以是一项新成果。</p>
+  <p>AlphaEvolve还说明了范围上的另一种跨越。一个对若干输入成立的模式可以提示一个公式。证明则必须解释该公式为何对所述定义域中的每个输入都成立。阅读每项论断时，应结合其自身条件和验证材料。</p>
+  <p><a href="https://arxiv.org/abs/2511.02864v3">阅读 AlphaEvolve 研究</a></p>
+  <h3>Lean 证明实际检查的是什么？</h3>
+  <p>Lean可以检查一个形式化结论是否能从编码陈述中的定义和假设推出。这只是审查一项结果的一部分。读者还需要将编码后的陈述与数学文献中提出的问题相对照，并识别任何附加假设或更窄的范围。</p>
+  <p>这一点对两项公告都很重要。Riemann 相关主张涉及每一个非平凡零点。较早的下界预印本涉及这些零点中的一个比例。就 Navier–Stokes 而言，所公布的结果采用光滑外力，读者可将这一条件与该奖项问题中的破裂情形直接对照。</p>
+  <p>关于社区平台上经 Lean 检查、未经同行评审的结果，请参阅<a href="math-attack-dossier.html">AI 解决了开放数学问题吗？</a></p>
+  <p><a href="https://alpo.ge/remark.pdf">阅读 Riemann 证明公告</a></p>
+  <h3 id="constant-function-exercise">Lean 证明会检查一个较弱的命题吗？</h3>
+  <p>假设问题要求你证明自然数上的某个函数是严格递增的，而 Lean 陈述只要求它是非递减的。试试对每个输入都返回 0 的常值函数。差异出现在定理类型的哪里？</p>
+  <details>
+    <summary>显示答案和 Lean 代码</summary>
+    <p>比较结论中的不等号。输入 0 和 1 都映射到 0，因此非递减陈述允许输出相等。严格递增则要求 0 严格小于 0。证明第一个陈述并不能回答原问题。</p>
+    <pre><code>def zeroFn (_ : Nat) :=
+  0
+
+theorem nondecreasing :
+    ∀ a b : Nat, a ≤ b →
+      zeroFn a ≤ zeroFn b :=
+  fun _ _ _ =&gt; Nat.le_refl 0
+
+theorem not_strict :
+    ¬ (∀ a b : Nat, a &lt; b →
+      zeroFn a &lt; zeroFn b) :=
+  fun h =&gt;
+    Nat.lt_irrefl 0
+      (h 0 1 Nat.zero_lt_one)
+
+#print axioms nondecreasing
+#print axioms not_strict</code></pre>
+  </details>
+  <p class="nota">练习改编自<a href="contributors.html#zhenhao-liu">Zhenhao Liu（TheoremOS、WestlakeNLP、Westlake University）</a>。</p>
+  <p>相关研究示例：<a href="https://github.com/HuggingMath/TheoremOS/blob/25bbcb830d32cd061d943cf504e6f1dbba53c36c/proof-kits/dimitrov/README.md">TheoremOS Dimitrov proof kit</a>将形式化陈述和证明保存在不同文件中，并记录了如何重新运行检查。</p>
+  <h3>Millennium Prize 问题何时被视为已解决？</h3>
+  <p>Clay将Riemann hypothesis列为未解决问题。在2026年9月对Navier–Stokes宣布的回应中，Clay称该问题似乎已解决，并提及其评估流程。其问题页面仍显示为有效状态。</p>
+  <p>奖项规则要求，在Clay考虑一项提议之前，该成果须在符合条件的刊物上发表、自发表起至少满两年，并获得国际数学界的普遍接受。在阅读有关证明文件、研究人员反应和奖项决定的报道时，这是一个有用的区分。</p>
+  <p><a href="https://www.claymath.org/millennium-problems/rules/">阅读 Clay Mathematics Institute 的奖项规则</a></p>
+  <h3>相关证据档案</h3>
+  <ul>
+    <li><a href="model-releases-dossier.html">按实验室划分的 AI 模型发布及研究关联</a></li>
+    <li><a href="materials-dossier.html">AI 材料发现：GNoME、A-Lab 与 MatterGen</a></li>
+  </ul>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="页脚导航">
+      <div>
+        <h2>探索</h2>
+        <ul>
+          <li><a href="search.html">搜索全部合集</a></li>
+          <li><a href="../insights.html">洞察仪表板</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">机构与模型家族</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>使用数据</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">数据集与 API</a></li>
+          <li><a href="dataset.html#mcp">通过 MCP 连接</a></li>
+          <li><a href="dataset.html#dataset-citation">引用本目录</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>参与贡献</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">推荐一项发现</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">报告更正</a></li>
+          <li><a href="contact.html">联系我们</a></li>
+        </ul>
+        <p class="footer-report-note">GitHub 上的报告是公开的。</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">关于</a>
+      <a href="methodology.html">方法论</a>
+      <a href="guide.html">指南</a>
+      <a href="contributors.html">贡献者</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>隐私</summary>
+        <p>隐私：本网站不设置 Cookie。语言选择仅保存在此浏览器中，不会发送到服务器。本网站基于合法利益（GDPR 第 6(1)(f) 条）使用 Cloudflare Web Analytics 进行汇总访问统计（页面、来源页、浏览器、IP 地址）。Cloudflare 作为我们的处理者，可能依据欧盟-美国数据隐私框架在美国处理数据。如需提出异议或行使您的权利，请使用<a href="contact.html">联系表单</a>；也可选择提交<a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">公开的 GitHub issue</a>。</p>
+      </details>
+    </div>
+    <p class="footer-note">每个条目都链接到原始来源。数据由来源报告，未经独立核实。</p>
+  </div>
+</footer>
+</body>
+</html>

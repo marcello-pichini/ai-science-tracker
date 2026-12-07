@@ -127,7 +127,7 @@ class PlainLanguageTests(unittest.TestCase):
 class LocaleLinkTests(unittest.TestCase):
     def test_language_editions_link_to_the_english_insights_page(self):
         root = Path(__file__).resolve().parents[1] / 'site'
-        for lang in ('it', 'de', 'fr', 'es'):
+        for lang in ('it', 'de', 'fr', 'es', 'zh'):
             for page in ('index.html', 'models.html'):
                 text = (root / lang / page).read_text()
                 self.assertIn('href="../insights.html"', text, f'{lang}/{page}')

@@ -5,6 +5,11 @@ import sys
 import unittest
 from pathlib import Path
 
+
+def width(text):
+    """Snippet length; a CJK character takes about two Latin character widths in search results."""
+    return sum(2 if '\u2e80' <= ch <= '\u9fff' or '\uff00' <= ch <= '\uffef' else 1 for ch in text)
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 
@@ -26,8 +31,8 @@ class PrioritySnippetTests(unittest.TestCase):
 
                     title = html.unescape(re.search(r'<title>(.*?)</title>', head)[1])
                     description = html.unescape(re.search(r'<meta name="description" content="([^"]+)"', head)[1])
-                    self.assertLessEqual(len(title), 60, title)
-                    self.assertIn(len(description), range(110, 161), description)
+                    self.assertLessEqual(width(title), 60, title)
+                    self.assertIn(width(description), range(110, 161), description)
                     self.assertNotIn('…', title)
                     for attribute, prefix in (('property', 'og'), ('name', 'twitter')):
                         for field, expected in (('title', title), ('description', description)):

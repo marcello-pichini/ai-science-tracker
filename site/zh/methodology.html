@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh" data-page-snapshot="97a9f2680e9b52ae7500ec45df61477539a66369fb96efa631ac6a80d32805a5">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>我们如何筛选和评估 AI 发现 · AI Science Tracker</title>
+<meta name="description" content="AI Science Tracker 如何遴选发现、检查原始来源、区分检验证据并给出编辑相关性评分。请阅读其局限。">
+<link rel="canonical" href="https://aisciencetracker.org/zh/methodology.html">
+<meta property="og:title" content="我们如何筛选和评估 AI 发现 · AI Science Tracker">
+<meta property="og:description" content="AI Science Tracker 如何遴选发现、检查原始来源、区分检验证据并给出编辑相关性评分。请阅读其局限。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://aisciencetracker.org/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="预览卡片：AI Science Tracker，自 2020 年起根据官方公告追踪的 AI 驱动科学发现。">
+<meta name="twitter:image:alt" content="预览卡片：AI Science Tracker，自 2020 年起根据官方公告追踪的 AI 驱动科学发现。">
+<meta name="twitter:title" content="我们如何筛选和评估 AI 发现 · AI Science Tracker">
+<meta name="twitter:description" content="AI Science Tracker 如何遴选发现、检查原始来源、区分检验证据并给出编辑相关性评分。请阅读其局限。">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/zh/methodology.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<script type="application/ld+json">{"@context":"https://schema.org/","@type":"WebPage","name":"我们如何筛选和评估 AI 发现","description":"AI Science Tracker 如何遴选发现、检查原始来源、区分检验证据并给出编辑相关性评分。请阅读其局限。","url":"https://aisciencetracker.org/zh/methodology.html","inLanguage":"zh","isPartOf":{"@id":"https://aisciencetracker.org/#website"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AI Science Tracker","item":"https://aisciencetracker.org/zh/"},{"@type":"ListItem","position":2,"name":"我们如何筛选和评估 AI 发现","item":"https://aisciencetracker.org/zh/methodology.html"}]}}</script>
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/methodology.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/methodology.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/methodology.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/methodology.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/methodology.html">
+<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/methodology.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/methodology.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale" content="zh_CN">
+<script src="runtime.js?v=2d40edf29217"></script>
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">跳到正文</a>
+  <div class="wrap">
+    <a class="marchio" href="/zh/" aria-label="AI Science Tracker 首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html" aria-current="page">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="titolo-pagina">
+  <div class="wrap">
+    <h1 id="titolo-pagina">我们如何筛选和核实条目</h1>
+    <p class="lead">本网站收录自 2020 年以来借助 AI 取得的科学成果，依据原始论文、预印本和机构公告。</p>
+    <p class="security-tasks"><a href="#selection">收录标准</a> · <a href="#source-checked">“Source checked”的含义</a> · <a href="#relevance-score">相关性评分</a> · <a href="#evidence-coverage">证据与覆盖范围</a></p>
+  </div>
+</section>
+
+<main id="content" tabindex="-1">
+  <div class="wrap">
+    <article class="prosa">
+      <h2 id="selection">我们收录的内容</h2>
+  <ul>
+    <li>某一科学领域（生物学、医学、数学、气候等）中的具体成果，且 AI 的贡献有据可查。</li>
+    <li>注明日期的原始论文或预印本，或由负责该工作的实验室、公司、大学或研究所发布的公告。来源必须支持该成果及摘要中使用的数据。论文来源不一定经过同行评审；机构页面也不构成独立确认。</li>
+    <li>仅当所审阅的来源支持某项合格的科学结果时，才收录工具和模型：例如新表征的结构或化合物、数学证明，或现场试验中测得的科学结果。摘要必须指明该结果并说明 AI 的作用。</li>
+  </ul>
+
+  <h2>我们排除的内容</h2>
+  <ul>
+    <li>不含具体科学结果的产品发布以及通用方法或表示基准。仅凭更高的准确率、速度或基准排名不足以使某方法符合收录条件。来源所述针对具体科学、临床或领域问题的研究可以符合条件，包括回顾性诊断验证研究；但这不代表已证实临床获益或新的生物学发现。前瞻性检验并非普遍的收录要求。模型发布在<a href="models.html">模型</a>页面单独追踪，不计为发现。</li>
+    <li>奖项与荣誉（如 2024 年诺贝尔奖）：它们是对发现的评价，而不是发现本身。</li>
+    <li>以新闻简报、聚合网站和第三方文章作为主要来源。</li>
+    <li>尚无成果的公告（资助、合作、访谈）。</li>
+  </ul>
+
+  <p>当条目因不符合发现标准或与有效条目重复而被归档时，其历史页面仍可访问。已归档条目不计入发现列表、计数和统计。<a href="../share/2024-03-uni-pathology-foundation-model.html"><span data-i18n>UNI 病理模型条目</span></a> 以此方式保留，因为它报告的是回顾性方法基准，而非符合条件的科学发现。</p>
+  <p>存档的<a href="../share/2024-11-naturelm-audio.html">NatureLM-audio</a>和<a href="../share/2024-05-prov-gigapath-slide-model.html">Prov-GigaPath</a>条目同样在有效计数之外保留方法开发背景。每个历史页面都解释了排除原因并链接其原始来源。</p>
+  <p><a href="../share/2024-12-boltz1.html"><span data-i18n>Boltz-1 发布</span></a> 和 <a href="../share/2022-11-cellpose-2.html">Cellpose 2.0</a> 条目作为方法基准归档，在所审阅的材料中没有单独的合格科学结果。<a href="../share/2026-09-ai-designed-physics-experiments.html"><span data-i18n>AI 设计物理实验的综述</span></a> 作为对既往工作的综述予以保留，而不在该综述发布日期计为一项新发现。</p>
+  <p>相比之下，<a href="../share/2024-07-virchow-pathology-foundation-model.html"><span data-i18n>Virchow 条目</span></a> 描述的是一个在留出样本上评估的特定泛癌检测器。它作为诊断验证研究被保留，但并不声称该检测器已投入使用或改善了患者结局。仅有通用基础模型基准测试套件并不满足这一界限。</p>
+
+  <p>历史页面还保留了 <a href="../share/2026-05-co-scientist-sla.html"><span data-i18n>Co-Scientist ALS 假设</span></a> 和 <a href="../share/2026-05-co-scientist-interruttori-molecolari.html"><span data-i18n>传染病假设</span></a>，它们在所呈现的公告中没有已完成的生物学成果。<a href="../share/2025-05-omol25-uma.html">OMol25/UMA</a>、<a href="../share/2025-04-dolphingemma.html">DolphinGemma</a> 和 <a href="../share/2025-08-perch-bioacustica.html"><span data-i18n>Perch 更新</span></a> 条目记录的是版本发布，而非符合条件的新应用成果。<a href="../share/2026-11-physics-based-differentiable-imaging-detects-51-eridani-b-in-a-jwst-band-where-standard-processing-did-not.html"><span data-i18n>FLIP 成像研究</span></a> 被排除，因为其研究人员表示未使用 AI。这些历史条目不计入有效计数。</p>
+
+  <p>历史上的<a href="../share/2026-11-ald-precursor-surface-reactant-ml.html">AJIN</a>、<a href="../share/2026-11-marsnet-learns-martian-atmosphere-from-observations.html">MarsNet</a>、<a href="../share/2026-11-autodna-ai-native-lab.html">AutoDNA</a>和<a href="../share/2026-10-lpt-agentic-protein-binder-design.html">LPT</a>条目在有效发现计数之外保留方法或平台演示。<a href="../share/2026-11-claude-designs-three-working-electronics-prototypes.html"><span data-i18n>Claude 电子原型</span></a>同样记录了一项硬件能力演示，而<a href="../share/2026-12-claude-classification-measures-us-midterm-election-use.html"><span data-i18n>Claude 选举相关使用测量</span></a>报告的是产品使用情况而非科学结果。<a href="../share/2026-10-vendster-an-evaluation-arena-to-investigate-how-forecasting-tool-qua.html">Vendster</a>、<a href="../share/2026-10-cogs-a-diagnostic-benchmark-for-attribute-aware-object-0-arxiv-2610-39201.html">COGS</a>、<a href="../share/2026-11-one-assistant-many-memories-benchmarking-real-world-group-assistance-w.html"><span data-i18n>群组助手记忆</span></a>、<a href="../share/2026-11-a-benchmark-finds-retained-experience-can-help-agents-but-is-often-not-updated-aft.html"><span data-i18n>智能体经验</span></a>、<a href="../share/2026-10-learning-to-bid-and-bundle-a-posterior-sampling-agent-for-online-retail.html"><span data-i18n>在线零售竞价</span></a>、<a href="../share/2026-10-epsbench-benchmarking-llm-agents-for-earnings-forecasting.html">EPSBench</a>、<a href="../share/2026-11-scrapebench-measures-policy-compliance-by-ai-web-agents.html">ScrapeBench</a>、<a href="../share/2026-11-abhbench-evaluating-moral-decision-making-of-foundation-models-from-an.html">ABHBench</a>、<a href="../share/2026-10-more-rules-longer-lists-benchmarking-self-evolving-agen-0-arxiv-2610-40758.html"><span data-i18n>自我演化的智能体规则</span></a>和<a href="../share/2026-12-question-generation-semantic-diversity-collapse.html"><span data-i18n>问题生成的多样性</span></a>研究是评估 AI 系统的基准或模拟，并无科学发现。其页面保留来源、结果和排除原因；存档并不否定所报告的方法性能。</p>
+
+  <h2>计数代表什么</h2>
+  <p>计数单位是一个有效目录条目，而非一项独立确立的发现。一篇论文或一则公告可能在一个条目中合并多个结果。方法条目和应用条目可能描述对同一基础结果的贡献；例如 ColabFold 与一项核孔研究存在重叠。它们同时存在并不代表两项独立的发现。</p>
+  <p>本目录对来源中一个连贯的结果或结果组合使用一个条目。仅当来源支持多个不同的科学结果、且每个结果都可单独概述其 AI 贡献和局限时，才拆分条目。共享同一论文 DOI 的条目带有共享证据关系，说明各自不同的结果。关于同一结果的后续公告或论文版本通常更新现有条目，并说明版本差异。当两个历史条目涵盖同一结果时，一个保持有效，存档条目链接到它。现有 ID 保持稳定。</p>
+  <p>已归档的重复记录说明了这一政策。<a href="../share/2025-04-study-10-1038-s41467-025-56818-6.html"><span data-i18n>胰腺癌药物协同作用</span></a>、<a href="../share/2024-07-study-10-1038-s41467-024-50605-5.html"><span data-i18n>钙钛矿催化剂筛选</span></a> 和 <a href="../share/2026-01-study-10-1038-s41467-026-68735-3.html"><span data-i18n>钨掺杂电催化剂</span></a> 的历史页面均链接到保留的有效条目。</p>
+
+  <h2>模型页面</h2>
+  <p><a href="models.html">模型</a>页面回答的是另一个问题：哪些模型家族按名称与目录中的发现相关联。它列出自 2020 年以来部分领先实验室的发布，以及任何年份中与所配置模型家族匹配的发布。其中部分家族目前没有发现链接。</p>
+  <p>我们不自行收集模型名称、实验室、日期、领域、参数量或访问信息。这些信息来自 Epoch AI 的数据库<a href="https://epoch.ai/data/ai-models" rel="noopener">Data on AI models</a>，按<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a> 重新发布。其所述的局限性同样适用：该列表并非详尽无遗，算力和参数数据均为估计值。</p>
+  <p>模型与发现的链接通过比较每个条目的技术字段和标题与模型及家族名称建立。经审阅的例外情况涵盖作为对比对象或配套工具提及的名称。名称匹配提示可能的家族；实际使用了哪个版本（如有）以来源为准。某些家族可能在目录中有发现，但没有 Epoch AI 发布记录。</p>
+
+  <h2>漏洞</h2>
+  <p><a href="security.html">全球漏洞数据集</a>汇集了公开的漏洞记录和安全公告。它收录漏洞，无论其以何种方式被发现。每个数据来源都列在<a href="../docs/vulnerability-sources.md">来源说明</a>中。这些记录不计入科学发现的计数。</p>
+
+  <h2 id="source-checked">“来源已核查”的含义</h2>
+  <p>“Source checked”（来源已检查）表示目录已对照所引原始材料核对了标题、日期、机构和报告的数据。数据仍为来源所报告的数值。独立确认需要另外的证据。</p>
+  <p>在发现页面上，查看“Review scope”（审查范围）即可了解目录查阅了哪些材料。例如，<a href="../share/2025-06-csf-proteomics-ad-subtype-classifiers.html"><span data-i18n>阿尔茨海默病生物标志物研究</span></a>记录了对摘要和机构元数据的检查。仅检查摘要只能支持摘要中可得的细节。如果范围缺失或未指明材料，该记录对全文是否可得保持未知。</p>
+  <p>标记为“需要核实”的条目存在未解决的来源核查问题，例如日期或机构未确认、所报数据缺乏支持或信息相互矛盾。附加说明并不会使未解决的事实性主张变为已核查；在状态变为“来源已核查”之前，相关主张必须得到支持、更正或删除。</p>
+
+  <h2>证据情境</h2>
+  <p>证据标注描述发表状态、测试内容、来源报告的未知事项以及 AI 系统的作用。部分条目或字段缺少标注。每项科学陈述都来自为该标注而阅读的页面，这些页面链接在其来源详情中并列于数据文件内；不会根据网站、关键词或相关性评分推断任何内容。每条标注还会根据测试情境记录一个测试类型；它决定验证子分（参见相关性评分）。其他陈述与编辑判断分开，不改变任何评分。</p>
+  <p>新增或修订的注释在文本中明确区分三种情况：相关材料未审阅或无法获取时为“未评估”；所读页面未提及该细节时为“所审阅材料中未说明”；仅当所引来源指出其尚未解决时才视为科学上的未知。“不适用”仅在附有解释时出现。无法获取的全文不能证明其未提及某一细节，而未提及的细节也不能证明存在科学上的不确定性。</p>
+  <p>早期标注为“未报告”的内容无法可靠区分这些情况，最好将其视为未具体说明的标注缺口。没有标注表示本目录未作标注，而非缺乏科学证据。新的审查会将其实际范围（公告、摘要或全文）和日期记录为结构化的审查出处。没有该信息的旧条目保留明确的“缺少审查”标签；审查日期从不根据发表日期或目录添加日期推断，未记录的历史核查也不会补录。</p>
+
+  <p>每次新的来源审查都会记录审查日期和所阅读的材料。<a href="../docs/datasets.md">数据集文档</a>描述了审查流程。</p>
+  <h2>后续研究与科学关系</h2>
+  <p>可选的有来源支持的事件区分：发表、同一团队的延伸、独立跟进、有记录的应用、反驳、更正和撤稿。事件日期保留其记录的年、月或日精度；记录日期单独保存。期刊转换不属于重复验证。缺少后续进展表示此处未记录，而非不存在。审阅范围仅在实际有记录时显示；本目录不声称进行持续监测。</p>
+  <p>有向关系用于标明相同成果、扩展、独立后续研究或共享证据，并附有来源和限定的理由。它们保留历史 ID，不合并计数。<a href="antibiotic-dossier.html">抗生素证据档案</a>展示了一个有限的综合分析；<a href="model-progress.html">模型进展</a>则将基准和发布日期证据与科学成果分开描述。</p>
+  <h2 id="evidence-coverage">证据与覆盖范围</h2>
+  <p>这些表格描述已加载目录中的全部有效条目，按其记录的发表年份分组。注释覆盖率统计的是可选证据块是否存在，而不论其内容。来源构成按每个条目的主要来源类型计一次，即使它同时链接了论文。两张表格均不衡量科学质量、独立确认情况，也不衡量本合集之外存在多少研究。</p>
+  <p>这些是收录覆盖和采集方面的缺口，而非研究的缺失。年份采用下文的发表/公告政策，而非采集年份；<code>added_date</code> 单独记录目录采集时间。结构化审阅指有记录的审阅日期和限定范围，并不一定意味着获取了全文。缺少审阅元数据并不证明某来源从未被核查。</p>
+  <p id="coverage-status" role="status">覆盖表需要 JavaScript。原始发现数据链接如下。</p>
+  <div id="coverage-tables" hidden>
+    <p>待完成的来源检查：<strong id="coverage-pending"></strong> · 缺少审查日期或范围的条目：<strong id="coverage-missing-review"></strong></p>
+    <details><summary>查看按领域和年份的覆盖率表</summary>
+    <div class="tabella-scorre" tabindex="0" role="region" aria-label="按领域和发表年份统计的收录覆盖情况"><table class="tab-mini"><caption>按领域 / 发表年份统计的收录与审查缺口；每个比例均以该行总数为分母</caption><thead><tr><th scope="col">领域 / 年份</th><th scope="col">所有条目</th><th scope="col">论文 / 全部</th><th scope="col">博客 / 全部</th><th scope="col">新闻稿 / 全部</th><th scope="col">其他 / 全部</th><th scope="col">来源待核查 / 全部</th><th scope="col">审阅日期 + 范围 / 全部</th><th scope="col">缺少审阅元数据 / 全部</th></tr></thead><tbody id="coverage-field-years"></tbody></table></div>
+    <p>没有对应行表示该目录单元格中没有有效条目，并不说明某领域或年份没有 AI 驱动的研究。来源构成按每个条目存储的主要来源类型计一次。稀疏单元格以及来源核查/审阅缺口用于指导今后的资料收集和来源阅读。</p>
+    <div class="tabella-scorre"><table class="tab-mini">
+      <caption>按发表年份的证据标注覆盖率</caption>
+      <thead><tr><th scope="col">年份</th><th scope="col">所有条目</th><th scope="col">已标注 / 全部</th><th scope="col">无注释 / 全部</th></tr></thead>
+      <tbody id="coverage-years"></tbody>
+    </table></div>
+    <div class="tabella-scorre"><table class="tab-mini">
+      <caption>按发表年份划分的主要来源类型（每个单元格为条目数 / 当年全部条目数）</caption>
+      <thead><tr><th scope="col">年份</th><th scope="col">论文</th><th scope="col">博客</th><th scope="col">新闻稿</th><th scope="col">其他</th></tr></thead>
+      <tbody id="coverage-sources"></tbody>
+    </table></div>
+    </details>
+  </div>
+  <p><a href="../data/discoveries.json">阅读原始发现数据（JSON）</a>。总数不包括已归档条目和独立的漏洞追踪器。当前年份尚不完整；缺少注释反映的是目录工作进度，而非缺少科学证据。</p>
+  <noscript><p>JavaScript 已禁用。覆盖表需要 JavaScript；请使用上方的原始数据链接查看记录。</p></noscript>
+
+  <h2 id="relevance-score">相关性分数</h2>
+  <p>每个条目有三个从 1 到 5 的整数编辑子分：影响、验证和新颖性。首先计算三者的平均值乘以 20，并四舍五入为整数。显示的分数取该结果与 <code>(validation + 1) × 20</code> 中的较小值。范围为 20–100，共有十三个可能的值（20、27、33、40、47、53、60、67、73、80、87、93、100）。影响或新颖性每提高一分，分数增加六或七分，除非上限使分数保持不变。验证每提高一分也可能提高上限，因此分数最多可上升 20 分。</p>
+  <p>该上限限制了影响力和新颖性对证据较弱主张的加分幅度；它并不保证每个检验更充分的条目都排在每个检验较少的条目之前。这些是供浏览的粗略编辑判断，而非科学证据等级，也不能可靠地进行跨领域比较。来源详情中显示三个子分数。</p>
+  <h3>我们如何选择测试类别</h3>
+  <p>本目录根据所引研究的描述指定检验类别；这一指定属编辑判断，而对检验内容的描述仍归属于来源。该类别按以下规则确定验证程度：</p>
+  <ol>
+    <li><strong>未报告：</strong>所审阅的材料未确立合格的检验。这并不证明不存在检验。</li>
+    <li><strong>回顾性或基准：</strong>使用现有数据评估性能，包括留出观测、历史外部队列以及在本次模型评估之前前瞻性收集的数据集。独立队列并不等同于单独的独立重复验证。</li>
+    <li><strong>直接检验：</strong>在发现研究内部针对具体发现主张开展的新实验或明确的数学/计算检验。对 AI 选出的候选物进行的初步测定也属于此类，即使预测先于测定，或测定由合作承包方完成。</li>
+    <li><strong>前瞻性或独立检验：</strong>在其预期工作流程中、在新结果产生之前对已锁定的预测模型进行的评估，由另一研究团队对该结果开展的后续检验，或经可信证明内核检查的形式化证明产物。证明内核检查确立的是相对于所编码陈述和公理的形式正确性，而非人工审阅或科学相关性。仅前瞻性样本采集、外包实验和合作者盲法均不足以归入此类别。</li>
+    <li><strong>重复验证或实际运行使用：</strong>有文献记录的对所主张结果的反复确认或持续运行表现。仅有工具可用或已部署并不足够。</li>
+  </ol>
+  <p>对于混合型研究，分类依据支持所呈现成果的检验；辅助测试另行描述。当预测模型接受回顾性评估时，即使使用外部或前瞻性收集的队列，也适用基于现有数据的规则。只有当所审阅的来源确立了额外的合格检验时，才使用更高的类别。时间或独立性不明的情况会明确标出。没有标注的条目保留其早先的验证子分。</p>
+  <p>引用情况单独显示为 OpenAlex 区间，与同类型、同年份、同子领域的作品进行比较。百分位基于发表当年及其后三年内的引用；显示的引用次数为 OpenAlex 在所述快照日期的总计数。发表不足一年的作品不予显示。每项指标均链接到其作品级来源；之后的来源数值可能与保存的快照不同。引用衡量的是关注度而非正确性，从不计入评分。请参阅<a href="https://help.openalex.org/data/works/attributes/">OpenAlex 的指标定义</a>。</p>
+  <p>以下锚点用于指导编辑审阅。影响力和新颖性仍属编辑判断，部分现有数值早于这些锚点。</p>
+  <div class="tabella-scorre"><table>
+    <caption>编辑评分锚点（每项标准分别评估）</caption>
+    <tr><th scope="col">级别</th><th scope="col">影响：所报告成果的重要性</th><th scope="col">验证：对所述主张的支持程度</th><th scope="col">新颖性：与既往工作的差异</th></tr>
+    <tr><th scope="row">1</th><td>仅对某一任务或场景有有限意义；更广泛的用途属推测。</td><td>有来源报告了该成果，但所审阅材料对核心主张的直接评估很少。</td><td>对既有成果的小幅扩展或完善。</td></tr>
+    <tr><th scope="row">2</th><td>对某一专门任务有具体益处，但已证明的影响范围有限。</td><td>基于现有数据的评估支持该主张，包括回顾性的内部、留出或外部队列。迁移和前瞻性结果另行评估。</td><td>在既有方法框架内的一项明确技术改进或组合。</td></tr>
+    <tr><th scope="row">3</th><td>对某一特定领域、研究问题或人群具有实质意义的成果。</td><td>新的直接检验在有限条件下支持该具体发现，例如在发现研究中对候选物进行的实验检测，或明确的数学/计算检验。</td><td>针对特定问题的实质性新能力或新成果，且其与既有工作的差异有据可查。</td></tr>
+    <tr><th scope="row">4</th><td>在某一领域内的多个问题或场景中已证明的影响。</td><td>锁定的模型在其预期工作流程中、新结果产生之前接受评估，由独立研究者在后续研究中确认结果，或由可信内核检查其形式化证明产物。这并不意味着经过人工审查。仅有前瞻性数据收集或合作实验室参与不符合条件。</td><td>一种新方法或新发现，在初始任务之外开辟了多个研究方向。</td></tr>
+    <tr><th scope="row">5</th><td>有据可查的广泛影响，改变了整个领域的研究或实践。</td><td>重复确认或持续的运行表现在预期场景中支持所声称的结果，并记录了局限。仅有部署不符合条件，由原始机构自行使用的情况会如实注明。</td><td>有据可查的、对某类科学问题研究方式的根本性改变。</td></tr>
+  </table></div>
+  <p>验证的评判依据是所述主张及其领域：证明、预测的分子结构和临床获益需要不同的检验。同行评审、奖项、宣传或部署本身并不能验证每一项主张。计算性工作并不自动意味着证据薄弱；实验性工作也不自动意味着证据有力。证据注释保留来源所述的检验背景，评分的编辑依据另行说明。</p>
+  <p>类别平均值是该类别所选条目得分的均值。它反映的是条目构成和编辑选择，而非各领域质量的比较。当仅有一两个条目时，平均值尤其缺乏参考意义。</p>
+
+  <h2>解读目录统计数据</h2>
+  <p>年度图表给出目录条目数及其平均编辑相关性。平均值基于各条目显示的取整后的 20–100 分数计算，然后将年度平均值取整；求平均不会提高评分标准的精度。年度样本量见表格；样本较小及当年数据不完整时需谨慎解读。这些是对一个选取合集的描述，并非全球发现率或科学进展的衡量指标。</p>
+  <p>来源构成按每个条目的主要来源类型计数，而非按证据质量。“最近一次目录新增”使用新增日期；它并不表示最近一次科学审阅或后续核查。</p>
+
+  <h2>我们如何确定日期</h2>
+  <p>我们采用条目所代表结果的有据可查的公布或发表日期。对于基于论文的条目，可以是预印本或期刊发表日期；当区别重要时，摘要会注明版本。如果较晚的机构发布明确说明了较早的论文日期，则可用来支持该日期，摘要会区分这两个日期。这些日期并不确立相对于所有更早版本或公告的优先权。当页面日期与其文字内容冲突时，我们会注明差异（例如，DeepMind 关于前 350,000 个 AlphaFold Database 结构的文章日期为 2022 年，但描述的是 2021 年的事件）。更正日期或来源时，历史 ID 保持不变。</p>
+
+  <h2>数据结构</h2>
+  <p>每个条目都是 <code>data/discoveries.json</code> 中的一条记录：</p>
+  <div class="tabella-scorre"><table>
+    <tr><th>领域</th><th>本页内容</th></tr>
+    <tr><td><code>id</code>、<code>title</code></td><td>稳定标识符和标题</td></tr>
+    <tr><td><code>summary</code></td><td>2–4 句英文，包括所述局限性</td></tr>
+    <tr><td><code>field</code></td><td>生物学、化学、医学、材料、气候、数学、物理学、天文学、计算机科学、人文学科、多学科或其他</td></tr>
+    <tr><td><code>ai_technology</code>、<code>organization</code></td><td>所用技术和发布机构</td></tr>
+    <tr><td><code>source_url</code>、<code>source_type</code></td><td>原始论文、预印本或机构来源链接及类型</td></tr>
+    <tr><td><code>publication_date</code>、<code>added_date</code></td><td>所代表公告或发表的日期以及加入目录的日期</td></tr>
+    <tr><td><code>verification_status</code></td><td>已核实或需要核实</td></tr>
+    <tr><td><code>paper_url</code></td><td>涵盖所代表结果的论文或预印本（如单独链接）</td></tr>
+    <tr><td><code>relevance</code></td><td><code>impact</code>、<code>validation</code> 和 <code>novelty</code>，各自评分范围为 1 至 5。显示的分数：<code>min(round(mean × 20), (validation + 1) × 20)</code></td></tr>
+  </table></div>
+
+  <h2>再利用与引用</h2>
+  <p>目录内容（记录、摘要和编辑评分）采用<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>许可；请注明“AI Science Tracker”并附链接。Epoch AI 模型数据保留其自身的 CC BY 4.0 署名，每个链接来源保留其各自条款。仓库的引用文件描述的是本目录，而非所涉论文。</p>
+
+  <p>查看<a href="featured.html">引用过本目录的出版物</a>。</p>
+
+  <h2>局限</h2>
+  <ul>
+    <li>收录工作结合了自动化文献检索和对每个原始来源的 AI 辅助审阅，并非详尽无遗；收录结果取决于迄今已审阅的来源。</li>
+    <li>公司描述的是自己的成果，因此措辞可能带有宣传色彩，其主张未经独立评估。</li>
+    <li>条目来自原始论文、预印本和机构公告。本目录既反映了发表和公告方面的选择，也反映了我们的筛选；首页说明了主要来源网站的集中程度。</li>
+    <li>机构之间以分号分隔，在图表中按第一个完整机构名称计数。经审阅的确切别名将 MIT 与 Massachusetts Institute of Technology 归为一组；原始来源标签保持不变。未知归属与各机构分开统计。机构名称中的逗号和连词予以保留；存在歧义的历史概况链接到机构目录。</li>
+  </ul>
+    </article>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="页脚导航">
+      <div>
+        <h2>探索</h2>
+        <ul>
+          <li><a href="search.html">搜索全部合集</a></li>
+          <li><a href="../insights.html">洞察仪表板</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">机构与模型家族</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>使用数据</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">数据集与 API</a></li>
+          <li><a href="dataset.html#mcp">通过 MCP 连接</a></li>
+          <li><a href="dataset.html#dataset-citation">引用本目录</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>参与贡献</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">推荐一项发现</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">报告更正</a></li>
+          <li><a href="contact.html">联系我们</a></li>
+        </ul>
+        <p class="footer-report-note">GitHub 上的报告是公开的。</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">关于</a>
+      <a href="methodology.html">方法论</a>
+      <a href="guide.html">指南</a>
+      <a href="contributors.html">贡献者</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>隐私</summary>
+        <p>隐私：本网站不设置 Cookie。语言选择仅保存在此浏览器中，不会发送到服务器。本网站基于合法利益（GDPR 第 6(1)(f) 条）使用 Cloudflare Web Analytics 进行汇总访问统计（页面、来源页、浏览器、IP 地址）。Cloudflare 作为我们的处理者，可能依据欧盟-美国数据隐私框架在美国处理数据。如需提出异议或行使您的权利，请使用<a href="contact.html">联系表单</a>；也可选择提交<a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">公开的 GitHub issue</a>。</p>
+      </details>
+    </div>
+    <p class="footer-note">每个条目都链接到原始来源。数据由来源报告，未经独立核实。</p>
+  </div>
+</footer>
+<script src="../assets/catalog-data.js?v=25d55bc5c81f"></script>
+<script id="coverage-metrics">
+function coverageByYear(entries) {
+  const years = new Map();
+  for (const entry of entries) {
+    const year = entry.publication_date.slice(0, 4);
+    if (!years.has(year)) years.set(year, {year, total: 0, annotated: 0, missing: 0, sources: {paper: 0, blog: 0, 'press release': 0, other: 0}});
+    const row = years.get(year);
+    row.total++;
+    if (entry.evidence) row.annotated++; else row.missing++;
+    row.sources[entry.source_type]++;
+  }
+  return [...years.values()].sort((a, b) => a.year.localeCompare(b.year));
+}
+function coverageByFieldYear(entries) {
+  const cells = new Map();
+  for (const entry of entries) {
+    const field = entry.field, year = entry.publication_date.slice(0, 4), key = field + '/' + year;
+    if (!cells.has(key)) cells.set(key, {field, year, total:0, pending:0, reviewed:0, sources:{paper:0, blog:0, 'press release':0, other:0}});
+    const row = cells.get(key); row.total++; row.sources[entry.source_type]++;
+    if (entry.verification_status !== 'verified') row.pending++;
+    if (entry.source_review?.date && entry.source_review?.scope) row.reviewed++;
+  }
+  return [...cells.values()].sort((a,b) => a.field.localeCompare(b.field, 'en') || a.year.localeCompare(b.year));
+}
+</script>
+<script>
+const loadCoverage = () => CatalogData.run(['discoveries'], loaded => {
+  const status = document.getElementById('coverage-status');
+  const tr = globalThis.AST_t || (s => s);
+  status.textContent = tr('Loading catalog coverage…');
+    const entries = loaded.data.discoveries;
+    if (!Array.isArray(entries)) throw new Error('Invalid catalog');
+    const rows = coverageByYear(entries);
+    const appendRow = (id, values) => {
+      const tr = document.createElement('tr');
+      values.forEach((value, index) => {
+        const cell = document.createElement(index ? 'td' : 'th');
+        if (!index) cell.scope = 'row';
+        cell.textContent = value;
+        tr.appendChild(cell);
+      });
+      document.getElementById(id).appendChild(tr);
+    };
+    ['coverage-years','coverage-sources','coverage-field-years'].forEach(id => document.getElementById(id).replaceChildren());
+    const fieldYears = coverageByFieldYear(entries);
+    document.getElementById('coverage-pending').textContent = fieldYears.reduce((sum, row) => sum + row.pending, 0);
+    document.getElementById('coverage-missing-review').textContent = fieldYears.reduce((sum, row) => sum + row.total - row.reviewed, 0);
+    fieldYears.forEach(row => appendRow('coverage-field-years', [tr(row.field) + ' / ' + row.year, row.total, ...['paper','blog','press release','other'].map(type => `${row.sources[type]} / ${row.total}`), `${row.pending} / ${row.total}`, `${row.reviewed} / ${row.total}`, `${row.total - row.reviewed} / ${row.total}`]));
+    rows.forEach(row => {
+      appendRow('coverage-years', [row.year, row.total, `${row.annotated} / ${row.total}`, `${row.missing} / ${row.total}`]);
+      appendRow('coverage-sources', [row.year, ...['paper', 'blog', 'press release', 'other'].map(type => `${row.sources[type]} / ${row.total}`)]);
+    });
+    const annotated = rows.reduce((sum, row) => sum + row.annotated, 0);
+    status.textContent = tr('{n} active catalog entries: {a} / {n} annotated; {u} / {n} unannotated.', {n: entries.length, a: annotated, u: entries.length - annotated});
+    if (!entries.length) status.textContent = tr('The loaded catalog contains no active entries.');
+    document.getElementById('coverage-tables').hidden = !entries.length;
+}, {clear:() => {document.getElementById('coverage-tables').hidden = true; ['coverage-years','coverage-sources','coverage-field-years'].forEach(id => document.getElementById(id).replaceChildren());}});
+// The tables sit far down the page: download the whole catalog only when a reader reaches them.
+new IntersectionObserver((seen, observer) => {
+  if (seen.some(entry => entry.isIntersecting)) { observer.disconnect(); loadCoverage(); }
+}, {rootMargin: '600px'}).observe(document.getElementById('coverage-status'));
+</script>
+</body>
+</html>

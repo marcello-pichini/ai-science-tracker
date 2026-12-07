@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>AI 抗生素发现 · AI Science Tracker</title>
+<meta name="description" content="比较halicin、abaucin、SyntheMol和NG1/DN1。了解哪些研究报告了实验室活性、在小鼠中的疗效以及患者证据。">
+<link rel="canonical" href="https://aisciencetracker.org/zh/antibiotic-dossier.html">
+<meta property="og:title" content="AI发现抗生素：实验室、动物与人体证据 · AI Science Tracker">
+<meta property="og:description" content="比较halicin、abaucin、SyntheMol和NG1/DN1。了解哪些研究报告了实验室活性、在小鼠中的疗效以及患者证据。">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/antibiotic.jpg">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/antibiotic.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="版画：显微镜旁的培养皿">
+<meta name="twitter:image:alt" content="版画：显微镜旁的培养皿">
+<meta name="twitter:title" content="AI发现抗生素：实验室、动物与人体证据 · AI Science Tracker">
+<meta name="twitter:description" content="比较halicin、abaucin、SyntheMol和NG1/DN1。了解哪些研究报告了实验室活性、在小鼠中的疗效以及患者证据。">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/zh/antibiotic-dossier.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/antibiotic-dossier.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/antibiotic-dossier.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/antibiotic-dossier.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/antibiotic-dossier.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/antibiotic-dossier.html">
+<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/antibiotic-dossier.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/antibiotic-dossier.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale" content="zh_CN">
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"AI发现抗生素：实验室、动物与人体证据","description":"比较halicin、abaucin、SyntheMol和NG1/DN1。了解哪些研究报告了实验室活性、在小鼠中的疗效以及患者证据。","inLanguage":"zh","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/zh/antibiotic-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-22","image":"https://aisciencetracker.org/assets/dossiers/antibiotic.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/zh/dossiers.html","name":"专题"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/zh/antibiotic-dossier.html","name":"AI发现抗生素：实验室、动物与人体证据"}]}]}</script>
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">跳到正文</a>
+  <div class="wrap">
+    <a class="marchio" href="/zh/" aria-label="AI Science Tracker 首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><p class="nota">证据档案 · 编辑审查 11月16日，2026年</p><h1 id="page-title">AI发现抗生素：实验室、动物与人体证据</h1><p class="lead">比较halicin、abaucin、SyntheMol和NG1/DN1。了解哪些研究报告了实验室活性、在小鼠中的疗效以及患者证据。</p></div></section>
+<main id="content" tabindex="-1">
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html" class="dossier-breadcrumb">专题</a></p>
+  <p class="nota">更新于 <time class="dossier-updated" datetime="2026-11-22">2026年11月22日</time></p>
+  <p class="sez-sub">在这四项研究中，AI帮助研究人员选择或设计了抗生素候选物。其中三份报告描述了在小鼠感染模型中的疗效，另一份报告了动物毒性，但没有感染动物的疗效结果。在这组证据中，患者疗效和安全性仍有待确定。</p>
+  <figure class="figura">
+    <picture>
+      <source type="image/webp" srcset="/assets/dossiers/antibiotic.webp">
+      <source media="(min-width: 800px)" srcset="/assets/dossiers/antibiotic.jpg" width="640" height="336">
+      <source media="(min-width: 540px)" srcset="/assets/dossiers/antibiotic.jpg" width="480" height="252">
+      <img class="dossier-cover" src="/assets/dossiers/antibiotic.jpg" alt="版画：显微镜旁的培养皿" width="288" height="151" loading="lazy" decoding="async">
+    </picture>
+    <figcaption class="nota">AI生成的编辑配图</figcaption>
+  </figure>
+  <h2 id="dossier-evidence">四份抗生素报告进展到了哪一步？</h2>
+  <div class="pannello" id="dossier-figure" role="figure" aria-labelledby="dossier-evidence">
+    <h3><a href="#study-comparison">AI 筛选或设计</a></h3>
+    <p><strong>4 项中 4 项</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H592.00"/><circle class="col" cx="592.00" cy="10" r="5"/></svg>
+    <p class="descr">四份报告都描述了计算方法对候选物选择的贡献。</p>
+    <h3><a href="#study-comparison">实验室活性</a></h3>
+    <p><strong>4 项中 4 项</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H592.00"/><circle class="col" cx="592.00" cy="10" r="5"/></svg>
+    <p class="descr">每份报告都描述了选定候选物的实验活性。</p>
+    <h3><a href="#study-comparison">感染小鼠中的疗效</a></h3>
+    <p><strong>4 项中 3 项</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H446.00"/><circle class="col" cx="446.00" cy="10" r="5"/></svg>
+    <p class="descr">其余一份报告描述的是动物毒性试验。</p>
+    <h3><a href="#study-comparison">这些报告中的患者结局</a></h3>
+    <p><strong>4 项中 0 项</strong></p>
+    <svg viewBox="0 0 600 20" aria-hidden="true"><path class="base" d="M8 10H592"/><path class="griglia" d="M154 3V17M300 3V17M446 3V17M592 3V17"/><path class="linea" d="M8 10H8.00"/><circle class="col" cx="8.00" cy="10" r="5"/></svg>
+    <p class="descr">所选报告未能解决临床结局问题。</p>
+    <p class="descr">每根柱表示描述了所列证据的报告数量。一项研究可以出现在多根柱中。分母是四份选定报告，而不是在各阶段被跟踪的一组化合物。</p>
+  </div>
+  <p><a href="#dossier-analysis">阅读分析</a></p>
+</div></section>
+<section class="sez" aria-labelledby="evidence-overview"><div class="wrap">
+  <h2 id="evidence-overview">哪些研究在小鼠中检验了疗效？</h2>
+  <div class="dossier-grid">
+    <article class="pannello">
+      <h3>四份选定报告中的动物证据</h3>
+      <p><strong>三项疗效研究</strong>及一份仅含毒性试验的报告</p>
+      <svg viewBox="0 0 260 61" role="img" aria-labelledby="animal-chart-title animal-chart-desc">
+        <title id="animal-chart-title">四项抗生素研究中的动物试验</title>
+        <desc id="animal-chart-desc">三个实心方块代表报告了小鼠疗效试验的研究。空心方块代表仅报告动物毒性试验的一项研究。</desc>
+        <rect class="col" x="4" y="4" width="57" height="22" rx="4"/>
+        <rect class="col" x="69" y="4" width="57" height="22" rx="4"/>
+        <rect class="col" x="134" y="4" width="57" height="22" rx="4"/>
+        <rect class="base" x="199" y="4" width="57" height="22" rx="4" fill="none"/>
+        <text class="lab" x="4" y="48">疗效试验</text>
+        <text class="lab" x="256" y="48" text-anchor="end">仅毒性</text>
+      </svg>
+      <p class="descr">每个方块代表一份报告。图表统计每份报告所描述的试验类型。</p>
+    </article>
+    <article class="pannello">
+      <h3>患者证据</h3>
+      <p>这四份报告未能解决人体疗效和安全性问题。</p>
+      <p><a href="#study-comparison">比较全部四份报告</a></p>
+    </article>
+  </div>
+</div></section>
+<section class="sez"><div class="wrap prosa"><p><a href="dossiers.html">全部专题</a></p><h2>这四项研究确立了什么</h2>
+<p>若干候选物进入了小鼠感染实验，这比实验室生长测定更进一步。所选来源报告并未证实其对患者有效。它们描述的是不同的化合物、生物体和实验，因此不能视为同一药物依次推进的临床阶段。</p>
+<p>AI 参与了候选物筛选或分子设计。研究人员合成或获取了化合物，并通过实验测定其活性。大型虚拟化合物库只是一个搜索空间，并不代表有效药物的数量。</p>
+<p class="nota"><b>范围：</b>四项目录研究，2020–2025 年，选取它们以对比筛选、生成式设计、感染实验和仅限毒性的动物测试。这是一份说明性综述，并非详尽或系统性综述。下方链接的原始机构报告于 11月16日（2026年）核查；完整论文、临床试验注册信息及所有后续文献均未重新审阅。未见于本档案并不表示未见于研究文献。</p>
+</div></section>
+<section class="sez"><div class="wrap"><h2 id="study-comparison">比较实际开展的实验</h2><p class="sez-sub">计数单位：每张卡片对应目录中的一项现有研究。各候选物和条件不同；不计算汇总成功率。</p>
+<div class="tabella-scorre" tabindex="0" role="region" aria-label="抗生素证据比较">
+<table><caption>四项所选研究中报告的实验证据</caption>
+<thead><tr><th scope="col">研究</th><th scope="col">AI 的贡献</th><th scope="col">所引报告中的动物实验证据</th></tr></thead>
+<tbody>
+<tr><th scope="row">Halicin</th><td>筛选现有化合物</td><td>在小鼠感染模型中测试了疗效</td></tr>
+<tr><th scope="row">Abaucin</th><td>供检验的候选物排序</td><td>在小鼠伤口感染模型中测试了疗效</td></tr>
+<tr><th scope="row">SyntheMol</th><td>附合成路线的生成分子</td><td>小鼠毒性试验。感染疗效被列为后续工作。</td></tr>
+<tr><th scope="row">NG1 / DN1</th><td>采用两种设计方法生成的分子</td><td>在不同的小鼠感染模型中测试了疗效</td></tr>
+</tbody></table></div>
+<div class="dossier-grid">
+<article class="pannello"><h3><a href="../share/2020-02-halicin.html">Halicin · 2020</a></h3><p><b>结果：</b>在所报告的小鼠感染实验中显示出抗菌活性和清除效果。</p><p><b>AI 贡献：</b>经学习的构效关系筛选选出了一种现有化合物。</p><p><b>检验与比较：</b>细菌测定、小鼠感染模型，以及与环丙沙星的实验室耐药性比较。</p><p><b>局限：</b>来源计划进一步开展面向人体的开发；小鼠疗效并不能证明对患者有益。</p><p><a href="https://news.mit.edu/2020/artificial-intelligence-identifies-new-antibiotic-0220" rel="noopener">MIT 原始报告 · 2月20日（2020年）</a></p></article>
+<article class="pannello"><h3><a href="../share/2023-05-abaucina.html">Abaucin · 2023</a></h3><p><b>结果：</b>对鲍曼不动杆菌（A. baumannii）的靶向活性以及对小鼠伤口感染的治疗。</p><p><b>AI 贡献：</b>对化合物进行排序以供实验选择。</p><p><b>检验与比较：</b>对耐药分离株的活性；在所报告的测定中对其他细菌种类活性很低。</p><p><b>局限：</b>窄谱活性是这些实验中的一项特性，并非已证实的临床安全性或疗效。</p><p><a href="https://news.mit.edu/2023/using-ai-scientists-combat-drug-resistant-infections-0525" rel="noopener">MIT 原始报告 · 5月25日（2023年）</a></p></article>
+<article class="pannello"><h3><a href="../share/2024-03-synthemol.html">SyntheMol · 2024</a></h3><p><b>结果：</b>在实验室检测中，58 个已合成化合物中有六个杀死了一株耐药鲍曼不动杆菌（A. baumannii）菌株。</p><p><b>AI 贡献：</b>生成了分子和合成方案。</p><p><b>检验与比较：</b>抗菌测定；两种化合物接受了小鼠毒性测试。另外四种不溶于水。</p><p><b>局限：</b>毒性测试并非感染动物疗效实验。来源将其描述为下一步工作；作用机制仍未阐明。</p><p><a href="https://med.stanford.edu/news/all-news/2024/03/ai-drug-development.html" rel="noopener">Stanford 原始报告 · 3月28日（2024年）</a></p></article>
+<article class="pannello"><h3><a href="../share/2025-08-antibiotici-generativi.html">Generative NG1 / DN1 · 2025</a></h3><p><b>结果：</b>NG1 在小鼠淋病模型中具有活性，DN1 在小鼠中清除了 MRSA 皮肤感染。</p><p><b>AI 贡献：</b>基于片段和无约束的分子生成，随后进行计算筛选。</p><p><b>检验与比较：</b>合成和细菌测定，随后进行单独的病原体特异性感染模型实验。</p><p><b>局限：</b>所选 80 个片段候选物中只有两个能够合成。进一步的临床前优化当时正在进行；这些报告并未证明对人体有益。</p><p><a href="https://news.mit.edu/2025/using-generative-ai-researchers-design-compounds-kill-drug-resistant-bacteria-0814" rel="noopener">MIT 原始报告 · 8月14日（2025年）</a></p></article>
+</div></div></section>
+<section class="sez"><div class="wrap prosa"><h2>这些结果之间有何联系？</h2><p>MIT 明确将 abaucin 置于 halicin 筛选项目之后，并称 2025 年的生成式工作建立在两者基础之上。这些是包含新化合物的项目延伸，并非对早期候选物的独立重复或临床跟进。收录 SyntheMol 是因为其考虑合成可行性的设计和止于动物试验的边界形成对照；本专题并不断言它与 MIT 研究之间存在科学上的依赖关系。</p>
+<p>有来源支持的定向关系和带日期的后续事件记录在关联的发现页面上。它们保留原始目录条目，绝不合并其计数。</p>
+<h2>哪些内容不在此处证据范围内？</h2><p>这些选定的报告并未解决人体疗效和安全性问题。本次审阅未评估候选物之间的直接比较、独立重复验证，以及对后续临床开发的全面说明。这是覆盖范围的边界，并不表示此类工作不存在。</p>
+<p><b>维护：</b>这是一份注明日期的编辑快照，由目录编辑在纳入新的有来源支持的证据时进行维护。不声称有持续监测或定期复审。更正应同时更新相关条目和本综述。</p>
+<p><a href="search.html?q=antibiotic">跨合集搜索抗生素相关记录</a> · <a href="./?field=biology">探索生物学目录</a> · <a href="methodology.html">证据和选择规则</a></p>
+</div></section><section class="sez"><div class="wrap prosa"><h2 id="dossier-analysis">如何解读证据</h2>
+  <h3>AI 在抗生素发现中带来了哪些改变</h3>
+  <p>筛选系统可以对现有分子进行优先排序，设计系统可以提出候选结构。这两种方法都缩小了研究人员带入实验室的选择范围。新闻标题中的“发现”可能有多种含义：发现现有化合物的活性、提出一种新分子，或证明某个新候选物在特定实验中有效。</p>
+  <p>比较各项主张时，应看清所计数的单位。模型考虑的想法数量、经实验检验的候选数量以及显示出效应的数量，回答的是不同的问题。跨项目比较需要相近的定义，并清楚说明候选对象如何进入每一项计数。</p>
+  <p><a href="https://www.nature.com/articles/s42256-024-00809-7">SyntheMol 原始研究论文</a></p>
+  <h3>动物毒性与感染疗效回答的是不同问题</h3>
+  <p>SyntheMol报告有助于说明这一区别。它描述了选定候选物在实验室中有前景的活性以及动物安全性观察结果。Stanford的说明将感染动物疗效研究列为单独的下一步。对于本档案中的另外三份报告，已发表的来源描述了小鼠感染实验的结果。</p>
+  <p>动物观察结果只适用于所研究的条件和结局。毒性结果描述的是研究人员观察到的危害。疗效结果描述的是他们观察到的感染情况。将两者都归入“已在动物中测试”这样的单一标签，会掩盖比较临床前证据时至关重要的差异。</p>
+  <p><a href="https://med.stanford.edu/news/all-news/2024/03/ai-drug-development.html">Stanford 关于动物证据的报道</a></p>
+  <h3>什么能确立对患者的益处？</h3>
+  <p>临床研究在人体中评估候选物，回答实验室结果未能解答的问题。这些问题包括目标患者是否获益、会出现哪些不良反应，以及结果与适当替代方案相比如何。一些研究先评估安全性和耐受性，再进行更大规模的疗效试验。</p>
+  <p>此处汇总的证据依据所引的四份报告。若要对临床开发作出当前论断，应确认具体候选物，并查找相应的试验登记记录和已发表结果。已登记的试验仅能证明该研究已被登记。患者是否获益取决于该研究产生的结局和证据质量。</p>
+  <p><a href="https://www.fda.gov/patients/drug-development-process/step-3-clinical-research">FDA 临床研究指南</a></p>
+  <h3>相关证据档案</h3>
+  <ul>
+    <li><a href="alphafold-dossier.html">AlphaFold 预测了什么，实验证实了什么</a></li>
+    <li><a href="materials-dossier.html">AI 材料发现：GNoME、A-Lab 与 MatterGen</a></li>
+  </ul>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="页脚导航">
+      <div>
+        <h2>探索</h2>
+        <ul>
+          <li><a href="search.html">搜索全部合集</a></li>
+          <li><a href="../insights.html">洞察仪表板</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">机构与模型家族</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>使用数据</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">数据集与 API</a></li>
+          <li><a href="dataset.html#mcp">通过 MCP 连接</a></li>
+          <li><a href="dataset.html#dataset-citation">引用本目录</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>参与贡献</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">推荐一项发现</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">报告更正</a></li>
+          <li><a href="contact.html">联系我们</a></li>
+        </ul>
+        <p class="footer-report-note">GitHub 上的报告是公开的。</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">关于</a>
+      <a href="methodology.html">方法论</a>
+      <a href="guide.html">指南</a>
+      <a href="contributors.html">贡献者</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>隐私</summary>
+        <p>隐私：本网站不设置 Cookie。语言选择仅保存在此浏览器中，不会发送到服务器。本网站基于合法利益（GDPR 第 6(1)(f) 条）使用 Cloudflare Web Analytics 进行汇总访问统计（页面、来源页、浏览器、IP 地址）。Cloudflare 作为我们的处理者，可能依据欧盟-美国数据隐私框架在美国处理数据。如需提出异议或行使您的权利，请使用<a href="contact.html">联系表单</a>；也可选择提交<a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">公开的 GitHub issue</a>。</p>
+      </details>
+    </div>
+    <p class="footer-note">每个条目都链接到原始来源。数据由来源报告，未经独立核实。</p>
+  </div>
+</footer>
+</body>
+</html>

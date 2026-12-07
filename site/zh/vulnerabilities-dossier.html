@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics --><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "materials-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
+<title>AI 发现的漏洞 · AI Science Tracker</title>
+<meta name="description" content="AI发现的漏洞如何得到验证和修复？跟随Claude在Firefox中、Big Sleep在SQLite中的证据，以及补丁部署前的时间差。">
+<link rel="canonical" href="https://aisciencetracker.org/zh/vulnerabilities-dossier.html">
+<meta property="og:title" content="AI发现的漏洞：披露与补丁 · AI Science Tracker">
+<meta property="og:description" content="AI发现的漏洞如何得到验证和修复？跟随Claude在Firefox中、Big Sleep在SQLite中的证据，以及补丁部署前的时间差。">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://aisciencetracker.org/assets/dossiers/vulnerabilities.jpg">
+<meta name="twitter:image" content="https://aisciencetracker.org/assets/dossiers/vulnerabilities.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="版画：电路板上的挂锁和放大镜">
+<meta name="twitter:image:alt" content="版画：电路板上的挂锁和放大镜">
+<meta name="twitter:title" content="AI发现的漏洞：披露与补丁 · AI Science Tracker">
+<meta name="twitter:description" content="AI发现的漏洞如何得到验证和修复？跟随Claude在Firefox中、Big Sleep在SQLite中的证据，以及补丁部署前的时间差。">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aisciencetracker.org/zh/vulnerabilities-dossier.html">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css?v=595dcd69ac37"><link rel="stylesheet" href="../assets/i18n.css?v=4681fe656058">
+<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/vulnerabilities-dossier.html">
+<link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/vulnerabilities-dossier.html">
+<link rel="alternate" hreflang="de" href="https://aisciencetracker.org/de/vulnerabilities-dossier.html">
+<link rel="alternate" hreflang="fr" href="https://aisciencetracker.org/fr/vulnerabilities-dossier.html">
+<link rel="alternate" hreflang="es" href="https://aisciencetracker.org/es/vulnerabilities-dossier.html">
+<link rel="alternate" hreflang="zh" href="https://aisciencetracker.org/zh/vulnerabilities-dossier.html">
+<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/vulnerabilities-dossier.html">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale" content="zh_CN">
+<script type="application/ld+json" id="dossier-metadata">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"AI发现的漏洞：披露与补丁","description":"AI发现的漏洞如何得到验证和修复？跟随Claude在Firefox中、Big Sleep在SQLite中的证据，以及补丁部署前的时间差。","inLanguage":"zh","mainEntityOfPage":{"@type":"WebPage","@id":"https://aisciencetracker.org/zh/vulnerabilities-dossier.html"},"author":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"publisher":{"@type":"Organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/"},"dateModified":"2026-11-28","image":"https://aisciencetracker.org/assets/dossiers/vulnerabilities.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://aisciencetracker.org/zh/dossiers.html","name":"专题"},{"@type":"ListItem","position":2,"item":"https://aisciencetracker.org/zh/vulnerabilities-dossier.html","name":"AI发现的漏洞：披露与补丁"}]}]}</script>
+</head>
+<body>
+<header class="header"><a class="skip-link" href="#content">跳到正文</a>
+  <div class="wrap">
+    <a class="marchio" href="/zh/" aria-label="AI Science Tracker 首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">关闭菜单</p><nav class="menu" id="site-nav" aria-label="网站栏目"><a href="/zh/">AI 有助于研发疫苗吗？</a><a href="models.html">模型</a><a href="security.html">漏洞</a><details class="nav-group"><summary>开放问题</summary><div class="nav-group-links"><a href="../research-problems.html">科学中的开放问题</a><a href="../open-problems.html">Math attack</a></div></details><details class="nav-group"><summary>分析</summary><div class="nav-group-links"><a href="dossiers.html">档案</a><a href="../articles.html">文章</a><a href="../reports.html">报告</a><a href="../insights.html">洞察仪表板</a><a href="ai-science-questions.html">问题与解答</a></div></details><a href="dataset.html">数据与 MCP</a><details class="nav-group"><summary>关于</summary><div class="nav-group-links"><a href="methodology.html">方法论</a><a href="../about.html">背后团队</a><a href="contributors.html">贡献者</a><a href="featured.html">收录于</a></div></details></nav><details class="lang" id="lang-details"><summary class="lang-toggle" aria-label="选择语言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75c2.2 2.4 3.3 5.2 3.3 8.25s-1.1 5.85-3.3 8.25c-2.2-2.4-3.3-5.2-3.3-8.25s1.1-5.85 3.3-8.25z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 12h15.6M5.4 8.25h13.2M5.4 15.75h13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lang-code">中文</span></summary><nav class="menu" id="lang-switch" data-i18n-skip aria-label="语言"><a href="/vulnerabilities-dossier.html" hreflang="en" lang="en" data-lang="en" aria-label="English">English</a><a href="/it/vulnerabilities-dossier.html" hreflang="it" lang="it" data-lang="it" aria-label="Italiano">Italiano</a><a href="/de/vulnerabilities-dossier.html" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">Deutsch</a><a href="/fr/vulnerabilities-dossier.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">Français</a><a href="/es/vulnerabilities-dossier.html" hreflang="es" lang="es" data-lang="es" aria-label="Español">Español</a><a href="/zh/vulnerabilities-dossier.html" hreflang="zh" lang="zh" data-lang="zh" aria-current="true" aria-label="简体中文">简体中文</a></nav></details><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
+  var ua = input.ua || '';
+  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  var search = input.search || '';
+  var hash = input.hash || '';
+  var cleaned = path + search + hash;
+  // Crawlers are not sent to another language. They are sent from /index.html to /.
+  if (bot) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  var pages = input.pages || [];
+  var saved = input.saved || '';
+  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
+  if (!target) {
+    var list = input.languages || [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
+    }
+  }
+  if (!target) {
+    var hint = {
+      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
+      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
+      'Europe/Paris':'fr','Europe/Monaco':'fr',
+      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
+      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
+      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
+    };
+    if (hint[input.timezone || '']) target = hint[input.timezone];
+  }
+  if (target && target !== 'en' && SUPPORTED[target]) {
+    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
+    var file = path.split('/').pop();
+    var dir = path.slice(0, path.length - file.length);
+    if (dir !== '/') return path === raw ? null : cleaned;
+    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
+    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
+    return '/' + target + '/' + file + search + hash;
+  }
+  return path === raw ? null : cleaned;
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html", "materials-dossier.html", "mathematics-dossier.html", "seismology-dossier.html", "astronomy-dossier.html", "floods-dossier.html", "vulnerabilities-dossier.html", "model-releases-dossier.html", "open-problems-dossier.html", "math-attack-dossier.html", "ai-science-questions.html", "ai-cancer-dossier.html", "ai-medical-imaging-dossier.html", "ai-diabetes-dossier.html", "ai-vaccines-dossier.html", "ai-nuclear-fusion-dossier.html", "ai-climate-dossier.html"];var current=(document.documentElement.lang||"en").toLowerCase();var codeEl=document.querySelector(".lang-code");if(codeEl)codeEl.textContent=current.toUpperCase();nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);window.addEventListener("hashchange",function(){a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);});if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+
+<section class="banda banda-bassa" aria-labelledby="page-title"><div class="wrap"><h1 id="page-title">AI发现的漏洞：披露与补丁</h1><p class="lead">AI发现的漏洞如何得到验证和修复？跟随Claude在Firefox中、Big Sleep在SQLite中的证据，以及补丁部署前的时间差。</p></div></section>
+<main id="content" tabindex="-1">
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html" class="dossier-breadcrumb">专题</a></p>
+  <p class="nota">更新于 <time class="dossier-updated" datetime="2026-11-28">2026年11月28日</time></p>
+  <p>11月28日（2026年），本目录停用了单独的 AI 发现漏洞列表。当前记录见<a href="security.html">全球漏洞数据集</a>。</p>
+  <p class="sez-sub">AI辅助的漏洞披露是一条证据链。报告者将功劳归于模型，维护者验证问题并发布修复，下游更新记录则显示修正后的版本是否已送达用户。</p>
+  <figure class="figura">
+    <picture>
+      <source type="image/webp" srcset="/assets/dossiers/vulnerabilities.webp">
+      <source media="(min-width: 800px)" srcset="/assets/dossiers/vulnerabilities.jpg" width="640" height="336">
+      <source media="(min-width: 540px)" srcset="/assets/dossiers/vulnerabilities.jpg" width="480" height="252">
+      <img class="dossier-cover" src="/assets/dossiers/vulnerabilities.jpg" alt="版画：电路板上的挂锁和放大镜" width="288" height="151" loading="lazy" decoding="async">
+    </picture>
+    <figcaption class="nota">AI生成的编辑配图</figcaption>
+  </figure>
+  <h2 id="dossier-comparison">从有记录的修复到公开说明</h2>
+  <div class="pannello" role="figure" aria-labelledby="dossier-comparison">
+    <h3>SQLite发布说明与Google后来的说明</h3>
+    <p><strong>17 天 · 2025年6月28日至7月15日</strong></p>
+<svg viewBox="0 0 600 59" aria-hidden="true"><path class="base" d="M8 14H592"/><path class="linea" d="M8.00 14H504.40"/><circle class="col su" cx="8.00" cy="14" r="5"/><circle class="col" cx="504.40" cy="14" r="7"/><path class="griglia" d="M8.00 24V31"/><text fill="var(--muted)" x="8.00" y="55" text-anchor="start" font-size="22">0</text><path class="griglia" d="M154.00 24V31"/><text fill="var(--muted)" x="154.00" y="55" text-anchor="middle" font-size="22">5</text><path class="griglia" d="M300.00 24V31"/><text fill="var(--muted)" x="300.00" y="55" text-anchor="middle" font-size="22">10</text><path class="griglia" d="M446.00 24V31"/><text fill="var(--muted)" x="446.00" y="55" text-anchor="middle" font-size="22">15</text><path class="griglia" d="M592.00 24V31"/><text fill="var(--muted)" x="592.00" y="55" text-anchor="end" font-size="22">20</text></svg>
+    <h3>Firefox安全公告与Mozilla后来的说明</h3>
+    <p><strong>10 天 · 2026年2月24日至3月6日</strong></p>
+<svg viewBox="0 0 600 59" aria-hidden="true"><path class="base" d="M8 14H592"/><path class="linea" d="M8.00 14H300.00"/><circle class="col su" cx="8.00" cy="14" r="5"/><circle class="col" cx="300.00" cy="14" r="7"/><path class="griglia" d="M8.00 24V31"/><text fill="var(--muted)" x="8.00" y="55" text-anchor="start" font-size="22">0</text><path class="griglia" d="M154.00 24V31"/><text fill="var(--muted)" x="154.00" y="55" text-anchor="middle" font-size="22">5</text><path class="griglia" d="M300.00 24V31"/><text fill="var(--muted)" x="300.00" y="55" text-anchor="middle" font-size="22">10</text><path class="griglia" d="M446.00 24V31"/><text fill="var(--muted)" x="446.00" y="55" text-anchor="middle" font-size="22">15</text><path class="griglia" d="M592.00 24V31"/><text fill="var(--muted)" x="592.00" y="55" text-anchor="end" font-size="22">20</text></svg>
+    <p class="descr">这些时间间隔比较的是公开文件中的日期。发现、私下报告和安装的日期是不同的事件。</p>
+  </div>
+  <h2 id="dossier-evidence">从AI署名到已部署的修复</h2>
+  <div class="pannello" id="dossier-figure" role="figure" aria-labelledby="dossier-evidence">
+    <div class="dossier-grid">
+      <div class="pannello"><h3><a href="#firefox">人工验证</a></h3>
+        <p><strong>已确认报告</strong></p>
+        <p class="descr">所报告的发现已经过维护者审查。</p></div>
+      <div class="pannello"><h3><a href="#sqlite">供应商发布</a></h3>
+        <p><strong>有记录的修复</strong></p>
+        <p class="descr">厂商在一个具名版本中记录了该修正。</p></div>
+      <div class="pannello"><h3><a href="#deployment">部署</a></h3>
+        <p><strong>已安装的更新</strong></p>
+        <p class="descr">保护情况取决于所使用的软件包和版本。</p></div>
+    </div>
+    <p class="descr">评估漏洞披露的三个检查点。图中标明了每个阶段应查找的证据。</p>
+  </div>
+  <p><a href="#dossier-analysis">阅读分析</a></p>
+</div></section>
+<section class="sez"><div class="wrap prosa">
+  <p><a href="dossiers.html">全部专题</a></p>
+  <h2>来自选定案例的证据</h2>
+  <p class="nota">编辑审核 <time datetime="2026-11-22">11月22日，2026年</time>。</p>
+  <ul>
+    <li><a href="#sqlite">SQLite：将归属与发布证据对应</a></li>
+    <li><a href="#firefox">Firefox：协作审查与披露</a></li>
+    <li><a href="#deployment">已发布的修复与已安装的更新</a></li>
+  </ul>
+  <h3 id="sqlite">SQLite：将署名与发布证据相对应</h3>
+  <p>Google将CVE-2025-6965的发现归功于Big Sleep，并有其威胁情报团队的参与。SQLite的发布历史记录了上游在3.50.2版本中的修正。Google的公告支持这一署名，SQLite的发布记录支持该修复。下游产品可能按不同时间表发布该库或其修正。</p>
+  <p><a href="https://blog.google/innovation-and-ai/technology/safety-security/cybersecurity-updates-summer-2025/">阅读 Google 的归属说明</a> · <a href="https://www.sqlite.org/releaselog/3_50_2.html">阅读 SQLite 发布说明</a></p>
+  <h3 id="firefox">Firefox：协作审查与披露</h3>
+  <p>Mozilla报告称，与Anthropic合作使用Claude Opus 4.6，促成了22个安全敏感缺陷的修复，这些修复发布于Firefox 148。其安全公告在各个条目上署名了使用Claude的具名研究人员。该厂商的专项计数涵盖其所述的审查范围。在工具之间进行比较，需要同等的覆盖范围、审查投入和计数规则。</p>
+  <p><a href="https://blog.mozilla.org/en/firefox/hardening-firefox-anthropic-red-team/">阅读 Mozilla 的说明</a> · <a href="https://www.mozilla.org/en-US/security/advisories/mfsa2026-13/">阅读 Firefox 148 安全公告</a></p>
+  <h3 id="deployment">已发布的修复与已安装的更新</h3>
+  <p>厂商安全公告可以确定某个特定产品或分支的修复版本。用户是否受到保护，还取决于其安装的版本或下游更新。本目录按所引来源支持的范围记录修复情况。</p>
+  <p><a href="https://blog.mozilla.org/en/firefox/privacy-security/defending-patch-gap/">阅读 Mozilla 对补丁差距的解释</a> · <a href="security.html">浏览漏洞记录</a></p>
+  <h2>披露应当确立什么？</h2>
+  <p>查找将功劳归于模型的来源、确认报告的研究人员或厂商，以及记录修复的安全公告。这些示例描述的是厂商和研究人员的公开证据。它们支持在该范围内关于所报告案例和版本的结论。</p>
+</div></section>
+<section class="sez"><div class="wrap prosa"><h2 id="dossier-analysis">如何解读证据</h2>
+  <h3>AI 归属说明了什么？</h3>
+  <p>一份报告可以将功劳归于某个模型，同时描述的仍是人类研究人员的工作。在Firefox案例中，Mozilla表示其工程师评估了这些发现，并在发布前合入了修复。将功劳归于报告团队和工具的那句话，记录的是问题如何被报告。维护者的声明记录的是链条中的另一个环节。</p>
+  <p>比较 AI 辅助的报告时，应核查供应商确认了什么，以及哪些发现获得了编号。初始建议数、已确认问题数和已发布公告数衡量的是不同的东西。仅凭公布的活动总数，无法看出误报率或分诊所花费的工作量。</p>
+  <p><a href="https://blog.mozilla.org/en/firefox/hardening-firefox-anthropic-red-team/">阅读 Mozilla 关于验证与修复的说明</a></p>
+  <h3>如何解读修复的证据？</h3>
+  <p>CVE编号用于标识一个公开追踪的问题。厂商安全公告可以指明受影响的产品以及包含修正的版本。在Firefox 148安全公告中，修复版本列于公告标题处，而报告者署名则列在各项发现旁。读者由此可以核实谁获得了署名以及发布了什么更新。</p>
+  <p>一个数据库库也可能被包含在另一个独立产品中。修复上游库的版本与修复下游产品的版本可能不同。核查更新时，请以您实际运行的产品的安全公告为准。</p>
+  <p><a href="https://www.mozilla.org/en-US/security/advisories/mfsa2026-13/">阅读 Firefox 148 安全公告</a></p>
+  <h3>什么是补丁差距？</h3>
+  <p>补丁时间差是指修正出现在代码中到其广泛部署之间的间隔。软件厂商可能已记录了修正，而部分安装仍在运行先前的构建版本。发布、发行版和本地安装各有其证据。</p>
+  <p>实际核查时，先确定产品及已安装版本，再将其与厂商的更新通知进行比对。软件包可能通过向后移植获得修正，同时保留较旧的基础版本。请查阅发行版中该软件包的记录，而不要仅凭上游版本号推断是否受到保护。</p>
+  <p><a href="https://blog.mozilla.org/en/firefox/privacy-security/defending-patch-gap/">阅读 Mozilla 对补丁差距的解释</a></p>
+  <h3>相关证据档案</h3>
+  <ul>
+    <li><a href="model-releases-dossier.html">按实验室划分的 AI 模型发布及研究关联</a></li>
+    <li><a href="mathematics-dossier.html">AI 在数学中的应用：发现与证明主张</a></li>
+  </ul>
+</div></section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="页脚导航">
+      <div>
+        <h2>探索</h2>
+        <ul>
+          <li><a href="search.html">搜索全部合集</a></li>
+          <li><a href="../insights.html">洞察仪表板</a></li>
+          <li><a href="../open-problems.html">Math attack</a></li>
+          <li><a href="../profiles/index.html">机构与模型家族</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>使用数据</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">数据集与 API</a></li>
+          <li><a href="dataset.html#mcp">通过 MCP 连接</a></li>
+          <li><a href="dataset.html#dataset-citation">引用本目录</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>参与贡献</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">推荐一项发现</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">报告更正</a></li>
+          <li><a href="contact.html">联系我们</a></li>
+        </ul>
+        <p class="footer-report-note">GitHub 上的报告是公开的。</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="../about.html">关于</a>
+      <a href="methodology.html">方法论</a>
+      <a href="guide.html">指南</a>
+      <a href="contributors.html">贡献者</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/@aisciencetracker" rel="me noopener">YouTube</a>
+      <details>
+        <summary>隐私</summary>
+        <p>隐私：本网站不设置 Cookie。语言选择仅保存在此浏览器中，不会发送到服务器。本网站基于合法利益（GDPR 第 6(1)(f) 条）使用 Cloudflare Web Analytics 进行汇总访问统计（页面、来源页、浏览器、IP 地址）。Cloudflare 作为我们的处理者，可能依据欧盟-美国数据隐私框架在美国处理数据。如需提出异议或行使您的权利，请使用<a href="contact.html">联系表单</a>；也可选择提交<a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new">公开的 GitHub issue</a>。</p>
+      </details>
+    </div>
+    <p class="footer-note">每个条目都链接到原始来源。数据由来源报告，未经独立核实。</p>
+  </div>
+</footer>
+</body>
+</html>

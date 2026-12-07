@@ -6,6 +6,11 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+
+def width(text):
+    """Snippet length; a CJK character takes about two Latin character widths in search results."""
+    return sum(2 if '\u2e80' <= ch <= '\u9fff' or '\uff00' <= ch <= '\uffef' else 1 for ch in text)
+
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'site'
 import sys
@@ -47,8 +52,8 @@ class LanguageCatalogTests(unittest.TestCase):
                 with self.subTest(lang=lang, template=template[:20]):
                     one = table[template].replace('{count}', table['{n} AI-enabled scientific discovery'].replace('{n}', '1'))
                     many = table[template].replace('{count}', table['{n} AI-enabled scientific discoveries'].replace('{n}', '123'))
-                    self.assertGreaterEqual(len(one.replace('{name}', 'Evo')), 110)
-                    self.assertLessEqual(len(many.replace('{name}', 'Google DeepMind')), 160)
+                    self.assertGreaterEqual(width(one.replace('{name}', 'Evo')), 110)
+                    self.assertLessEqual(width(many.replace('{name}', 'Google DeepMind')), 160)
         profile = (SITE / 'profile.html').read_text()
         for template in templates:
             self.assertIn(f'tr("{template}"', profile)
@@ -86,7 +91,8 @@ if (go({saved:'de', languages:['en']}) !== '/de/') throw new Error('saved german
 if (go({path:'/share/halicin.html', languages:['it']}) !== null) throw new Error('share');
 if (go({path:'/it/methodology.html', languages:['de']}) !== null) throw new Error('already local');
 if (go({path:'/it/index.html', languages:['de']}) !== '/it/') throw new Error('locale home cleaned');
-if (go({languages:['zh-CN'], timezone:'Europe/Rome'}) !== '/it/') throw new Error('timezone');
+if (go({languages:['ja-JP'], timezone:'Europe/Rome'}) !== '/it/') throw new Error('timezone');
+if (go({languages:['zh-CN']}) !== '/zh/') throw new Error('chinese');
 if (go({languages:['en-CH'], timezone:'Europe/Zurich'}) !== '/') throw new Error('en-CH cleans dirty home');
 if (go({languages:['en-GB'], timezone:'Europe/Rome'}) !== '/') throw new Error('english cleans dirty home');
 if (go({path:'/', languages:['en-GB'], timezone:'Europe/Rome'}) !== null) throw new Error('english wins');

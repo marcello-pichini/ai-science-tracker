@@ -31,9 +31,9 @@ DOSSIER_MESSAGES = ROOT / 'i18n' / 'dossiers.json'
 DISCOVERIES = ROOT / 'i18n' / 'discoveries'
 KEEP_PATH = ROOT / 'i18n' / 'keep-english.txt'
 
-LOCALES = ('it', 'de', 'fr', 'es')
+LOCALES = ('it', 'de', 'fr', 'es', 'zh')
 # Thousands separator per locale, as Intl writes it (fr-FR uses a narrow no-break space).
-THOUSANDS = {'it': '.', 'de': '.', 'es': '.', 'fr': '\u202f'}
+THOUSANDS = {'it': '.', 'de': '.', 'es': '.', 'fr': '\u202f', 'zh': ','}
 # CLDR minimum grouping digits 2: Intl leaves four-digit numbers ungrouped in these languages ("5560", "12.345").
 MIN_GROUPING_2 = {'it', 'es'}
 # Short month names as Intl writes them for {day: numeric, month: short, year: numeric}; German adds a dot after the day.
@@ -42,6 +42,7 @@ MONTHS = {
     'de': ('Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'),
     'fr': ('janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'),
     'es': ('ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'),
+    'zh': tuple(f'{m}月' for m in range(1, 13)),
 }
 STATIC_DATE = re.compile(r'<time datetime="(\d{4})-(\d\d)-(\d\d)">\d{1,2} [A-Za-z]{3,4} \d{4}</time>')
 LOCALE_META = {
@@ -50,6 +51,7 @@ LOCALE_META = {
     'de': {'html': 'de', 'og': 'de_DE', 'intl': 'de-DE', 'label': 'DE', 'name': 'Deutsch', 'nav': 'Sprache'},
     'fr': {'html': 'fr', 'og': 'fr_FR', 'intl': 'fr-FR', 'label': 'FR', 'name': 'Français', 'nav': 'Langue'},
     'es': {'html': 'es', 'og': 'es_ES', 'intl': 'es-ES', 'label': 'ES', 'name': 'Español', 'nav': 'Idioma'},
+    'zh': {'html': 'zh', 'og': 'zh_CN', 'intl': 'zh-CN', 'label': '中文', 'name': '简体中文', 'nav': '语言'},
 }
 
 # Shared language routes embedded in the existing site chrome.
@@ -101,12 +103,12 @@ DETECT_FN = r'''
 globalThis.astCleanPath = function (path) {
   path = path || '/';
   if (path === '/index.html') return '/';
-  var home = path.match(/^\/(it|de|fr|es)\/index\.html$/);
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
   if (home) return '/' + home[1] + '/';
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1};
+  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
   var ua = input.ua || '';
   var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
   var raw = input.path || '/';
@@ -116,7 +118,7 @@ globalThis.astResolveLanguage = function (input) {
   var cleaned = path + search + hash;
   // Crawlers are not sent to another language. They are sent from /index.html to /.
   if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es)(\/|$)/.test(path)) return path === raw ? null : cleaned;
+  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
   var pages = input.pages || [];
   var saved = input.saved || '';
   var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
@@ -135,7 +137,8 @@ globalThis.astResolveLanguage = function (input) {
       'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
       'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
       'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es'
+      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
+      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
     };
     if (hint[input.timezone || '']) target = hint[input.timezone];
   }
@@ -154,7 +157,7 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
   hash = hash || '';
   pages = pages || [];
-  var prefixed = String(path || '/').match(/^\/(it|de|fr|es)(?=\/|$)/);
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
   var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
   if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
   var prefix = lang === 'en' ? '' : '/' + lang;
@@ -565,11 +568,7 @@ def install_english_chrome(root: Path | None = None) -> None:
                 r'<link rel="alternate" hreflang="en" href="https://aisciencetracker.org/[^"]*">'
                 r'(?:\n<link rel="alternate" hreflang="(?!x-default)[^"]+" href="https://aisciencetracker.org/[^"]*">)*'
                 r'\n<link rel="alternate" hreflang="x-default" href="https://aisciencetracker.org/[^"]*">'
-                r'\n<meta property="og:locale:alternate" content="en_GB">'
-                r'\n<meta property="og:locale:alternate" content="it_IT">'
-                r'\n<meta property="og:locale:alternate" content="de_DE">'
-                r'\n<meta property="og:locale:alternate" content="fr_FR">'
-                r'\n<meta property="og:locale:alternate" content="es_ES">'
+                r'(?:\n<meta property="og:locale:alternate" content="[a-z]{2}_[A-Z]{2}">)+'
                 r'\n<meta property="og:locale" content="[^"]+">',
                 block, text, count=1)
             if n != 1:
@@ -617,6 +616,8 @@ def templatize(text: str) -> tuple[str, list[str]]:
 
 def short_date(year: str, month: str, day: str, lang: str) -> str:
     name = MONTHS[lang][int(month) - 1]
+    if lang == 'zh':
+        return f'{year}年{int(month)}月{int(day)}日'
     return f'{int(day)}. {name} {year}' if lang == 'de' else f'{int(day)} {name} {year}'
 
 
@@ -1323,7 +1324,7 @@ def sitemap_entries() -> str:
     for page in SITEMAP_PAGES:
         links = [f'<xhtml:link rel="alternate" hreflang="en" href="{html.escape(public_url(page, "en"), quote=True)}"/>']
         for code in LOCALES:
-            links.append(f'<xhtml:link rel="alternate" hreflang="{code}" href="{html.escape(public_url(page, code), quote=True)}"/>')
+            links.append(f'<xhtml:link rel="alternate" hreflang="{LOCALE_META[code]["html"]}" href="{html.escape(public_url(page, code), quote=True)}"/>')
         links.append(f'<xhtml:link rel="alternate" hreflang="x-default" href="{html.escape(public_url(page, "en"), quote=True)}"/>')
         block = ''.join(links)
         rows.append(f'<url><loc>{html.escape(public_url(page, "en"), quote=True)}</loc>{block}</url>\n')
