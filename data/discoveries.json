@@ -183887,5 +183887,240 @@
     "summary": "A nanopore sensing architecture called sterically accommodated asynchronous co-translocation was combined with cDNA display to screen de novo peptide binders for the MDM2 oncoprotein. The peptide language model PepMLM, conditioned on residues 25-109 of MDM2, generated candidates that were ranked by pseudo-perplexity; the eight best, after sequences with lysine, arginine or unknown tokens were filtered out, converged on the F-x-x-x-W-x-x-L motif of the known PMI peptide. Nanopore screening ranked Binder 5 as the top hit, and surface plasmon resonance on the chemically synthesised peptide measured a dissociation constant of 19.8 nM, an order of magnitude lower than the PMI control under comparable conditions. The work is a preprint and reports no cellular or in vivo test of the peptide.",
     "title": "A peptide language model designs an MDM2 binder confirmed at 19.8 nM by surface plasmon resonance",
     "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-08",
+    "ai_technology": "Conditional crystal generative model; machine-learning force field; LLM-based scientific agent",
+    "evidence": {
+      "ai_role": "The generative model and machine-learning force field proposed and relaxed candidate structures that DFT then ranked.",
+      "evidence_urls": [
+        "https://arxiv.org/abs/2612.07165",
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2612.07165"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "Generated structures were relaxed and checked against a DFT-based convex hull; model errors were measured on a fixed evaluation set.",
+      "unknown": "Computational validation only; no synthesis or experimental confirmation, and no peer review."
+    },
+    "field": "materials",
+    "id": "2026-12-silicatrix-calcium-silicate-structure-discovery",
+    "organization": "EcoMatrix Inc.",
+    "paper_url": "",
+    "publication_date": "2026-12-04",
+    "relevance": {
+      "impact": 2,
+      "novelty": 3,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-08",
+      "scope": "arXiv abstract, submission history and author affiliation."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.07165",
+    "summary": "SiliCatrix combines conditional crystal generation, machine-learning force-field relaxation, density functional theory (DFT) feedback and a scientific agent. Ten exploration rounds in the Ca-Si-O system enriched low-energy candidates at later stages, and the Ca-Al-Si-O extension identified five generated structures on the joint first-principles convex hull. Cumulative fine-tuning reduced energy and force root-mean-square errors on a fixed evaluation set by 39.5% and 24.6%. A screen of eight dopant species across five cement clinker hosts revealed host-dependent exchange energies and site preferences. All results are computational; no synthesis or experimental confirmation is reported.",
+    "title": "Closed-loop generative search identifies five calcium aluminosilicate structures on the first-principles convex hull",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-08",
+    "ai_technology": "TRIM (TCR-conditioned autoregressive peptide generator with a pretrained protein language model); TRIM-L1 scoring head",
+    "evidence": {
+      "ai_role": "The generative model proposed receptor-specific peptide candidates, including multi-substitution agonists that were then tested experimentally.",
+      "evidence_urls": [
+        "https://api.biorxiv.org/details/biorxiv/10.64898/2026.12.07.771801",
+        "https://www.biorxiv.org/content/10.64898/2026.12.07.771801v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "direct test",
+      "tested": "26 TRIM-generated peptides were tested for CD69 activation in a cellular assay with one NY-ESO-1-specific T-cell receptor; 15 were active.",
+      "unknown": "Results cover a single receptor and HLA allele; the AUROC confidence interval is wide (0.53 to 0.96); no peer review or independent replication."
+    },
+    "field": "biology",
+    "id": "2026-12-trim-tcr-conditioned-peptide-generation",
+    "organization": "The Ohio State University",
+    "paper_url": "https://www.biorxiv.org/content/10.64898/2026.12.07.771801v1",
+    "publication_date": "2026-12-07",
+    "relevance": {
+      "impact": 3,
+      "novelty": 3,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-08",
+      "scope": "bioRxiv abstract and version metadata."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.64898/2026.12.07.771801",
+    "summary": "TRIM is a two-stage generative model that proposes candidate peptide ligands for a given T-cell receptor in its MHC context, using an autoregressive decoder, a pretrained protein language model and HLA-binding filtering. Of 26 generated peptides carrying one to five substitutions, tested with HLA-A*02:01 antigen-presenting cells and NY-ESO-1-specific 1G4-95:LY (c259) CD8+ Jurkat-MA responders, 15 produced CD69 activation, including 11 newly identified triple- and quadruple-substitution agonists. TRIM-L1 scores discriminated activating peptides with an AUROC of 0.75 (95% CI 0.53 to 0.96). The functional test covers one receptor and the preprint is not peer reviewed.",
+    "title": "TCR-conditioned peptide generation proposes antigen candidates, 15 of 26 tested activate T cells",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-08",
+    "ai_technology": "QSENet (E(3)-equivariant neural network for GW self-energy)",
+    "evidence": {
+      "ai_role": "The neural network supplied GW self-energies for systems too large for direct GW, producing the reported band corrections.",
+      "evidence_urls": [
+        "https://arxiv.org/abs/2612.06902",
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2612.06902"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "Predictions were compared with GW reference calculations on unseen structures and with direct GW on intermediate-sized twisted cells.",
+      "unknown": "The 1,876-atom results were not checked against direct GW; no peer review or independent replication."
+    },
+    "field": "physics",
+    "id": "2026-12-learned-gw-self-energy-twisted-hbn",
+    "organization": "Fudan University; Key Laboratory of Computational Physical Sciences (Ministry of Education); Hefei National Laboratory",
+    "paper_url": "",
+    "publication_date": "2026-12-04",
+    "relevance": {
+      "impact": 3,
+      "novelty": 3,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-08",
+      "scope": "arXiv abstract and submission history; affiliation strings from OpenAlex metadata."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.06902",
+    "summary": "QSENet, an E(3)-equivariant network, predicts real-space frequency-dependent GW self-energies from local atomic environments. Trained on a few small-cell configurations per material, it reproduced GW reference projections and quasiparticle bands for unseen structures with mean absolute quasiparticle-energy errors of 8.7 to 33.9 meV. Applied without retraining to amorphous silicon and large moire supercells including a 1,876-atom twisted hBN bilayer, it indicated that GW corrections reduce or remove the isolation of low-energy conduction bands predicted by DFT. Direct GW tests were limited to intermediate-sized twisted cells, so the largest-system results are extrapolations.",
+    "title": "Learned GW self-energies extend quasiparticle calculations to a 1,876-atom twisted hBN bilayer",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-08",
+    "ai_technology": "Machine-learning interatomic potential (DeePMD-kit DPA-4c descriptor) trained on r2SCAN density functional theory data",
+    "evidence": {
+      "ai_role": "A machine-learning interatomic potential replaced direct density functional theory in the long coexistence simulations used to map the helium-silicate phase diagram.",
+      "evidence_urls": [
+        "https://arxiv.org/abs/2612.09506",
+        "https://arxiv.org/html/2612.09506v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "The interatomic potential was compared with density functional theory on 469 configurations not used in training (root-mean-square errors 2.75 meV per atom in energy, 0.163 eV per angstrom in force, 0.145 GPa in stress), and radial distribution functions from the potential and from density functional theory molecular dynamics were consistent at 3000 K and 6000 K at 10 GPa.",
+      "unknown": "The miscibility and solubility results are computed predictions that have not been confirmed by experiment or by an independent calculation, and their consequences for planetary atmospheres are proposed rather than observed."
+    },
+    "field": "astronomy",
+    "id": "2026-12-helium-silicate-miscibility-ml-interatomic-potential",
+    "organization": "Princeton University",
+    "paper_url": "",
+    "publication_date": "2026-12-06",
+    "relevance": {
+      "impact": 3,
+      "novelty": 4,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-08",
+      "scope": "Full text of arXiv version 1 (abstract, results, computation appendix)"
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.09506",
+    "summary": "Two-phase coexistence simulations of fluid helium and silicate melt were run from 2000 to 10,000 K and 0.1 to 140 GPa with a machine-learning interatomic potential trained on r2SCAN density functional theory data. The simulations indicate that helium becomes completely miscible with the melt at high temperature, and that compression can restore phase separation, with the pressure at which a miscibility gap opens rising from approximately 2 GPa at 7,000 K to 40 GPa at 10,000 K. At 6000 K the computed helium solubility reaches up to an order of magnitude more than current planetary evolution models assume. The potential was tested against density functional theory on 469 held-out configurations (energy error 2.75 meV per atom). The results are simulation predictions from a preprint, with no experimental or independent confirmation.",
+    "title": "Machine-learning interatomic potential simulations predict helium-silicate miscibility in super-Earth and sub-Neptune interiors",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-08",
+    "ai_technology": "Consensus machine learning for gene-signature selection and a locked classifier",
+    "evidence": {
+      "ai_role": "Consensus machine learning selected the five-gene signature from whole-blood transcriptomes of the discovery cohort.",
+      "evidence_urls": [
+        "https://europepmc.org/article/MED/43144725"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "retrospective or benchmark",
+      "tested": "A locked five-gene model was evaluated in a separate whole-blood validation cohort (AUC 0.84) and in nested cross-validation (AUC 0.78); CYP27A1 was tested by Mendelian randomisation with colocalisation and a larger FinnGen release.",
+      "unknown": "Whether the signature holds in age-matched prospective cohorts; the disc-tissue expression trend for CYP27A1 had a confidence interval that includes zero."
+    },
+    "field": "medicine",
+    "id": "2026-12-whole-blood-signature-intervertebral-disc-degeneration-cyp27a1",
+    "organization": "Longhua Hospital, Shanghai University of Traditional Chinese Medicine; Tongji Hospital, School of Medicine, Tongji University; Yueyang Hospital of Integrated Traditional Chinese and Western Medicine, Shanghai University of Traditional Chinese Medicine; Shanghai Guanghua Hospital of Integrated Traditional Chinese and Western Medicine; Shanghai Pudong New Area Guangming Hospital of Traditional Chinese Medicine; Fenglin Street Community Health Service Center",
+    "paper_url": "",
+    "publication_date": "2026-12-06",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-08",
+      "scope": "Abstract and bibliographic metadata"
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.1016/j.meegid.2026.106077",
+    "summary": "Joint analysis of two whole-blood transcriptome cohorts (50 samples) identified 43 differentially expressed genes, 41 of which were recovered by meta-analysis of the separately analysed cohorts. Consensus machine learning on the discovery cohort produced a five-gene signature (C8orf60, C9orf47, FCGBP, KRT86, NCF1B) whose locked model reached an area under the curve of 0.84 (95% confidence interval 0.67 to 0.97) in a separate validation cohort and 0.78 when screening and modelling were nested in cross-validation. Of 19 genes testable by Mendelian randomisation, only CYP27A1 was prioritised: higher genetically predicted expression increased the risk of dorsalgia and intervertebral disc disorders (odds ratio 1.03 per standard deviation), and disc-tissue cohorts showed a non-significant trend toward higher expression with degeneration (Hedges g 0.54, 95% confidence interval -0.03 to 1.11). The authors state that the signature requires age-matched prospective validation.",
+    "title": "Consensus machine learning yields a five-gene whole-blood signature for intervertebral disc degeneration and Mendelian randomisation points to CYP27A1",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-08",
+    "ai_technology": "Convolutional classification models with class activation mapping; CycleGAN",
+    "evidence": {
+      "ai_role": "Classification models with class activation mapping and a CycleGAN highlighted glomerular regions that differ between exposed and unexposed animals.",
+      "evidence_urls": [
+        "https://api.biorxiv.org/details/biorxiv/10.64898/2026.12.04.771315"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "direct test",
+      "tested": "Deep learning localisation of glomerular injury was compared with electron microscopy of the same ferret model, which corroborated endothelial, podocyte and mesangial damage.",
+      "unknown": "Sample sizes and classifier performance are not given, and it is unknown whether the findings generalise beyond this ferret model."
+    },
+    "field": "medicine",
+    "id": "2026-12-deep-learning-glomerular-injury-ebola-ferret",
+    "organization": "Johns Hopkins University School of Medicine",
+    "paper_url": "",
+    "publication_date": "2026-12-07",
+    "relevance": {
+      "impact": 2,
+      "novelty": 3,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-08",
+      "scope": "Abstract and bibliographic metadata"
+    },
+    "source_type": "paper",
+    "source_url": "https://www.biorxiv.org/content/10.64898/2026.12.04.771315v1",
+    "summary": "Classification models were trained to distinguish glomeruli from periodic acid-Schiff stained kidney sections of Ebola virus-exposed ferrets at terminal disease from those of unexposed controls. Tiled class activation mapping and a cycle-consistent generative adversarial network that transformed exposed glomeruli toward an unexposed appearance localised injury to specific glomerular compartments, consistent with endothelial injury, capillary-loop alterations, nuclear changes and mesangial injury. Electron microscopy showed endothelial damage with loss of fenestration, podocyte injury with focal foot process effacement, and mesangial degeneration containing viral structures. The study is a preprint in a ferret model and reports neither sample sizes nor classifier performance figures in its abstract.",
+    "title": "Deep learning interpretability localizes glomerular injury in a lethal ferret model of Ebola virus disease",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-08",
+    "ai_technology": "Gaussian process surrogate model",
+    "evidence": {
+      "ai_role": "The Gaussian process emulated the simulator, making time-resolved sensitivity analysis and calibration against experimental data computationally feasible.",
+      "evidence_urls": [
+        "https://api.biorxiv.org/details/biorxiv/10.64898/2026.12.04.771372"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "The surrogate was calibrated against two experimental evolution studies tracking P-element invasions in replicate D. simulans populations under contrasting temperature regimes.",
+      "unknown": "The conclusions depend on the structure of the simulation model and were not confirmed by new experiments; the work has not been peer reviewed."
+    },
+    "field": "biology",
+    "id": "2026-12-p-element-invasion-gaussian-process-sensitivity-drosophila-simulans",
+    "organization": "Aarhus University",
+    "paper_url": "https://doi.org/10.64898/2026.12.04.771372",
+    "publication_date": "2026-12-07",
+    "relevance": {
+      "impact": 2,
+      "novelty": 3,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-08",
+      "scope": "bioRxiv version 1 abstract, posting date and author affiliation."
+    },
+    "source_type": "paper",
+    "source_url": "https://www.biorxiv.org/content/10.64898/2026.12.04.771372v1",
+    "summary": "A Gaussian process surrogate of an individual-based simulation of P-element invasion in experimental Drosophila simulans populations was used for time-resolved, variance-based sensitivity analysis. Transposable element activity drove early invasion dynamics, while host defense and fitness costs became more important later; when paramutations were included they emerged as a major driver of copy number variation in later stages. Calibrating the surrogate against two experimental evolution studies under contrasting temperatures suggested that P-element-induced fitness costs are temperature-dependent, with stronger purifying selection inferred at higher temperature. The findings are inferences from a simulation model and depend on its structure; the work is a preprint.",
+    "title": "Gaussian process surrogate of a P-element invasion simulation suggests temperature-dependent fitness costs in Drosophila simulans",
+    "verification_status": "verified"
   }
 ]
