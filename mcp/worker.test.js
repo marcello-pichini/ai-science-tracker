@@ -134,6 +134,7 @@ test('MCP clients can search and retrieve public discoveries with provenance', a
   assert.deepEqual(results.map((row) => row.id), [discovery.id])
   assert.equal(results[0].source_url, discovery.source_url)
   assert.equal(results[0].summary, discovery.summary)
+  assert.equal(results[0].limits, discovery.evidence.unknown)
 
   const loose = JSON.parse((await client.callTool({
     name: 'search_discoveries', arguments: { query: 'laboratory robots quantum gravity' },
