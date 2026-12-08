@@ -81,10 +81,10 @@ globalThis.astEquivalent = function (lang, path, search, hash, pages) {
 };
 try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"]});if(dest)location.replace(dest);}}catch(e){}</script>
 <title>How we select and assess AI discoveries · AI Science Tracker</title>
-<meta name="description" content="How AI Science Tracker selects discoveries, checks original sources, distinguishes test evidence and assigns editorial relevance scores. Read the limits.">
+<meta name="description" content="How AI Science Tracker finds AI discoveries, checks sources, runs automated cross-checks and second-model review, and scores evidence. Read the limits.">
 <link rel="canonical" href="https://aisciencetracker.org/methodology.html">
 <meta property="og:title" content="How we select and assess AI discoveries · AI Science Tracker">
-<meta property="og:description" content="How AI Science Tracker selects discoveries, checks original sources, distinguishes test evidence and assigns editorial relevance scores. Read the limits.">
+<meta property="og:description" content="How AI Science Tracker finds AI discoveries, checks sources, runs automated cross-checks and second-model review, and scores evidence. Read the limits.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://aisciencetracker.org/og/default.png">
 <meta property="og:image:width" content="1200">
@@ -92,7 +92,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <meta property="og:image:alt" content="Preview card: AI Science Tracker, scientific discoveries enabled by AI, tracked from official announcements since 2020.">
 <meta name="twitter:image:alt" content="Preview card: AI Science Tracker, scientific discoveries enabled by AI, tracked from official announcements since 2020.">
 <meta name="twitter:title" content="How we select and assess AI discoveries · AI Science Tracker">
-<meta name="twitter:description" content="How AI Science Tracker selects discoveries, checks original sources, distinguishes test evidence and assigns editorial relevance scores. Read the limits.">
+<meta name="twitter:description" content="How AI Science Tracker finds AI discoveries, checks sources, runs automated cross-checks and second-model review, and scores evidence. Read the limits.">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://aisciencetracker.org/methodology.html">
 <meta property="og:site_name" content="AI Science Tracker">
@@ -101,7 +101,7 @@ try{document.documentElement.classList.add("js");}catch(e){}try{var saved=null;v
 <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css?v=62b4130878d8"><link rel="stylesheet" href="assets/i18n.css?v=4681fe656058">
 <script type="application/ld+json">
-{"@context":"https://schema.org/","@type":"WebPage","name":"How we select and assess AI discoveries","description":"How AI Science Tracker selects discoveries, checks original sources, distinguishes test evidence and assigns editorial relevance scores. Read the limits.","url":"https://aisciencetracker.org/methodology.html","inLanguage":"en","isPartOf":{"@id":"https://aisciencetracker.org/#website"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AI Science Tracker","item":"https://aisciencetracker.org/"},{"@type":"ListItem","position":2,"name":"How we select and assess AI discoveries","item":"https://aisciencetracker.org/methodology.html"}]}}
+{"@context":"https://schema.org/","@type":"WebPage","name":"How we select and assess AI discoveries","description":"How AI Science Tracker finds AI discoveries, checks sources, runs automated cross-checks and second-model review, and scores evidence. Read the limits.","url":"https://aisciencetracker.org/methodology.html","inLanguage":"en","isPartOf":{"@id":"https://aisciencetracker.org/#website"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AI Science Tracker","item":"https://aisciencetracker.org/"},{"@type":"ListItem","position":2,"name":"How we select and assess AI discoveries","item":"https://aisciencetracker.org/methodology.html"}]}}
 </script>
 <link rel="alternate" hreflang="en" href="https://aisciencetracker.org/methodology.html">
 <link rel="alternate" hreflang="it" href="https://aisciencetracker.org/it/methodology.html">
@@ -215,9 +215,25 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <div class="wrap">
     <article class="prosa">
       <h2 id="curation">How entries are curated</h2>
-  <p>Every entry passes the same multi-stage pipeline. New papers, preprints and announcements are collected daily from bounded sources and matched against the catalog by DOI, title and aliases to exclude duplicates.</p>
-  <p>Two research agents independently read the original source, including its Methods, and record the result, the AI contribution, dates and evidence caveats. A separate reviewer model, which did not do the research, admits, holds or excludes each candidate against the criteria on this page. Holds name the missing evidence and get a scheduled re-check.</p>
-  <p>Admitted records then pass automated schema, duplicate, date and public-text checks, and the regenerated site must pass the test suite and continuous integration before publication.</p>
+  <p>AI Science Tracker is an AI-powered, continuously updated database of AI-driven scientific discoveries, with automated cross-checks on catalog records. AI models do most of the reading and checking, and the process runs every day. Each new entry goes through these steps:</p>
+  <ol>
+    <li><strong>Discovery.</strong> Automated searches collect new papers, preprints and lab announcements from a fixed recent date window. Each candidate is matched against current and archived entries by DOI, title and aliases, so duplicates and already-reviewed items are set aside.</li>
+    <li><strong>Source verification.</strong> Where available, the DOI, publication dates and bibliographic details are checked against the publisher or the DOI registry and against the original source. The entry records what was read: the full text, the abstract or only metadata.</li>
+    <li><strong>Classification.</strong> The entry gets the catalog’s categories: scientific field, source type, publication status and test type. Automated checks reject values outside the allowed lists.</li>
+    <li><strong>Evidence checking.</strong> A research model reads the source, including its Methods where accessible, and drafts the entry: the result, what the AI did, what was tested and the limitations the source states. Metadata alone is not enough to admit an entry.</li>
+    <li><strong>Second-model review.</strong> A second model, which did not do the research, checks the draft against the source. It admits, holds or excludes the candidate under the criteria on this page and can correct the entry’s wording. Exclusions are reviewed too, not only admissions.</li>
+  </ol>
+  <h3 id="review-loop">When a check finds a problem</h3>
+  <p>A problem sends the entry back to the step it concerns; it is not patched silently:</p>
+  <ul>
+    <li>An exclusion that the reviewer reopens goes back to evidence checking, then returns to second-model review.</li>
+    <li>If the source does not yet answer an essential question, the candidate is held, not admitted. The hold names the missing evidence and gets a date for a new check.</li>
+    <li>Before publication, automated checks test every admitted entry for its schema, duplicate DOIs and links, consistent dates and process notes in public text. A failure goes back to the reviewer, whose corrected version is checked again.</li>
+    <li>The regenerated site must then pass the test suite and continuous integration before it is published.</li>
+  </ul>
+  <p>After publication, selected entries are re-checked against their sources in periodic audits, and contributors can report errors and suggest corrections. Accepted corrections are credited on the <a href="contributors.html">contributors page</a>.</p>
+  <p>The model that researched a case never reviews it. When the two disagree, the reviewer’s decision applies, and a closed case is reopened only for new evidence.</p>
+  <p>These checks compare each record with its source. The Tracker does not repeat experiments, rerun analyses or independently confirm scientific results: figures remain those reported by the source. Entries added before this process may have been checked differently; their review scope is shown where it was recorded.</p>
       <h2 id="selection">What we include</h2>
   <ul>
     <li>A concrete result in a scientific field (biology, medicine, mathematics, climate, and others), with a documented AI contribution.</li>
