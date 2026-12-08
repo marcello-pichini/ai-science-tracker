@@ -67153,7 +67153,7 @@
     "paper_url": "https://doi.org/10.1002/advs.202413571",
     "relevance": {
       "impact": 3,
-      "validation": 3,
+      "validation": 2,
       "novelty": 3
     },
     "evidence": {
@@ -67162,9 +67162,10 @@
       "unknown": "The external monocyte analyses evaluate models trained or fine-tuned on monocyte data. The study does not experimentally validate individual variant effects or show clinical utility.",
       "ai_role": "The predictor combined learned sequence representations and cell-specific accessibility to estimate human methylation associations.",
       "evidence_urls": [
-        "https://pmc.ncbi.nlm.nih.gov/articles/PMC11924033/"
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC11924033/",
+        "https://doi.org/10.1002/advs.202413571"
       ],
-      "test_type": "direct test"
+      "test_type": "retrospective or benchmark"
     },
     "source_review": {
       "date": "2026-11-22",
@@ -95071,19 +95072,19 @@
     "paper_url": "",
     "relevance": {
       "impact": 3,
-      "validation": 3,
+      "validation": 2,
       "novelty": 3
     },
     "evidence": {
       "publication_status": "Peer-reviewed paper",
-      "tested": "Random Forest models screen 9,021 compounds for Nipah virus candidates with a held-out test set and docking; the results are predictions without experimental validation.",
-      "unknown": "Independent replication and prospective real-world benefit are not established in the study.",
+      "tested": "Random Forest, the best of seven supervised models trained on public Nipah virus inhibitor datasets and literature compounds (211 compounds), reached 95% training and 86% test accuracy. The model then screened 9,021 drug-library compounds, and the shortlist was assessed by molecular docking and molecular dynamics simulations against the glycoprotein and the RNA-dependent RNA polymerase.",
+      "unknown": "The abstract reports no laboratory test of the shortlisted compounds; docking and molecular dynamics are computational predictions. Antiviral activity, independent replication and clinical benefit are not established.",
       "ai_role": "Random Forest models screen 9,021 compounds for Nipah virus candidates with a held-out test set and docking, a distinct computational finding with the AI role specified, though results are predictions without experimental validation.",
       "evidence_urls": [
         "https://doi.org/10.1007/s11030-026-11708-x",
         "https://pubmed.ncbi.nlm.nih.gov/42665761/"
       ],
-      "test_type": "direct test"
+      "test_type": "retrospective or benchmark"
     },
     "source_review": {
       "date": "2026-11-22",
@@ -118664,19 +118665,19 @@
     "paper_url": "https://doi.org/10.7717/peerj.19296",
     "relevance": {
       "impact": 2,
-      "validation": 3,
+      "validation": 2,
       "novelty": 2
     },
     "evidence": {
       "publication_status": "Peer-reviewed paper",
-      "tested": "The primary Methods use genome-scale metabolic reconstructions, pairwise interaction descriptors, simulated MICOM consortium output, and regressors; blind tests against measured consortia butyrate data report Pearson r=0.738 for two-member and 0.960 for three-member consortia, and lower Pearson but useful rank correlation for 13-member consortia. The claimed scope is prioritization/prediction, not experimentally demonstrated optimization.",
-      "unknown": "The study reports evaluation in the stated cohort, samples, datasets, or engineering setting; performance and practical benefit beyond that evaluated setting remain unknown.",
+      "tested": "Regression models were trained on MICOM-simulated butyrate output for consortia of two to thirteen members built from 19 gut bacterial genomes, then compared by cross-validation and on a blind set of measured butyrate values for 12 two-member, 10 three-member and 10 thirteen-member consortia. Pearson correlation with the measured values was 0.738 for two-member consortia (XGBoost), 0.960 for three-member consortia (MICOM alone) and 0.422 for thirteen-member consortia (XGBoost, Spearman 0.818).",
+      "unknown": "The abstract calls the measured butyrate values new experimental data, but the Methods give no culture or butyrate measurement protocol and do not say where the 32 measured consortia come from. The best learned model for two-member consortia had a Spearman rank correlation of only 0.087, the thirteen-member Pearson correlation was not significant (p = 0.225), and for three-member consortia MICOM alone correlated better than any learned model. The authors note the approach was tested only on these measured examples and acknowledge possible bias in how representative they are. Use for prioritizing consortia is not shown experimentally.",
       "ai_role": "Genome-scale metabolic modeling and regression for consortium metabolite prediction.",
       "evidence_urls": [
-        "https://pmc.ncbi.nlm.nih.gov/articles/PMC12126089/?report=reader",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC12126089/",
         "https://doi.org/10.7717/peerj.19296"
       ],
-      "test_type": "direct test"
+      "test_type": "retrospective or benchmark"
     },
     "source_review": {
       "date": "2026-11-22",
@@ -149131,7 +149132,7 @@
       "publication_status": "Preprint",
       "test_type": "direct test",
       "tested": "Within-study DFT structural relaxation/stability and magnetic-property calculations; original arXiv v1 selected 300 of 600 proposals and found 63 joint-target candidates. The October 21 arXiv revision selected 400 of 800 and found 80.",
-      "unknown": "No experimental synthesis or measured magnetic performance established. Validation budgets do not equalize proposal pools/ranking methods; database-relative novelty is not proof of absolute originality."
+      "unknown": "No experimental synthesis or measured magnetic performance is reported. The calculations address stability and 0 K saturation magnetization only, not magnetocrystalline anisotropy, Curie temperature or synthesizability. Validation budgets do not equalize proposal pools or ranking methods; database-relative novelty is not proof of absolute originality."
     },
     "field": "materials",
     "id": "2026-08-matevolve-motif-designed-magnet-candidates",
