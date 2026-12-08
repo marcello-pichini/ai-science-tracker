@@ -365,7 +365,7 @@ function createServer() {
 
   server.registerTool(toolNames.searchDiscoveries, {
     title: 'Search AI-enabled discoveries',
-    description: 'Find scientific discoveries by words in the title, field, organization, AI technology or summary. Terms match the start of a word, fold plurals and word endings, ignore accents and British/American spelling, and expand common abbreviations (LLM, ML) and variants (Nasca/Nazca, Herculaneum/Ercolano). Use English words, or paste a DOI to find its record. Common words such as "how" or "new" are ignored; if no record matches every term, a longer query returns the records matching most of them, flagged partial_match. Title matches rank first. Filter by year, field (see list_fields) or organization. Page with offset. Results include a stable ID, short summary, the limits note on what the study did not establish (quote it when describing the result), source and catalog link. Use get_discovery for full evidence.',
+    description: 'Find scientific discoveries by words in the title, field, organization, AI technology or summary. Terms match the start of a word, fold plurals and word endings, ignore accents and British/American spelling, and expand common abbreviations (LLM, ML) and variants (Nasca/Nazca, Herculaneum/Ercolano). Use English words, or paste a DOI to find its record. Common words such as "how" or "new" are ignored; if no record matches every term, a longer query returns the records matching most of them, flagged partial_match. Title matches rank first. Filter by year, field (see list_fields) or organization. Page with offset. Results include a stable ID, short summary, the limits note on what the study did not establish (when describing a result, state its limitations once: the closing caveat of the summary is usually repeated in limits), source and catalog link. Use get_discovery for full evidence.',
     inputSchema: z.object({
       query: z.string().trim().min(1).max(160).optional()
         .describe('English topic words (for example "protein structure prediction") or a DOI. Omit to list by filters only.'),
@@ -408,7 +408,7 @@ function createServer() {
         organization: record.organization,
         ai_technology: record.ai_technology,
         publication_date: record.publication_date,
-        summary: brief(record.summary),
+        summary: record.summary,
         // What the study left untested, in full and apart from the summary, so truncation cannot drop it.
         limits: record.evidence?.unknown || null,
         source_url: record.source_url,
