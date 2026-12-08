@@ -39,7 +39,7 @@ class DailyReportTests(unittest.TestCase):
         self.assertIn('<dt>Added over the seven-day window</dt><dd>4</dd>', result)
         self.assertIn('<dt>Added over the preceding six days</dt><dd>2</dd>', result)
         self.assertIn('versus an average of 0.3 per day', result)
-        self.assertIn('<th scope="row">Tested in a new experiment</th><td>1</td>', result)
+        self.assertIn('<th scope="row">Tested directly in the study</th><td>1</td>', result)
         self.assertIn('<th scope="row">Test not reported</th><td>1</td>', result)
         self.assertIn('They do not measure scientific output'.casefold(), result.casefold())
         self.assertNotIn('share/2026-12-outside.html', result)

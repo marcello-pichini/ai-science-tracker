@@ -9,7 +9,7 @@ import re
 # test_type -> (step 1-4, public label); a record without a known test_type is step 0
 LEVELS = {
     'retrospective or benchmark': (1, 'Checked on existing data'),
-    'direct test': (2, 'Tested in a new experiment'),
+    'direct test': (2, 'Tested directly in the study'),
     'prospective or independent check': (3, 'Independently or prospectively checked'),
     'replication or operational use': (4, 'Replicated or in real use'),
 }

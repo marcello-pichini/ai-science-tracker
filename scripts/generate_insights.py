@@ -578,7 +578,7 @@ def banner_tiles(ctx):
     steps = [level_of(d) for d in ctx.items]
     new_test, independent = sum(s >= 2 for s in steps), sum(s >= 3 for s in steps)
     tiles = [('Catalog entries', num(ctx.n), ''),
-             ('Tested in a new experiment, or stronger', f'{pct(new_test, ctx.n)}%', num(new_test)),
+             ('Tested directly in the study, or stronger', f'{pct(new_test, ctx.n)}%', num(new_test)),
              ('Independently or prospectively checked', f'{pct(independent, ctx.n)}%', num(independent))]
     return ('<dl class="collection-facts insight-facts">' + ''.join(
         f'<div><dt>{esc(t)}</dt><dd>{v}{f" <small>{c}</small>" if c else ""}</dd></div>' for t, v, c in tiles) + '</dl>')
