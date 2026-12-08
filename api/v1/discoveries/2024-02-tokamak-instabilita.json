@@ -1,7 +1,7 @@
 {
   "id": "2024-02-tokamak-instabilita",
   "title": "Preventing tearing-mode instabilities in a tokamak with AI",
-  "summary": "A learned controller used historical experimental data to reduce tearing instability in tests on the DIII-D tokamak. In a post-analysis of one run, the prediction model indicated instability 300 milliseconds before disruption. The authors describe a proof of concept on one machine for one type of instability.",
+  "summary": "A deep reinforcement learning controller, trained in a learned model of tearing instability, adjusted neutral-beam power and plasma shape in real time on the DIII-D tokamak to keep the predicted tearing likelihood below a set threshold at high plasma pressure under ITER-like low-q95, low-torque conditions. In the experimental session, all but one discharge without AI control disrupted; two AI-controlled discharges disrupted, one after beam power reached a fixed lower bound and one after an unrelated loss of plasma-current control. The authors describe a proof of concept on one machine that still needs further experiments and fine-tuning.",
   "field": "physics",
   "ai_technology": "Prediction and reinforcement-learning control",
   "organization": "Princeton Plasma Physics Laboratory; Princeton University",
@@ -18,12 +18,17 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "The reinforcement-learning controller was tested in experiments on the DIII-D tokamak, where it kept the tearing likelihood below a threshold, including under unfavorable conditions.",
-    "unknown": "The abstract does not state the prediction horizon and lists no other limitations; tearing instability is hard to forecast.",
+    "tested": "Real-time DIII-D experiments compared AI control with conventional feedback control, which in discharge 193273 ended in a tearing-driven disruption at a normalized pressure (βN) target of 2.3. With a tearability threshold of 0.5, estimated tearability stayed just below the threshold to the end of the discharge; thresholds of 0.2 and 0.7 were also tested. A discharge with added 1.8 MW radiofrequency heating remained controlled through an accidental current fluctuation. In post-analysis, the prediction model flagged tearing about 200 ms before onset in the conventional discharge and 300 ms before disruption in the 0.2-threshold discharge.",
+    "unknown": "Proof of concept from one experimental session on one tokamak and one instability type (2/1 tearing); the authors say further experiments and fine-tuning are needed. Two AI-controlled discharges disrupted, one because a beam-power lower bound that was not part of training stopped the controller from reducing power. The tearability model is a black box that predicts 25 ms ahead and gives no physical cause. Use on ITER, with more actuators and different conditions, was not tested; the large plasma-shape changes were checked only in a rescaled analysis of ITER coil limits.",
     "ai_role": "A deep reinforcement learning controller, trained in a multimodal dynamic model of tearing instability, adjusted plasma operation to keep it stable.",
     "evidence_urls": [
-      "https://doi.org/10.1038/s41586-024-07024-9"
+      "https://doi.org/10.1038/s41586-024-07024-9",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC10881383/"
     ],
     "test_type": "direct test"
+  },
+  "source_review": {
+    "date": "2026-12-08",
+    "scope": "Full text of the Nature article, including Methods; Extended Data figures were read only through their descriptions in the text."
   }
 }
