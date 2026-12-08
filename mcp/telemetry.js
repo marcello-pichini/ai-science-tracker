@@ -89,8 +89,12 @@ async function* responseMessages(response) {
   }
 }
 
-function logToolFailure(tool, errorCode) {
-  console.warn({ event: 'mcp_tool_failure', tool, error_code: errorCode })
+// Diagnostics only: short, single-line, never the arguments.
+const clip = (text) => (typeof text === 'string' ? text.replace(/\s+/g, ' ').slice(0, 200) : undefined)
+
+function logToolFailure(tool, errorCode, requested, message) {
+  const detail = { requested_tool: clip(requested), message: clip(message) }
+  console.warn({ event: 'mcp_tool_failure', tool, error_code: errorCode, ...Object.fromEntries(Object.entries(detail).filter(([, v]) => v)) })
 }
 
 function countToolOutcome(tools, tool, outcome, count = 1) {
@@ -105,8 +109,8 @@ async function toolOutcomes(response, pending, remaining) {
     const reply = await response.json().catch(() => null)
     const code = reply?.error?.code
     const errorCode = Number.isSafeInteger(code) ? code : `HTTP_${response.status}`
-    for (const { tool, count } of pending.values()) {
-      for (let i = 0; i < count; i++) logToolFailure(tool, errorCode)
+    for (const { tool, count, requested } of pending.values()) {
+      for (let i = 0; i < count; i++) logToolFailure(tool, errorCode, requested, reply?.error?.message)
       countToolOutcome(tools, tool, 'failed', count)
     }
     return tools
@@ -120,7 +124,7 @@ async function toolOutcomes(response, pending, remaining) {
         const applicationCode = message.result?._meta?.[toolErrorCodeKey]
         const errorCode = Number.isSafeInteger(code) ? code
           : applicationErrorCodes.has(applicationCode) ? applicationCode : 'TOOL_ERROR'
-        logToolFailure(call.tool, errorCode)
+        logToolFailure(call.tool, errorCode, call.requested, message.error?.message ?? message.result?.content?.[0]?.text)
         countToolOutcome(tools, call.tool, 'failed')
       } else if (Array.isArray(message.result?.content)) {
         countToolOutcome(tools, call.tool, 'succeeded')
@@ -163,6 +167,7 @@ export async function serveMeasuredMcp(handler, request, metrics, ctx, maxBytes,
       pending.set(message.id, {
         tool: !previous || previous.tool === tool ? tool : 'unknown',
         count: (previous?.count ?? 0) + 1,
+        requested: previous?.requested ?? (tool === 'unknown' ? name : undefined),
       })
       calls++
     } else if (discoveryMethods.has(message.method)) discovery++

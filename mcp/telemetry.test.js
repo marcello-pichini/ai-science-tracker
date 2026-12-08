@@ -76,7 +76,7 @@ test('legacy MCP reports results, discovery and known monitor traffic in separat
   ])
   assert.deepEqual(batches, [3])
   assert.deepEqual(warning.mock.calls.map(({ arguments: args }) => args), [
-    [{ event: 'mcp_tool_failure', tool: 'unknown', error_code: -32602 }],
+    [{ event: 'mcp_tool_failure', tool: 'unknown', error_code: -32602, requested_tool: privateArgument, message: `Tool ${privateArgument} not found` }],
   ])
 })
 
@@ -113,11 +113,11 @@ test('modern MCP counts application errors even when HTTP succeeds', async (t) =
   assert.deepEqual(toolPoints, [['codex', 'search_discoveries', 0, 1, 0]])
   assert.deepEqual(batches, [2])
   assert.deepEqual(warning.mock.calls.map(({ arguments: args }) => args), [
-    [{ event: 'mcp_tool_failure', tool: 'search_discoveries', error_code: 'NO_SEARCHABLE_TERMS' }],
+    [{ event: 'mcp_tool_failure', tool: 'search_discoveries', error_code: 'NO_SEARCHABLE_TERMS', message: '{"error":"The query has no searchable words."}' }],
   ])
 })
 
-test('MCP transport rejections log the numeric code and registered tool name only', async (t) => {
+test('MCP transport rejections log the numeric code, registered tool name and server message, never arguments', async (t) => {
   const warning = t.mock.method(console, 'warn', () => {})
   const { points, toolPoints, pending, fetch } = metrics()
   const request = post(rpc(1, 'tools/call', { name: 'get_discovery', arguments: { id: privateArgument } }), privateArgument)
@@ -131,7 +131,7 @@ test('MCP transport rejections log the numeric code and registered tool name onl
   assert.deepEqual(points, [[0, 1, 0, 0, 0]])
   assert.deepEqual(toolPoints, [['other', 'get_discovery', 0, 1, 0]])
   assert.deepEqual(warning.mock.calls.map(({ arguments: args }) => args), [
-    [{ event: 'mcp_tool_failure', tool: 'get_discovery', error_code: -32000 }],
+    [{ event: 'mcp_tool_failure', tool: 'get_discovery', error_code: -32000, message: 'Not Acceptable: Client must accept both application/json and text/event-stream' }],
   ])
 })
 
