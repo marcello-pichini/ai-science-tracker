@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DOI_RE = re.compile(r"10\.\d{4,9}/[^\s\"'<>?#,;)\]]+")
 ARXIV_RE = re.compile(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})|arXiv:(\d{4}\.\d{4,5})", re.I)
+ARXIV_DOI_RE = re.compile(r"10\.48550/arxiv\.(\d{4}\.\d{4,5})", re.I)
 
 
 def norm_title(t):
@@ -17,7 +18,9 @@ def norm_url(u):
 
 
 def norm_doi(d):
-    return (d or "").lower().rstrip(".")
+    # An arXiv DOI and an arXiv id name the same preprint: fold both to one key.
+    m = ARXIV_DOI_RE.search(d or "")
+    return f"arXiv:{m.group(1)}" if m else (d or "").lower().rstrip(".")
 
 
 class Known:
@@ -32,6 +35,8 @@ class Known:
                 self.titles.add(norm_title(r.get("title")))
                 self.dois |= {norm_doi(d) for url in primary_urls for d in DOI_RE.findall(url)}
                 self.arxiv |= {a or b for url in primary_urls for a, b in ARXIV_RE.findall(url)}
+                self.arxiv |= {a for url in primary_urls for a in ARXIV_DOI_RE.findall(url)}
+        self.dois |= {f"arXiv:{a}" for a in self.arxiv}
         self.urls.discard("")
         self.excluded = {norm_doi(r["case_key"]) for r in json.loads(text("research/discovery-exclusions.json"))}
 

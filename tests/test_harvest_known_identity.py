@@ -42,6 +42,25 @@ class PaperIdentityRegressionTest(unittest.TestCase):
                 with self.subTest(secondary_arxiv=arxiv):
                     self.assertFalse(index.paper(arxiv=arxiv))
 
+    def test_arxiv_doi_and_arxiv_id_are_one_identity(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "data").mkdir()
+            (root / "data/discoveries.json").write_text(json.dumps([
+                {"title": "Record linked by arXiv page", "source_url": "https://arxiv.org/abs/2612.10515"},
+                {"title": "Record linked by arXiv DOI", "source_url": "https://doi.org/10.48550/arXiv.2612.11414"},
+            ]))
+            (root / "data/archived-discoveries.json").write_text("[]")
+            index = known.Known(root)
+            for key in ("10.48550/arXiv.2612.10515", "10.48550/arxiv.2612.11414"):
+                with self.subTest(doi=key):
+                    self.assertTrue(index.paper(doi=key))
+            for key in ("2612.10515", "2612.11414"):
+                with self.subTest(arxiv=key):
+                    self.assertTrue(index.paper(arxiv=key))
+            self.assertEqual(known.norm_doi("https://doi.org/10.48550/arXiv.2612.10515"), "arXiv:2612.10515")
+            self.assertFalse(index.paper(doi="10.48550/arXiv.2612.99999"))
+
 
 if __name__ == "__main__":
     unittest.main()
