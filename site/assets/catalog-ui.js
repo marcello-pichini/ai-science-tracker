@@ -57,7 +57,7 @@ globalThis.CatalogUI = {
     return this.abstractOnly(record) ? this.t('Source checked (abstract only)') : this.t('Source checked');
   },
   sourceBadge(record) {
-    return `<p class="source-status"><b>${this.t('Editorial check:')}</b> ${this.t('{text}.', {text: this.sourceStatus(record)})} <span>${this.t('Not independent scientific confirmation.')}</span></p>`;
+    return `<p class="source-status"><b>${this.t('Editorial check:')}</b> ${this.t('{text}.', {text: this.sourceStatus(record)})}</p>`;
   },
   sourceLinks(record) {
     const esc = this.esc;

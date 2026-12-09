@@ -63,7 +63,14 @@ assert.ok(!html.includes('<summary>Follow-up and relationships</summary>'));
 assert.ok(ui.historyBlock({follow_up_review:{date:'2026-11-18',scope:'Primary publication'}}).includes('Primary publication'), 'An actual bounded review must remain visible even without events');
 assert.deepEqual(ui.reviewCoverage([{verification_status:'verified',evidence:{},source_review:{date:'2026-11-18',scope:'Abstract'}},{verification_status:'needs verification',evidence:{}},{verification_status:'verified',source_review:{date:'2026-11-18'}}]), {total:3,annotated:2,reviewed:1,checked:2});
 assert.deepEqual(ui.reviewCoverage([]), {total:0,annotated:0,reviewed:0,checked:0});
-assert.ok(ui.sourceBadge({verification_status:'needs verification'}).includes('Needs source check'));
+for (const [record, status] of [
+  [{verification_status:'needs verification'}, 'Needs source check'],
+  [{verification_status:'verified'}, 'Source checked'],
+  [{verification_status:'verified', source_review:{scope:'Full text not read'}}, 'Source checked (abstract only)'],
+]) {
+  assert.equal(ui.sourceBadge(record), `<p class="source-status"><b>Editorial check:</b> ${status}.</p>`);
+}
+assert.ok(html.includes('Independent confirmation is not assessed by this label.'));
 const context = ui.readingContext({summary:'Same measured result',evidence:{tested:'Same measured result',ai_role:'AI <screening>',unknown:'Clinical benefit not assessed'}});
 assert.ok(context.includes('AI &lt;screening&gt;') && context.includes('Clinical benefit not assessed'));
 assert.ok(!context.includes('Same measured result'), 'A tested field identical to the displayed finding must not be repeated');
