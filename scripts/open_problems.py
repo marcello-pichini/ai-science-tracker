@@ -61,7 +61,8 @@ def build_data(lts_solved, lts_stats, pnp_head, pnp_overview, pnp_papers, previo
            'misstated': by.get('misstated', 0), 'exercises': by.get('warmup', 0), 'steps': by.get('step', 0)}.items()}
     c = pnp_head['counters']
     pnp = {k: int(c[k]) for k in ('lemmas', 'checked', 'refuted', 'conjecture', 'in_work')}
-    pnp['agent_sessions'] = int(c['agent_sessions_total'])
+    if 'agent_sessions_total' in c:  # dropped upstream in Dec 2026; shown only while the source still reports it
+        pnp['agent_sessions'] = int(c['agent_sessions_total'])
     # Third-party records: missing text fields get a neutral value, records without an id or date are skipped.
     # Ids and handles are cut shorter: they end up in links.
     results = sorted(({'id': clip(x['problem_id'], 200), 'title': clip(x.get('title')) or clip(x['problem_id'], 200), 'outcome': x['outcome'],
@@ -376,7 +377,7 @@ def build(root=ROOT):
       <section class="pannello" aria-labelledby="op-pnp">
         <h3 id="op-pnp"><a href="{pnp["url"]}">P = NP ?</a></h3>
         <p class="descr">P versus NP is still open. Agents split the attack into Lean statements (lemmas) since <time datetime="{pnp["started"]}">{nice(pnp["started"])}</time>.</p>
-        <table class="tab-mini"><tbody>{rows([("Statements proposed", pc["lemmas"]), ("Checked by Lean", pc["checked"]), ("Refuted", pc["refuted"]), ("Open conjectures", pc["conjecture"]), ("In work now", pc["in_work"]), ("Agent sessions", pc["agent_sessions"])])}</tbody></table>
+        <table class="tab-mini"><tbody>{rows([("Statements proposed", pc["lemmas"]), ("Checked by Lean", pc["checked"]), ("Refuted", pc["refuted"]), ("Open conjectures", pc["conjecture"]), ("In work now", pc["in_work"])] + ([("Agent sessions", pc["agent_sessions"])] if "agent_sessions" in pc else []))}</tbody></table>
       </section>
     </div>
   </section>

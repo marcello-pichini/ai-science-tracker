@@ -36,6 +36,12 @@ class OpenProblemsTest(unittest.TestCase):
         self.assertEqual(d['model_families']['gpt'], op.FAMILIES['GPT'])
         self.assertEqual(d['undeclared_model'], op.UNDECLARED)
 
+    def test_counter_dropped_upstream_is_left_out(self):
+        head = {**HEAD, 'counters': {k: v for k, v in HEAD['counters'].items() if k != 'agent_sessions_total'}}
+        d = op.build_data({'byOutcome': {'open': 1}, 'solved': [solved('open')]}, STATS, head, {'programs': []}, {'papers': []},
+                          {}, '2026-11-28T12:00Z')
+        self.assertNotIn('agent_sessions', d['sources']['pequalnp']['counts'])
+
     def test_refresh_is_refused_when_counts_disagree_or_drop(self):
         # The result list must match the source's own counts for kept outcomes, and must not shrink sharply.
         with self.assertRaises(ValueError):
