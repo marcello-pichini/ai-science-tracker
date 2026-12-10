@@ -96,7 +96,10 @@ class DesignTests(unittest.TestCase):
                 self.assertLessEqual(text.count('aria-current="page"'), 1)  # profile.html is not a menu item
                 self.assertIn('og:image', text)
                 self.assertIn('rel="canonical"', text)
-                self.assertRegex(text, r'<title>[^<]*AI Science Tracker</title>')
+                if page.name == 'index.html':
+                    self.assertRegex(text, r'<title>AI Science Tracker · [^<]+</title>')
+                else:
+                    self.assertRegex(text, r'<title>[^<]*AI Science Tracker</title>')
                 menu = re.search(r'<nav class="menu".*?</nav>', text, re.S).group()
                 self.assertNotIn('nav-more', menu)
                 self.assertEqual(re.findall(r'<summary>([^<]+)</summary>', menu),

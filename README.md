@@ -1,3 +1,5 @@
+**Official website:** [AI Scientific Discoveries Tracker and Database · AI Science Tracker](https://aisciencetracker.org/)
+
 # AI Science Tracker
 
 Scientific discoveries and artificial intelligence models.

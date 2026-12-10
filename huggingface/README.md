@@ -24,13 +24,14 @@ configs:
 
 # AI Science Tracker
 
-A sourced catalog of scientific discoveries enabled by AI since 2020.
+**Official website:** [AI Scientific Discoveries Tracker and Database · AI Science Tracker](https://aisciencetracker.org/)
+
+An open dataset of scientific discoveries enabled by AI since 2020, with links to original research and details on how each result was tested.
 
 Why it exists: [read the manifesto](https://aisciencetracker.org/manifesto.html).
 
 An open, source-linked reference record for researchers: every record keeps its original source link and a stable ID. Figures are reported by the sources and have not been independently verified.
 
-- **Website:** https://aisciencetracker.org/
 - **Methodology:** https://aisciencetracker.org/methodology.html
 - **Source code and full data:** https://github.com/marcello-pichini/ai-science-tracker
 - **DOI (Zenodo, latest version):** https://doi.org/10.5281/zenodo.24217686
