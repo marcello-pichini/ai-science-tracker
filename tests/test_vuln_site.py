@@ -57,6 +57,7 @@ class SiteExportTests(unittest.TestCase):
         self.assertEqual(r['advisory'], 'https://acme.example/sa-1')
         self.assertNotIn('summary', r)
         self.assertEqual(r['description'], 'A flaw.')  # no title: the description's first sentence
+        self.assertEqual(vs.short('word ' * 30), ('word ' * 13).strip() + '…')  # long titles and leads cut at a word
         self.assertEqual(vs.links('CVE-2026-0001')['nvd'], 'https://nvd.nist.gov/vuln/detail/CVE-2026-0001')
         self.assertEqual(vs.links('GHSA-aaaa-bbbb-cccc'), {'osv': 'https://osv.dev/vulnerability/GHSA-aaaa-bbbb-cccc'})
         self.assertEqual(vs.links('CNVD-2024-1'), {})

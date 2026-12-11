@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PREVIEW_DAYS = 365
 CRITICAL = 9.0
 TOP = 15
-LEAD_MAX = 80  # characters of description kept for untitled rows; keeps the preview well under 5 MB
+LEAD_MAX = 70  # characters of title or description lead kept per row; keeps the preview under 5 MB
 CATEGORY_MIN = 20  # categories below this get no page of their own (no thin pages)
 # Real, public vulnerabilities: a CISA KEV CVE missing from the CVE List snapshot counts like a published one.
 LIVE = ('PUBLISHED', 'NOT_IN_CVE_LIST_SNAPSHOT')
@@ -72,6 +72,13 @@ def in_preview(row, since):
     return score is not None and score >= CRITICAL and (row['published'] or '')[:10] >= since
 
 
+def short(text):
+    """Cut long text at a word boundary and mark the cut, so API readers see no broken word."""
+    if text and len(text) > LEAD_MAX:
+        return text[:LEAD_MAX - 1].rsplit(' ', 1)[0].rstrip(',;:') + '…'
+    return text
+
+
 def slim(row):
     sev = row['severity'] or {}
     # The products most sources name first (log4j before an app that bundles it), as the row summary does.
@@ -81,11 +88,9 @@ def slim(row):
     # No title: the description's first sentence, short, so the entry still says what it is.
     # A KEV CVE missing from the CVE List snapshot has no CVE text yet: CISA's short description stands in.
     text = row['description'] or (row['kev'] or {}).get('description') or ''
-    lead = None if row['title'] else re.split(r'(?<=[.;])\s', text.strip(), 1)[0] or None
-    if lead and len(lead) > LEAD_MAX:  # cut at a word boundary and mark the cut, so API readers see no broken word
-        lead = lead[:LEAD_MAX - 1].rsplit(' ', 1)[0].rstrip(',;:') + '…'
+    lead = None if row['title'] else short(re.split(r'(?<=[.;])\s', text.strip(), 1)[0]) or None
     out = {'id': row['id'], 'state': None if row['state'] == 'PUBLISHED' else row['state'],
-           'title': row['title'] or None, 'description': lead, 'published': (row['published'] or '')[:10] or None,
+           'title': short(row['title']) or None, 'description': lead, 'published': (row['published'] or '')[:10] or None,
             'score': sev.get('score'), 'band': sev.get('band') or 'unscored', 'score_source': sev.get('source'),
             'priority': (row['priority'] or {}).get('level'), 'kev_added': (row['kev'] or {}).get('date_added'),
             'epss': (row['epss'] or {}).get('score'), 'products': [p['product_key'] for p in products],
