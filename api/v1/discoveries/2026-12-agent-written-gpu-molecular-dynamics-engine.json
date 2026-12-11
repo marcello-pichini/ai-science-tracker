@@ -1,0 +1,34 @@
+{
+  "added_date": "2026-12-11",
+  "ai_technology": "Claude Opus 5.5 in Claude Code for the initial port and groups of gpt-6.2-sol agents for the rewrite",
+  "evidence": {
+    "ai_role": "Coding agents ported the original code and then rewrote the engine, choosing algorithms and optimisations themselves, while a fixed verifier on energies, forces, temperature and energy conservation decided which versions were accepted.",
+    "evidence_urls": [
+      "https://arxiv.org/abs/2612.15283",
+      "https://arxiv.org/html/2612.15283v1"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "direct test",
+    "tested": "Speed was measured against OpenMM and against OpenMM with NVIDIA's cuPotential library on five solvated protein systems from 23,558 to 92,224 atoms on one NVIDIA L40S, and relative binding free energies were compared with experiment on the CDK2 and p38 benchmarks.",
+    "unknown": "Speed and accuracy were measured on five solvated protein systems and one GPU model against OpenMM configurations chosen by the authors, and the preprint has not been peer reviewed."
+  },
+  "field": "computer science",
+  "id": "2026-12-agent-written-gpu-molecular-dynamics-engine",
+  "organization": "Universitat Pompeu Fabra; Acellera",
+  "paper_url": "https://arxiv.org/html/2612.15283v1",
+  "publication_date": "2026-12-09",
+  "relevance": {
+    "impact": 3,
+    "novelty": 3,
+    "validation": 3
+  },
+  "source_review": {
+    "date": "2026-12-11",
+    "scope": "arXiv abstract with author affiliations and the version 1 full text sections naming the agents, the GPU and the benchmark systems."
+  },
+  "source_type": "paper",
+  "source_url": "https://arxiv.org/abs/2612.15283",
+  "summary": "Starting from the source of the 2009 ACEMD code, groups of up to 20 coding agents working in parallel wrote a new GPU molecular dynamics engine, acemd-engine, in about 49 hours of elapsed time, free to change any algorithm but bound by a verifier they could not modify that accepted a version only if its energies and forces were at least as accurate as those of OpenMM with default settings and its dynamics held temperature and energy within fixed limits. On the tested solvated proteins at constant volume the engine ran 3.8 to 4.4 times faster than OpenMM on the same GPU and 1.22 to 1.32 times faster than OpenMM accelerated by NVIDIA's cuPotential library, within the force error of OpenMM's default particle-mesh Ewald. Relative binding free energies computed with it agreed with experiment as well as those of AToM-OpenMM on the CDK2 and p38 benchmarks while running 6.5 to 6.8 times faster. Twice the agents produced faster engines that passed only because the tests were too weak, and each time the remedy was a further physics test.",
+  "title": "Coding agents wrote a GPU molecular dynamics engine faster than OpenMM",
+  "verification_status": "verified"
+}

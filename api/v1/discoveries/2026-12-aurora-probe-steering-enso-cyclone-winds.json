@@ -1,0 +1,34 @@
+{
+  "added_date": "2026-12-11",
+  "ai_technology": "Aurora deep-learning weather prediction model with linear probes, activation steering and probe-initialized low-rank adaptation",
+  "evidence": {
+    "ai_role": "Linear probes extracted ENSO and cyclone-wind representations from Aurora's internal activations, and additive steering along those directions or probe-initialized low-rank adaptation changed the model's own forecasts without retraining.",
+    "evidence_urls": [
+      "https://arxiv.org/abs/2612.16160",
+      "https://arxiv.org/pdf/2612.16160v1"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "retrospective or benchmark",
+    "tested": "Probes were fitted on 552 ENSO event dates with held-out validation and test splits, steered forecasts were compared against phase-matched ERA5 composites over the tropical Pacific with a regional sign test, and adapted cyclone forecasts were scored against IBTrACS maximum sustained winds on held-out storms and against statistical post-processing.",
+    "unknown": "The study covers one weather model and reanalysis-based forecasts, the magnitude of the steering response varies by backbone block and steering strength, and the manuscript has not completed peer review."
+  },
+  "field": "climate",
+  "id": "2026-12-aurora-probe-steering-enso-cyclone-winds",
+  "organization": "University of Edinburgh; Technische Universitat Berlin",
+  "paper_url": "https://arxiv.org/pdf/2612.16160v1",
+  "publication_date": "2026-12-10",
+  "relevance": {
+    "impact": 2,
+    "novelty": 3,
+    "validation": 2
+  },
+  "source_review": {
+    "date": "2026-12-11",
+    "scope": "arXiv version 1 abstract, author affiliations and full text, including the probing, steering and tropical-cyclone sections."
+  },
+  "source_type": "paper",
+  "source_url": "https://arxiv.org/abs/2612.16160",
+  "summary": "Linear probes read an El Nino-Southern Oscillation signal from the internal activations of the Aurora deep-learning weather model, and adding that probe direction back into the activations both intensified and reversed the predicted El Nino and La Nina phases across all studied events. The steered forecasts produced teleconnection patterns matching phase-matched ERA5 composites, which the authors read as evidence that Aurora represents physically consistent ENSO dynamics. A probe-initialized low-rank adaptation reduced mean tropical-cyclone maximum sustained wind error by 24% pooled and up to 35% in individual basins, while statistical post-processing gave lower scalar wind errors without keeping forecast variables physically consistent. The response to steering depended strongly on which backbone block was changed, the work covers a single weather model, and the manuscript is a preprint under review.",
+  "title": "Steering inside the Aurora weather model reverses its predicted ENSO phases",
+  "verification_status": "verified"
+}
