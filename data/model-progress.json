@@ -1,7 +1,7 @@
 {
   "fetched_on": "2026-12-11",
   "source_url": "https://epoch.ai/data/benchmark_data.zip",
-  "zip_sha256": "a2827446e6455d908fa9e11a782546cf40a4bb47c35f4175098ea2e739a1c27a",
+  "zip_sha256": "06cbe82a7bc7955ef330956634bb201d95cf7dc3ad32b224fcf5cdc242005596",
   "catalog_snapshot": "5e0ae390ff3dd5b13fdc623535d5f0ce35cb1449a8bb3906ad9baa6358eb3eda",
   "license": "CC BY 4.0; attribute Epoch AI",
   "labs": [
@@ -39,6 +39,96 @@
   "unmatched_benchmark_rows": {},
   "models": [
     {
+      "id": "GPT-6.3 Astra",
+      "name": "GPT-6.3 Astra",
+      "lab": "OpenAI",
+      "organization": "OpenAI",
+      "lab_inferred": false,
+      "date": "2026-12-11",
+      "date_basis": "Benchmark release date",
+      "catalog_date": null,
+      "catalog_releases": [],
+      "eci": null,
+      "eci_low": null,
+      "eci_high": null,
+      "access": "API access",
+      "domain": null,
+      "parameters": null,
+      "compute_flop": null,
+      "variants": [
+        "gpt-6.3-astra_high",
+        "gpt-6.3-astra_low",
+        "gpt-6.3-astra_max",
+        "gpt-6.3-astra_medium",
+        "gpt-6.3-astra_unknown",
+        "gpt-6.3-astra_xhigh"
+      ],
+      "benchmarks": {},
+      "catalog_link": null,
+      "source": "https://epoch.ai/benchmarks"
+    },
+    {
+      "id": "Muse Ember 1.1",
+      "name": "Muse Ember 1.1",
+      "lab": "Meta",
+      "organization": "Meta AI",
+      "lab_inferred": false,
+      "date": "2026-12-08",
+      "date_basis": "Benchmark release date",
+      "catalog_date": null,
+      "catalog_releases": [],
+      "eci": null,
+      "eci_low": null,
+      "eci_high": null,
+      "access": "API access",
+      "domain": null,
+      "parameters": null,
+      "compute_flop": null,
+      "variants": [
+        "muse-ember-1.1_high",
+        "muse-ember-1.1_low",
+        "muse-ember-1.1_max",
+        "muse-ember-1.1_medium",
+        "muse-ember-1.1_minimal",
+        "muse-ember-1.1_unknown",
+        "muse-ember-1.1_xhigh"
+      ],
+      "benchmarks": {
+        "frontiermath_tier_4_v2.csv": {
+          "score": 65.85365853658537,
+          "variant": "muse-ember-1.1_max",
+          "configurations": [
+            {
+              "variant": "muse-ember-1.1_max",
+              "score": 65.85365853658537
+            }
+          ]
+        },
+        "simpleqa_verified.csv": {
+          "score": 29.599999999999998,
+          "variant": "muse-ember-1.1_max",
+          "configurations": [
+            {
+              "variant": "muse-ember-1.1_max",
+              "score": 29.599999999999998
+            }
+          ]
+        },
+        "mystery_game_puzzles.csv": {
+          "score": 33.0,
+          "variant": "muse-ember-1.1_max",
+          "configurations": [
+            {
+              "variant": "muse-ember-1.1_max",
+              "score": 33.0
+            }
+          ]
+        }
+      },
+      "catalog_link": null,
+      "source": "https://epoch.ai/benchmarks"
+    },
+    {
       "id": "Qwen4-35B-A3B",
       "name": "Qwen4-35B-A3B",
       "lab": "Alibaba",
@@ -62,7 +152,38 @@
         "Qwen4-35B-A3B_unknown",
         "Qwen4-35B-A3B_xhigh"
       ],
-      "benchmarks": {},
+      "benchmarks": {
+        "frontiermath_tier_4_v2.csv": {
+          "score": 14.634146341463413,
+          "variant": "Qwen4-35B-A3B_xhigh",
+          "configurations": [
+            {
+              "variant": "Qwen4-35B-A3B_xhigh",
+              "score": 14.634146341463413
+            }
+          ]
+        },
+        "simpleqa_verified.csv": {
+          "score": 12.9,
+          "variant": "Qwen4-35B-A3B_xhigh",
+          "configurations": [
+            {
+              "variant": "Qwen4-35B-A3B_xhigh",
+              "score": 12.9
+            }
+          ]
+        },
+        "mystery_game_puzzles.csv": {
+          "score": 26.0,
+          "variant": "Qwen4-35B-A3B_xhigh",
+          "configurations": [
+            {
+              "variant": "Qwen4-35B-A3B_xhigh",
+              "score": 26.0
+            }
+          ]
+        }
+      },
       "catalog_link": null,
       "source": "https://epoch.ai/benchmarks"
     },
@@ -4777,17 +4898,34 @@
       "parameters": null,
       "compute_flop": null,
       "variants": [
+        "gemma-4-31B-it-self-hosted",
+        "gemma-4-31B-it-self-hosted_none",
+        "gemma-4-31B-it-self-hosted_unknown",
         "gemma-4-31b-it",
         "gemma-4-31b-it_minimal"
       ],
       "benchmarks": {
         "simpleqa_verified.csv": {
-          "score": 10.4,
-          "variant": "gemma-4-31b-it",
+          "score": 10.9,
+          "variant": "gemma-4-31B-it-self-hosted",
           "configurations": [
+            {
+              "variant": "gemma-4-31B-it-self-hosted",
+              "score": 10.9
+            },
             {
               "variant": "gemma-4-31b-it",
               "score": 10.4
+            }
+          ]
+        },
+        "mystery_game_puzzles.csv": {
+          "score": 11.0,
+          "variant": "gemma-4-31B-it-self-hosted",
+          "configurations": [
+            {
+              "variant": "gemma-4-31B-it-self-hosted",
+              "score": 11.0
             }
           ]
         }
