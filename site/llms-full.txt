@@ -1,8 +1,43 @@
 # AI Science Tracker: full catalog
 
-> All 5,598 active entries, newest first. Figures are reported by the sources and are not independently verified. For a scientific claim, cite the original source linked in the entry and say that you found it through AI Science Tracker (aisciencetracker.org), with a link to the entry page. For an evidence classification, a count or a comparison across entries, cite AI Science Tracker with the entry or page URL and the catalog date given after "As of". Licensed CC BY 4.0 (attribute "AI Science Tracker" with a link). Structured data: https://aisciencetracker.org/data/discoveries.json
+> All 5,616 active entries, newest first. Figures are reported by the sources and are not independently verified. For a scientific claim, cite the original source linked in the entry and say that you found it through AI Science Tracker (aisciencetracker.org), with a link to the entry page. For an evidence classification, a count or a comparison across entries, cite AI Science Tracker with the entry or page URL and the catalog date given after "As of". Licensed CC BY 4.0 (attribute "AI Science Tracker" with a link). Structured data: https://aisciencetracker.org/data/discoveries.json
 
-As of 2026-12-09, AI Science Tracker lists 5,598 catalog entries in 12 fields, each linked to its original source.
+As of 2026-12-10, AI Science Tracker lists 5,616 catalog entries in 12 fields, each linked to its original source.
+
+## Gradient boosting model predicts fractional iron absorption in premenopausal women
+2026-12-09 · medicine · ETH Zurich
+ID: 2026-12-xgboost-iron-absorption-individualised-dosing · Added: 2026-12-10 · Evidence: prospective or independent check
+Page: https://aisciencetracker.org/share/2026-12-xgboost-iron-absorption-individualised-dosing.html
+Source: https://doi.org/10.1016/s2352-3026(26)00258-9
+Paper: https://europepmc.org/article/MED/43160234
+
+An XGBoost model was trained on 5595 stable-isotope measurements of fractional iron absorption from 1729 women in 55 studies conducted by ETH Zurich between 1990 and 2023. It explained 75.7% of variance in held-out test data (R2 0.757, 95% CI 0.724 to 0.783), against 29.9% for multivariable linear regression, and identified iron compound, iron status and dietary modifiers as major predictors with substantial interindividual heterogeneity in their effects. In a 14-day study (n=18), predicted high absorbers received 100 mg and predicted low absorbers 180 mg of labelled oral iron, and both groups absorbed 12-13 mg. In a 74-day study (n=36) with 80 mg or 160 mg daily, both groups showed similar increases in serum ferritin. The prospective studies were small and had no arm receiving a standard uniform dose.
+
+## XGBoost and SHAP tracking separate metabolite-mediated from metabolite-masked genetic effects on LDL cholesterol
+2026-12-09 · biology · University of Texas Southwestern Medical Center
+ID: 2026-12-shaptrack-xgboost-ldl-metabolite-mediated-snps · Added: 2026-12-10 · Evidence: retrospective or benchmark
+Page: https://aisciencetracker.org/share/2026-12-shaptrack-xgboost-ldl-metabolite-mediated-snps.html
+Source: https://doi.org/10.64898/2026.12.07.772116
+Paper: https://www.biorxiv.org/content/10.64898/2026.12.07.772116v1
+
+SHAPTrack compares an XGBoost model built from SNPs alone with a joint model that adds metabolomic data, then tracks how much of each SNP's SHAP importance is retained. In 8,953 participants of the Canadian Longitudinal Study on Aging, using 59,091 SNPs and 1,257 metabolites, the genomics-only and joint models explained 12.3% and 63.4% of held-out LDL-C variance. Of 88 consistently selected established loci, 26 lost and 10 gained importance. Losing SNPs had a larger proportion of their LDL-C association mediated by the metabolome than other established SNPs (73% vs. 53%, p = 4.7 x 10^-6), including variants at FADS1, TRIB1, DOCK7 and LDLR, and two CETP-region variants appeared to have direct effects partly masked by opposite indirect effects through plasmalogens and other phospholipids. The work is a preprint, and the abstract does not report replication in an independent cohort.
+
+## Motif-based negative datasets sharpen peptide predictors whose top candidates held up in assays
+2026-12-09 · biology · Edith Cowan University; Commonwealth Scientific and Industrial Research Organisation
+ID: 2026-12-scavenpred-ace-ipred-peptide-assays · Added: 2026-12-10 · Evidence: direct test
+Page: https://aisciencetracker.org/share/2026-12-scavenpred-ace-ipred-peptide-assays.html
+Source: https://doi.org/10.1093/bioadv/vbag366
+
+ScavenPred and ACE-iPred were trained with putative negative datasets built by excluding sequence motifs of active peptides, combined with feature selection on physicochemical descriptors. In vitro assays supported the predicted free radical scavenging activity of five of seven high-scoring peptides and angiotensin-converting enzyme inhibition for six of eight high-scoring peptides. Activity was measured only in vitro on a small set of candidates, and the abstract does not give the sequences of the tested peptides or whether they were already characterized
+
+## Ensemble learning on a 6,433-genome Salmonella pangenome separates host sources beyond clade membership
+2026-12-09 · biology · Beijing Institute of Mathematical Sciences and Applications; Henan Agricultural University
+ID: 2026-12-salmonella-pangenome-host-signatures · Added: 2026-12-10 · Evidence: retrospective or benchmark
+Page: https://aisciencetracker.org/share/2026-12-salmonella-pangenome-host-signatures.html
+Source: https://doi.org/10.34133/csbj.0303
+Paper: https://pmc.ncbi.nlm.nih.gov/articles/PMC13848701/
+
+A pangenome built from 6,433 quality-filtered Salmonella isolates with recorded host sources supplied gene presence-absence features for three one-vs-rest classifiers of human-, swine- and chicken-associated isolates. Boruta selection kept 1,601, 901 and 1,539 gene-cluster features for the three tasks, and a weighted soft-voting ensemble of LightGBM, XGBoost, random forest, support vector machine and multilayer perceptron models reached a macro-averaged AUROC of 0.81 plus or minus 0.023 when entire phylogenetic clades were withheld, against 0.69 plus or minus 0.004 for a baseline using clade membership alone. SHAP attribution ranked genes including the long polar fimbrial gene lpfE for human-associated isolates and malX_1 and dgoT for swine-associated isolates, and prioritized gene-gene interaction pairs. In a held-out set of 223 isolates collected in Guangdong between 2010 and 2014, discrimination differed by host: AUROC 0.921 for human, 0.824 for swine and 0.678 for chicken, where recall fell to 0.235 at the fixed 0.50 threshold. The gene functions were annotated computationally and not tested experimentally
 
 ## Protein language model classifiers uncover phage antimicrobial peptides and the first viral entericidins
 2026-12-09 · biology · University of California, Berkeley
@@ -13,6 +48,86 @@ Paper: https://doi.org/10.64898/2026.12.06.769917
 
 Protein-embedding classifiers trained on amino acid sequence alone were applied to small proteins in the Global Microbial SmORF Catalog and in IMG/VR 4.0, where the phage classifier uncovered 2.62 million viral candidates, 28.5% of them predicted to be secreted or membrane-associated. It reported 34,811 candidate antimicrobial peptides, of which 10,858 lack identical matches in published catalogs, and 818 entericidin-family proteins, described as the first entericidins reported in any virus. Expression in Escherichia coli confirmed strong toxicity for a novel antimicrobial and for three of four entericidins. In the early-life gut virome the classifier mapped 21,325 clusters with age-associated richness across 1,013 infant samples. The work is a preprint and only a few predicted candidates were tested experimentally.
 
+## NovaChrom recommends chiral separation protocols from molecular structure and resolves new compounds in blind tests
+2026-12-09 · chemistry · Wuhan University; Shanghai Artificial Intelligence Laboratory
+ID: 2026-12-novachrom-chiral-separation-protocol-recommendation · Added: 2026-12-10 · Evidence: prospective or independent check
+Page: https://aisciencetracker.org/share/2026-12-novachrom-chiral-separation-protocol-recommendation.html
+Source: https://doi.org/10.1021/acscentsci.6c01600
+Paper: https://pubs.acs.org/doi/10.1021/acscentsci.6c01600
+
+NovaChrom was built on ChirSepDB, a database of more than 100 000 chiral separation records extracted from the literature with a large-language-model-assisted pipeline followed by automated filtering and manual verification. Given only a SMILES string, it combines retrieval-based reasoning with molecular representation learning to rank complete separation protocols, including chiral stationary phase, mobile-phase composition and operating conditions, with expected retention behavior. On a multicondition benchmark it reached 74.9% Top-1 and 90.0% Top-2 accuracy for chiral stationary phase recommendation. In blind prospective validations performed across independent laboratories, four of the five highest-ranked recommendations successfully resolved previously unreported compounds. The abstract does not report how many laboratories took part or how resolution was scored.
+
+## Machine-learning screening identifies a ZSM-5/PdPt-AlOOH tandem catalyst for low-temperature formaldehyde oxidation
+2026-12-09 · chemistry · Dalian University of Technology
+ID: 2026-12-ml-zsm5-pdpt-alooh-tandem-formaldehyde-catalyst · Added: 2026-12-10 · Evidence: direct test
+Page: https://aisciencetracker.org/share/2026-12-ml-zsm5-pdpt-alooh-tandem-formaldehyde-catalyst.html
+Source: https://doi.org/10.1021/acscatal.6c05238
+Paper: https://pubs.acs.org/doi/10.1021/acscatal.6c05238
+
+Several machine-learning models were trained on 1487 literature records of formaldehyde (HCHO) oxidation, and the best-performing XGBoost model screened a virtual library of 3,657,528 candidate downstream catalysts for ZSM-5-based tandem catalysts, identifying 277 with predicted T100 below 30°C. In experimental validation the tandem ZSM-5/PdPt-AlOOH catalyst performed best, reaching a reaction rate of 22.1 μmol gM−1 s−1 at 25°C with 0.21 wt % metal, above conventional Pd- and Pt-based catalysts reported in the literature. Mechanistic studies point to CH3OH as the intermediate bridging the tandem pathway, with the Pd-Pt alloy composition balancing electron modulation. The abstract does not report how many of the 277 predicted catalysts were synthesized.
+
+## Machine-learned potential simulations trace MOF-5 negative thermal expansion to linker translations
+2026-12-09 · materials · Friedrich Schiller University Jena; Carl von Ossietzky University of Oldenburg
+ID: 2026-12-mace-potential-mof-5-negative-thermal-expansion-origin · Added: 2026-12-10 · Evidence: retrospective or benchmark
+Page: https://aisciencetracker.org/share/2026-12-mace-potential-mof-5-negative-thermal-expansion-origin.html
+Source: https://arxiv.org/abs/2612.15071
+Paper: https://arxiv.org/pdf/2612.15071v1
+
+First-principles calculations and molecular dynamics on a MACE machine-learned potential were used to examine negative thermal expansion in the metal-organic framework MOF-5. The simulations indicate that agreement of the quasi-harmonic approximation with experiment is an artifact of extrapolating into volume regimes with imaginary phonons. Path-integral molecular dynamics reproduced the measured lattice parameter to within 0.005 Å at 100, 200 and 300 K and attributes the contraction to transverse translations of the linker axis, with librations playing a negligible role. Standard self-consistent phonon methods underestimate the contraction. The work is computational, covers one framework and has not been peer reviewed.
+
+## Language model guided by reinforcement learning proposes dark energy equations of state that fit cosmological data
+2026-12-09 · astronomy · Northeastern University; University of Chinese Academy of Sciences
+ID: 2026-12-llm-reinforcement-learning-dark-energy-equations-of-state · Added: 2026-12-10 · Evidence: retrospective or benchmark
+Page: https://aisciencetracker.org/share/2026-12-llm-reinforcement-learning-dark-energy-equations-of-state.html
+Source: https://doi.org/10.5281/zenodo.25001107
+Paper: https://zenodo.org/records/25001108/files/main.pdf
+
+A framework combining a large language model with retrieval-augmented generation and reinforcement learning proposed analytic expressions for the dark energy equation of state and its normalized energy density, screened against DESY5 supernova data, DESI DR2 baryon acoustic oscillation measurements and the binned Planck 2018 temperature power spectrum. The search recovered several established parameterizations and retained three two-parameter candidates, named BTDE, NTP and RWC, all of which reproduce a low-redshift crossing of w = -1. In a full-likelihood fit to Planck CMB, DESI DR2 BAO and DESY5 data, BTDE reduced the total chi-squared by 19.2 relative to LCDM and by 1.0 relative to the CPL parameterization, while NTP and RWC reduced it by 11.4 and 10.0 relative to LCDM. The retrieval corpus was restricted to papers first posted on arXiv by 31 December 2023, and the datasets used for the final fits also guided the screening during the search. The posting is a preprint without peer review, and no independent confirmation of the candidate models is reported.
+
+## Language model agents propose new dispersion measure distributions for fast radio burst cosmology
+2026-12-09 · astronomy · Northeastern University (China); University of Chinese Academy of Sciences
+ID: 2026-12-llm-agents-fast-radio-burst-dispersion-measure-models · Added: 2026-12-10 · Evidence: retrospective or benchmark
+Page: https://aisciencetracker.org/share/2026-12-llm-agents-fast-radio-burst-dispersion-measure-models.html
+Source: https://arxiv.org/abs/2612.15198
+Paper: https://arxiv.org/pdf/2612.15198v1
+
+Two large language model agents searched for equations describing the host-galaxy and intergalactic contributions to fast radio burst dispersion measures, one proposing models informed by the literature and the other checking their physical interpretation. For 120 localized bursts, replacing the intergalactic distribution of the IllustrisTNG-calibrated reference with a redshift-dependent asymmetric distribution increased the log evidence by 7.69 ± 0.13. Allowing an asymmetric host distribution raised it by a further 0.99 ± 0.14. The result depends on a small localized sample and a single reference model, and the preprint has not been peer reviewed.
+
+## GNPS2 language-model agent proposes structures of unknown drug metabolites, two confirmed experimentally
+2026-12-09 · chemistry · University of California, Riverside; University of California San Diego
+ID: 2026-12-gnps2-agent-unknown-drug-metabolite-structures · Added: 2026-12-10 · Evidence: direct test
+Page: https://aisciencetracker.org/share/2026-12-gnps2-agent-unknown-drug-metabolite-structures.html
+Source: https://doi.org/10.1021/jacs.6c12950
+Paper: https://pubs.acs.org/doi/10.1021/jacs.6c12950
+
+A GNPS2 agent built on a large language model combined spectral alignment, molecular formula inference, rule-based structure enumeration and machine learning spectrum prediction to propose structures for unknown drug metabolites in public LC-MS/MS data. Structures it proposed for hydroxyzine O-phosphate and an acetaminophen O-p-coumarate ester were confirmed experimentally, and it identified two previously uncharacterized oxidative ibuprofen-carnitine conjugates in public repositories. The authors present this as a feasibility demonstration and do not evaluate annotation sensitivity, specificity or accuracy systematically.
+
+## Generative active learning yields a refractory alloy with 296 MPa yield strength at 2273 K
+2026-12-09 · materials · Peking University; Academy of Military Sciences
+ID: 2026-12-generative-active-learning-refractory-alloy · Added: 2026-12-10 · Evidence: direct test
+Page: https://aisciencetracker.org/share/2026-12-generative-active-learning-refractory-alloy.html
+Source: https://doi.org/10.1038/s41524-026-02426-x
+Paper: https://www.nature.com/articles/s41524-026-02426-x
+
+A closed-loop generative active learning framework coupled a conditional diffusion generator with an uncertainty-aware surrogate model and thermodynamic filters to propose NbMoTaW-based refractory high-entropy alloys. Within four rounds of synthesis and testing, six candidate alloys were evaluated, and Nb5Mo3Ta64W27V1 showed a compressive yield strength of 296 MPa at 2273 K and a room-temperature compressive fracture strain of 30.3%. Microstructural characterization showed a chemically homogeneous BCC solid solution. The comparison rests on a compression-based literature benchmark and a small number of tested alloys.
+
+## Deep learning composition screening designs a Ni-Ti-Zr shape memory alloy with a 177 C transformation temperature
+2026-12-09 · materials · Jilin University
+ID: 2026-12-deep-learning-design-niti-zr-high-temperature-shape-memory-alloy · Added: 2026-12-10 · Evidence: direct test
+Page: https://aisciencetracker.org/share/2026-12-deep-learning-design-niti-zr-high-temperature-shape-memory-alloy.html
+Source: https://doi.org/10.21203/rs.3.rs-11657520/v1
+Paper: https://www.researchsquare.com/article/rs-11657520/v1
+
+A deep learning framework combining autoencoders with multi-head self-attention was used to screen alloy compositions and predict phase transformation behaviour and transformation temperatures for high-temperature NiTi shape memory alloys. The framework led to the design of Ni43.2Ti41.8Zr15 (at.%), which was fabricated by additive manufacturing and reached a transformation temperature of 177°C, a 21% increase over conventional NiTi alloys, with a superelastic recovery rate of 97.3%, 31% above NiTi made by laser powder bed fusion. The authors also describe a strain concentration mechanism involving nanoscale twin variants and dislocation defects. The work is a preprint, and the abstract does not report the size of the training dataset, the prediction error of the model or results for other designed compositions.
+
+## Machine-learning plasma proteomics ties APOE e4 to a stable immune signature in amyotrophic lateral sclerosis
+2026-12-09 · medicine · Westmead Institute for Medical Research; University of Sydney
+ID: 2026-12-apoe-e4-plasma-immune-signature-als · Added: 2026-12-10 · Evidence: retrospective or benchmark
+Page: https://aisciencetracker.org/share/2026-12-apoe-e4-plasma-immune-signature-als.html
+Source: https://doi.org/10.1016/j.ebiom.2026.106593
+
+In the Answer ALS cohort, supervised machine learning on plasma proteomics identified a 44-protein signature associated with the APOE e4 allele that classified genotype with an area under the curve of 0.98 in amyotrophic lateral sclerosis and 0.86 in non-amyotrophic lateral sclerosis motor neuron disease, was enriched for immune and inflammatory proteins and stayed stable across repeated visits. Three signature proteins, PHGDH, TBCA and neurofilament light, tracked functional decline, and a composite score separated fast from slow progressors and was already raised in e4 carriers at baseline, including neurologically unimpaired controls. The same allele showed no effect on longitudinal motor, cognitive or neuropsychiatric trajectories and no reproducible signal in patient stem-cell-derived motor neuron multi-omic profiling. Findings come from one cohort without an independent replication cohort, and the abstract does not name the learning algorithm
+
 ## XChroma predicts 1-kb 3D genome contacts in unseen cell types and implicates two regulatory elements at the T locus
 2026-12-08 · biology · Massachusetts Institute of Technology
 ID: 2026-12-xchroma-3d-genome-prediction-germline-regulatory-elements · Added: 2026-12-09 · Evidence: direct test
@@ -22,6 +137,15 @@ Paper: https://doi.org/10.64898/2026.12.04.771483
 
 XChroma, trained only on mouse embryonic stem cell Micro-C, predicts 1-kb-resolution 3D contact maps in unseen human cell types and across mouse differentiation without contact-model fine-tuning. Combined with cell-type-specific sequence-to-accessibility predictors it allows in silico mutagenesis from DNA sequence alone in unseen cell types, and it predicts enhancer-promoter loops formed by synthetic DNA insertions that AlphaGenome does not. During germline differentiation, deletion of two regulatory elements implicated by XChroma-predicted enhancer-promoter loops at the T (Brachyury) locus reduced early T expression and impaired germline specification. The abstract does not report effect sizes, and the work is a preprint.
 
+## Language-model agents interpret NMR and mass spectra and reveal C-7 hydroxylation of a taxane core
+2026-12-08 · chemistry · University of Oxford
+ID: 2026-12-specdeck-agents-nmr-taxane-c7-hydroxylation · Added: 2026-12-10 · Evidence: direct test
+Page: https://aisciencetracker.org/share/2026-12-specdeck-agents-nmr-taxane-c7-hydroxylation.html
+Source: https://arxiv.org/abs/2612.13505
+Paper: https://arxiv.org/pdf/2612.13505v1
+
+Language-model agents in the SpecDeck framework analysed 593 unpublished experimental measurements and linked each claim in their reports to the supporting signals. On 66 samples with NMR data, the authors agreed with 63 structures proposed by the Claude Opus 5.5 agent and 58 proposed by the Astra 6.2 agent, after the agents corrected the expected structure in seven cases. In follow-up experiments, an agent found a fused pyrazole interconverting between two tautomers, and another proposed a reaction network of 50 compounds for a reacting mixture of five compounds, 9 of which were confirmed in control experiments. An agent also revised a taxane structure reported in a 2017 thesis from the 6,13-diol to the 7,13-diol, indicating that an enzyme had hydroxylated the C-7 position present in Taxol; the authors state that C-7 hydroxylation of a sparsely oxygenated taxane core has not previously been reported. The work is a preprint, and the taxane revision rests on reinspection of existing NMR spectra rather than new experiments.
+
 ## RiBoltz2 predicts structures of proteins on the ribosome and identifies YigA as ribosome-associated in E. coli
 2026-12-08 · biology · Johns Hopkins University
 ID: 2026-12-riboltz2-ribosome-bound-protein-structures-yiga · Added: 2026-12-09 · Evidence: direct test
@@ -30,6 +154,14 @@ Source: https://www.biorxiv.org/content/10.64898/2026.12.05.771587v1
 Paper: https://doi.org/10.64898/2026.12.05.771587
 
 RiBoltz2 is a pipeline built on the Boltz-2 architecture that folds a protein against a scaffold carved from a reference ribosome structure and predicts ribosome-bound structures in under five minutes on a single Nvidia A100 GPU. Predictions for the E3 ubiquitin ligase Hel2, the endonuclease Cue2 and eIF2A suggest structural explanations for Hel2 collision sensing and the two functional modes of Cue2, and a possible role for eIF2A as a 40S hibernation factor. A screen of E. coli proteins identified previously unknown ribosome-binding candidates, and one hit, YigA, was shown to associate with ribosomes on sucrose gradients. The abstract does not report experimental structures for the predicted complexes, and the work is a preprint.
+
+## Pathway-level deep learning picked rutin, and a rutin nanocrystal reduced acetaminophen liver injury in mice
+2026-12-08 · medicine · South China University of Technology
+ID: 2026-12-pathway-deep-learning-rutin-liver-injury · Added: 2026-12-10 · Evidence: direct test
+Page: https://aisciencetracker.org/share/2026-12-pathway-deep-learning-rutin-liver-injury.html
+Source: https://doi.org/10.1002/advs.79091
+
+A network-informed deep-learning framework linked disease transcriptomes to chemical space by predicting molecule-pathway interaction landscapes, and prioritized rutin for restoring the disturbed energy-metabolism network of drug-induced liver injury. Rutin was stabilized with glycyrrhizic acid as carrier-free nanocrystals by flash nanocomplexation. Computational simulations, transcriptomic profiling and an acetaminophen-challenged mouse model showed reduced hepatotoxicity through modulation of the PPAR-alpha and PCK2 regulatory network. Evidence comes from one mouse model of acute liver injury, and the abstract does not report the model architecture, its training data or its prediction accuracy
 
 ## Neural network Calabi-Yau and bundle metrics yield realistic quark and lepton masses in a heterotic compactification
 2026-12-08 · physics · Google DeepMind; Northeastern University
@@ -66,6 +198,33 @@ Source: https://link.springer.com/article/10.1007/s00586-026-10554-7
 Paper: https://doi.org/10.1007/s00586-026-10554-7
 
 Two human blood RNA-sequencing datasets of acute spinal cord injury were analysed by intersecting differentially expressed genes with co-expression modules and screening them with the Boruta algorithm and support vector machine recursive feature elimination, which retained LSP1 as the key gene with consistent diagnostic value in both datasets. LSP1 correlated positively with neutrophil infiltration, and Mendelian randomization suggested that genetically predicted higher LSP1 expression was associated with increased injury susceptibility. In mice with T10 contusion injury, LSP1 was upregulated acutely and co-localized with myeloperoxidase-positive neutrophils, and LSP1 knockout reduced neutrophil infiltration and myeloperoxidase expression, attenuated glial scarring, restored axonal and neuronal markers and improved motor recovery. The abstract does not report sample sizes or effect sizes.
+
+## Lifecycle-aware active learning selects P2 sodium-ion cathodes with long cycle life
+2026-12-08 · materials · Shanghai Jiao Tong University; City University of Hong Kong; Shenzhen Institutes of Advanced Technology, Chinese Academy of Sciences; Nanyang Technological University
+ID: 2026-12-lifecycle-aware-active-learning-sodium-ion-cathodes · Added: 2026-12-10 · Evidence: direct test
+Page: https://aisciencetracker.org/share/2026-12-lifecycle-aware-active-learning-sodium-ion-cathodes.html
+Source: https://arxiv.org/abs/2612.12839
+Paper: https://arxiv.org/pdf/2612.12839v1
+
+A closed-loop active-learning framework encoding composition, processing and cycling-protocol descriptors predicted capacity and retention, screening about 250,000 candidates per round from a space of 20 trillion. A structure-motivated propensity index narrowed each round to about 400 candidates, of which four were synthesized to update the model. Across three rounds, 10 of 12 AI-selected P2 cathodes exceeded the Pareto front built from literature data. The best cathode delivered 203 mAh g-1 at 0.1 C, 98.9% retention after 100 cycles at 1 C and 0.009% average capacity decay per cycle over 4000 cycles at 20 C. Atomic-resolution STEM shows Cu-rich coherent atomic layers whose strain fields are consistent with pinning of transition-metal oxide slabs. The abstract does not report independent replication, and the work is a preprint.
+
+## De novo designed protein binder distinguishes pyrene from related polycyclic aromatic hydrocarbons in immunoassays
+2026-12-08 · chemistry · Nanyang Normal University; Jiangsu Academy of Agricultural Sciences
+ID: 2026-12-learned-design-pyrene-binding-protein · Added: 2026-12-10 · Evidence: direct test
+Page: https://aisciencetracker.org/share/2026-12-learned-design-pyrene-binding-protein.html
+Source: https://doi.org/10.3390/foods15244436
+Paper: https://www.mdpi.com/2304-8158/15/24/4436
+
+A de novo protein generation workflow produced 160 candidate protein-PAH models across 16 polycyclic aromatic hydrocarbons, a prespecified five-metric screen with Boltz-2 prioritization retained 18 candidates representing eight targets, and Pyr-S2 was selected for pyrene. LigandMPNN generated 200 Pyr-S2 variants, of which five were produced recombinantly, and PyrS2-M010 showed the lowest indirect competitive ELISA IC50 point estimate, 4.833 ng/mL, against 9.789 ng/mL for the parent protein. The PyrS2-M010 assay showed 9% cross-reactivity with benzo[a]pyrene, 7% with indeno[1,2,3-cd]pyrene and less than 1% with each of the other 13 polycyclic aromatic hydrocarbons. Gold nanoparticle and fluorescent lateral flow formats gave apparent IC50 values of 7.812 and 3.823 ng/mL, and mean recoveries across the three assay formats ranged from 83.5% to 91.7% for water and fish muscle fortified at 10 ng/mL and 10 ng/g. Only one candidate per target was advanced to the first assay stage, and the abstract reports competitive-assay IC50 estimates and does not report a direct binding affinity or an experimental structure.
+
+## Gradient-boosted models show ophthalmic codes and blood counts carry non-redundant information about systemic disease
+2026-12-08 · medicine · University of Pittsburgh School of Medicine
+ID: 2026-12-eye-versus-blood-count-systemic-disease-information · Added: 2026-12-10 · Evidence: retrospective or benchmark
+Page: https://aisciencetracker.org/share/2026-12-eye-versus-blood-count-systemic-disease-information.html
+Source: https://www.medrxiv.org/content/10.64898/2026.12.06.26369798v1
+Paper: https://www.medrxiv.org/content/10.64898/2026.12.06.26369798v1.full.pdf
+
+Histogram gradient-boosting classifiers were trained on 187 ophthalmic diagnostic codes, 20 complete blood count analytes or both in 22,065 MIMIC-IV patients carrying an ophthalmic diagnosis, in matched case-control analyses of 528 systemic phenotypes. The blood count panel reached a higher mean AUROC than the ophthalmic panel, 0.631 against 0.576, while the ophthalmic panel led or added signal for 106 phenotypes (20%), concentrated in neurological and microvascular disease, and the joint model outperformed both single panels for 54 of them. The combined panel reached a mean AUROC of 0.647, with a median per-phenotype gain of 0.002 over whichever single panel was better. The ophthalmic stroke signal persisted after excluding patients with diabetes and removing post-stroke ocular codes, and a similar pattern appeared for 449 phenotypes diagnosed two or more years after baseline and in NHANES, which uses graded fundus photographs and has no ophthalmic entry criterion. The discovery cohort is single-center and hospital-based, intensive care was involved in 16.2% of its admissions, and entry required an ophthalmic code, which can create associations that are not biological.
 
 ## AlphaFold 3 models of the intramembrane protease RseP bound to substrate reproduce a later cryo-EM backbone
 2026-12-08 · biology · Yokohama City University

@@ -1,0 +1,34 @@
+{
+  "id": "2026-12-shaptrack-xgboost-ldl-metabolite-mediated-snps",
+  "title": "XGBoost and SHAP tracking separate metabolite-mediated from metabolite-masked genetic effects on LDL cholesterol",
+  "summary": "SHAPTrack compares an XGBoost model built from SNPs alone with a joint model that adds metabolomic data, then tracks how much of each SNP's SHAP importance is retained. In 8,953 participants of the Canadian Longitudinal Study on Aging, using 59,091 SNPs and 1,257 metabolites, the genomics-only and joint models explained 12.3% and 63.4% of held-out LDL-C variance. Of 88 consistently selected established loci, 26 lost and 10 gained importance. Losing SNPs had a larger proportion of their LDL-C association mediated by the metabolome than other established SNPs (73% vs. 53%, p = 4.7 x 10^-6), including variants at FADS1, TRIB1, DOCK7 and LDLR, and two CETP-region variants appeared to have direct effects partly masked by opposite indirect effects through plasmalogens and other phospholipids. The work is a preprint, and the abstract does not report replication in an independent cohort.",
+  "field": "biology",
+  "ai_technology": "XGBoost with SHapley Additive exPlanations (SHAP)",
+  "organization": "University of Texas Southwestern Medical Center",
+  "source_url": "https://doi.org/10.64898/2026.12.07.772116",
+  "source_type": "paper",
+  "publication_date": "2026-12-09",
+  "added_date": "2026-12-10",
+  "verification_status": "verified",
+  "paper_url": "https://www.biorxiv.org/content/10.64898/2026.12.07.772116v1",
+  "relevance": {
+    "impact": 3,
+    "validation": 2,
+    "novelty": 3
+  },
+  "evidence": {
+    "ai_role": "A genomics-only XGBoost model and a joint SNP-plus-metabolite XGBoost model were compared through changes in per-SNP SHAP importance to infer which SNPs act through metabolites and which have masked effects.",
+    "evidence_urls": [
+      "https://doi.org/10.64898/2026.12.07.772116",
+      "https://api.biorxiv.org/details/biorxiv/10.64898/2026.12.07.772116"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "retrospective or benchmark",
+    "tested": "Held-out LDL-C variance explained was 12.3% for the genomics-only model and 63.4% for the joint model across 20 repeated training-test splits; established loci were defined from Global Lipids Genetics Consortium results.",
+    "unknown": "The abstract reports observational associations in one cohort and does not report experimental confirmation of the inferred mediated or masked effects or replication in another population."
+  },
+  "source_review": {
+    "date": "2026-12-10",
+    "scope": "bioRxiv version 1 abstract, posting date and corresponding institution."
+  }
+}
