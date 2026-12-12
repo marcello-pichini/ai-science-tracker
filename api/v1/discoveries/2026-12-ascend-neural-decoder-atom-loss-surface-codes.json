@@ -1,0 +1,33 @@
+{
+  "id": "2026-12-ascend-neural-decoder-atom-loss-surface-codes",
+  "title": "A convolutional decoder cuts simulated logical error rates for atom loss in surface codes",
+  "summary": "ASCEND, a causal multi-scale convolutional decoder grown from distance 3 to distance 19, decodes neutral-atom surface codes in which atom loss is a primary error mechanism. Under circuit-level noise it reduced the logical error rate at distance 19 to 0.15 times that of envelope matching and 0.44 times that of the correlated variant, and with final-readout loss flags its effective loss distance scaled nearly as the code distance. Using only feed-forward convolutions, it decoded in a streaming mode with one evaluation per round and held a stable logical error per round over 1,025 rounds at distance 9. An added output head estimating per-site loss probabilities for closed-loop atom replacement nearly halved the logical error per round at distance 7 relative to the best periodic schedule while using about one sixth as many replacements, under a projected rubidium noise model with a one-round feedback delay. All results are simulated.",
+  "field": "physics",
+  "ai_technology": "ASCEND, a causal multi-scale convolutional neural decoder",
+  "organization": "Hong Kong University of Science and Technology (Guangzhou)",
+  "source_url": "https://arxiv.org/abs/2612.17014",
+  "paper_url": "https://arxiv.org/pdf/2612.17014v1",
+  "source_type": "paper",
+  "publication_date": "2026-12-10",
+  "added_date": "2026-12-12",
+  "verification_status": "verified",
+  "relevance": {
+    "impact": 2,
+    "validation": 2,
+    "novelty": 3
+  },
+  "evidence": {
+    "publication_status": "Preprint",
+    "tested": "At distance 19 under circuit-level noise the logical error rate was 0.15 times that of envelope matching and 0.44 times that of its correlated variant. Streaming decoding held a stable logical error per round over 1,025 rounds at distance 9. At distance 7 under a projected rubidium noise model with a one-round feedback delay, loss-probability estimates for closed-loop replacement nearly halved the logical error per round compared with the best periodic schedule, with about one sixth as many replacements.",
+    "unknown": "The preprint has not been peer reviewed and all results come from simulation under a projected rubidium noise model. No measurement on a physical neutral-atom processor is reported, and decoding throughput on hardware is not established.",
+    "ai_role": "The convolutional network is the decoder under test: it maps syndrome and loss-flag data to logical error predictions and per-site loss probabilities, which is what produces the reported error-rate and replacement-budget reductions.",
+    "evidence_urls": [
+      "https://arxiv.org/abs/2612.17014"
+    ],
+    "test_type": "retrospective or benchmark"
+  },
+  "source_review": {
+    "date": "2026-12-12",
+    "scope": "arXiv abstract page, version 1 submission date and author affiliations."
+  }
+}

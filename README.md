@@ -19,10 +19,10 @@ The project is an open, source-linked record of AI-enabled science, open researc
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24217686.svg)](https://doi.org/10.5281/zenodo.24217686) [![HOL Guard](https://img.shields.io/endpoint?url=https%3A%2F%2Fhol.org%2Fapi%2Fregistry%2Fbadges%2Fplugin%3Fslug%3Dmarcello-pichini%252Fai-science-tracker%26metric%3Drelease)](https://hol.org/registry/plugins/marcello-pichini%2Fai-science-tracker)
 
 <!-- key-numbers:start -->
-**Key numbers as of 2026-12-11** (updated with every catalog release):
+**Key numbers as of 2026-12-12** (updated with every catalog release):
 
-- 5,639 catalog entries about scientific results enabled by AI, in 12 fields, from 2,526 organizations
-- 483,271 records in the global vulnerability dataset, joined from 21 public sources
+- 5,658 catalog entries about scientific results enabled by AI, in 12 fields, from 2,530 organizations
+- 483,698 records in the global vulnerability dataset, joined from 21 public sources
 - 441 notable AI models from Epoch AI (CC BY 4.0), grouped into 59 model families
 <!-- key-numbers:end -->
 
