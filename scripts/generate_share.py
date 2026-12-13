@@ -1004,6 +1004,10 @@ def write_profile_pages(items, models, archived=(), plain=None):
         if old not in slugs:
             archived_orgs.setdefault(old, set()).update(f'org-{new}.html' for new in targets)
 
+    # Preserve the established acronym URL for this consolidated organization.
+    if 'dkfz' not in slugs and 'german-cancer-research-center' in slugs:
+        archived_orgs['dkfz'] = {'org-german-cancer-research-center.html'}
+
     redirected = set()
 
     def redirect(path, targets):

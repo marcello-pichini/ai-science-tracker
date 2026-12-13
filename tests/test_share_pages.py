@@ -559,6 +559,17 @@ class SharePageTests(unittest.TestCase):
         self.assertEqual(g.lead_org('First Lab AND Second Lab'), 'First Lab AND Second Lab')
         self.assertEqual(g.lead_org('First Lab, Second Lab'), 'First Lab, Second Lab')
 
+    def test_dkfz_alias_redirects_to_the_consolidated_organization(self):
+        g = self.generator
+        self.record['organization'] = 'German Cancer Research Center (DKFZ)'
+        g.write_profile_pages([self.record], {'families': []})
+        target = 'org-german-cancer-research-center.html'
+        self.assertTrue((g.ROOT / 'profiles' / target).is_file())
+        alias = (g.ROOT / 'profiles/org-dkfz.html').read_text()
+        self.assertIn(f'<link rel="canonical" href="{g.BASE}profiles/{target}">', alias)
+        self.assertIn(f'content="0; url={target}"', alias)
+        self.assertIn(f'<a href="{target}">', alias)
+
     def test_generic_legacy_fragments_redirect_to_the_directory_and_long_names_never_title_none(self):
         g = self.generator
         long_name = 'Institute of Remarkably Long Descriptive Naming for Computational Oceanography Studies'
