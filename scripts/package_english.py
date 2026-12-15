@@ -55,6 +55,21 @@ def redirect_page(target):
             '</main></body></html>\n')
 
 
+def english_sitemap(source):
+    """Serialize the public English sitemap for both packaging and verification."""
+    tree = ET.fromstring(source)
+    for entry in list(tree):
+        loc = entry.find('{*}loc')
+        if loc is not None and re.match(r'^' + re.escape(BASE) + r'(?:' + '|'.join(LOCALES) + r')/', loc.text or ''):
+            tree.remove(entry)
+        else:
+            for child in list(entry):
+                if child.tag.endswith('}link'):
+                    entry.remove(child)
+    ET.register_namespace('', 'http://www.sitemaps.org/schemas/sitemap/0.9')
+    return '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(tree, encoding='unicode') + '\n'
+
+
 def package(root):
     root = validate_root(root)
     if (root / 'profiles').is_dir():
@@ -85,17 +100,7 @@ def package(root):
         if rel.endswith('/404.html'):
             updates[root / rel] = updates.get(root / '404.html', (root / '404.html').read_text())
     sitemap_file = root / 'sitemap.xml'
-    tree = ET.fromstring(sitemap_file.read_text())
-    for entry in list(tree):
-        loc = entry.find('{*}loc')
-        if loc is not None and re.match(r'^' + re.escape(BASE) + r'(?:' + '|'.join(LOCALES) + r')/', loc.text or ''):
-            tree.remove(entry)
-        else:
-            for child in list(entry):
-                if child.tag.endswith('}link'):
-                    entry.remove(child)
-    ET.register_namespace('', 'http://www.sitemaps.org/schemas/sitemap/0.9')
-    updates[sitemap_file] = '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(tree, encoding='unicode') + '\n'
+    updates[sitemap_file] = english_sitemap(sitemap_file.read_text())
     # Finish every mapping and transformation before writing any artifact bytes.
     for file, text in updates.items():
         file.write_text(text)

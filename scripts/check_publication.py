@@ -12,13 +12,15 @@ from urllib.parse import unquote, urljoin, urlsplit
 from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
 
+from package_english import LOCALES, english_sitemap, redirect_page
 from site_paths import site_root
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ('index.html', 'models.html', 'model-progress.html', 'security.html',
          'dataset.html', 'methodology.html', 'profiles/index.html')
-# Checked when present in the snapshot: other templates, one locale home and the agent-facing files.
-EXTRA_PAGES = ('search.html', 'insights.html', 'reports.html', 'daily-report.html', 'guide.html', 'dossiers.html', 'it/index.html')
+# Checked when present in the snapshot: other templates, locale redirect pages and the agent-facing files.
+EXTRA_PAGES = ('search.html', 'insights.html', 'reports.html', 'daily-report.html', 'guide.html', 'dossiers.html',
+               *(f'{locale}/index.html' for locale in LOCALES))
 EXTRA_FILES = ('robots.txt', 'sitemap.xml', 'feed.xml', 'llms.txt', 'api/v1/index.json', 'api/v1/latest.json')
 MCP_URL = 'https://mcp.aisciencetracker.org/mcp'
 DATA = ('discoveries.json', 'vulnerabilities-overview.json', 'models.json',
@@ -108,7 +110,13 @@ def check_page(expected, actual, url, final_url, status, headers):
         return 'fail', 'Published canonical is missing, ambiguous or differs from the deployed Git snapshot'
     if actual.snapshot != expected.snapshot:
         return 'fail', 'Published HTML snapshot stamp differs from the deployed Git snapshot'
+    if expected.robots != actual.robots:
+        return 'fail', 'Published robots metadata differs from the deployed Git snapshot'
     directives = ' '.join([*actual.robots, *headers]).casefold()
+    if any('noindex' in value.casefold().replace(',', ' ').split() for value in expected.robots):
+        if re.search(r'\b(?:nofollow|none)\b', directives):
+            return 'fail', 'Published page unexpectedly blocks link following'
+        return 'pass', 'Page identity and expected noindex metadata match the deployed snapshot'
     if re.search(r'\b(?:noindex|none)\b', directives):
         return 'fail', 'Published indexable page carries a noindex directive'
     return 'pass', 'HTTP response and indexable page identity match the deployed Git snapshot'
@@ -303,6 +311,9 @@ def check(root, site, hf, release=None, fetcher=fetch, deployment=None, now=None
 
     def compare(path, url, *, exact=False):
         expected = path.read_bytes()
+        if path == pages_root / 'sitemap.xml':
+            expected = english_sitemap(expected.decode('utf-8')).encode('utf-8')
+            exact = True
         separator = '&' if '?' in url else '?'
         url += separator + 'monitor=' + hashlib.sha256(expected).hexdigest()[:16]
         actual = fetcher(url)
@@ -341,11 +352,15 @@ def check(root, site, hf, release=None, fetcher=fetch, deployment=None, now=None
         def page_check(path=path):
             url = urljoin(site, path)
             expected, page = Page(), Page()
-            expected.feed((pages_root / path).read_text(encoding='utf-8'))
+            localized_home = path.split('/')[0] in LOCALES and path.endswith('/index.html')
+            source = redirect_page('') if localized_home else (pages_root / path).read_text(encoding='utf-8')
+            expected.feed(source)
             if fetcher is fetch:
                 body, status, final_url, headers = fetch(url, inspect=True)
             else:
                 body, status, final_url, headers = fetcher(url), 200, url, []
+            if localized_home and body != source.encode('utf-8'):
+                return 'fail', 'Localized home does not match the English redirect'
             page.feed(body.decode('utf-8'))
             result = check_page(expected, page, url, final_url, status, headers)
             if result[0] != 'pass':

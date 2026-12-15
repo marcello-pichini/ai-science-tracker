@@ -9,6 +9,7 @@ concurrency:
   group: kaggle
 jobs:
   upload:
+    if: vars.CATALOG_PUBLICATION_PAUSED != 'true'
     runs-on: ubuntu-latest
     env:
       KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}

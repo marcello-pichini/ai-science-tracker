@@ -63,6 +63,18 @@ class PublicationMonitorTest(unittest.TestCase):
         self.assertEqual(monitor.check_page(expected, expected, url, url, 200, [])[0], 'pass')
 
 
+    def test_expected_exclusions_are_checked_in_both_directions(self):
+        url = 'https://site.test/share/sample.html'
+        indexable, excluded = monitor.Page(), monitor.Page()
+        source = sample_page('share/sample.html').decode()
+        indexable.feed(source)
+        excluded.feed(source + '<meta name="robots" content="noindex, follow">')
+        for wanted, actual, headers, result in (
+            (excluded, excluded, [], 'pass'), (indexable, excluded, [], 'fail'),
+            (excluded, indexable, [], 'fail'), (excluded, excluded, ['nofollow'], 'fail'),
+        ):
+            self.assertEqual(monitor.check_page(wanted, actual, url, url, 200, headers)[0], result)
+
     def test_same_count_different_record_is_a_failure(self):
         self.assertFalse(monitor.same_data(b'[{"id":"a"}]', b'[{"id":"b"}]', 'records.json'))
         self.assertTrue(monitor.same_data(b'{"a":1,"b":2}', b'{"b":2,"a":1}', 'records.json'))
