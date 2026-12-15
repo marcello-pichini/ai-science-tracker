@@ -731,6 +731,17 @@ def write_discovery_pages(items, models, images, archived=False, related_items=N
     for d in items:
         if seen[titles[d['id']]] > 1 and not d.get('search_title'):
             titles[d['id']] = clip_title(d['title'], budget - 10, at_comma=False) + f' ({d["publication_date"][:7]})'  # month separates same-year twins
+    # Keep adjacent records browsable even when a filtered collection lists a selection.
+    adjacent = {}
+    if eligible is not None and len(items) > 1:
+        ordered = sorted(items, key=lambda r: (r['publication_date'], r['id']))
+        for index, row in enumerate(ordered):
+            links = []
+            for offset, label in ((-1, 'Previous'), (1, 'Next')):
+                if 0 <= index + offset < len(ordered):
+                    target = ordered[index + offset]
+                    links.append(f'<a href="share/{quote(target["id"])}.html" title="{esc(target["title"])}">{label} entry</a>')
+            adjacent[row['id']] = ' · '.join(links)
     ui = run_catalog_ui(items, archived=bool(archived))
     for d in items:
         has_image = images or (site_root(ROOT) / 'og' / f'{d["id"]}.png').is_file()
@@ -757,6 +768,8 @@ def write_discovery_pages(items, models, images, archived=False, related_items=N
             more += f' Open problem: <a href="claims.html#{quote(c["id"])}">{esc(c["title"])}</a>.'
         if archived:
             lead = f'Archived catalog entry &middot; {lead}'
+        if d['id'] in adjacent:
+            more += ' ' + adjacent[d['id']] + '.'
         short = '' if archived else plain_short_version(d, plain or {}, has_image)
         has_plain = bool(plain_text(plain or {}, d['id']))
         specialists = ('<h2>For specialists</h2>' if has_plain and not archived
@@ -1041,13 +1054,15 @@ def write_profile_pages(items, models, archived=(), plain=None, *, eligible=None
         if path.startswith('org-') and not distinctive_words(path[len('org-'):-len('.html')]):
             target = 'index.html'
         canonical = BASE + (target[3:] if target.startswith('../') else f'profiles/{target}')
-        title = 'Organization profile moved' if path.startswith('org-') else 'Model family profile moved'
+        collection = path.startswith(('field-', 'year-'))
+        title = 'Collection moved' if collection else 'Organization profile moved' if path.startswith('org-') else 'Model family profile moved'
+        directive = '<meta name="robots" content="noindex, follow">' if collection else ''
         icon = next(line for line in PAGE.splitlines() if 'rel="icon"' in line)
         (out / path).write_text(f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>{title}</title>
 {icon}
-<link rel="canonical" href="{canonical}"><meta http-equiv="refresh" content="0; url={target}"></head>
-<body><p>This profile has moved to <a href="{target}">the preserved page</a>.</p></body></html>
+{directive}<link rel="canonical" href="{canonical}"><meta http-equiv="refresh" content="0; url={target}"></head>
+<body><p>This {"collection" if collection else "profile"} has moved to <a href="{target}">the preserved page</a>.</p></body></html>
 ''')
         pages.append(f'profiles/{path}')
         redirected.add(path)
@@ -1155,7 +1170,10 @@ def write_profile_pages(items, models, archived=(), plain=None, *, eligible=None
             if eligible is None:
                 old.unlink()
             else:
-                redirect(old.name, {old.name.split('-page-')[0] + '.html'})
+                destination = old.name.split('-page-')[0] + '.html'
+                if 'profiles/' + destination not in current:
+                    raise ValueError('Missing collection destination: ' + destination)
+                redirect(old.name, {destination})
     lead_slugs = {d['id']: slug(lead_org(d['organization'])) for d in items}
     real = {p[len('profiles/'):] for p in current if p.startswith('profiles/org-')} - redirected
     stale = {}

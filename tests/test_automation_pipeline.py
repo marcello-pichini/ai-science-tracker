@@ -113,7 +113,7 @@ class PipelineTests(unittest.TestCase):
 
     def test_public_artifact_retains_license_documents(self):
         workflow = (ROOT / '.github/workflows/check.yml').read_text()
-        block = workflow.split('      - name: Package tracked public snapshot\n        run: |\n')[1].split('      - uses:')[0]
+        block = workflow.split('      - name: Package tracked public snapshot\n        run: |\n')[1].split('\n      - ')[0]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             subprocess.run(['git', 'init', '-q', str(root)], check=True)

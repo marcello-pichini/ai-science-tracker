@@ -24,7 +24,8 @@ class RedirectParser(HTMLParser):
 
 
 def is_compatibility_redirect(page, seen, root):
-    if page.parent != root / 'profiles' or not page.name.startswith(('org-', 'family-', 'security-')):
+    collection = re.fullmatch(r'((?:field|year)-[a-z0-9-]+)-page-[0-9]+[.]html', page.name)
+    if page.parent != root / 'profiles' or not (collection or page.name.startswith(('org-', 'family-', 'security-'))):
         return False
     parser = RedirectParser()
     parser.feed(page.read_text())
@@ -34,6 +35,8 @@ def is_compatibility_redirect(page, seen, root):
     if not match or match[1] not in parser.links:
         return False
     target = (page.parent / match[1]).resolve()
+    if collection and target != page.parent / (collection[1] + '.html'):
+        return False
     if target == page or target not in seen or root not in target.parents:
         return False
     if page.name.startswith('family-') and target.parent != root / 'share' and target != root / 'profiles/index.html':

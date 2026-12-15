@@ -167,8 +167,15 @@ def release_urls(base, head):
             data[key] = (data.get(key), value)
         return data
 
-    selected = material_changes(urls, snapshot(base)[1].values(), snapshot(head)[1].values(),
-                                records(base), records(head))
+    previous = set(snapshot(base)[1].values())
+    current = set(snapshot(head)[1].values())
+    selected = material_changes(urls, previous, current, records(base), records(head))
+    # A bulk change in listing policy is already reflected in the published sitemap.
+    # Preserve normal small moves. Never queue a site-wide withdrawal.
+    if len(previous - current) > 100:
+        selected = [url for url in selected if url in current]
+        if ORIGIN in urls and ORIGIN in current and ORIGIN not in selected:
+            selected.append(ORIGIN)
     print(f'Large page change: selected {len(selected)} location or record changes from {len(urls)} URLs.')
     return selected
 
