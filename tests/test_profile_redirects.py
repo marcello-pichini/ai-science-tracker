@@ -22,6 +22,12 @@ class ProfileRedirectTests(unittest.TestCase):
             self.assertNotIn(target, redirects)
             self.assertIn('content="noindex"', pr.moved(target))
 
+    def test_aliases_preserve_query_and_fragment_with_static_fallback(self):
+        for target in ('../share/flashida.html', 'org-uw-ipd.html'):
+            page = pr.moved(target)
+            self.assertIn(f'location.replace("{target}"+location.search+location.hash)', page)
+            self.assertIn(f'http-equiv="refresh" content="0; url={target}"', page)
+
     def test_materialization_preserves_real_pages_and_rejects_chains(self):
         with tempfile.TemporaryDirectory() as name, patch.object(
                 pr, 'routes', return_value={'org-old.html': 'org-new.html'}):

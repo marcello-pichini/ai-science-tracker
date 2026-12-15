@@ -74,7 +74,7 @@ globalThis.CatalogSearch = {
         familyNames.get(id).push(family.name);
       }
     }
-    const scientific = discoveries.map(r => ({id:r.id, title:r.title, href:site('share/' + encodeURIComponent(r.id) + '.html'),
+    const scientific = discoveries.map(r => ({id:r.id, title:r.title, href:site('share/' + (globalThis.CatalogUI?.shareSlug?.(r.id) ?? encodeURIComponent(r.id)) + '.html'),
       explorer:this.home() + '#discovery=' + encodeURIComponent(r.id),
       fields:{'Organization aliases':globalThis.CatalogEntities?.organization(r.organization).label, Title:r.title, Identifier:r.id, Summary:r.summary, Field:r.field, Organization:r.organization, Technology:r.ai_technology,
         DOI:r.doi ?? citations.records?.[r.id]?.doi, 'Model family':(familyNames.get(r.id) || []).join(' · '),
@@ -163,7 +163,7 @@ if (typeof document !== 'undefined') {
         const records = await Promise.all(ids.map(async id => {
           const record = await CatalogData.record('api/v1/discoveries/' + encodeURIComponent(id) + '.json', index.record_sha256[id]);
           if (record.id !== id) throw Error('DOI record mismatch');
-          return {title:record.title, href:root + 'share/' + encodeURIComponent(id) + '.html', explorer:CatalogSearch.home() + '#discovery=' + encodeURIComponent(id)};
+          return {title:record.title, href:root + 'share/' + (globalThis.CatalogUI?.shareSlug?.(id) ?? encodeURIComponent(id)) + '.html', explorer:CatalogSearch.home() + '#discovery=' + encodeURIComponent(id)};
         }));
         controls.forEach(control => {control.disabled = false;});
         render([{title:tr('Scientific discoveries'),unit:tr('catalog entries'),total:index.record_count,records}], value, true);

@@ -14,6 +14,7 @@ from zipfile import BadZipFile, ZipFile
 
 from package_english import LOCALES, english_sitemap, redirect_page
 from site_paths import site_root
+from share_paths import share_slug
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ('index.html', 'models.html', 'model-progress.html', 'security.html',
@@ -332,7 +333,7 @@ def check(root, site, hf, release=None, fetcher=fetch, deployment=None, now=None
     paths = [*PAGES, *(page for page in EXTRA_PAGES if (pages_root / page).is_file())]
     discoveries = json.loads((root / 'data/discoveries.json').read_text())
     if discoveries:
-        paths.append(f"share/{discoveries[-1]['id']}.html")
+        paths.append(f"share/{share_slug(discoveries[-1]['id'])}.html")
     overview_path = root / 'data/vulnerabilities-overview.json'
     if overview_path.is_file():
         overview = json.loads(overview_path.read_text())

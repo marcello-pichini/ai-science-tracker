@@ -18,9 +18,12 @@ class SiteHandler(SimpleHTTPRequestHandler):
 
     def send_head(self):
         path = Path(self.translate_path(self.path))
-        if path.parent == ROOT / 'site/profiles' and not path.exists():
+        if path.parent in (ROOT / 'site/profiles', ROOT / 'site/share') and not path.exists():
             from profile_redirects import moved, routes
-            target = routes().get(path.name)
+            from share_paths import SLUGS
+            target = routes().get(path.name) if path.parent.name == 'profiles' else None
+            if path.parent.name == 'share' and path.suffix == '.html' and path.stem in SLUGS:
+                target = f'../share/{SLUGS[path.stem]}.html'
             if target:
                 body = moved(target).encode()
                 self.send_response(200)

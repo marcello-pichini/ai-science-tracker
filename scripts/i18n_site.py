@@ -81,6 +81,7 @@ OWN_ROUTE_PAGES = NEW_DOSSIER_PAGES + STANDALONE_PAGES
 PAGES = SHARED_PAGES + OWN_ROUTE_PAGES
 SITEMAP_PAGES = tuple(page for page in PAGES if page != '404.html')
 EDITORIAL_PAGES = (
+    'privacy.html',
     'articles.html', 'forecast-verification.html', 'article-reading-ai-science-evidence.html',
     'quarterly-report-2026-q3.html', 'about.html', 'reports.html',
     'report-medicine-biology-evidence.html', 'report-catalog-publication-trends.html',

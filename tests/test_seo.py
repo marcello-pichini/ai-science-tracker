@@ -149,6 +149,8 @@ class GeneratedSeoTest(unittest.TestCase):
             if width(title) > TITLE_MAX and not title.startswith('Archived:') and title != full:
                 problems.append(f'{name}: title {width(title)}')
             desc = DESC.search(text)
+            if title.rstrip().endswith(('…', '...')) or not desc or html.unescape(desc.group(1)).rstrip().endswith(('…', '...')):
+                problems.append(f'{name}: missing or truncated search metadata')
             if desc and not DESC_MIN <= width(html.unescape(desc.group(1))) <= DESC_MAX:
                 problems.append(f'{name}: description {width(html.unescape(desc.group(1)))}')
         self.assertEqual(problems[:20], [])

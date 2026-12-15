@@ -737,6 +737,15 @@ class SharePageTests(unittest.TestCase):
         self.assertEqual(data['url'], g.BASE + 'share/test-discovery.html')
         self.assertNotIn('</script><b>', blocks[0])
 
+    def test_entry_date_is_distinct_from_source_and_paper(self):
+        record = dict(self.record, publication_date='2020-06-14', added_date='2026-12-04',
+                      source_type='press release', paper_url='https://doi.org/10.1000/abc')
+        article = json.loads(self.generator.discovery_jsonld(record).split('\n')[1])['mainEntity']
+        self.assertEqual(article['datePublished'], record['added_date'])
+        self.assertEqual(article['isBasedOn']['datePublished'], record['publication_date'])
+        self.assertEqual(article['isBasedOn']['url'], record['source_url'])
+        self.assertNotIn('datePublished', article['citation'])
+
     def test_paper_citation_uses_the_source_only_when_it_is_the_paper(self):
         source = 'https://example.org/source'
         paper = 'https://example.org/paper'

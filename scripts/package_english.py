@@ -10,6 +10,7 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from search_visibility import selected_context_links
+from share_paths import SLUGS, share_slug
 
 LOCALES = ('it', 'de', 'fr', 'es', 'zh')
 BASE = 'https://aisciencetracker.org/'
@@ -81,7 +82,7 @@ def package(root):
     data = root / 'data/discoveries.json'
     active = {row['id'] for row in json.loads(data.read_text())} if data.exists() else set()
     listed = {node.text for node in ET.parse(root / 'sitemap.xml').findall('{*}url/{*}loc')}
-    eligible = {key for key in active if BASE + 'share/' + key + '.html' in listed}
+    eligible = {key for key in active if BASE + 'share/' + share_slug(key) + '.html' in listed}
     updates, mappings = {}, {}
     for file in files:
         rel = file.relative_to(root)
@@ -96,6 +97,8 @@ def package(root):
             updates[file] = (root / '404.html').read_text() if rest == '404.html' else redirect_page(target)
         else:
             text = file.read_text()
+            if 'http-equiv="refresh"' in text and 'name="robots"' not in text:
+                text = text.replace('</head>', '<meta name="robots" content="noindex, follow"></head>', 1)
             if active and len(rel.parts) == 1 and BASE + ('' if rel.name == 'index.html' else rel.name) in listed:
                 text = selected_context_links(text, eligible, None, active)
             text = re.sub(r'<link\b(?=[^>]*\bhreflang\s*=)[^>]*>\s*', '', text, flags=re.I)
@@ -104,6 +107,15 @@ def package(root):
             # Retain an empty hidden guard so mobile navigation still initializes.
             text = re.sub(r'<details\b[^>]*\bid="lang-details"[^>]*>.*?</details>', '<nav id="lang-switch" hidden></nav>', text, flags=re.S)
             updates[file] = text
+    from profile_redirects import moved
+    for key in active.intersection(SLUGS):
+        destination = f'share/{share_slug(key)}.html'
+        alias = root / 'share' / (key + '.html')
+        page = moved('../' + destination)
+        if (not (root / destination).is_file() or (alias.exists() and alias.read_text() != page)
+                or 'http-equiv="refresh"' in (root / destination).read_text()):
+            raise ValueError(f'Invalid share alias: {key}')
+        updates[alias] = page
     for rel in mappings:
         if rel.endswith('/404.html'):
             updates[root / rel] = updates.get(root / '404.html', (root / '404.html').read_text())

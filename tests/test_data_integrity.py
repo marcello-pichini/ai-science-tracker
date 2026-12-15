@@ -13,6 +13,11 @@ from fetch_citations import doi_of
 RECORDS = json.loads((ROOT / 'data/discoveries.json').read_text())
 # Source-corrected dates keep the historical IDs used by existing links.
 CORRECTED_DATES = {
+    '2025-04-astar-solare': '2024-10-03',
+    '2022-01-machine-learning-screening-of-icm104-energetic-material': '2022-02-24',
+    '2025-08-machine-learning-identifies-serum-protein-signatures-for-progression-from-asymptomatic-atherosclerosis-to-ischemic-stroke': '2025-07-12',
+    '2025-08-additivi-lnmo': '2025-04-10',
+    '2024-07-ai-guided-huj3-mutation-improves-hiv-1-gp120-binding-and-neutralization-in-assays': '2024-09-16',
     '2024-01-machine-learning-derived-active-sleep-as-an-early-predictor-of-white-matter-development-in-preterm-infants': '2023-12-11',
     '2020-04-machine-learning-guided-synthesis-yields-a-new-blue-emitting-perovskite-like-single-crystal': '2020-03-10',
     '2020-10-cstnet-reactive-flow-tomography': '2022-03-24',
@@ -45,7 +50,7 @@ CORRECTED_DATES = {
     '2022-05-learned-tracking-mouse-route-choice': '2021-12-15',
     '2022-07-protgpt2': '2022-03-12',
     '2022-08-experimental-demonstration-of-adversarial-examples-in-learning-topological-phases': '2021-11-24',
-    '2022-09-pink1-parkinson-alphafold': '2021-12-22',
+    '2022-09-pink1-parkinson-alphafold': '2021-12-21',
     '2022-11-autonomous-microscopy-discovers-an-edge-plasmon-in-layered-mnps3': '2021-08-06',
     '2022-12-diagnostic-performance-of-artificial-intelligence-algorithms-for': '2022-07-15',
     '2023-01-the-use-of-machine-learning-and-deep-learning-techniques-to-asses': '2022-04-12',
@@ -119,7 +124,7 @@ CORRECTED_DATES = {
     '2025-09-ai-assisted-transfer-matrix-analysis-yields-an-exact-solution-for-the-1d-frustrated-q-state-potts-model': '2025-03-31',
     '2025-09-desi-strong-lens-foundry': '2026-06-11',
     '2025-10-celltransformer-maps-previously-uncatalogued-regions-of-the-mouse-brain': '2024-05-07',
-    '2025-10-data-driven-discovery-of-polar-organic-cocrystals-integration-of': '2025-02-20',
+    '2025-10-data-driven-discovery-of-polar-organic-cocrystals-integration-of': '2025-10-30',
     '2025-10-deep-learning-driven-tcr-repertoire-analysis-enhances-diagnosis-and-enables-mining-of-immunolog': '2025-05-02',
     '2025-10-deep-learning-virtual-screening-finds-antibacterial-hits-in-over-one-billion-compounds': '2024-09-14',
     '2025-11-api-vitellogenina': '2024-08-07',

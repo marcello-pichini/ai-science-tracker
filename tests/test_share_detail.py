@@ -25,6 +25,21 @@ class ShareDetailTests(unittest.TestCase):
         rows = [self.row('not reported') for _ in range(10)]
         self.assertEqual(comparison_html(rows[0], comparison_index(rows), '2026-12-15'), '')
 
+    def test_sparse_year_uses_all_years_in_the_same_field(self):
+        rows = [self.row()] + [self.row(year='2024') for _ in range(9)] + [self.row(field='medicine')]
+        page = comparison_html(rows[0], comparison_index(rows), '2026-12-15')
+        self.assertIn('10 active biology entries across all publication years', page)
+        self.assertIn('10 (100.0%)', page)
+        self.assertIn('index.html?field=biology#elenco', page)
+        self.assertNotIn('year=', page)
+
+    def test_unspecified_study_reports_only_annotation_coverage(self):
+        rows = [self.row('not reported')] + [self.row() for _ in range(9)]
+        page = comparison_html(rows[0], comparison_index(rows), '2026-12-15')
+        self.assertIn('9 have a specified test type', page)
+        self.assertNotIn('same annotated test type', page)
+        self.assertIn('year=2025', page)
+
     def test_copy_escapes_values(self):
         row = self.row(test='<experimental>')
         page = comparison_html(row, comparison_index([row] * 10), '2026-12-15')

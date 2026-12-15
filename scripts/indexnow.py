@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import quote, unquote, urljoin
 
 from site_paths import site_root
+from share_paths import share_slug
 
 ROOT = Path(__file__).resolve().parent.parent
 HOST = 'aisciencetracker.org'
@@ -147,7 +148,7 @@ def changed_urls(base, head):
 def material_changes(urls, before, after, old_records, new_records):
     """For template-wide diffs, notify location and record changes only."""
     affected = set(before) ^ set(after)
-    affected.update(ORIGIN + 'share/' + quote(key) + '.html'
+    affected.update(ORIGIN + 'share/' + quote(share_slug(key)) + '.html'
                     for key in old_records.keys() | new_records.keys()
                     if old_records.get(key) != new_records.get(key))
     return sorted(set(urls) & affected)

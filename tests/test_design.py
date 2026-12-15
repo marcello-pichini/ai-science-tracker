@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'site'
-PAGES = [SITE / n for n in ('index.html', 'models.html', 'methodology.html', 'profile.html', 'guide.html', 'security.html', 'dataset.html', 'contributors.html', 'featured.html', 'model-progress.html', 'search.html', 'antibiotic-dossier.html', 'dossiers.html', 'alphafold-dossier.html', 'materials-dossier.html', 'mathematics-dossier.html', 'seismology-dossier.html', 'astronomy-dossier.html', 'floods-dossier.html', 'vulnerabilities-dossier.html', 'model-releases-dossier.html', 'open-problems-dossier.html', 'math-attack-dossier.html', 'contact.html', 'insights.html', 'claims.html', 'open-problems.html', 'research-problems.html', 'articles.html', 'forecast-verification.html', 'quarterly-report-2026-q3.html', 'about.html', 'reports.html', 'ai-science-questions.html', 'ai-cancer-dossier.html', 'ai-medical-imaging-dossier.html', 'ai-diabetes-dossier.html', 'ai-vaccines-dossier.html', 'ai-nuclear-fusion-dossier.html', 'ai-climate-dossier.html', 'manifesto.html')]
+PAGES = [SITE / n for n in ('index.html', 'models.html', 'methodology.html', 'profile.html', 'guide.html', 'security.html', 'dataset.html', 'contributors.html', 'featured.html', 'model-progress.html', 'search.html', 'antibiotic-dossier.html', 'dossiers.html', 'alphafold-dossier.html', 'materials-dossier.html', 'mathematics-dossier.html', 'seismology-dossier.html', 'astronomy-dossier.html', 'floods-dossier.html', 'vulnerabilities-dossier.html', 'model-releases-dossier.html', 'open-problems-dossier.html', 'math-attack-dossier.html', 'contact.html', 'privacy.html', 'insights.html', 'claims.html', 'open-problems.html', 'research-problems.html', 'articles.html', 'forecast-verification.html', 'quarterly-report-2026-q3.html', 'about.html', 'reports.html', 'ai-science-questions.html', 'ai-cancer-dossier.html', 'ai-medical-imaging-dossier.html', 'ai-diabetes-dossier.html', 'ai-vaccines-dossier.html', 'ai-nuclear-fusion-dossier.html', 'ai-climate-dossier.html', 'manifesto.html')]
 COLOR = re.compile(r'#[0-9a-fA-F]{3,8}\b|rgba?\(')
 
 
@@ -73,6 +73,8 @@ class DesignTests(unittest.TestCase):
             group = canonical.split(f'>{label}</h2>', 1)[1].split('</ul>', 1)[0]
             self.assertIn(destination, group)
         self.assertIn('<summary>Privacy</summary>', canonical)
+        self.assertIn('href="privacy.html"', canonical)
+        self.assertIn('href="privacy.html"', (SITE / 'contact.html').read_text().split('<form ', 1)[0])
         self.assertIn('Cloudflare Web Analytics', canonical)
         for page in PAGES + [SITE / '404.html']:
             with self.subTest(page=page.name):

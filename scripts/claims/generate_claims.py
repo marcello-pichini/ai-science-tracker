@@ -13,6 +13,7 @@ if __name__ == '__main__':
     sys.path.insert(0, str(ROOT / 'scripts'))
 
 from site_paths import site_root
+from share_paths import share_slug
 SITE = 'https://aisciencetracker.org/'
 REPO = 'https://github.com/marcello-pichini/ai-science-tracker'
 TITLE = 'Open problems to claim · AI Science Tracker'
@@ -43,7 +44,7 @@ def claim_html(c, titles):
     tag = 'etich ok' if c['status'] == 'open' else 'etich'
     return f'''  <section class="pannello" id="{esc(c["id"])}" aria-labelledby="{esc(c["id"])}-title">
     <h3 id="{esc(c["id"])}-title">{esc(c["title"])}</h3>
-    <p><span class="{tag}">{STATUS[c["status"]]}</span> From the discovery <a href="share/{quote(parent)}.html">{esc(titles[parent])}</a>.</p>
+    <p><span class="{tag}">{STATUS[c["status"]]}</span> From the discovery <a href="share/{share_slug(quote(parent))}.html">{esc(titles[parent])}</a>.</p>
     <p>{esc(c["statement"])}</p>
     <h4>What counts</h4>
     <p>{esc(c["target"]["format"])}</p>

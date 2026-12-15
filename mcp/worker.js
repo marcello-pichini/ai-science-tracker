@@ -1,5 +1,6 @@
 import { McpServer, createMcpHandler } from '@modelcontextprotocol/server'
 import { z } from 'zod'
+import shareSlugs from '../data/share-paths.json' with { type: 'json' }
 import registryEntry from './server.json' with { type: 'json' }
 import { serveMeasuredMcp, toolErrorCodeKey } from './telemetry.js'
 
@@ -84,7 +85,7 @@ async function liveVulnerability(id) {
 }
 
 function catalogUrl(id) {
-  return `${site}/share/${encodeURIComponent(id)}.html`
+  return `${site}/share/${encodeURIComponent(Object.hasOwn(shareSlugs, id) ? shareSlugs[id] : id)}.html`
 }
 
 function normalize(value) {

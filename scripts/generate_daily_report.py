@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 import evidence_levels
 import generate_share as gs
 from site_paths import site_root
+from share_paths import share_slug
 
 ROOT = Path(__file__).resolve().parents[1]
 PATH = 'daily-report.html'
@@ -182,7 +183,7 @@ def daily_tests(latest_rows, latest):
 def highlight_section(highlights):
     if not highlights:
         return ''
-    cards = '\n'.join(f'<li><a href="share/{esc(row["id"])}.html">{esc(row["title"])}</a> '
+    cards = '\n'.join(f'<li><a href="share/{share_slug(esc(row["id"]))}.html">{esc(row["title"])}</a> '
                       f'<span class="nota">({esc(row["field"])}; added {dated_markup(day)}; source dated '
                       f'{dated_markup(iso_day(row["publication_date"]))})</span></li>'
                       for day, row in highlights)

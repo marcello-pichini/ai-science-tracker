@@ -1,5 +1,6 @@
 """Keep the public catalog intact while selecting permanent search destinations."""
 from collections import Counter
+from share_paths import RECORD_IDS
 from datetime import date
 import html
 import json
@@ -39,7 +40,8 @@ def selected_context_links(page, eligible, visible_orgs, catalog_ids=None):
             return match.group(0)
         path = unquote(parsed.path).lstrip('/')
         if path.startswith('share/') and path.endswith('.html'):
-            record_id = path[len('share/'):-len('.html')]
+            slug = path[len('share/'):-len('.html')]
+            record_id = RECORD_IDS.get(slug, slug)
             if record_id not in eligible and (catalog_ids is None or record_id in catalog_ids):
                 return f'<a{before}href="/#discovery={quote(record_id)}"{after}>{label}</a>'
         if visible_orgs is not None and path.startswith('profiles/org-') and path.endswith('.html'):

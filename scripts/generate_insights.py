@@ -24,6 +24,7 @@ from entities import organization as canonical_organization  # noqa: E402
 from import_model_progress import lab_for  # noqa: E402
 
 from site_paths import site_root
+from share_paths import share_slug
 
 ROOT = Path(__file__).resolve().parents[1]
 PATH = 'insights.html'
@@ -254,7 +255,7 @@ def landmarks(ctx):
     rows.sort(key=lambda r: r[0])
     items = ''.join(
         f'<li><time datetime="{esc(date)}">{esc(date[:4])}</time><span class="insight-pin" aria-hidden="true"></span>'
-        f'<div><a href="share/{quote(rid)}.html">{esc(headline)}</a>'
+        f'<div><a href="share/{share_slug(quote(rid))}.html">{esc(headline)}</a>'
         f'<p><span class="etich">{esc(rec["field"])}</span> {evidence_levels.meter_html(rec)}</p></div></li>'
         for date, rid, rec, headline in rows)
     chart = f'<ol class="insight-timeline">{items}</ol>' if rows else '<p class="insight-empty">No landmark entries are selected.</p>'

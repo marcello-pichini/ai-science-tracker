@@ -28,6 +28,7 @@ def moved(target):
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
             '<title>Page moved · AI Science Tracker</title><meta name="robots" content="noindex">'
             f'<link rel="canonical" href="{url}"><meta http-equiv="refresh" content="0; url={target}">'
+            f'<script>location.replace({json.dumps(target)}+location.search+location.hash);</script>'
             f'</head><body><p><a href="{target}">Continue to the new location</a>.</p></body></html>\n')
 
 

@@ -145,6 +145,27 @@ assert.equal(p.run('$("q").value'), '');
 assert.equal(p.run('$("banner-q").value'), '');
 ''')
 
+    def test_homepage_discovery_links_use_the_same_cohort_for_cards_and_details(self):
+        self.run_js(r'''
+const p = page('index.html');
+p.run('homeSearchEligible.add("d1"); items = ' + JSON.stringify(records) + '; slim = true; lista(); featured();');
+const excluded = p.run('voce(items[0])');
+assert.match(excluded, /<h3><a href="#discovery=d0">/);
+assert.match(excluded, /<div class="voce-entry-page"><\/div>/);
+assert.doesNotMatch(excluded, /href="share\/d0\.html"/);
+assert.match(p.run('voce(items[1])'), /<h3><a href="share\/d1\.html">/);
+assert.match(p.run('$("featured-list").innerHTML'), /href="#discovery=d0" data-id="d0"/);
+assert.match(p.run('$("featured-list").innerHTML'), /href="share\/d1\.html" data-id="d1"/);
+const article = p.list.childNodes[0], entryPage = {};
+const query = article.querySelector.bind(article);
+article.querySelector = selector => selector === '.voce-entry-page' ? entryPage : query(selector);
+p.history.replaceState(null, '', '/index.html#discovery=d0');
+p.dispatch('hashchange');
+assert.equal(p.location.hash, '#discovery=d0');
+assert.match(entryPage.innerHTML, /href="share\/d0\.html"/);
+assert.equal(p.run('document.activeElement'), article.heading);
+''')
+
     def test_loading_preserves_explicit_query_edits_over_the_initial_url(self):
         self.run_js(r'''
 for (const control of ['banner-q', 'q']) {

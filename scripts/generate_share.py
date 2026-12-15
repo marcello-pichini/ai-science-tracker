@@ -4,7 +4,7 @@
 Outputs (all generated, never edit by hand; rerun this script instead):
   og/<id>.png      1200x630 social preview card, rendered with headless Chrome and
                    saved as a 32-color PNG with Pillow (`python3 -m pip install --user pillow`)
-  share/<id>.html  full discovery page with a stable canonical,
+  share/<slug>.html  full discovery page with a stable canonical,
                    reusing the live header/footer from index.html and assets/catalog-ui.js
                    for the same source-check and correction text as the catalog
   sitemap.xml, robots.txt  list eligible discovery and collection pages
@@ -45,6 +45,7 @@ import evidence_levels
 from share_detail import comparison_index, comparison_html
 
 from site_paths import site_root
+from share_paths import share_slug, prepare_paths, retire_generated_paths
 from search_visibility import selected_context_links, selection
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -512,16 +513,18 @@ def record_modified(d):
 
 
 def discovery_jsonld(d, image='default', archived=False):
-    # WebPage plus an Article for the catalog record (our summary). This is not the paper itself,
-    # so it is not a ScholarlyArticle. datePublished is the source announcement date.
-    url = f'{BASE}share/{d["id"]}.html'
-    work = {'@type': 'Article', 'name': d['title'], 'headline': clip_title(d['title'], 110, at_comma=False), 'author': CREATOR, 'publisher': PUBLISHER, 'abstract': clip(d['summary'], 300),
-            'datePublished': d['publication_date'], 'dateModified': record_modified(d), 'inLanguage': 'en', 'url': url, 'keywords': d['field'],
-            'isBasedOn': d['source_url'], 'image': f'{BASE}og/{image}.png'}
-    data = {'@context': 'https://schema.org/', '@type': 'WebPage', 'name': d['title'], 'description': clip(d['summary'], 300),
+    # The catalog author wrote the entry. Date the source separately, including
+    # when the source is an announcement and the linked paper has another date.
+    source = {'@type': 'ScholarlyArticle' if d['source_type'] == 'paper' else 'CreativeWork',
+              'url': d['source_url'], 'datePublished': d['publication_date']}
+    url = f'{BASE}share/{share_slug(d["id"])}.html'
+    work = {'@type': 'Article', 'name': d['title'], 'headline': d['title'], 'author': CREATOR, 'publisher': PUBLISHER, 'abstract': d['summary'],
+            'datePublished': d['added_date'], 'dateModified': record_modified(d), 'inLanguage': 'en', 'url': url, 'keywords': d['field'],
+            'isBasedOn': source, 'image': f'{BASE}og/{image}.png'}
+    data = {'@context': 'https://schema.org/', '@type': 'WebPage', 'name': d['title'], 'description': d['summary'],
             'url': url, 'inLanguage': 'en', 'license': LICENSE_URL, 'creator': CREATOR, 'publisher': PUBLISHER,
             'dateModified': record_modified(d), 'mainEntity': work, 'isPartOf': {'@id': DATASET_ID},
-            'breadcrumb': breadcrumb(d['title'], f'share/{d["id"]}.html'),
+            'breadcrumb': breadcrumb(d['title'], f'share/{share_slug(d["id"])}.html'),
             'about': {'@type': 'Thing', 'name': d['title']}, 'isBasedOn': d['source_url']}
     paper = d['paper_url'] or (d['source_url'] if d['source_type'] == 'paper' else None)
     if paper:
@@ -552,6 +555,7 @@ SLUG_LETTERS = str.maketrans({'ø': 'o', 'ß': 'ss', 'æ': 'ae', 'œ': 'oe', 'ł
 
 
 SHORT_PROFILE_PATHS = {
+    'university-of-washington-institute-for-protein-design': 'uw-ipd',
     'shanghai-ninth-people-s-hospital-affiliated-to-shanghai-jiao-tong-university-school-of-medicine':
         'shanghai-ninth-peoples-hospital',
     'second-affiliated-hospital-and-yuying-children-s-hospital-of-wenzhou-medical-university':
@@ -589,7 +593,7 @@ def discovery_article(d, fam, ui, link_title=False, archived=False, detail_page=
     family = (f'<p class="modello">Family {esc(fam["name"])}: <a href="profiles/family-{quote(fam["id"])}.html">profile</a> '
               f'&middot; <a href="models.html#fam-{esc(fam["id"])}">models page</a></p>') if fam else ''
     tech = f'<p class="tech"><span>Technology:</span> {esc(d["ai_technology"])}</p>' if d['ai_technology'] else ''
-    title_html = f'<a href="share/{esc(d["id"])}.html">{esc(d["title"])}</a>' if link_title else esc(d['title'])
+    title_html = f'<a href="share/{share_slug(esc(d["id"]))}.html">{esc(d["title"])}</a>' if link_title else esc(d['title'])
     r = d['relevance']
     # An archived entry keeps its text and reason but is no longer scored as an active discovery.
     meter = '' if archived or detail_page else (f'<span class="punteggio" title="Impact {r["impact"]}/5, validation {r["validation"]}/5, novelty {r["novelty"]}/5">'
@@ -697,7 +701,7 @@ def related_section(d, candidates, families):
         ranked.append((key, row, reason))
     if not ranked:
         return ''
-    links = ''.join(f'<li><a href="share/{quote(row["id"])}.html">{esc(row["title"])}</a>'
+    links = ''.join(f'<li><a href="share/{share_slug(quote(row["id"]))}.html">{esc(row["title"])}</a>'
                     f' &middot; {esc(nice_date(row["publication_date"]))} · {reason}</li>'
                     for _, row, reason in sorted(ranked)[:RELATED_LIMIT])
     return ('\n  <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2>'
@@ -737,6 +741,7 @@ def write_discovery_pages(items, models, images, archived=False, related_items=N
     fields = {row['field'] for row, *_ in candidates}
     years = {row['publication_date'][:4] for row, *_ in candidates}
     budget = TITLE_MAX - len('Archived: ') if archived else TITLE_MAX
+    descriptions = json.loads(Path(__file__).with_name('search-descriptions.json').read_text())
     titles = {d['id']: search_title(d, budget) for d in items}
     seen = {}
     for t in titles.values():
@@ -760,7 +765,7 @@ def write_discovery_pages(items, models, images, archived=False, related_items=N
                 if (0 <= index + offset < len(ordered) and
                         (ordered[index + offset]['id'] in eligible) == (row['id'] in eligible)):
                     target = ordered[index + offset]
-                    links.append(f'<a href="share/{quote(target["id"])}.html" title="{esc(target["title"])}">{label} entry</a>')
+                    links.append(f'<a href="share/{share_slug(quote(target["id"]))}.html" title="{esc(target["title"])}">{label} entry</a>')
             adjacent[row['id']] = ' · '.join(links)
     visible_orgs = {slug(name) for name in search_organizations(active_context, eligible, protected_orgs)}
     # Keep one direct route to affiliations that have no other static entry point.
@@ -803,8 +808,8 @@ def write_discovery_pages(items, models, images, archived=False, related_items=N
         has_plain = bool(plain_text(plain or {}, d['id']))
         specialists = ('<h2>For specialists</h2>' if has_plain and not archived
                        else '<h2 class="vis-nascosto">Discovery</h2>')
-        page = PAGE.format(title=esc(d['title']), site=SITE, desc=esc(describe(d['summary'], lead=d['title'])), base=BASE,
-                           path=f'share/{d["id"]}.html', img=d['id'] if has_image else 'default',
+        page = PAGE.format(title=esc(d['title']), site=SITE, desc=esc(descriptions.get(d['id']) or describe(d['summary'], lead=d['title'])), base=BASE,
+                           path=f'share/{share_slug(d["id"])}.html', img=d['id'] if has_image else 'default',
                            imgalt=esc(f'Preview card: {d["title"]}') if has_image else DEFAULT_ALT,
                            jsonld=(json_alternate('discoveries', d['id']) if not archived or has_retraction(d) else '')
                            + discovery_jsonld(d, d['id'] if has_image else 'default', archived),
@@ -819,7 +824,7 @@ def write_discovery_pages(items, models, images, archived=False, related_items=N
             page = page.replace('<link rel="canonical"', '<meta name="robots" content="noindex, follow">\n<link rel="canonical"', 1)
         elif eligible is not None:
             page = selected_context_links(page, eligible, visible_orgs, catalog_ids)
-        (out / f'{d["id"]}.html').write_text('\n'.join(line.rstrip() for line in relocate(page).splitlines()) + '\n')
+        (out / f'{share_slug(d["id"])}.html').write_text('\n'.join(line.rstrip() for line in relocate(page).splitlines()) + '\n')
 
 
 def releases_table(models):
@@ -945,14 +950,14 @@ def notable_results(rows, question, plain=None, collection=None):
         line = records.get(d['id'], {}).get('headline') or first_sentence(d['summary'])
         def stop(text):
             return text.strip().rstrip('.') + '.'
-        items.append(f'<li><a href="share/{quote(d["id"])}.html">{esc(d["title"].strip().rstrip("."))}</a>. '
+        items.append(f'<li><a href="share/{share_slug(quote(d["id"]))}.html">{esc(d["title"].strip().rstrip("."))}</a>. '
                      f'{esc(nice_date(d["publication_date"]))} · {esc(stop(lead_org(d["organization"])))} {esc(stop(line)) + " " if line else ""}'
                      f'Evidence level: {esc(evidence_levels.level(d)[1])}.</li>')
     intro = ''
     if collection in COLLECTION_LEADS:
         answer, examples = COLLECTION_LEADS[collection]
         if {record_id for record_id, _, _ in examples} <= {d['id'] for d in rows}:
-            source_links = ''.join(f'<li><a href="share/{quote(record_id)}.html">{esc(label)}</a>. {esc(note)}</li>'
+            source_links = ''.join(f'<li><a href="share/{share_slug(quote(record_id))}.html">{esc(label)}</a>. {esc(note)}</li>'
                                    for record_id, label, note in examples)
             intro = f'<p>{esc(answer)}</p><ul>{source_links}</ul>'
     return (f'<section class="prosa" aria-labelledby="notable-results"><h2 id="notable-results">{esc(question)}</h2>{intro}'
@@ -1016,7 +1021,7 @@ def write_profile_pages(items, models, archived=(), plain=None, *, eligible=None
         listed = rows[PROFILE_FULL_CARDS:]
         if listed:
             articles += ('<h2>Earlier discoveries</h2><ul class="elenco-profili">' + ''.join(
-                f'<li><a href="share/{quote(d["id"])}.html">{esc(d["title"])}</a> ({d["publication_date"]})</li>'
+                f'<li><a href="share/{share_slug(quote(d["id"]))}.html">{esc(d["title"])}</a> ({d["publication_date"]})</li>'
                 for d in listed) + '</ul>')
         if len(desc) < DESC_MIN:
             # Padding must not repeat the lead's own "AI role ... evidence" wording.
@@ -1089,7 +1094,7 @@ def write_profile_pages(items, models, archived=(), plain=None, *, eligible=None
                      legacy_slug(re.split(r'[,;]| and ', d['organization'], flags=re.I)[0].strip()), legacy_slug(lead_org(d['organization']))}
         for old in {legacy, previous, lead} | old_forms:
             if old not in slugs:
-                target = f'org-{lead}.html' if lead in slugs else f'../share/{quote(d["id"])}.html'
+                target = f'org-{lead}.html' if lead in slugs else f'../share/{share_slug(quote(d["id"]))}.html'
                 archived_orgs.setdefault(old, set()).add(target)
     for old, targets in aliases.items():
         if old not in slugs:
@@ -1156,7 +1161,7 @@ def write_profile_pages(items, models, archived=(), plain=None, *, eligible=None
              head_title=f'{fam["name"]}: {plural(len(rows), "scientific discovery", "scientific discoveries")}')
     for fid, ids in discovery_links(archived).items():
         if ids and fid not in active_families:
-            redirect(f'family-{quote(fid)}.html', {f'../share/{quote(did)}.html' for did in ids})
+            redirect(f'family-{quote(fid)}.html', {f'../share/{share_slug(quote(did))}.html' for did in ids})
     # Field and year collections, e.g. "AI discoveries in biology" or "AI discoveries 2025".
     by_field, by_year = {}, {}
     for d in sorted(items, key=lambda d: d['publication_date'], reverse=True):
@@ -1221,7 +1226,7 @@ def write_profile_pages(items, models, archived=(), plain=None, *, eligible=None
     labs = ''.join(f'<li><a href="profiles/org-{slug(n)}.html">{esc(n)}</a> ({len(r):,})</li>' for n, r in sorted(by_org.items(), key=lambda kv: (-len(kv[1]), kv[0])) if n in visible_orgs)
     fams = ''.join(f'<li><a href="profiles/family-{quote(f["id"])}.html">{esc(f["name"])}</a> ({len(f["discoveries"]):,})</li>' for f in sorted(models['families'], key=lambda f: (-len(f['discoveries']), f['name'])) if f['discoveries'])
     directory = f'<h2>Fields</h2><ul class="elenco-profili">{topics}</ul><h2>Years</h2><ul class="elenco-profili">{yearly}</ul><h2>Organizations</h2><ul class="elenco-profili">{labs}</ul><p>Use the <a href="profile.html">full directory</a> to find all affiliations, including single studies. Unknown affiliations are grouped separately.</p><h2>Model families</h2><ul class="elenco-profili">{fams}</ul>'
-    retractions = ''.join(f'<li><a href="share/{quote(row["id"])}.html">{esc(row["title"])}</a></li>'
+    retractions = ''.join(f'<li><a href="share/{share_slug(quote(row["id"]))}.html">{esc(row["title"])}</a></li>'
                           for row in archived if has_retraction(row))
     if retractions:
         directory += f'<h2>Archived retractions</h2><ul class="elenco-profili">{retractions}</ul>'
@@ -1243,7 +1248,7 @@ def write_profile_pages(items, models, archived=(), plain=None, *, eligible=None
                 if 'profiles/' + destination not in current:
                     raise ValueError('Missing collection destination: ' + destination)
                 redirect(old.name, {destination})
-    lead_slugs = {d['id']: slug(lead_org(d['organization'])) for d in items}
+    lead_slugs = {share_slug(d['id']): slug(lead_org(d['organization'])) for d in items}
     real = {p[len('profiles/'):] for p in current if p.startswith('profiles/org-')} - redirected
     stale = {}
     if route_map is not None:
@@ -1277,6 +1282,15 @@ def write_profile_pages(items, models, archived=(), plain=None, *, eligible=None
 
     for name in sorted(stale):
         redirect(name, {resolve(stale[name])})
+    if route_map is not None:
+        # The preview server and Pages package now provide these historical URLs.
+        for old, new in SHORT_PROFILE_PATHS.items():
+            former = out / f'org-{old}.html'
+            target = f'org-{new}.html'
+            if former.is_file() and route_map.get(former.name) == target:
+                if target not in real or f'rel="canonical" href="{BASE}profiles/{former.name}"' not in former.read_text():
+                    raise ValueError(f'Unexpected former organization page: {former.name}')
+                former.unlink()
     return pages
 
 
@@ -1428,9 +1442,9 @@ def write_vulnerability_pages(overview, preview, *, static_redirects=True):
             ('<div class="prosa"><h2>Most important recent vulnerabilities</h2><ul class="elenco-profili">' + ''.join(
                 f'<li><a href="security.html?q={quote(r["id"])}">{esc(r["id"])}</a> · {esc(r.get("title") or ", ".join(r.get("products") or []))}'
                 f'{" · score " + str(r["score"]) if r.get("score") is not None else ""}</li>' for r in recent) + '</ul></div>' if recent else ''))
-        write_collection_page(f'{name} vulnerabilities', describe(
-            f'{name}: {c["total"]:,} public vulnerabilities, {c["kev"]:,} known exploited, top products, weakness classes and yearly trend '
-            'from the global vulnerability dataset.'), f'profiles/vulnerabilities-{c["slug"]}.html', article,
+        write_collection_page(f'{name} vulnerabilities',
+            f'Explore {c["total"]:,} vulnerabilities in {c["name"]}, including {c["kev"]:,} known to be exploited. '
+            'Compare affected products and yearly trends.', f'profiles/vulnerabilities-{c["slug"]}.html', article,
             f'{c["total"]:,} vulnerabilities · from the global vulnerability dataset',
             '<a href="security.html">Global vulnerability dataset</a> · <a href="dataset.html">Downloads and licences</a>', security=True)
     # The full build defers historical routes to the static hosting package.
@@ -1522,12 +1536,12 @@ The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); s
 - [model-progress.json]({BASE}data/model-progress.json): separate Epoch capability/benchmark source entries; may overlap releases
 - [Independent benchmark directory]({BASE}data/benchmarks/index.json): 11 separately licensed numerical snapshots; source-specific selections and limits
 - [vulnerabilities-preview.json]({BASE}data/vulnerabilities-preview.json): {overview['totals']['preview']:,} known exploited and recent critical vulnerabilities, slim rows; [vulnerabilities-overview.json]({BASE}data/vulnerabilities-overview.json): totals, categories and sources ([fields]({BASE}docs/vulnerability-global-schema.md)); full dataset: https://huggingface.co/datasets/marcello-pichini/global-vulnerability-dataset
-- [sitemap.xml]({BASE}sitemap.xml): every static page
+- [sitemap.xml]({BASE}sitemap.xml): English pages eligible for search
 - [dataset.html]({BASE}dataset.html): downloads (JSON, CSV), schemas and the read-only static API at {BASE}api/v1/index.json
 - [contributors.html]({BASE}contributors.html): maintainer, contributors and how to contribute
 - [featured.html]({BASE}featured.html): independent publications that have cited the catalog
 - [feed.xml]({BASE}feed.xml): Atom feed of discovery additions
-- Each discovery has its own page at {BASE}share/ID.html
+- Use catalog_entry_url in the discovery CSV for the canonical page of each discovery.
 - [llms-full.txt]({BASE}llms-full.txt): every entry as plain text (ID, title, dates, field, organization, evidence type, summary, source), several megabytes
 
 ## For agents
@@ -1552,7 +1566,7 @@ The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); s
     entries = ''.join(
         f"\n## {d['title'].strip()}\n{d['publication_date']} · {d['field']} · {d['organization'].strip()}\n"
         f"ID: {d['id']} · Added: {d['added_date']}" + (f" · Evidence: {(d.get('evidence') or {}).get('test_type')}" if (d.get('evidence') or {}).get('test_type') else '') + "\n"
-        f"Page: {BASE}share/{quote(d['id'])}.html\nSource: {d['source_url']}\n"
+        f"Page: {BASE}share/{share_slug(quote(d['id']))}.html\nSource: {d['source_url']}\n"
         + (f"Paper: {d['paper_url']}\n" if d['paper_url'] and d['paper_url'] != d['source_url'] else '') + f"\n{d['summary'].strip()}\n"
         for d in sorted(items, key=lambda d: (d['publication_date'], d['id']), reverse=True))
     (site_root(ROOT) / 'llms-full.txt').write_text(
@@ -1598,7 +1612,7 @@ def write_sitemap(items, models, archived=(), vuln_pages=(), *, eligible=None, p
         urls.extend(collection_paths(f'field-{slug(field)}', count))
     for year, count in sorted(years.items(), reverse=True):
         urls.extend(collection_paths(f'year-{year}', count))
-    urls += [f'share/{quote(d["id"])}.html' for d in [*items, *archived] if eligible is None or d["id"] in eligible]
+    urls += [f'share/{share_slug(quote(d["id"]))}.html' for d in [*items, *archived] if eligible is None or d["id"] in eligible]
 
     from i18n_site import english_only_enabled
     if english_only_enabled():
@@ -1612,7 +1626,7 @@ def write_sitemap(items, models, archived=(), vuln_pages=(), *, eligible=None, p
         links.append(f'<xhtml:link rel="alternate" hreflang="x-default" href="{esc(public_url(page, "en"))}"/>')
         return ''.join(links)
 
-    records = {f'share/{quote(d["id"])}.html': d for d in [*items, *archived]}
+    records = {f'share/{share_slug(quote(d["id"]))}.html': d for d in [*items, *archived]}
     from indexnow import substantive
     state_path = ROOT / 'data/page-lastmod.json'
     state = json.loads(state_path.read_text()) if state_path.is_file() else {}
@@ -1670,7 +1684,7 @@ def write_feed(items, limit=40):
     """Discovery additions, newest addition first, then newest publication."""
     rows = []
     for d in items:
-        path = f'share/{quote(d["id"])}.html'
+        path = f'share/{share_slug(quote(d["id"]))}.html'
         # A paper is published, a preprint posted; other sources are announced (same rule as catalog-ui.js).
         verb = ('announced' if d.get('source_type') != 'paper' else
                 'posted' if (d.get('evidence') or {}).get('publication_status') == 'Preprint' else 'published')
@@ -1705,7 +1719,7 @@ def write_csv(path, columns, rows):
 def write_exports(items):
     """Flat CSV copies of the JSON data, same columns as the in-page download. Evidence and optional histories retain their fields; nested structures are JSON cells."""
     write_csv('data/discoveries.csv', CSV_DISCOVERY, [
-        dict(d, **d['relevance'], **{key: d.get('evidence', {}).get(key, '') for key in ('publication_status', 'test_type', 'tested', 'unknown', 'ai_role')}, evidence_urls=json.dumps(d.get('evidence', {}).get('evidence_urls', []), ensure_ascii=False, separators=(',', ':')), **{key: json.dumps(d[key], ensure_ascii=False, separators=(',', ':')) if d.get(key) is not None else '' for key in ('source_review', 'follow_up', 'follow_up_review', 'relationships')}, catalog_entry_url=f'{BASE}share/{d["id"]}.html') for d in items])
+        dict(d, **d['relevance'], **{key: d.get('evidence', {}).get(key, '') for key in ('publication_status', 'test_type', 'tested', 'unknown', 'ai_role')}, evidence_urls=json.dumps(d.get('evidence', {}).get('evidence_urls', []), ensure_ascii=False, separators=(',', ':')), **{key: json.dumps(d[key], ensure_ascii=False, separators=(',', ':')) if d.get(key) is not None else '' for key in ('source_review', 'follow_up', 'follow_up_review', 'relationships')}, catalog_entry_url=f'{BASE}share/{share_slug(d["id"])}.html') for d in items])
 
 
 def stamp_dataset_jsonld(items):
@@ -1849,7 +1863,7 @@ def write_api_slices(items):
 
     def write(path, rows, about):
         (ROOT / 'api/v1' / path).write_text(json.dumps(
-            {'about': about, 'license': LICENSE_URL, 'page': BASE + 'share/{id}.html', 'record': BASE + 'api/v1/discoveries/{id}.json',
+            {'about': about, 'license': LICENSE_URL, 'page': BASE + 'share/{id}.html', 'page_slug_overrides': BASE + 'data/share-paths.json', 'record': BASE + 'api/v1/discoveries/{id}.json',
              'count': len(rows), 'discoveries': rows}, ensure_ascii=False, separators=(',', ':')) + '\n')
 
     newest = sorted(items, key=lambda d: (d['publication_date'], d['id']), reverse=True)
@@ -2028,7 +2042,7 @@ def hero_pulse_html(items):
         '<li><a href="share/{id}.html">{title}</a>'
         '<p class="hero-meta"><time datetime="{added}">{shown}</time>'
         '<span class="hero-field">{field}</span></p></li>'.format(
-            id=esc(d['id']), title=esc(d['title']),
+            id=esc(share_slug(d['id'])), title=esc(d['title']),
             added=esc(d.get('added_date') or d['publication_date']),
             shown=esc(nice_date(d.get('added_date') or d['publication_date'])),
             field=esc(d['field']))
@@ -2138,7 +2152,7 @@ def plain_text(plain, did):
 
 def plain_share_links(d):
     """Plain links, no JavaScript: X, LinkedIn and the existing preview card."""
-    url = f'{BASE}share/{d["id"]}.html'
+    url = f'{BASE}share/{share_slug(d["id"])}.html'
     x = f'https://x.com/intent/post?text={quote(d["title"], safe="")}&url={quote(url, safe="")}'
     li = f'https://www.linkedin.com/sharing/share-offsite/?url={quote(url, safe="")}'
     return [f'<a href="{esc(x)}" target="_blank" rel="noopener">Share on X</a>',
@@ -2182,13 +2196,25 @@ def plain_home_html(items, plain):
         cards.append(
             f'<article class="plain-card"><div class="plain-meta"><span class="etich" data-i18n>{esc(d["field"])}</span>'
             f'<time datetime="{esc(d["publication_date"][:4])}">{esc(d["publication_date"][:4])}</time></div>'
-            f'<h3><a href="share/{esc(did)}.html"><span data-i18n>{esc(rec["headline"])}</span></a></h3>'
+            f'<h3><a href="share/{share_slug(esc(did))}.html"><span data-i18n>{esc(rec["headline"])}</span></a></h3>'
             f'<p>{esc(rec["plain"])}</p><p class="plain-level">{evidence_levels.meter_html(d)}</p></article>')
     if not cards:
         return f'{PLAIN_START}\n{PLAIN_END}'
     return (f'{PLAIN_START}\n<p class="plain-kicker">Start here</p>\n<div class="plain-cards">{"".join(cards)}</div>\n'
             '<p class="plain-more"><a href="insights.html">See the whole catalog in charts</a></p>\n'
             f'{PLAIN_END}')
+
+
+def write_home_eligibility(eligible):
+    """Keep rendered catalog links in sync with the static search selection."""
+    path = site_root(ROOT) / 'index.html'
+    page = path.read_text()
+    start, end = '/* home-search-eligible:start */', '/* home-search-eligible:end */'
+    if start not in page and end not in page and 'homeSearchEligible' not in page:
+        return  # A minimal landing page can omit the interactive catalog.
+    ids = json.dumps(sorted(eligible), separators=(',', ':'))
+    left, right = page.index(start) + len(start), page.index(end)
+    path.write_text(page[:left] + f'\nconst homeSearchEligible = new Set({ids});\n' + page[right:])
 
 
 def write_plain_home(items, plain):
@@ -2380,7 +2406,7 @@ def write_home_browse(items, latest=50):
     years = Counter(d['publication_date'][:4] for d in rows)
     fields = ' · '.join(f'<a href="profiles/field-{slug(f)}.html">{esc(f)}</a>' for f in sorted({d['field'] for d in items}))
     by_year = ' · '.join(f'<a href="profiles/year-{y}.html">{y} ({n:,})</a>' for y, n in sorted(years.items(), reverse=True))
-    newest = ''.join(f'<li><a href="share/{esc(d["id"])}.html">{esc(d["title"])}</a></li>' for d in rows[:latest])
+    newest = ''.join(f'<li><a href="share/{share_slug(esc(d["id"]))}.html">{esc(d["title"])}</a></li>' for d in rows[:latest])
     section = (f'{BROWSE_START}\n  <section class="sez" aria-labelledby="t-browse"><div class="wrap prosa">\n'
                f'    <h2 id="t-browse">All entries by year</h2>\n'
                f'    <p>{count_sentence(items)}</p>\n'
@@ -2420,10 +2446,14 @@ def main():
     validate_plain(plain)
     plain = usable_plain(plain, items)
     eligible, protected_orgs = selection(ROOT, items, archived, plain)
+    has_share_map = (ROOT / 'data/share-paths.json').is_file()
+    if has_share_map:
+        prepare_paths(site_root(ROOT), items + archived)
     track_record_changes(items + archived, plain)
     write_page_summaries(items, models)
     write_hero_pulse(items)
     write_plain_home(items, plain)
+    write_home_eligibility(eligible)
     from generate_insights import write_insights
     write_insights(items, models, plain, root=ROOT)
     from generate_daily_report import write_daily_report
@@ -2441,6 +2471,8 @@ def main():
         render_cards(items + archived, args.force, args.reuse_images)
     write_discovery_pages(items, models, not args.no_images, plain=plain, eligible=eligible, protected_orgs=protected_orgs)
     write_discovery_pages(archived, models, not args.no_images, archived=True, related_items=items, eligible=eligible, protected_orgs=protected_orgs)
+    if has_share_map:
+        retire_generated_paths(site_root(ROOT) / 'share')
     route_path = ROOT / 'scripts/organization-redirects.json'
     route_map = json.loads(route_path.read_text()) if route_path.exists() else None
     write_profile_pages(items, models, archived, plain=plain, eligible=eligible,

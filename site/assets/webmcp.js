@@ -38,7 +38,7 @@
       const found = search(records, ['title', 'summary', 'field', 'organization', 'ai_technology', 'source_url', 'paper_url'], query, limit);
       return {total: found.total, results: found.results.map(r => ({id: r.id, title: r.title, publication_date: r.publication_date,
         field: r.field, organization: r.organization, summary: r.summary, source_url: r.source_url,
-        catalog_url: `${site}/share/${encodeURIComponent(r.id)}.html`}))};
+        catalog_url: `${site}/share/${(globalThis.CatalogUI?.shareSlug?.(r.id) ?? encodeURIComponent(r.id))}.html`}))};
     }
   });
 

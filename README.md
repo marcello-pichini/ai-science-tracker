@@ -21,7 +21,7 @@ The project is an open, source-linked record of AI-enabled science, open researc
 <!-- key-numbers:start -->
 **Key numbers as of 2026-12-14** (updated with every catalog release):
 
-- 5,664 catalog entries about scientific results enabled by AI, in 12 fields, from 2,531 organizations
+- 5,664 catalog entries about scientific results enabled by AI, in 12 fields, from 2,532 organizations
 - 484,022 records in the global vulnerability dataset, joined from 21 public sources
 - 441 notable AI models from Epoch AI (CC BY 4.0), grouped into 59 model families
 <!-- key-numbers:end -->
@@ -81,7 +81,7 @@ A GitHub Actions workflow (`.github/workflows/check.yml`, read-only permissions)
 ## Sharing, filters and printing
 
 - Filters are kept in the query string: `index.html?q=&field=&org=&year=&family=&min=&sort=`. The "Copy filter link" button copies the current view; "Download selection" saves the listed entries as JSON or CSV, and each entry has "Copy link" and "Copy reference" buttons.
-- "Copy link" on a discovery copies `share/ID.html`, a generated full, self-canonical static discovery page with Open Graph tags and a 1200x630 card (`og/ID.png`); its full text is readable without JavaScript, with a link back to `index.html#discovery=ID`.
+- "Copy link" on a discovery copies the canonical URL in the CSV field `catalog_entry_url`. The page at `share/SLUG.html` is readable without JavaScript and links to `index.html#discovery=ID`. The slug defaults to the stable record ID, with shorter names listed in [share paths](data/share-paths.json). API files and preview cards still use the ID.
 - After changing discoveries or the design, run `python3 scripts/generate_share.py` (changed cards are detected using `og/card-hashes.json`; add `--force` to redraw every card. It needs Google Chrome, or set `CHROME=/path/to/chrome`) and commit the generated files.
 - Printing or "Save as PDF" from `index.html` produces a light, control-free list with full summaries and source URLs.
 
