@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">The short version</h2><div class="plain-grid"><div><h3>In plain words</h3><p>ProVADA steered a pretrained protein generator to make active, drug-inhibitable renin and to deimmunize two mouse antibody fragments while keeping antigen recognition. Redesigned FMC63 variants retained CAR-T-cell killing.</p></div><div><h3>Why it matters</h3><p>It suggests a protein generator can be guided to fit a new biological setting while keeping function.</p></div></div><div class="plain-grid"><div><h3>How tested is it?</h3><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div><div><h3>What we still do not know</h3><p>This is a preprint, and its abstract does not describe detailed methods or controls.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=ProVADA%20steers%20a%20protein%20generator%20to%20adapt%20proteins%20to%20non-native%20biological%20contexts&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-provada-protein-steering.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-provada-protein-steering.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-10-provada-protein-steering.png" download>Download image</a></li></ul></section><h2>For specialists</h2><div class="piatto"><article class="voce" id="2026-10-provada-protein-steering">
     <div class="voce-meta"><time datetime="2026-10-18">18 Oct 2026</time><a href="../profiles/org-stanford-university.html">Stanford University</a></div>
-    <h3>ProVADA steers a protein generator to adapt proteins to non-native biological contexts</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> ProVADA steered a pretrained protein generator to produce active, drug-inhibitable cytosolic renin and deimmunized two murine antibody fragments while retaining antigen recognition. ESCAPE-seq measured reduced HLA-I peptide binding, and redesigned FMC63 variants retained CAR-T-cell killing. The second preprint version dates to October 18, 2026, and the initial preprint to July 17, 2025.</p>
     <p class="tech"><span>Technology:</span> ProVADA (Mixture-Adaptation Directed Annealing sampler steering a pretrained protein generator)</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 4/5, validation 3/5, novelty 4/5">Editorial relevance 73<span class="metro" aria-hidden="true"><i style="width:73%"></i></span></span>
+
       <span class="etich">biology</span>
       <span class="collegamenti"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13742580/" rel="noopener">Scientific article</a><a href="https://doi.org/10.1101/2025.07.11.664238" rel="noopener">Preprint</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-10-provada-protein-steering&amp;record_id=2026-10-provada-protein-steering&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-provada-protein-steering.html&amp;source=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC13742580%2F" rel="noopener" aria-label="Suggest a correction: ProVADA steers a protein generator to adapt proteins to non-native biological contexts">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> ProVADA steers a protein generator to adapt proteins to non-native biological contexts. Stanford University, posted 18 Oct 2026. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13742580/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-10-provada-protein-steering.html.</p></article></div>
     <p class="sez-sub"><a href="/#discovery=2026-10-provada-protein-steering">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-biology.html">Browse biology discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 389 active biology entries with a source publication date in 2026, 246 (63.2%) have the same annotated test type: <b>direct test</b>. 2 of 389 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=biology&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-11-germinal-multi-antibody-antigenic-evolution.html">Antibody design across observed and forecasted antigenic evolution</a> &middot; 13 Nov 2026 · Same field and first-listed affiliation</li><li><a href="../share/2023-04-anticorpi-modelli-linguistici.html">Language models guide improvements to seven antibodies</a> &middot; 24 Apr 2023 · Same field and first-listed affiliation</li><li><a href="../share/2025-10-cardiac-sarcomere-spatial-genomics.html">AI-guided spatial genomics maps variant-intolerance regions in the cardiac sarcomere</a> &middot; 7 Oct 2025 · Same field and first-listed affiliation</li><li><a href="../share/2026-11-study-stand-in-effects-and-pooling-amplification-lessons-from-biological-world-models-for-testing-act.html">Stand-In Effects and Pooling Amplification: Lessons from Biological World Models for Testing Action Effects</a> &middot; 7 Nov 2026 · Same field and first-listed affiliation</li><li><a href="../share/2025-04-forest-stool-abundance-reference-validation.html">Forest model estimates measured stool microbial abundance</a> &middot; 28 Apr 2025 · Same field and first-listed affiliation</li></ul></div></section>
 </main>
 

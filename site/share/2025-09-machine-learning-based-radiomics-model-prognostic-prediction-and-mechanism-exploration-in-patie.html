@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2025-09-machine-learning-based-radiomics-model-prognostic-prediction-and-mechanism-exploration-in-patie">
     <div class="voce-meta"><time datetime="2025-09-29">29 Sep 2025</time><a href="../profiles/org-first-affiliated-hospital-of-anhui-medical-university.html">The First Affiliated Hospital of Anhui Medical University; University of Pennsylvania; The Second Hospital of Zhejiang University</a></div>
-    <h3>Machine learning-based radiomics model: prognostic prediction and mechanism exploration in patients with endometrial cancer</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A radiomics model predicted postoperative overall survival in endometrial cancer and linked its score to angiogenesis-related imaging and molecular findings, with prospective imaging and laboratory follow-up. The study does not establish generalization beyond its reported setting or prospective real-world benefit.</p>
     <p class="tech"><span>Technology:</span> A radiomics-based machine-learning model predicted postoperative overall survival in endometrial cancer; prospective imaging and laboratory follow-up examined associated angiogenesis-related findings.</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 2/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12481825/" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2025-09-machine-learning-based-radiomics-model-prognostic-prediction-and-mechanism-exploration-in-patie&amp;record_id=2025-09-machine-learning-based-radiomics-model-prognostic-prediction-and-mechanism-exploration-in-patie&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-09-machine-learning-based-radiomics-model-prognostic-prediction-and-mechanism-exploration-in-patie.html&amp;source=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC12481825%2F" rel="noopener" aria-label="Suggest a correction: Machine learning-based radiomics model: prognostic prediction and mechanism exploration in patients with endometrial cancer">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>A radiomics-based machine-learning model predicted postoperative overall survival in endometrial cancer; prospective imaging and laboratory follow-up examined associated angiogenesis-related findings.</dd></div><div><dt>Test and result</dt><dd>A radiomics model predicted postoperative overall survival in endometrial cancer and linked its score to angiogenesis-related imaging and molecular findings, with prospective imaging and laboratory follow-up.</dd></div><div><dt>Limitation / still unknown</dt><dd>The survival model was developed and evaluated on existing outcomes, including a prospectively collected cohort. Imaging and molecular associations with angiogenesis do not establish the biological mechanism of the score or improved patient outcomes.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12481825/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC12481825/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>A radiomics-based machine-learning model predicted postoperative overall survival in endometrial cancer; prospective imaging and laboratory follow-up examined associated angiogenesis-related findings.</dd></div><div><dt>Limitation / still unknown</dt><dd>The survival model was developed and evaluated on existing outcomes, including a prospectively collected cohort. Imaging and molecular associations with angiogenesis do not establish the biological mechanism of the score or improved patient outcomes.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12481825/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC12481825/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked as the original source.</p>
       <p>Review date: 22 Nov 2026. Review scope: Original source read for the stated method, result and evaluation, with publication version details.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Machine learning-based radiomics model: prognostic prediction and mechanism exploration in patients with endometrial cancer. The First Affiliated Hospital of Anhui Medical University; University of Pennsylvania; The Second Hospital of Zhejiang University, published 29 Sept 2025. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12481825/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2025-09-machine-learning-based-radiomics-model-prognostic-prediction-and-mechanism-exploration-in-patie.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Machine%20learning-based%20radiomics%20model%3A%20prognostic%20prediction%20and%20mechanism%20exploration%20in%20patients%20with%20endometrial%20cancer&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-09-machine-learning-based-radiomics-model-prognostic-prediction-and-mechanism-exploration-in-patie.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-09-machine-learning-based-radiomics-model-prognostic-prediction-and-mechanism-exploration-in-patie.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2025-09-machine-learning-based-radiomics-model-prognostic-prediction-and-mechanism-exploration-in-patie.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2025-09-machine-learning-based-radiomics-model-prognostic-prediction-and-mechanism-exploration-in-patie">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2025.html">Browse 2025 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 503 active medicine entries with a source publication date in 2025, 380 (75.5%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 503 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2025#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-11-thyroid-ultrasound-dl-aggressiveness.html">Ultrasound deep learning predicts papillary thyroid cancer aggressiveness</a> &middot; 14 Nov 2026 · Same field and first-listed affiliation</li><li><a href="../share/2026-08-ultrasound-based-deep-learning-radiomics-with-explainable-machine.html">Ultrasound-based deep learning radiomics with explainable machine learning for predicting benign and malignant thyroid nodules in lymphocytic thyroiditis: a multicenter study</a> &middot; 30 Aug 2026 · Same field and first-listed affiliation</li><li><a href="../share/2025-12-a-machine-learning-model-for-the-early-prediction-of-gram-negative.html">A machine learning model for the early prediction of Gram-negative bloodstream infection in ICU patients</a> &middot; 8 Dec 2025 · Same field and first-listed affiliation</li><li><a href="../share/2026-05-eeg-biomarkers-can-predict-early-stage-alzheimer-s-disease-and-correlate-with-intracerebral-pat.html">EEG biomarkers can predict early-stage Alzheimer&#x27;s disease and correlate with intracerebral pathology: a multimodal machine learning study</a> &middot; 29 May 2026 · Same field and first-listed affiliation</li><li><a href="../share/2025-02-development-of-a-diagnostic-model-for-focal-segmental-glomerulosclerosis.html">Development of a Diagnostic Model for Focal Segmental Glomerulosclerosis: Integrating Machine Learning on Activated Pathways and Clinical Validation</a> &middot; 26 Feb 2025 · Same field and first-listed affiliation</li></ul></div></section>
 </main>
 

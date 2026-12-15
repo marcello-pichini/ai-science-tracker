@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-06-deep-learning-parkfield-slow-slip">
     <div class="voce-meta"><time datetime="2026-06-09">9 Jun 2026</time><a href="../profiles/org-gfz-helmholtz-centre-for-geosciences.html">GFZ Helmholtz Centre for Geosciences; RWTH Aachen University; EarthScope Consortium; Stanford University</a></div>
-    <h3>Deep learning reveals 21 previously uncataloged slow-slip events at Parkfield</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> An unsupervised neural autoencoder and clustering helped identify 21 short slow-slip events absent from a manual catalog of historical borehole strain records on the San Andreas Fault near Parkfield. Nearby creepmeters recorded corresponding slip for 14 of the new events. In the retrospective study, nearby low-frequency earthquakes were more frequent around slow-slip events, with enhanced activity immediately following slow-slip onset. The association does not establish a causal link or prospective earthquake forecasting. A preprint reported the main findings on 14 August 2025.</p>
     <p class="tech"><span>Technology:</span> AutoencoderZ and K-means clustering</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 2/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">physics</span>
       <span class="collegamenti"><a href="https://www.nature.com/articles/s41467-026-74095-9" rel="noopener">Published article (nature.com)</a><a href="https://doi.org/10.1038/s41467-026-74095-9" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-06-deep-learning-parkfield-slow-slip&amp;record_id=2026-06-deep-learning-parkfield-slow-slip&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-06-deep-learning-parkfield-slow-slip.html&amp;source=https%3A%2F%2Fwww.nature.com%2Farticles%2Fs41467-026-74095-9" rel="noopener" aria-label="Suggest a correction: Deep learning reveals 21 previously uncataloged slow-slip events at Parkfield">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Deep learning reveals 21 previously uncataloged slow-slip events at Parkfield. GFZ Helmholtz Centre for Geosciences; RWTH Aachen University; EarthScope Consortium; Stanford University, published 9 Jun 2026. Source: https://www.nature.com/articles/s41467-026-74095-9. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-06-deep-learning-parkfield-slow-slip.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Deep%20learning%20reveals%2021%20previously%20uncataloged%20slow-slip%20events%20at%20Parkfield&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-06-deep-learning-parkfield-slow-slip.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-06-deep-learning-parkfield-slow-slip.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-06-deep-learning-parkfield-slow-slip.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-06-deep-learning-parkfield-slow-slip">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-physics.html">Browse physics discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 112 active physics entries with a source publication date in 2026, 69 (61.6%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 112 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=physics&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2024-01-deep-clustering-geldingadalir-pre-eruptive-tremor.html">Deep clustering reveals weak tremor three days before the 2021 Geldingadalir eruption</a> &middot; 2 Jan 2024 · Same field and first-listed affiliation</li><li><a href="../share/2026-05-unsupervised-seismicity-categories-distinguish-documented-preparatory-phases-before-three-large-earthquakes.html">Unsupervised seismicity categories distinguish documented preparatory phases before three large earthquakes</a> &middot; 4 May 2026 · Same field and first-listed affiliation</li><li><a href="../share/2025-02-deep-clustering-turkiye-tremor.html">Deep clustering surfaces tremor-like episodes before the 2023 Türkiye earthquake</a> &middot; 21 Feb 2025 · Similar topic in the same field</li><li><a href="../share/2024-01-deep-learning-reveals-a-new-seismicity-distribution-along-the-kabaw-fault-in-central-myanmar.html">Deep learning reveals a new seismicity distribution along the Kabaw Fault in central Myanmar</a> &middot; 18 Jan 2024 · Similar topic in the same field</li><li><a href="../share/2021-11-deep-learning-extends-the-mapped-extent-of-a-north-anatolian-fault-slow-slip-event.html">Deep learning extends the mapped extent of a North Anatolian Fault slow-slip event</a> &middot; 27 Dec 2020 · Similar topic in the same field</li></ul></div></section>
 </main>
 

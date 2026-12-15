@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2020-05-detection-of-atrial-fibrillation-using-a-ring-type-wearable-device-cardiotracker-and-deep-learning-analysis-of-photoplethysmography-signals-prospe-8dbe3ddf5120">
     <div class="voce-meta"><time datetime="2020-05-21">21 May 2020</time><a href="../profiles/org-korea-advanced-institute-of-science-and-technology.html">Korea Advanced Institute of Science and Technology; Hanbat National University; Seoul National University Hospital; Sky Labs Inc.</a></div>
-    <h3>Detection of Atrial Fibrillation Using a Ring-Type Wearable Device (CardioTracker) and Deep Learning Analysis of Photoplethysmography Signals: Prospective Observational Proof-of-Concept Study</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A convolutional network detected atrial fibrillation from a ring sensor in 13,038 signal windows from 100 patients undergoing cardioversion. Participant-level cross-validation against ECG labels gave 96.9% accuracy, 99.0% sensitivity and 94.3% specificity. A separate 20-person healthy group tested recognition of sinus rhythm.</p>
     <p class="tech"><span>Technology:</span> Convolutional network on ring photoplethysmography signals</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 2/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://www.jmir.org/2020/5/e16443/" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2020-05-detection-of-atrial-fibrillation-using-a-ring-type-wearable-device-cardiotracker-and-deep-learning-analysis-of-photoplethysmography-signals-prospe-8dbe3ddf5120&amp;record_id=2020-05-detection-of-atrial-fibrillation-using-a-ring-type-wearable-device-cardiotracker-and-deep-learning-analysis-of-photoplethysmography-signals-prospe-8dbe3ddf5120&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2020-05-detection-of-atrial-fibrillation-using-a-ring-type-wearable-device-cardiotracker-and-deep-learning-analysis-of-photoplethysmography-signals-prospe-8dbe3ddf5120.html&amp;source=https%3A%2F%2Fwww.jmir.org%2F2020%2F5%2Fe16443%2F" rel="noopener" aria-label="Suggest a correction: Detection of Atrial Fibrillation Using a Ring-Type Wearable Device (CardioTracker) and Deep Learning Analysis of Photoplethysmography Signals: Prospective Observational Proof-of-Concept Study">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Detection of Atrial Fibrillation Using a Ring-Type Wearable Device (CardioTracker) and Deep Learning Analysis of Photoplethysmography Signals: Prospective Observational Proof-of-Concept Study. Korea Advanced Institute of Science and Technology; Hanbat National University; Seoul National University Hospital; Sky Labs Inc., published 21 May 2020. Source: https://www.jmir.org/2020/5/e16443/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2020-05-detection-of-atrial-fibrillation-using-a-ring-type-wearable-device-cardiotracker-and-deep-learning-analysis-of-photoplethysmography-signals-prospe-8dbe3ddf5120.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Detection%20of%20Atrial%20Fibrillation%20Using%20a%20Ring-Type%20Wearable%20Device%20%28CardioTracker%29%20and%20Deep%20Learning%20Analysis%20of%20Photoplethysmography%20Signals%3A%20Prospective%20Observational%20Proof-of-Concept%20Study&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2020-05-detection-of-atrial-fibrillation-using-a-ring-type-wearable-device-cardiotracker-and-deep-learning-analysis-of-photoplethysmography-signals-prospe-8dbe3ddf5120.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2020-05-detection-of-atrial-fibrillation-using-a-ring-type-wearable-device-cardiotracker-and-deep-learning-analysis-of-photoplethysmography-signals-prospe-8dbe3ddf5120.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2020-05-detection-of-atrial-fibrillation-using-a-ring-type-wearable-device-cardiotracker-and-deep-learning-analysis-of-photoplethysmography-signals-prospe-8dbe3ddf5120.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2020-05-detection-of-atrial-fibrillation-using-a-ring-type-wearable-device-cardiotracker-and-deep-learning-analysis-of-photoplethysmography-signals-prospe-8dbe3ddf5120">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2020.html">Browse 2020 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 257 active medicine entries with a source publication date in 2020, 224 (87.2%) have the same annotated test type: <b>retrospective or benchmark</b>. 1 of 257 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2020#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2023-09-1161-jaha-123-030543.html">Validation of a Deep Learning Algorithm for Continuous, Real-Time Detection of Atrial Fibrillation Using a Wrist-Worn Device in an Ambulatory Environment</a> &middot; 26 Sep 2023 · Similar topic in the same field</li><li><a href="../share/2025-12-paroxysmal-af-sinus-rhythm-holter-deep-learning.html">Deep learning detects paroxysmal atrial fibrillation from sinus-rhythm Holter ECG in a prospective trial</a> &middot; 27 Dec 2025 · Similar topic in the same field</li><li><a href="../share/2025-04-development-and-validation-of-a-deep-learning-system-for-t-10-3390-bioengineering12050466.html">Development and Validation of a Deep Learning System for the Detection of Nondisplaced Femoral Neck Fractures</a> &middot; 28 Apr 2025 · Similar topic in the same field</li><li><a href="../share/2026-06-af-detection-ambulatory-ecg-dnn.html">Deep neural network detects atrial fibrillation and flutter in long-term ambulatory ECG</a> &middot; 30 Jun 2026 · Similar topic in the same field</li><li><a href="../share/2023-02-covid-19-detection-using-photoplethysmography-and-neural-networks.html">COVID-19 Detection Using Photoplethysmography and Neural Networks</a> &middot; 25 Feb 2023 · Similar topic in the same field</li></ul></div></section>
 </main>
 

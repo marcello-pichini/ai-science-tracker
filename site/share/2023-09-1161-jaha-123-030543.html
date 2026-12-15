@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">The short version</h2><div class="plain-grid"><div><h3>In plain words</h3><p>A wrist-worn deep-learning system detected atrial fibrillation with 96.1% interval-level sensitivity and 98.1% specificity against a 14-day ECG patch. 117 people enrolled and 111 were analyzed.</p></div><div><h3>Why it matters</h3><p>It suggests a wearable can detect atrial fibrillation continuously in daily life.</p></div></div><div class="plain-grid"><div><h3>How tested is it?</h3><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 3 of 4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span> <span data-i18n>Independently or prospectively checked</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div><div><h3>What we still do not know</h3><p>Unanalyzable intervals, few AF-positive participants, short-episode sensitivity and commercial affiliations limit interpretation.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Validation%20of%20a%20Deep%20Learning%20Algorithm%20for%20Continuous%2C%20Real-Time%20Detection%20of%20Atrial%20Fibrillation%20Using%20a%20Wrist-Worn%20Device%20in%20an%20Ambulatory%20Environment&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-09-1161-jaha-123-030543.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-09-1161-jaha-123-030543.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2023-09-1161-jaha-123-030543.png" download>Download image</a></li></ul></section><h2>For specialists</h2><div class="piatto"><article class="voce" id="2023-09-1161-jaha-123-030543">
     <div class="voce-meta"><time datetime="2023-09-26">26 Sep 2023</time><a href="../profiles/org-verily-life-sciences.html">Verily Life Sciences; iRhythm Technologies; Colorado Heart and Vascular; San Diego Cardiac Center; University of Texas Southwestern Medical Center; University of Pittsburgh Medical Center Harrisburg; Ascension Providence Hospital; Stanford University Medical Center; University of Michigan</a></div>
-    <h3>Validation of a Deep Learning Algorithm for Continuous, Real-Time Detection of Atrial Fibrillation Using a Wrist-Worn Device in an Ambulatory Environment</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> The wearable system detected AF with 96.1% interval-level sensitivity and 98.1% specificity against continuous ECG reference during ambulatory monitoring. Prospective multicenter study; 117 enrolled, 111 analyzed, 91,857 simultaneous analyzable intervals against a 14-day ECG patch. Unanalyzable intervals, small AF-positive participant counts, short-episode sensitivity, subgroup size, and commercial affiliations constrain interpretation.</p>
     <p class="tech"><span>Technology:</span> A photoplethysmography convolutional neural network detects AF continuously; a separate ECG rhythm classifier labels watch ECG episodes, with clinician review.</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 4/5, novelty 3/5">Editorial relevance 67<span class="metro" aria-hidden="true"><i style="width:67%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10727259/" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2023-09-1161-jaha-123-030543&amp;record_id=2023-09-1161-jaha-123-030543&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-09-1161-jaha-123-030543.html&amp;source=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC10727259%2F" rel="noopener" aria-label="Suggest a correction: Validation of a Deep Learning Algorithm for Continuous, Real-Time Detection of Atrial Fibrillation Using a Wrist-Worn Device in an Ambulatory Environment">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> prospective or independent check. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>A photoplethysmography convolutional neural network detects AF continuously; a separate ECG rhythm classifier labels watch ECG episodes, with clinician review.</dd></div><div><dt>Test and result</dt><dd>The wearable system detected AF with 96.1% interval-level sensitivity and 98.1% specificity against continuous ECG reference during ambulatory monitoring.</dd></div><div><dt>Limitation / still unknown</dt><dd>Prospective multicenter study; 117 enrolled, 111 analyzed, 91,857 simultaneous analyzable intervals against a 14-day ECG patch. Unanalyzable intervals, small AF-positive participant counts, short-episode sensitivity, subgroup size, and commercial affiliations constrain interpretation.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10727259/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC10727259/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> prospective or independent check. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>A photoplethysmography convolutional neural network detects AF continuously; a separate ECG rhythm classifier labels watch ECG episodes, with clinician review.</dd></div><div><dt>Limitation / still unknown</dt><dd>Prospective multicenter study; 117 enrolled, 111 analyzed, 91,857 simultaneous analyzable intervals against a 14-day ECG patch. Unanalyzable intervals, small AF-positive participant counts, short-episode sensitivity, subgroup size, and commercial affiliations constrain interpretation.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10727259/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC10727259/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked as the original source.</p>
       <p>Review date: 22 Nov 2026. Review scope: Primary source full text: Methods and Results; bibliographic record for the publication version and date.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Validation of a Deep Learning Algorithm for Continuous, Real-Time Detection of Atrial Fibrillation Using a Wrist-Worn Device in an Ambulatory Environment. Verily Life Sciences; iRhythm Technologies; Colorado Heart and Vascular; San Diego Cardiac Center; University of Texas Southwestern Medical Center; University of Pittsburgh Medical Center Harrisburg; Ascension Providence Hospital; Stanford University Medical Center; University of Michigan, published 26 Sept 2023. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10727259/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2023-09-1161-jaha-123-030543.html.</p></article></div>
     <p class="sez-sub"><a href="/#discovery=2023-09-1161-jaha-123-030543">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2023.html">Browse 2023 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 379 active medicine entries with a source publication date in 2023, 19 (5.0%) have the same annotated test type: <b>prospective or independent check</b>. 0 of 379 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2023#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2020-05-detection-of-atrial-fibrillation-using-a-ring-type-wearable-device-cardiotracker-and-deep-learning-analysis-of-photoplethysmography-signals-prospe-8dbe3ddf5120.html">Detection of Atrial Fibrillation Using a Ring-Type Wearable Device (CardioTracker) and Deep Learning Analysis of Photoplethysmography Signals: Prospective Observational Proof-of-Concept Study</a> &middot; 21 May 2020 · Similar topic in the same field</li><li><a href="../share/2025-12-paroxysmal-af-sinus-rhythm-holter-deep-learning.html">Deep learning detects paroxysmal atrial fibrillation from sinus-rhythm Holter ECG in a prospective trial</a> &middot; 27 Dec 2025 · Similar topic in the same field</li><li><a href="../share/2026-06-af-detection-ambulatory-ecg-dnn.html">Deep neural network detects atrial fibrillation and flutter in long-term ambulatory ECG</a> &middot; 30 Jun 2026 · Similar topic in the same field</li><li><a href="../share/2025-04-development-and-validation-of-a-deep-learning-system-for-t-10-3390-bioengineering12050466.html">Development and Validation of a Deep Learning System for the Detection of Nondisplaced Femoral Neck Fractures</a> &middot; 28 Apr 2025 · Similar topic in the same field</li><li><a href="../share/2020-11-early-gastric-cancer-realtime-dcnn.html">Real-time deep neural network detects early gastric cancer on endoscopy</a> &middot; 27 Nov 2020 · Similar topic in the same field</li></ul></div></section>
 </main>
 

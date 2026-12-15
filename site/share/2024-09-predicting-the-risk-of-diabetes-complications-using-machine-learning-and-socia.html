@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2024-09-predicting-the-risk-of-diabetes-complications-using-machine-learning-and-socia">
     <div class="voce-meta"><time datetime="2024-09-27">27 Sep 2024</time><a href="../profiles/org-university-of-otago-wellington.html">University of Otago Wellington; Australian National University; Deakin University</a></div>
-    <h3>Predicting the risk of diabetes complications using machine learning and social administrative data in a country with ethnic inequities in health: Aotearoa New Zealand</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Using New Zealand health and administrative data for about 145,600 people with diabetes, XGBoost predicted three-year cardiovascular events with an AUC of 0.74 in the earlier study period and 0.73 in the held-out later cohort. Tuning by ethnicity yielded limited improvement.</p>
     <p class="tech"><span>Technology:</span> Five ML models use nationwide New Zealand administrative health data to predict future CVD events among people with diabetes, with ethnicity-stratified analysis.</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 2/5, novelty 2/5">Editorial relevance 40<span class="metro" aria-hidden="true"><i style="width:40%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://doi.org/10.1186/s12911-024-02678-x" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2024-09-predicting-the-risk-of-diabetes-complications-using-machine-learning-and-socia&amp;record_id=2024-09-predicting-the-risk-of-diabetes-complications-using-machine-learning-and-socia&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-09-predicting-the-risk-of-diabetes-complications-using-machine-learning-and-socia.html&amp;source=https%3A%2F%2Flink.springer.com%2Farticle%2F10.1186%2Fs12911-024-02678-x" rel="noopener" aria-label="Suggest a correction: Predicting the risk of diabetes complications using machine learning and social administrative data in a country with ethnic inequities in health: Aotearoa New Zealand">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Predicting the risk of diabetes complications using machine learning and social administrative data in a country with ethnic inequities in health: Aotearoa New Zealand. University of Otago Wellington; Australian National University; Deakin University, published 27 Sept 2024. Source: https://link.springer.com/article/10.1186/s12911-024-02678-x. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2024-09-predicting-the-risk-of-diabetes-complications-using-machine-learning-and-socia.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Predicting%20the%20risk%20of%20diabetes%20complications%20using%20machine%20learning%20and%20social%20administrative%20data%20in%20a%20country%20with%20ethnic%20inequities%20in%20health%3A%20Aotearoa%20New%20Zealand&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-09-predicting-the-risk-of-diabetes-complications-using-machine-learning-and-socia.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-09-predicting-the-risk-of-diabetes-complications-using-machine-learning-and-socia.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2024-09-predicting-the-risk-of-diabetes-complications-using-machine-learning-and-socia.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2024-09-predicting-the-risk-of-diabetes-complications-using-machine-learning-and-socia">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2024.html">Browse 2024 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 415 active medicine entries with a source publication date in 2024, 331 (79.8%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 415 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2024#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2025-11-health-management-of-type-2-diabetes-mellitus-and-its-complicatio.html">Health Management of Type 2 Diabetes Mellitus and Its Complications: A Machine Learning Algorithm-Based Retrospective Study in Chinese Communities</a> &middot; 27 Nov 2025 · Similar topic in the same field</li><li><a href="../share/2021-04-roles-of-anxiety-and-depression-in-predicting-cardiovascular-disease-a.html">Roles of Anxiety and Depression in Predicting Cardiovascular Disease Among Patients With Type 2 Diabetes Mellitus: A Machine Learning Approach</a> &middot; 28 Apr 2021 · Similar topic in the same field</li><li><a href="../share/2026-06-plasma-proteomics-based-on-machine-learning-predict-the-early-risk.html">Plasma proteomics based on machine learning predict the early risk of kidney outcomes in patients with DKD: a prospective cohort study from UK Biobank</a> &middot; 29 Jun 2026 · Similar topic in the same field</li><li><a href="../share/2026-05-electronic-health-record-derived-machine-learning-model-for-hypoglycemia.html">Electronic health record-derived machine learning model for hypoglycemia risk prediction in type 2 diabetes mellitus patients: development and validation</a> &middot; 30 May 2026 · Similar topic in the same field</li><li><a href="../share/2020-02-10-1192-j-eurpsy-2020-17.html">Identification of newborns at risk for autism using electronic medical records and machine learning</a> &middot; 26 Feb 2020 · Similar topic in the same field</li></ul></div></section>
 </main>
 

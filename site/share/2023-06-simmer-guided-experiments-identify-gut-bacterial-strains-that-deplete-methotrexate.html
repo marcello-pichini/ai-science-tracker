@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2023-06-simmer-guided-experiments-identify-gut-bacterial-strains-that-deplete-methotrexate">
     <div class="voce-meta"><time datetime="2023-06-12">12 Jun 2023</time><a href="../profiles/org-gladstone-institutes.html">Gladstone Institutes; University of California, San Francisco; Chan Zuckerberg Biohub San Francisco</a></div>
-    <h3>SIMMER-guided experiments identify gut bacterial strains that deplete methotrexate</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> SIMMER combines reaction-chemistry and protein-sequence similarity to predict gut microbial species and enzymes responsible for drug biotransformations. For methotrexate (MTX), the model predicted candidate strains and enzyme sequences; researchers tested 42 gut bacterial isolates by HPLC. SIMMER predicted 13 isolates as MTX-metabolizing, and 10 of those tested isolates showed MTX depletion; the association was significant in the study (Fisher exact p=0.046). Predicted MTX-hydrolysis enzyme signatures were also enriched in stool samples of MTX nonresponders in an analyzed rheumatoid-arthritis cohort.</p>
     <p class="tech"><span>Technology:</span> SIMMER, a computational reaction-similarity and protein-homology pipeline using chemical fingerprints, MetaCyc reactions and gut metagenomic sequences</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 3/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">biology</span>
       <span class="collegamenti"><a href="https://elifesciences.org/articles/82401" rel="noopener">Published article (elifesciences.org)</a><a href="https://doi.org/10.7554/eLife.82401" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2023-06-simmer-guided-experiments-identify-gut-bacterial-strains-that-deplete-methotrexate&amp;record_id=2023-06-simmer-guided-experiments-identify-gut-bacterial-strains-that-deplete-methotrexate&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-06-simmer-guided-experiments-identify-gut-bacterial-strains-that-deplete-methotrexate.html&amp;source=https%3A%2F%2Felifesciences.org%2Farticles%2F82401" rel="noopener" aria-label="Suggest a correction: SIMMER-guided experiments identify gut bacterial strains that deplete methotrexate">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>SIMMER proposed specific bacterial species and enzyme sequences for known drug transformations. The team tested its MTX predictions against an independent panel of 42 gut bacterial isolates and HPLC-measured drug depletion, and compared predicted enzyme presence with baseline stool metagenomes and later MTX response in an RA dataset.</dd></div><div><dt>Test and result</dt><dd>For methotrexate (MTX), the model predicted candidate strains and enzyme sequences; researchers tested 42 gut bacterial isolates by HPLC.</dd></div><div><dt>Limitation / still unknown</dt><dd>The study reports species-level evidence for bacterial MTX depletion, but the enzyme predictions themselves were not individually purified or functionally validated. Only 13 of 42 tested isolates were predicted positive and 10 depleted MTX; predictions may have false positives, as the authors note. The RA association is observational and does not establish that microbial metabolism caused treatment nonresponse. The underlying fact that gut bacteria can metabolize MTX was already known; this result concerns species-level prediction and validation, not discovery of MTX metabolism itself.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://elifesciences.org/articles/82401" rel="noopener">https://elifesciences.org/articles/82401</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>SIMMER proposed specific bacterial species and enzyme sequences for known drug transformations. The team tested its MTX predictions against an independent panel of 42 gut bacterial isolates and HPLC-measured drug depletion, and compared predicted enzyme presence with baseline stool metagenomes and later MTX response in an RA dataset.</dd></div><div><dt>Limitation / still unknown</dt><dd>The study reports species-level evidence for bacterial MTX depletion, but the enzyme predictions themselves were not individually purified or functionally validated. Only 13 of 42 tested isolates were predicted positive and 10 depleted MTX; predictions may have false positives, as the authors note. The RA association is observational and does not establish that microbial metabolism caused treatment nonresponse. The underlying fact that gut bacteria can metabolize MTX was already known; this result concerns species-level prediction and validation, not discovery of MTX metabolism itself.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://elifesciences.org/articles/82401" rel="noopener">https://elifesciences.org/articles/82401</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked separately.</p>
       <p>Review scope and date are not recorded; source checked does not establish full-text review.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> SIMMER-guided experiments identify gut bacterial strains that deplete methotrexate. Gladstone Institutes; University of California, San Francisco; Chan Zuckerberg Biohub San Francisco, published 12 Jun 2023. Source: https://elifesciences.org/articles/82401. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2023-06-simmer-guided-experiments-identify-gut-bacterial-strains-that-deplete-methotrexate.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=SIMMER-guided%20experiments%20identify%20gut%20bacterial%20strains%20that%20deplete%20methotrexate&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-06-simmer-guided-experiments-identify-gut-bacterial-strains-that-deplete-methotrexate.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-06-simmer-guided-experiments-identify-gut-bacterial-strains-that-deplete-methotrexate.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2023-06-simmer-guided-experiments-identify-gut-bacterial-strains-that-deplete-methotrexate.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2023-06-simmer-guided-experiments-identify-gut-bacterial-strains-that-deplete-methotrexate">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-biology.html">Browse biology discoveries</a>. <a href="../profiles/year-2023.html">Browse 2023 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 87 active biology entries with a source publication date in 2023, 59 (67.8%) have the same annotated test type: <b>direct test</b>. 0 of 87 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=biology&amp;year=2023#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-03-kymoclass-mitochondrial-motility-cmt2a.html">KymoClass classifies CMT2A mitochondrial motility phenotypes in iPSC motor neurons</a> &middot; 17 Mar 2026 · Same field and first-listed affiliation</li><li><a href="../share/2020-10-study-10-3389-fmicb-2020-567863.html">MCIC: Automated Identification of Cellulases From Metagenomic Data and Characterization Based on Temperature and pH Dependence</a> &middot; 23 Oct 2020 · Similar topic in the same field</li><li><a href="../share/2025-08-beaut-uncovers-new-gut-microbial-bile-acid-enzymes-and-the-novel-bile-acid-3-acetodca.html">BEAUT uncovers new gut-microbial bile-acid enzymes and the novel bile acid 3-acetoDCA</a> &middot; 7 Aug 2025 · Similar topic in the same field</li><li><a href="../share/2020-08-adenylate-forming-enzymes-beta-lactone-nocardia.html">Machine learning maps adenylate-forming enzymes and finds a Nocardia beta-lactone pathway</a> &middot; 21 Aug 2020 · Similar topic in the same field</li></ul></div></section>
 </main>
 

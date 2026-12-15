@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-10-accuracy-of-transfer-learning-in-predicting-peri-implantitis-onse">
     <div class="voce-meta"><time datetime="2026-10-19">19 Oct 2026</time><a href="../profiles/org-lum-university.html">LUM University; University of Foggia; University of Michigan School of Dentistry; King’s College London; University of Tripoli School of Dentistry</a></div>
-    <h3>Accuracy of transfer learning in predicting peri-implantitis onset from intraoral radiograph: A multi-center longitudinal retrospective study</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> 195 implants / 108 patients from Michigan and London; baseline radiographs and five pretrained CNNs/four transfer-learning strategies; non-hybrid feature extraction yielded best AUC 0.74–0.83 (InceptionV3 0.83), while fine-tuning was lower. Retrospective, modest discrimination. The result is limited to this study setting and is not evidence of benefit in deployment.</p>
     <p class="tech"><span>Technology:</span> Pretrained CNNs evaluated with transfer-learning strategies</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 2/5, novelty 2/5">Editorial relevance 40<span class="metro" aria-hidden="true"><i style="width:40%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://doi.org/10.1007/s00784-026-07181-3" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-10-accuracy-of-transfer-learning-in-predicting-peri-implantitis-onse&amp;record_id=2026-10-accuracy-of-transfer-learning-in-predicting-peri-implantitis-onse&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-accuracy-of-transfer-learning-in-predicting-peri-implantitis-onse.html&amp;source=https%3A%2F%2Flink.springer.com%2Farticle%2F10.1007%2Fs00784-026-07181-3" rel="noopener" aria-label="Suggest a correction: Accuracy of transfer learning in predicting peri-implantitis onset from intraoral radiograph: A multi-center longitudinal retrospective study">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Accuracy of transfer learning in predicting peri-implantitis onset from intraoral radiograph: A multi-center longitudinal retrospective study. LUM University; University of Foggia; University of Michigan School of Dentistry; King’s College London; University of Tripoli School of Dentistry, published 19 Oct 2026. Source: https://link.springer.com/article/10.1007/s00784-026-07181-3. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-10-accuracy-of-transfer-learning-in-predicting-peri-implantitis-onse.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Accuracy%20of%20transfer%20learning%20in%20predicting%20peri-implantitis%20onset%20from%20intraoral%20radiograph%3A%20A%20multi-center%20longitudinal%20retrospective%20study&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-accuracy-of-transfer-learning-in-predicting-peri-implantitis-onse.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-accuracy-of-transfer-learning-in-predicting-peri-implantitis-onse.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-10-accuracy-of-transfer-learning-in-predicting-peri-implantitis-onse.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-10-accuracy-of-transfer-learning-in-predicting-peri-implantitis-onse">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 883 active medicine entries with a source publication date in 2026, 694 (78.6%) have the same annotated test type: <b>retrospective or benchmark</b>. 2 of 883 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2024-12-predicting-local-control-of-brain-metastases-after-stereotactic-r.html">Predicting local control of brain metastases after stereotactic radiotherapy with clinical, radiomics and deep learning features</a> &middot; 30 Dec 2024 · Similar topic in the same field</li><li><a href="../share/2026-07-xgboost-aki-off-pump-cabg.html">Machine learning predicts acute kidney injury after off-pump coronary bypass surgery</a> &middot; 29 Jul 2026 · Similar topic in the same field</li><li><a href="../share/2025-11-sepsis-aki-mortality-ml-shap.html">Machine learning predicts hospital mortality in sepsis-associated kidney injury</a> &middot; 29 Nov 2025 · Similar topic in the same field</li><li><a href="../share/2025-11-interpretable-deep-learning-for-depression-detection-in-neurological-pat.html">Interpretable deep learning for depression detection in neurological patients using EEG signals</a> &middot; 28 Nov 2025 · Similar topic in the same field</li><li><a href="../share/2026-10-development-and-validation-of-a-machine-learning-model-for-predic.html">Development and Validation of a Machine Learning Model for Predicting Three-Month Unplanned Readmission in Patients with Moderate-to-Severe Chronic Obstructive Pulmonary Disease: A Retrospective Cohort Study</a> &middot; 27 Oct 2026 · Similar topic in the same field</li></ul></div></section>
 </main>
 

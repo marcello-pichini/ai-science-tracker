@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-11-20-ai-optimized-magnetic-arginine-deiminase-citrulline-production">
     <div class="voce-meta"><time datetime="2026-11-20">20 Nov 2026</time><a href="../profiles/org-maharshi-dayanand-university.html">Maharshi Dayanand University; Stowers Institute for Medical Research</a></div>
-    <h3>AI-optimized magnetic nanobiocatalyst enables recyclable citrulline production</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A neural-network-assisted optimization selected a magnetic-nanoparticle formulation of arginine deiminase for citrulline production. The prepared catalyst achieved 70.0% activity recovery, near the predicted 71.18%, and 81.4% immobilization efficiency. It retained approximately 64% activity after 40 days at 4 °C, exceeded 74% after seven reuse cycles, and converted 99.1% of arginine to citrulline. These are laboratory formulation results; model training used only 30 observations and industrial or continuous-flow performance remains untested.</p>
     <p class="tech"><span>Technology:</span> Hybrid Whale Optimization–artificial neural network (WO-ANN) for immobilization-condition optimization</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 3/5, novelty 2/5">Editorial relevance 47<span class="metro" aria-hidden="true"><i style="width:47%"></i></span></span>
+
       <span class="etich">chemistry</span>
       <span class="collegamenti"><a href="https://doi.org/10.1007/s44345-026-00081-9" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-11-20-ai-optimized-magnetic-arginine-deiminase-citrulline-production&amp;record_id=2026-11-20-ai-optimized-magnetic-arginine-deiminase-citrulline-production&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-20-ai-optimized-magnetic-arginine-deiminase-citrulline-production.html&amp;source=https%3A%2F%2Flink.springer.com%2Farticle%2F10.1007%2Fs44345-026-00081-9" rel="noopener" aria-label="Suggest a correction: AI-optimized magnetic nanobiocatalyst enables recyclable citrulline production">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> AI-optimized magnetic nanobiocatalyst enables recyclable citrulline production. Maharshi Dayanand University; Stowers Institute for Medical Research, published 20 Nov 2026. Source: https://link.springer.com/article/10.1007/s44345-026-00081-9. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-11-20-ai-optimized-magnetic-arginine-deiminase-citrulline-production.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=AI-optimized%20magnetic%20nanobiocatalyst%20enables%20recyclable%20citrulline%20production&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-20-ai-optimized-magnetic-arginine-deiminase-citrulline-production.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-20-ai-optimized-magnetic-arginine-deiminase-citrulline-production.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-11-20-ai-optimized-magnetic-arginine-deiminase-citrulline-production.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-11-20-ai-optimized-magnetic-arginine-deiminase-citrulline-production">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-chemistry.html">Browse chemistry discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 108 active chemistry entries with a source publication date in 2026, 85 (78.7%) have the same annotated test type: <b>direct test</b>. 1 of 108 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=chemistry&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-11-composable-ai-catalyst-discovery-catai.html">Composable AI ranks and experimentally tests a new polymerization catalyst</a> &middot; 10 Nov 2026 · Similar topic in the same field</li><li><a href="../share/2022-01-learned-subgroup-rules-guide-higher-component-oxidation-catalysts.html">Learned subgroup rules guide higher-component oxidation catalysts</a> &middot; 31 Jan 2022 · Similar topic in the same field</li><li><a href="../share/2026-02-ml-guided-low-pgm-rwgs-catalyst.html">Machine learning guides a low-precious-metal RWGS catalyst</a> &middot; 25 Feb 2026 · Similar topic in the same field</li><li><a href="../share/2024-11-nn-guided-ruti-mn-oer-electrode.html">Neural network guides a Ru–Ti–Mn oxygen-evolution electrode</a> &middot; 27 Nov 2024 · Similar topic in the same field</li><li><a href="../share/2023-07-ml-guided-fe-mn-ni-nox-catalyst.html">Machine learning guides Fe–Mn–Ni catalysts for NOx reduction</a> &middot; 3 Jul 2023 · Similar topic in the same field</li></ul></div></section>
 </main>
 

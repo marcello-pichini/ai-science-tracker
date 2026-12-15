@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2023-04-unsupervised-machine-learning-identifies-distinct-molecular-and-phenotypic-als-subtypes-in-post-mort-f34493ee">
     <div class="voce-meta"><time datetime="2023-04-25">25 Apr 2023</time><a href="../profiles/org-university-of-sheffield.html">University of Sheffield; University of Edinburgh</a></div>
-    <h3>Unsupervised machine learning identifies distinct molecular and phenotypic ALS subtypes in post-mortem motor cortex and blood expression data</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Non-smooth nonnegative matrix factorization of post-mortem motor-cortex expression data identified three molecular subgroups in amyotrophic lateral sclerosis, with distinct molecular and clinical patterns. Signature assignment was evaluated in separate TargetALS and blood datasets, but this does not establish prospective clinical subtyping.</p>
     <p class="tech"><span>Technology:</span> Unsupervised non-smooth nonnegative matrix factorization derives expression clusters; linear discriminant models transfer cluster signatures to independent datasets.</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 2/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">biology</span>
       <span class="collegamenti"><a href="https://doi.org/10.1101/2023.04.21.23288942" rel="noopener">Preprint</a><a href="https://europepmc.org/article/PPR/PPR650172" rel="noopener">Scientific article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2023-04-unsupervised-machine-learning-identifies-distinct-molecular-and-phenotypic-als-subtypes-in-post-mort-f34493ee&amp;record_id=2023-04-unsupervised-machine-learning-identifies-distinct-molecular-and-phenotypic-als-subtypes-in-post-mort-f34493ee&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-04-unsupervised-machine-learning-identifies-distinct-molecular-and-phenotypic-als-subtypes-in-post-mort-f34493ee.html&amp;source=https%3A%2F%2Fwww.medrxiv.org%2Fcontent%2F10.1101%2F2023.04.21.23288942v1.full.pdf" rel="noopener" aria-label="Suggest a correction: Unsupervised machine learning identifies distinct molecular and phenotypic ALS subtypes in post-mortem motor cortex and blood expression data">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Unsupervised machine learning identifies distinct molecular and phenotypic ALS subtypes in post-mortem motor cortex and blood expression data. University of Sheffield; University of Edinburgh, posted 25 Apr 2023. Source: https://www.medrxiv.org/content/10.1101/2023.04.21.23288942v1.full.pdf. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2023-04-unsupervised-machine-learning-identifies-distinct-molecular-and-phenotypic-als-subtypes-in-post-mort-f34493ee.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Unsupervised%20machine%20learning%20identifies%20distinct%20molecular%20and%20phenotypic%20ALS%20subtypes%20in%20post-mortem%20motor%20cortex%20and%20blood%20expression%20data&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-04-unsupervised-machine-learning-identifies-distinct-molecular-and-phenotypic-als-subtypes-in-post-mort-f34493ee.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-04-unsupervised-machine-learning-identifies-distinct-molecular-and-phenotypic-als-subtypes-in-post-mort-f34493ee.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2023-04-unsupervised-machine-learning-identifies-distinct-molecular-and-phenotypic-als-subtypes-in-post-mort-f34493ee.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2023-04-unsupervised-machine-learning-identifies-distinct-molecular-and-phenotypic-als-subtypes-in-post-mort-f34493ee">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-biology.html">Browse biology discoveries</a>. <a href="../profiles/year-2023.html">Browse 2023 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 87 active biology entries with a source publication date in 2023, 27 (31.0%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 87 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=biology&amp;year=2023#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2024-07-cbil-vhpli-a-model-for-predicting-viral-host.html">CBIL-VHPLI: a model for predicting viral-host protein-lncRNA interactions based on machine learning and transfer learning</a> &middot; 30 Jul 2024 · Similar topic in the same field</li><li><a href="../share/2020-05-predicting-phenotypic-polymyxin-resistance-in-klebsiella-pneumoniae-through-machin.html">Predicting Phenotypic Polymyxin Resistance in Klebsiella pneumoniae through Machine Learning Analysis of Genomic Data</a> &middot; 26 May 2020 · Similar topic in the same field</li><li><a href="../share/2026-04-unveiling-an-als-blood-transcriptomic-signature-a-machine-learning-c.html">Unveiling an ALS Blood Transcriptomic Signature: A Machine Learning Classifier Distinct from Neurodegenerative Controls</a> &middot; 29 Apr 2026 · Similar topic in the same field</li><li><a href="../share/2025-12-integrative-multi-omics-analysis-proposes-a-metabolic-classificati.html">Integrative multi-omics analysis proposes a metabolic classification of gliomas: distinct metabolic states, immune infiltration, and prognosis</a> &middot; 30 Jul 2025 · Similar topic in the same field</li><li><a href="../share/2021-02-phindr3d-segmentation-free-3d-microscopy-phenotyping.html">Rapid 3D phenotypic analysis of neurons and organoids using data-driven cell segmentation-free machine learning</a> &middot; 22 Feb 2021 · Similar topic in the same field</li></ul></div></section>
 </main>
 

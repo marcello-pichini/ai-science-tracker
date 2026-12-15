@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2024-05-lightgbm-links-a-three-protein-blood-panel-to-biopsy-staged-masld-fibrosis">
     <div class="voce-meta"><time datetime="2024-05-29">29 May 2024</time><a href="../profiles/org-tno.html">TNO; Amsterdam UMC; Leiden University Medical Center</a></div>
-    <h3>LightGBM links a three-protein blood panel to biopsy-staged MASLD fibrosis</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A translational study combined a disease-related mouse gene-expression signature, human liver-biopsy transcriptomes and serum protein measurements to select IGFBP7, SSc5D and Sema4D as a three-protein panel for metabolic dysfunction-associated steatotic liver disease (MASLD). A LightGBM model classified biopsy-staged fibrosis, with AUCs 0.82 for F0/F1, 0.89 for F2 and 0.87 for F3/F4 in the development/testing data. In an independent Danish cohort of 156 patients, AUC was 0.84 for F0/F1 and F3/F4; performance for F2 was lower (AUC 0.62).</p>
     <p class="tech"><span>Technology:</span> LightGBM classifier (TLM3) using the three serum proteins IGFBP7, SSc5D and Sema4D</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 2/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11137090/" rel="noopener">Published article (PMC)</a><a href="https://doi.org/10.1038/s41467-024-48956-0" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2024-05-lightgbm-links-a-three-protein-blood-panel-to-biopsy-staged-masld-fibrosis&amp;record_id=2024-05-lightgbm-links-a-three-protein-blood-panel-to-biopsy-staged-masld-fibrosis&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-05-lightgbm-links-a-three-protein-blood-panel-to-biopsy-staged-masld-fibrosis.html&amp;source=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC11137090%2F" rel="noopener" aria-label="Suggest a correction: LightGBM links a three-protein blood panel to biopsy-staged MASLD fibrosis">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>The LightGBM model combined the three protein measurements selected from a translational mouse/human fibrosis signature to classify liver-biopsy fibrosis stages. The authors compared the model with Fib-4, APRI and FibroScan in held-out and independent cohorts.</dd></div><div><dt>Test and result</dt><dd>A translational study combined a disease-related mouse gene-expression signature, human liver-biopsy transcriptomes and serum protein measurements to select IGFBP7, SSc5D and Sema4D as a three-protein panel for metabolic dysfunction-associated steatotic liver disease (MASLD).</dd></div><div><dt>Limitation / still unknown</dt><dd>Initial marker selection used the complete derivation cohort before its internal holdout test. The independent Danish comparison was weaker for F2 fibrosis (AUC 0.62), and clinical workflow benefit remains untested.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11137090/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC11137090/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>The LightGBM model combined the three protein measurements selected from a translational mouse/human fibrosis signature to classify liver-biopsy fibrosis stages. The authors compared the model with Fib-4, APRI and FibroScan in held-out and independent cohorts.</dd></div><div><dt>Limitation / still unknown</dt><dd>Initial marker selection used the complete derivation cohort before its internal holdout test. The independent Danish comparison was weaker for F2 fibrosis (AUC 0.62), and clinical workflow benefit remains untested.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11137090/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC11137090/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked separately.</p>
       <p>Review scope and date are not recorded; source checked does not establish full-text review.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> LightGBM links a three-protein blood panel to biopsy-staged MASLD fibrosis. TNO; Amsterdam UMC; Leiden University Medical Center, published 29 May 2024. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11137090/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2024-05-lightgbm-links-a-three-protein-blood-panel-to-biopsy-staged-masld-fibrosis.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=LightGBM%20links%20a%20three-protein%20blood%20panel%20to%20biopsy-staged%20MASLD%20fibrosis&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-05-lightgbm-links-a-three-protein-blood-panel-to-biopsy-staged-masld-fibrosis.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-05-lightgbm-links-a-three-protein-blood-panel-to-biopsy-staged-masld-fibrosis.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2024-05-lightgbm-links-a-three-protein-blood-panel-to-biopsy-staged-masld-fibrosis.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2024-05-lightgbm-links-a-three-protein-blood-panel-to-biopsy-staged-masld-fibrosis">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2024.html">Browse 2024 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 415 active medicine entries with a source publication date in 2024, 331 (79.8%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 415 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2024#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2021-01-somascan-proteomic-classifier-nash-fibrosis.html">SOMAscan proteomics and machine learning classify advanced liver fibrosis in NASH</a> &middot; 20 Jan 2021 · Similar topic in the same field</li><li><a href="../share/2025-08-mlp-nine-protein-serum-breast-cancer.html">Multi-layer perceptron on a nine-protein serum panel detects breast cancer</a> &middot; 29 Aug 2025 · Similar topic in the same field</li><li><a href="../share/2024-07-machine-learning-selection-and-external-mass-spectrometry-testing-identify-an-ards-28-day-prognosis-protein-panel.html">Machine-learning selection and external mass-spectrometry testing identify an ARDS 28-day prognosis protein panel</a> &middot; 2 Jul 2024 · Similar topic in the same field</li><li><a href="../share/2024-06-a-machine-learning-plasma-panel-classifies-some-rem-sleep-behavior-disorder-participants-years-before-motor-parkinson-diagnosis.html">A blood protein panel classifies samples from people with isolated REM sleep behavior disorder as Parkinson-like</a> &middot; 18 Jun 2024 · Similar topic in the same field</li><li><a href="../share/2026-03-met-fib4-ml-panel-liver-fibrosis.html">Metabolite-augmented FIB-4 ML panel stages liver fibrosis in chronic liver disease</a> &middot; 31 Mar 2026 · Similar topic in the same field</li></ul></div></section>
 </main>
 

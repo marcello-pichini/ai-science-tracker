@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2024-05-hydrogelfinder-machine-learning-peptides">
     <div class="voce-meta"><time datetime="2024-05-05">5 May 2024</time><a href="../profiles/org-hunan-university.html">Hunan University; Zhejiang University; King Abdullah University of Science and Technology; Central South University; Shandong University</a></div>
-    <h3>HydrogelFinder: A Foundation Model for Efficient Self-Assembling Peptide Discovery Guided by Non-Peptidal Small Molecules</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> HydrogelFinder used a generative model and learned prediction to prioritize 111 candidate peptides; 17 were synthesized and nine self-assembled under tested conditions. Cell assays covered two selected materials and do not establish general safety or clinical suitability.</p>
     <p class="tech"><span>Technology:</span> HydrogelFinder generative language model and learned gelation prediction</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 3/5, novelty 3/5">Editorial relevance 60<span class="metro" aria-hidden="true"><i style="width:60%"></i></span></span>
+
       <span class="etich">biology</span>
       <span class="collegamenti"><a href="https://pubmed.ncbi.nlm.nih.gov/38704695/" rel="noopener">Published article (PubMed)</a><a href="https://doi.org/10.1002/advs.202400829" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2024-05-hydrogelfinder-machine-learning-peptides&amp;record_id=2024-05-hydrogelfinder-machine-learning-peptides&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-05-hydrogelfinder-machine-learning-peptides.html&amp;source=https%3A%2F%2Fpubmed.ncbi.nlm.nih.gov%2F38704695%2F" rel="noopener" aria-label="Suggest a correction: HydrogelFinder: A Foundation Model for Efficient Self-Assembling Peptide Discovery Guided by Non-Peptidal Small Molecules">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> HydrogelFinder: A Foundation Model for Efficient Self-Assembling Peptide Discovery Guided by Non-Peptidal Small Molecules. Hunan University; Zhejiang University; King Abdullah University of Science and Technology; Central South University; Shandong University, published 5 May 2024. Source: https://pubmed.ncbi.nlm.nih.gov/38704695/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2024-05-hydrogelfinder-machine-learning-peptides.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=HydrogelFinder%3A%20A%20Foundation%20Model%20for%20Efficient%20Self-Assembling%20Peptide%20Discovery%20Guided%20by%20Non-Peptidal%20Small%20Molecules&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-05-hydrogelfinder-machine-learning-peptides.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-05-hydrogelfinder-machine-learning-peptides.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2024-05-hydrogelfinder-machine-learning-peptides.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2024-05-hydrogelfinder-machine-learning-peptides">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-biology.html">Browse biology discoveries</a>. <a href="../profiles/year-2024.html">Browse 2024 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 126 active biology entries with a source publication date in 2024, 95 (75.4%) have the same annotated test type: <b>direct test</b>. 0 of 126 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=biology&amp;year=2024#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-06-fungai-antifungal-peptides.html">Fung-AI prioritizes peptides with measured antifungal activity</a> &middot; 10 Mar 2026 · Similar topic in the same field</li><li><a href="../share/2026-11-deep-learning-identifies-an-antimicrobial-peptide-from-mealworm.html">Deep learning identifies an antimicrobial peptide from mealworm</a> &middot; 13 Nov 2026 · Similar topic in the same field</li><li><a href="../share/2025-10-dlfea4ampgen-antimicrobial-peptides.html">Deep-learning feature-guided design yields antimicrobial peptides D1 and D2</a> &middot; 15 Oct 2025 · Similar topic in the same field</li><li><a href="../share/2024-11-sciadv-aec8271.html">A protein-language model enabled selective β-catenin degraders in preclinical tests</a> &middot; 11 Nov 2024 · Similar topic in the same field</li><li><a href="../share/2022-01-hydramp-antimicrobial-peptide-design.html">HydrAMP generates antimicrobial peptide analogues validated in bacterial assays</a> &middot; 28 Jan 2022 · Similar topic in the same field</li></ul></div></section>
 </main>
 

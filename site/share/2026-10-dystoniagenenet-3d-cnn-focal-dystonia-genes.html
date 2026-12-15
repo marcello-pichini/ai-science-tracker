@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-10-dystoniagenenet-3d-cnn-focal-dystonia-genes">
     <div class="voce-meta"><time datetime="2026-10-21">21 Oct 2026</time><a href="../profiles/org-broad-institute-of-mit-and-harvard.html">Broad Institute; Harvard University; Massachusetts General Hospital</a></div>
-    <h3>3D CNN MRI endophenotype guides discovery of dystonia genes RAP1GAP, TNN and ITSN2</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked (abstract only).</p>
     <p class="sommario"><b>Finding:</b> DystoniaGeneNet, a 3D convolutional neural network trained on T1 MRIs of 40 familial laryngeal dystonia patients and 40 controls, classified 85.7% of independent familial cases correctly. Its predictions guided variant prioritization in 214 exomes, with replication in 738 exomes, a biobank (892 cases, 2,475 controls) and All of Us (1,343 cases, 6,840 controls). Rare variants in RAP1GAP and TNN segregated with disease, ITSN2 variants appeared in predicted-familial sporadic cases, and qPCR/RNA-seq (n = 74) showed reduced RAP1GAP and ITSN2 expression in carriers. Small training set; medRxiv preprint.</p>
     <p class="tech"><span>Technology:</span> DystoniaGeneNet 3D convolutional neural network on T1-weighted brain MRI</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 3/5, novelty 2/5">Editorial relevance 47<span class="metro" aria-hidden="true"><i style="width:47%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://doi.org/10.64898/2026.10.19.26365640" rel="noopener">Preprint</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-10-dystoniagenenet-3d-cnn-focal-dystonia-genes&amp;record_id=2026-10-dystoniagenenet-3d-cnn-focal-dystonia-genes&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-dystoniagenenet-3d-cnn-focal-dystonia-genes.html&amp;source=https%3A%2F%2Fdoi.org%2F10.64898%2F2026.10.19.26365640" rel="noopener" aria-label="Suggest a correction: 3D CNN MRI endophenotype guides discovery of dystonia genes RAP1GAP, TNN and ITSN2">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> 3D CNN MRI endophenotype guides discovery of dystonia genes RAP1GAP, TNN and ITSN2. Broad Institute; Harvard University; Massachusetts General Hospital, posted 21 Oct 2026. Source: https://doi.org/10.64898/2026.10.19.26365640. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-10-dystoniagenenet-3d-cnn-focal-dystonia-genes.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=3D%20CNN%20MRI%20endophenotype%20guides%20discovery%20of%20dystonia%20genes%20RAP1GAP%2C%20TNN%20and%20ITSN2&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-dystoniagenenet-3d-cnn-focal-dystonia-genes.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-dystoniagenenet-3d-cnn-focal-dystonia-genes.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-10-dystoniagenenet-3d-cnn-focal-dystonia-genes.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-10-dystoniagenenet-3d-cnn-focal-dystonia-genes">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 883 active medicine entries with a source publication date in 2026, 154 (17.4%) have the same annotated test type: <b>direct test</b>. 2 of 883 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-11-mantis-methylation-childhood-brain-tumor.html">MANTIS neural network predicts survival and treatment effects in childhood brain tumors</a> &middot; 3 Nov 2026 · Same field and first-listed affiliation</li><li><a href="../share/2023-05-predicting-molecular-mechanisms-of-hereditary-diseases-by-using-their.html">Predicting molecular mechanisms of hereditary diseases by using their tissue-selective manifestation</a> &middot; 26 May 2023 · Same field and first-listed affiliation</li><li><a href="../share/2025-09-droid-mvp-deep-learning-mitral-valve-prolapse.html">Deep learning identifies mitral valve prolapse from echocardiogram videos</a> &middot; 30 Sep 2025 · Same field and first-listed affiliation</li><li><a href="../share/2025-07-ecg2cad-deep-learning-coronary-artery-disease.html">Deep learning on electrocardiograms identifies coronary artery disease in primary care</a> &middot; 31 Jul 2025 · Same field and first-listed affiliation</li><li><a href="../share/2020-08-stored-blood-quality-deep-learning.html">Deep learning assesses stored red blood cell quality from label-free images</a> &middot; 24 Aug 2020 · Same field and first-listed affiliation</li></ul></div></section>
 </main>
 

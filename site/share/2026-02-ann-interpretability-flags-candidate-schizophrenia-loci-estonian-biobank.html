@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-02-ann-interpretability-flags-candidate-schizophrenia-loci-estonian-biobank">
     <div class="voce-meta"><time datetime="2026-02-23">23 Feb 2026</time><a href="../profiles/org-university-of-tartu.html">University of Tartu; CNRS; INRIA; Paris-Saclay University</a></div>
-    <h3>Interpreted neural networks flag candidate schizophrenia loci in the Estonian Biobank</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Feedforward neural networks trained on genome-wide genotypes of 1,814 schizophrenia cases and 7,325 matched controls from the Estonian Biobank were interpreted post hoc (integrated gradients, with permuted-label models to estimate P-values) to flag potentially associated loci. One locus passed the strict threshold and seven loci (14 SNPs) the relaxed threshold, in regions not identified by the authors&#x27; linear baseline; the strongest overlaps a known bipolar-disorder locus. Only 6, 3 or 1 of 1,370 previously established schizophrenia loci were recovered, depending on the overlap rule. The authors report concordance with schizophrenia and bipolar-disorder loci and brain-related enrichment, but P-values were not well calibrated in a small type 1 diabetes test, no uncertainty quantification or ground truth exists, and replication in other populations and biobanks is still needed. The flagged loci are statistical candidates, not validated associations or treatment targets. This is primarily a method paper; the earlier arXiv preprint (2024) did not contain the schizophrenia analysis, so the journal version is dated.</p>
     <p class="tech"><span>Technology:</span> Feedforward neural networks with post hoc feature attribution (integrated gradients)</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 2/5, novelty 3/5">Editorial relevance 47<span class="metro" aria-hidden="true"><i style="width:47%"></i></span></span>
+
       <span class="etich">biology</span>
       <span class="collegamenti"><a href="https://doi.org/10.1093/nargab/lqag019" rel="noopener">Published article (DOI)</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12964191/" rel="noopener">Published article (PMC)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-02-ann-interpretability-flags-candidate-schizophrenia-loci-estonian-biobank&amp;record_id=2026-02-ann-interpretability-flags-candidate-schizophrenia-loci-estonian-biobank&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-02-ann-interpretability-flags-candidate-schizophrenia-loci-estonian-biobank.html&amp;source=https%3A%2F%2Fdoi.org%2F10.1093%2Fnargab%2Flqag019" rel="noopener" aria-label="Suggest a correction: Interpreted neural networks flag candidate schizophrenia loci in the Estonian Biobank">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Interpreted neural networks flag candidate schizophrenia loci in the Estonian Biobank. University of Tartu; CNRS; INRIA; Paris-Saclay University, published 23 Feb 2026. Source: https://doi.org/10.1093/nargab/lqag019. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-02-ann-interpretability-flags-candidate-schizophrenia-loci-estonian-biobank.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Interpreted%20neural%20networks%20flag%20candidate%20schizophrenia%20loci%20in%20the%20Estonian%20Biobank&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-02-ann-interpretability-flags-candidate-schizophrenia-loci-estonian-biobank.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-02-ann-interpretability-flags-candidate-schizophrenia-loci-estonian-biobank.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-02-ann-interpretability-flags-candidate-schizophrenia-loci-estonian-biobank.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-02-ann-interpretability-flags-candidate-schizophrenia-loci-estonian-biobank">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-biology.html">Browse biology discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 389 active biology entries with a source publication date in 2026, 140 (36.0%) have the same annotated test type: <b>retrospective or benchmark</b>. 2 of 389 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=biology&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2024-04-ai-ai-algorithm-training-and-validation-for-identification-of-endometrial-cd138-cells-in-infe.html">AI-algorithm training and validation for identification of endometrial CD138+ cells in infertility-associated conditions; polycystic ovary syndrome (PCOS) and recurrent implantation failure (RIF)</a> &middot; 29 Apr 2024 · Same field and first-listed affiliation</li><li><a href="../share/2022-08-integrating-expression-data-based-deep-neural-network-models-with-biological-networks-to-identify-re-fbd2a229.html">Integrating Expression Data-Based Deep Neural Network Models with Biological Networks to Identify Regulatory Modules for Lung Adenocarcinoma</a> &middot; 30 Aug 2022 · Similar topic in the same field</li><li><a href="../share/2026-12-brave-subcortical-genetic-loci.html">Learned MRI traits reveal subcortical genetic associations</a> &middot; 2 Dec 2026 · Similar topic in the same field</li><li><a href="../share/2025-03-machine-learning-and-peptide-array-experiments-reveal-new-substrates-for-protein-modifying-enzymes.html">Machine learning and peptide-array experiments reveal new substrates for protein-modifying enzymes</a> &middot; 7 Nov 2025 · Similar topic in the same field</li><li><a href="../share/2023-04-10-1038-s41467-023-38110-7.html">Teasing out missing reactions in genome-scale metabolic networks through hypergraph learning</a> &middot; 29 Jun 2022 · Similar topic in the same field</li></ul></div></section>
 </main>
 

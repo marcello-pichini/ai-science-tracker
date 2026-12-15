@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-07-machine-learning-prioritizes-a-protective-arabidopsis-leaf-fungus-that-suppresses-oomycete-infection">
     <div class="voce-meta"><time datetime="2026-07-28">28 Jul 2026</time><a href="../profiles/org-university-of-tubingen.html">University of Tübingen; Université Claude Bernard Lyon 1; CNRS; INRAE; VetAgro Sup</a></div>
-    <h3>Machine learning prioritizes a protective Arabidopsis leaf fungus that suppresses oomycete infection</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Four classifiers (random forest, support-vector machine, logistic regression and multilayer perceptron) used six years of natural Arabidopsis leaf-microbiome data to prioritize taxa associated with Albugo infection status. Follow-up plant assays found that selected health-associated microbes reduced infection; Cystofilobasidium macerans OTU126 gave the strongest individual protection, reducing Albugo infection by an average of 73%. In a 15-member synthetic leaf community, adding this fungus increased the reported infection reduction to 40.25%, compared with 19.36% for the community alone.</p>
     <p class="tech"><span>Technology:</span> Random forest, support-vector machine, logistic regression and multilayer perceptron classifiers with cross-validated feature selection</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 3/5, novelty 3/5">Editorial relevance 60<span class="metro" aria-hidden="true"><i style="width:60%"></i></span></span>
+
       <span class="etich">biology</span>
       <span class="collegamenti"><a href="https://pubmed.ncbi.nlm.nih.gov/42521687/" rel="noopener">Published article (PubMed)</a><a href="https://doi.org/10.1038/s41467-026-75789-w" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-07-machine-learning-prioritizes-a-protective-arabidopsis-leaf-fungus-that-suppresses-oomycete-infection&amp;record_id=2026-07-machine-learning-prioritizes-a-protective-arabidopsis-leaf-fungus-that-suppresses-oomycete-infection&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-07-machine-learning-prioritizes-a-protective-arabidopsis-leaf-fungus-that-suppresses-oomycete-infection.html&amp;source=https%3A%2F%2Fpubmed.ncbi.nlm.nih.gov%2F42521687%2F" rel="noopener" aria-label="Suggest a correction: Machine learning prioritizes a protective Arabidopsis leaf fungus that suppresses oomycete infection">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Models classified infected versus uninfected plants from microbial community profiles and prioritized disease-associated and health-associated taxa for follow-up. Researchers then tested selected cultured isolates in planta and tested Cystofilobasidium in a synthetic community.</dd></div><div><dt>Test and result</dt><dd>Follow-up plant assays found that selected health-associated microbes reduced infection; Cystofilobasidium macerans OTU126 gave the strongest individual protection, reducing Albugo infection by an average of 73%.</dd></div><div><dt>Limitation / still unknown</dt><dd>This is a controlled Arabidopsis–Albugo plant-pathogen model, not a field crop efficacy trial. ML features are associations with infection status; they do not establish the microbes caused naturally observed health status. Isolates were matched to predicted OTUs using marker sequences, which the authors note do not fully establish strain-level functional identity. Genomic terpene-cluster hypotheses were not directly tested. No commercial or field-ready biocontrol performance is established.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://www.nature.com/articles/s41467-026-75789-w" rel="noopener">https://www.nature.com/articles/s41467-026-75789-w</a> · <a href="https://hsbiblio.uni-tuebingen.de/xmlui/handle/10900/164992" rel="noopener">https://hsbiblio.uni-tuebingen.de/xmlui/handle/10900/164992</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Models classified infected versus uninfected plants from microbial community profiles and prioritized disease-associated and health-associated taxa for follow-up. Researchers then tested selected cultured isolates in planta and tested Cystofilobasidium in a synthetic community.</dd></div><div><dt>Limitation / still unknown</dt><dd>This is a controlled Arabidopsis–Albugo plant-pathogen model, not a field crop efficacy trial. ML features are associations with infection status; they do not establish the microbes caused naturally observed health status. Isolates were matched to predicted OTUs using marker sequences, which the authors note do not fully establish strain-level functional identity. Genomic terpene-cluster hypotheses were not directly tested. No commercial or field-ready biocontrol performance is established.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://www.nature.com/articles/s41467-026-75789-w" rel="noopener">https://www.nature.com/articles/s41467-026-75789-w</a> · <a href="https://hsbiblio.uni-tuebingen.de/xmlui/handle/10900/164992" rel="noopener">https://hsbiblio.uni-tuebingen.de/xmlui/handle/10900/164992</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked separately.</p>
       <p>Review scope and date are not recorded; source checked does not establish full-text review.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Machine learning prioritizes a protective Arabidopsis leaf fungus that suppresses oomycete infection. University of Tübingen; Université Claude Bernard Lyon 1; CNRS; INRAE; VetAgro Sup, published 28 Jul 2026. Source: https://pubmed.ncbi.nlm.nih.gov/42521687/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-07-machine-learning-prioritizes-a-protective-arabidopsis-leaf-fungus-that-suppresses-oomycete-infection.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Machine%20learning%20prioritizes%20a%20protective%20Arabidopsis%20leaf%20fungus%20that%20suppresses%20oomycete%20infection&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-07-machine-learning-prioritizes-a-protective-arabidopsis-leaf-fungus-that-suppresses-oomycete-infection.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-07-machine-learning-prioritizes-a-protective-arabidopsis-leaf-fungus-that-suppresses-oomycete-infection.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-07-machine-learning-prioritizes-a-protective-arabidopsis-leaf-fungus-that-suppresses-oomycete-infection.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-07-machine-learning-prioritizes-a-protective-arabidopsis-leaf-fungus-that-suppresses-oomycete-infection">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-biology.html">Browse biology discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 389 active biology entries with a source publication date in 2026, 246 (63.2%) have the same annotated test type: <b>direct test</b>. 2 of 389 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=biology&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2022-07-flashida-enables-intelligent-data-acquisition-for-top-down-proteomics-to-boost-proteofor.html">FLASHIda enables intelligent data acquisition for top-down proteomics to boost proteoform identification counts</a> &middot; 29 Jul 2022 · Same field and first-listed affiliation</li><li><a href="../share/2026-11-gata-factors-arabidopsis-root-development.html">Machine learning identifies GATA factors coordinating Arabidopsis root development</a> &middot; 3 Nov 2026 · Same field and first-listed affiliation</li><li><a href="../share/2023-12-machine-learning-identifies-bacterial-strains-and-combinations-that-reduce-pathogen-colonization-in-arabidopsis.html">Machine learning identifies bacterial strains and combinations that reduce pathogen colonization in Arabidopsis</a> &middot; 2 Dec 2023 · Similar topic in the same field</li><li><a href="../share/2024-05-ensemble-screening-identifies-cdk8-inhibitors.html">Ensemble machine learning identified CDK8 inhibitor hits</a> &middot; 9 May 2024 · Similar topic in the same field</li><li><a href="../share/2024-04-tree-based-machine-learning-nominates-parabacteroides-merdae-and-n-acetyl-d-mannosamine-as-ulcerative-colitis-alleviators-in-a-mouse-model.html">Tree-based machine learning nominates Parabacteroides merdae and N-acetyl-D-mannosamine as ulcerative-colitis alleviators in a mouse model</a> &middot; 2 Apr 2024 · Similar topic in the same field</li></ul></div></section>
 </main>
 

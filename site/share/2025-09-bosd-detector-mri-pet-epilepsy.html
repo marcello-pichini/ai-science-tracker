@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2025-09-bosd-detector-mri-pet-epilepsy">
     <div class="voce-meta"><time datetime="2025-09-30">30 Sep 2025</time><a href="../profiles/org-royal-children-s-hospital.html">Royal Children’s Hospital; The University of Melbourne; Florey Institute of Neuroscience and Mental Health</a></div>
-    <h3>Neural network detector finds bottom-of-sulcus dysplasia on MRI plus FDG-PET</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked (abstract only).</p>
     <p class="sommario"><b>Finding:</b> Bottom-of-sulcus dysplasia (BOSD) is often missed on MRI. Using the Multi-centre Epilepsy Lesion Detection group&#x27;s machine-learning method with added FDG-PET features, neural network classifiers were trained on 54 patients with BOSD. On MRI+PET features, 87% of BOSDs were overlapped by one of the top five output clusters (69% top cluster) in training, 94% (88% top cluster) in 17 subsequently diagnosed patients from the same centre, and 75% (58% top cluster) in 12 published patients from another centre; MRI-only or PET-only training generally did worse. The test sets are small and the detector only suggests regions to scrutinize.</p>
     <p class="tech"><span>Technology:</span> Neural network classifiers (MELD-based method plus FDG-PET features) detecting BOSD on MRI and PET</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 2/5, novelty 2/5">Editorial relevance 40<span class="metro" aria-hidden="true"><i style="width:40%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://doi.org/10.1111/epi.18628" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2025-09-bosd-detector-mri-pet-epilepsy&amp;record_id=2025-09-bosd-detector-mri-pet-epilepsy&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-09-bosd-detector-mri-pet-epilepsy.html&amp;source=https%3A%2F%2Fdoi.org%2F10.1111%2Fepi.18628" rel="noopener" aria-label="Suggest a correction: Neural network detector finds bottom-of-sulcus dysplasia on MRI plus FDG-PET">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Neural network detector finds bottom-of-sulcus dysplasia on MRI plus FDG-PET. Royal Children’s Hospital; The University of Melbourne; Florey Institute of Neuroscience and Mental Health, published 30 Sept 2025. Source: https://doi.org/10.1111/epi.18628. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2025-09-bosd-detector-mri-pet-epilepsy.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Neural%20network%20detector%20finds%20bottom-of-sulcus%20dysplasia%20on%20MRI%20plus%20FDG-PET&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-09-bosd-detector-mri-pet-epilepsy.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-09-bosd-detector-mri-pet-epilepsy.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2025-09-bosd-detector-mri-pet-epilepsy.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2025-09-bosd-detector-mri-pet-epilepsy">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2025.html">Browse 2025 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 503 active medicine entries with a source publication date in 2025, 380 (75.5%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 503 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2025#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2020-11-early-gastric-cancer-realtime-dcnn.html">Real-time deep neural network detects early gastric cancer on endoscopy</a> &middot; 27 Nov 2020 · Similar topic in the same field</li><li><a href="../share/2025-10-characteristics-of-brain-glucose-metabolism-in-parkinson-s-disease.html">Characteristics of brain glucose metabolism in Parkinson&#x27;s disease patients with freezing of gait: a study based on 18F-FDG PET imaging and deep learning</a> &middot; 31 Oct 2025 · Similar topic in the same field</li><li><a href="../share/2024-07-negspa-ai-hla-b27-negative-axspa.html">NegSpA-AI deep learning aids diagnosis of HLA-B27-negative axial spondyloarthritis</a> &middot; 30 Jul 2024 · Similar topic in the same field</li><li><a href="../share/2024-12-machine-learning-based-prognostic-modeling-in-gallbladder-10-1007-s11604-024-01722-0.html">Machine learning-based prognostic modeling in gallbladder cancer using clinical data and pre-treatment [18F]-FDG-PET-radiomic features</a> &middot; 28 Dec 2024 · Similar topic in the same field</li><li><a href="../share/2023-06-migraine-with-aura-detection-and-subtype-classification-using-machine.html">Migraine with aura detection and subtype classification using machine learning algorithms and morphometric magnetic resonance imaging data</a> &middot; 23 Jun 2023 · Similar topic in the same field</li></ul></div></section>
 </main>
 

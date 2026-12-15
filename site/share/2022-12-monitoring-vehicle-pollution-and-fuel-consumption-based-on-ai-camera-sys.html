@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2022-12-monitoring-vehicle-pollution-and-fuel-consumption-based-on-ai-camera-sys">
     <div class="voce-meta"><time datetime="2022-12-28">28 Dec 2022</time><a href="../profiles/org-university-of-la-laguna.html">University of La Laguna</a></div>
-    <h3>Monitoring Vehicle Pollution and Fuel Consumption Based on AI Camera System and Gas Emission Estimator Model</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A YOLOv5-based camera pipeline estimated vehicle class, location and speed, then fed speed/class to an emission model; against BrnoCompSpeed LiDAR/GPS ground truth the speed mean relative error was 5.59%, with reported emission/fuel error estimates. This is dataset-based engineering validation, not direct pollutant measurement. It does not establish independent replication or real-world benefit.</p>
     <p class="tech"><span>Technology:</span> YOLOv5 nano</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 2/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">climate</span>
       <span class="collegamenti"><a href="https://riull.ull.es/xmlui/bitstream/handle/915/38792/Monitoring_vehicle_pollution_and_fuel_consumption_based_on_AI_camera_system_and_gas_emission_estimator_model.pdf?isAllowed=y&amp;sequence=1" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2022-12-monitoring-vehicle-pollution-and-fuel-consumption-based-on-ai-camera-sys&amp;record_id=2022-12-monitoring-vehicle-pollution-and-fuel-consumption-based-on-ai-camera-sys&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2022-12-monitoring-vehicle-pollution-and-fuel-consumption-based-on-ai-camera-sys.html&amp;source=https%3A%2F%2Friull.ull.es%2Fxmlui%2Fbitstream%2Fhandle%2F915%2F38792%2FMonitoring_vehicle_pollution_and_fuel_consumption_based_on_AI_camera_system_and_gas_emission_estimator_model.pdf%3FisAllowed%3Dy%26sequence%3D1" rel="noopener" aria-label="Suggest a correction: Monitoring Vehicle Pollution and Fuel Consumption Based on AI Camera System and Gas Emission Estimator Model">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>YOLOv5 nano vehicle detection/classification, homography and path-based speed estimation feed emission model.</dd></div><div><dt>Test and result</dt><dd>A YOLOv5-based camera pipeline estimated vehicle class, location and speed, then fed speed/class to an emission model; against BrnoCompSpeed LiDAR/GPS ground truth the speed mean relative error was 5.59%, with reported emission/fuel error estimates. This is dataset-based engineering validation, not direct pollutant measurement.</dd></div><div><dt>Limitation / still unknown</dt><dd>The error estimates for emissions and fuel consumption came from propagating the speed error through a model. Accuracy against real emissions measurements and effectiveness in road deployments remain unestablished.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://doi.org/10.3390/s23010312" rel="noopener">https://doi.org/10.3390/s23010312</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9824570/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC9824570/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>YOLOv5 nano vehicle detection/classification, homography and path-based speed estimation feed emission model.</dd></div><div><dt>Limitation / still unknown</dt><dd>The error estimates for emissions and fuel consumption came from propagating the speed error through a model. Accuracy against real emissions measurements and effectiveness in road deployments remain unestablished.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://doi.org/10.3390/s23010312" rel="noopener">https://doi.org/10.3390/s23010312</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9824570/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC9824570/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked as the original source.</p>
       <p>Review date: 22 Nov 2026. Review scope: Original source read for the stated method, result and evaluation, with publication version details.</p>

@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-02-deep-learning-tracking-of-mantle-simulations-finds-continental-margin-subduction-zones-persist-longer">
     <div class="voce-meta"><time datetime="2026-02-24">24 Feb 2026</time><a href="../profiles/org-pennsylvania-state-university.html">Pennsylvania State University; Georgia Institute of Technology</a></div>
-    <h3>Deep-learning tracking of mantle simulations finds continental-margin subduction zones persist longer</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A fully convolutional network segmented subduction zones in two-dimensional mantle-convection simulations using temperature, vertical velocity and fineness fields. Across the modeled runs, zones forming near continental margins were generally longer-lived and less sensitive to internal heating than oceanic zones, supporting the hypothesis that continental lithosphere can stabilize subduction during early-Earth-like conditions. This is a computational-model result rather than direct observation of ancient Earth.</p>
     <p class="tech"><span>Technology:</span> Attention-based fully convolutional network with custom segmentation loss</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 2/5, novelty 3/5">Editorial relevance 47<span class="metro" aria-hidden="true"><i style="width:47%"></i></span></span>
+
       <span class="etich">physics</span>
       <span class="collegamenti"><a href="https://doi.org/10.1029/2025JB032355" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-02-deep-learning-tracking-of-mantle-simulations-finds-continental-margin-subduction-zones-persist-longer&amp;record_id=2026-02-deep-learning-tracking-of-mantle-simulations-finds-continental-margin-subduction-zones-persist-longer&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-02-deep-learning-tracking-of-mantle-simulations-finds-continental-margin-subduction-zones-persist-longer.html&amp;source=https%3A%2F%2Fagupubs.onlinelibrary.wiley.com%2Fdoi%2Fabs%2F10.1029%2F2025JB032355" rel="noopener" aria-label="Suggest a correction: Deep-learning tracking of mantle simulations finds continental-margin subduction zones persist longer">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Provided threshold-free, spatially contextual tracking of evolving subduction zones in simulation outputs; the resulting tracked histories enabled statistical comparison of lifetimes and sensitivity to mantle convective vigor by tectonic setting.</dd></div><div><dt>Test and result</dt><dd>A fully convolutional network segmented subduction zones in two-dimensional mantle-convection simulations using temperature, vertical velocity and fineness fields.</dd></div><div><dt>Limitation / still unknown</dt><dd>The physical inference comes from two-dimensional numerical mantle-convection models and their selected parameter space, not empirical reconstruction of Earth&#39;s early subduction history. The AI performs segmentation/tracking; the tectonic contrast is a statistical result from model outputs.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://agupubs.onlinelibrary.wiley.com/doi/abs/10.1029/2025JB032355" rel="noopener">https://agupubs.onlinelibrary.wiley.com/doi/abs/10.1029/2025JB032355</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Provided threshold-free, spatially contextual tracking of evolving subduction zones in simulation outputs; the resulting tracked histories enabled statistical comparison of lifetimes and sensitivity to mantle convective vigor by tectonic setting.</dd></div><div><dt>Limitation / still unknown</dt><dd>The physical inference comes from two-dimensional numerical mantle-convection models and their selected parameter space, not empirical reconstruction of Earth&#39;s early subduction history. The AI performs segmentation/tracking; the tectonic contrast is a statistical result from model outputs.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://agupubs.onlinelibrary.wiley.com/doi/abs/10.1029/2025JB032355" rel="noopener">https://agupubs.onlinelibrary.wiley.com/doi/abs/10.1029/2025JB032355</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked separately.</p>
       <p>Review scope and date are not recorded; source checked does not establish full-text review.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Deep-learning tracking of mantle simulations finds continental-margin subduction zones persist longer. Pennsylvania State University; Georgia Institute of Technology, published 24 Feb 2026. Source: https://agupubs.onlinelibrary.wiley.com/doi/abs/10.1029/2025JB032355. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-02-deep-learning-tracking-of-mantle-simulations-finds-continental-margin-subduction-zones-persist-longer.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Deep-learning%20tracking%20of%20mantle%20simulations%20finds%20continental-margin%20subduction%20zones%20persist%20longer&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-02-deep-learning-tracking-of-mantle-simulations-finds-continental-margin-subduction-zones-persist-longer.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-02-deep-learning-tracking-of-mantle-simulations-finds-continental-margin-subduction-zones-persist-longer.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-02-deep-learning-tracking-of-mantle-simulations-finds-continental-margin-subduction-zones-persist-longer.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-02-deep-learning-tracking-of-mantle-simulations-finds-continental-margin-subduction-zones-persist-longer">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-physics.html">Browse physics discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 112 active physics entries with a source publication date in 2026, 69 (61.6%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 112 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=physics&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2024-09-deep-learning-expands-the-utah-forge-das-microearthquake-catalog-and-resolves-stimulation-structure.html">Deep learning expands the Utah FORGE DAS microearthquake catalog and resolves stimulation structure</a> &middot; 12 Sep 2024 · Same field and first-listed affiliation</li></ul></div></section>
 </main>
 

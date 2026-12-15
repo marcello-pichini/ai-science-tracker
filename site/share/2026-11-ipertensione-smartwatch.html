@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-11-ipertensione-smartwatch">
     <div class="voce-meta"><time datetime="2026-11-05">5 Nov 2026</time><a href="../profiles/org-google-research.html">Google Research; Beth Israel Deaconess Medical Center; Harvard Medical School</a></div>
-    <h3>Signs of hypertension detected by a smartwatch</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A prospective study of 196 people at five US sites compared smartwatch screening with 24-hour ambulatory blood pressure measurement. Screening sensitivity was 65.8% and specificity was 90.0%. An exploratory subgroup of 48 people with elevated office blood pressure yielded 78.4% sensitivity and 90.9% specificity, based on 10 correct classifications among 11 reference negatives. The subgroup does not establish confirmatory equivalence to cuff-based measurement.</p>
     <p class="tech"><span>Technology:</span> AI-PPG-ACC-HTN (photoplethysmography and accelerometer)</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 4/5, novelty 2/5">Editorial relevance 60<span class="metro" aria-hidden="true"><i style="width:60%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://research.google/blog/detecting-signs-of-hypertension-using-wearable-sensors/" rel="noopener">Blog post</a><a href="https://doi.org/10.1038/s41586-026-11336-3" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-11-ipertensione-smartwatch&amp;record_id=2026-11-ipertensione-smartwatch&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-ipertensione-smartwatch.html&amp;source=https%3A%2F%2Fresearch.google%2Fblog%2Fdetecting-signs-of-hypertension-using-wearable-sensors%2F" rel="noopener" aria-label="Suggest a correction: Signs of hypertension detected by a smartwatch">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Signs of hypertension detected by a smartwatch. Google Research; Beth Israel Deaconess Medical Center; Harvard Medical School, announced 5 Nov 2026. Source: https://research.google/blog/detecting-signs-of-hypertension-using-wearable-sensors/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-11-ipertensione-smartwatch.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 3 of 4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span> <span data-i18n>Independently or prospectively checked</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Signs%20of%20hypertension%20detected%20by%20a%20smartwatch&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-ipertensione-smartwatch.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-ipertensione-smartwatch.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-11-ipertensione-smartwatch.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-11-ipertensione-smartwatch">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 883 active medicine entries with a source publication date in 2026, 33 (3.7%) have the same annotated test type: <b>prospective or independent check</b>. 2 of 883 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-10-earth-ai-sanita.html">Earth AI for public health: geospatial models across five use cases</a> &middot; 6 Oct 2026 · Same field and first-listed affiliation</li><li><a href="../share/2026-10-tb-screening.html">Chest X-rays and AI for tuberculosis screening</a> &middot; 23 Oct 2026 · Same field and first-listed affiliation</li><li><a href="../share/2026-11-ckm-wearables-health-age.html">Wearable-based health age models for cardiovascular-kidney-metabolic risk profiling and coaching</a> &middot; 5 Nov 2026 · Same field and first-listed affiliation</li><li><a href="../share/2026-10-ecografia-materna.html">AI-assisted ultrasound for dating pregnancy</a> &middot; 9 Jul 2026 · Same field and first-listed affiliation</li><li><a href="../share/2025-04-amie-diagnostic-dialogue.html">AMIE: conversational diagnostic AI rated above primary care physicians in simulated consultations</a> &middot; 9 Apr 2025 · Same field and first-listed affiliation</li></ul></div></section>
 </main>
 

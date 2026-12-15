@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-12-adaptivecl-nsclc-external-response">
     <div class="voce-meta"><time datetime="2026-12-02">2 Dec 2026</time><a href="../profiles/org-imperial-college-london.html">Imperial College London; Fondazione Policlinico Universitario Campus Bio-Medico; Università Campus Bio-Medico di Roma; University of Piemonte Orientale; Imperial College Healthcare NHS Trust; London Institute of Medical Sciences</a></div>
-    <h3>Tri-context CT model predicts lung cancer treatment response</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A preprint evaluated AdaptiveCL, a contrastively pretrained 3D ResNet-50 using tumour, peritumoural and background-lung CT contexts, across six NSCLC cohorts totaling 1,601 patients. For frozen-feature immunotherapy-response prediction, external AUC was 0.708 (95% CI 0.526–0.868) in Rome (36 patients) and 0.631 (0.543–0.710) in MSKCC (237 evaluable patients). These were the highest frozen-feature point estimates among the compared foundation models, but wide intervals and variable results mean general superiority is not shown. Fine-tuning reduced these AUCs to 0.575 and 0.497. Additional PD-L1, survival and transcriptomic analyses support exploratory biomarker research. Retrospective cohort heterogeneity and assumed causal structure limit interpretation; the study does not establish treatment benefit or readiness for clinical use.</p>
     <p class="tech"><span>Technology:</span> AdaptiveCL; 3D ResNet-50; tri-context contrastive learning</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 2/5, novelty 2/5">Editorial relevance 40<span class="metro" aria-hidden="true"><i style="width:40%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://doi.org/10.21203/rs.3.rs-11898480/v1" rel="noopener">Preprint (v1, DOI)</a><a href="https://www.researchsquare.com/article/rs-11898480/v1" rel="noopener">Preprint (v1, researchsquare.com)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-12-adaptivecl-nsclc-external-response&amp;record_id=2026-12-adaptivecl-nsclc-external-response&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-12-adaptivecl-nsclc-external-response.html&amp;source=https%3A%2F%2Fdoi.org%2F10.21203%2Frs.3.rs-11898480%2Fv1" rel="noopener" aria-label="Suggest a correction: Tri-context CT model predicts lung cancer treatment response">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Tri-context CT model predicts lung cancer treatment response. Imperial College London; Fondazione Policlinico Universitario Campus Bio-Medico; Università Campus Bio-Medico di Roma; University of Piemonte Orientale; Imperial College Healthcare NHS Trust; London Institute of Medical Sciences, posted 2 Dec 2026. Source: https://doi.org/10.21203/rs.3.rs-11898480/v1. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-12-adaptivecl-nsclc-external-response.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Tri-context%20CT%20model%20predicts%20lung%20cancer%20treatment%20response&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-12-adaptivecl-nsclc-external-response.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-12-adaptivecl-nsclc-external-response.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-12-adaptivecl-nsclc-external-response.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-12-adaptivecl-nsclc-external-response">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 883 active medicine entries with a source publication date in 2026, 694 (78.6%) have the same annotated test type: <b>retrospective or benchmark</b>. 2 of 883 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2023-04-ovarian-cancer-segmentation-radiomics-prognosis.html">Automated segmentation and radiomics stratify risk in serous ovarian cancer</a> &middot; 28 Apr 2023 · Same field and first-listed affiliation</li><li><a href="../share/2024-05-ai-towards-a-machine-learning-assisted-non-invasive-classification-of-dengue-severity-using-w.html">Towards a machine-learning assisted non-invasive classification of dengue severity using wearable PPG data: a prospective clinical study</a> &middot; 29 May 2024 · Same field and first-listed affiliation</li><li><a href="../share/2026-11-ai-ecg-detection-prediction-dilated-cardiomyopathy.html">AI-enhanced electrocardiography for detection and prediction of dilated cardiomyopathy</a> &middot; 13 Nov 2026 · Same field and first-listed affiliation</li><li><a href="../share/2021-11-10-3389-fmolb-2021-775299.html">Coupling Machine Learning and High Throughput Multiplex Digital PCR Enables Accurate Detection of Carbapenem-Resistant Genes in Clinical Isolates</a> &middot; 23 Nov 2021 · Same field and first-listed affiliation</li><li><a href="../share/2020-10-study-10-1007-s10554-020-02050-w.html">Early cardiac MRI images identify pleural effusions in retrospective testing</a> &middot; 29 Oct 2020 · Same field and first-listed affiliation</li></ul></div></section>
 </main>
 

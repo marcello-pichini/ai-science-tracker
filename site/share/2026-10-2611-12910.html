@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-10-2611-12910">
     <div class="voce-meta"><time datetime="2026-10-22">22 Oct 2026</time><a href="../profiles/org-georgia-institute-of-technology.html">Georgia Institute of Technology; Air Force Research Laboratory; The Ohio State University</a></div>
-    <h3>Leveraging Large Language Models to Predict Atomic Oxygen Erosion of Polymers in Low Earth Orbit</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> On the restricted-group test, GPT-4o predicted erosion yield for polymer chemistries excluded from training; adding film thickness or layer count did not materially improve performance, indicating chemistry/exposure variables dominated those bulk descriptors in this dataset. 201 historical NASA-mission measurements, 55 chemistries; random and chemistry-disjoint restricted-group evaluation, with five restricted-group splits testing 29 held-out chemistries (26 for the thickness/layer ablation). Reported OME 0.154 and log-R² 0.719. This is retrospective prediction against measurements, not prospective or new flight validation.</p>
     <p class="tech"><span>Technology:</span> Fine-tuned GPT-4o predicts polymer atomic-oxygen erosion yield from polymer chemistry and exposure descriptors; the model supplies the feature-ablation evidence for the reported descriptor finding.</p>
     <p class="modello">Family GPT-4: <a href="../profiles/family-gpt4.html">profile</a> &middot; <a href="../models.html#fam-gpt4">models page</a></p>
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 2/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">materials</span>
       <span class="collegamenti"><a href="https://arxiv.org/html/2611.12910" rel="noopener">Preprint</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-10-2611-12910&amp;record_id=2026-10-2611-12910&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-2611-12910.html&amp;source=https%3A%2F%2Farxiv.org%2Fhtml%2F2611.12910" rel="noopener" aria-label="Suggest a correction: Leveraging Large Language Models to Predict Atomic Oxygen Erosion of Polymers in Low Earth Orbit">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Preprint · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Fine-tuned GPT-4o predicts polymer atomic-oxygen erosion yield from polymer chemistry and exposure descriptors; the model supplies the feature-ablation evidence for the reported descriptor finding.</dd></div><div><dt>Test and result</dt><dd>On the restricted-group test, GPT-4o predicted erosion yield for polymer chemistries excluded from training; adding film thickness or layer count did not materially improve performance, indicating chemistry/exposure variables dominated those bulk descriptors in this dataset.</dd></div><div><dt>Limitation / still unknown</dt><dd>201 historical NASA-mission measurements, 55 chemistries; random and chemistry-disjoint restricted-group evaluation, with five restricted-group splits testing 29 held-out chemistries (26 for the thickness/layer ablation). Reported OME 0.154 and log-R² 0.719. This is retrospective prediction against measurements, not prospective or new flight validation.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://arxiv.org/html/2611.12910" rel="noopener">https://arxiv.org/html/2611.12910</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Preprint · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Fine-tuned GPT-4o predicts polymer atomic-oxygen erosion yield from polymer chemistry and exposure descriptors; the model supplies the feature-ablation evidence for the reported descriptor finding.</dd></div><div><dt>Limitation / still unknown</dt><dd>201 historical NASA-mission measurements, 55 chemistries; random and chemistry-disjoint restricted-group evaluation, with five restricted-group splits testing 29 held-out chemistries (26 for the thickness/layer ablation). Reported OME 0.154 and log-R² 0.719. This is retrospective prediction against measurements, not prospective or new flight validation.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://arxiv.org/html/2611.12910" rel="noopener">https://arxiv.org/html/2611.12910</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked as the original source.</p>
       <p>Review date: 22 Nov 2026. Review scope: Primary source full text: Methods and Results; bibliographic record for the publication version and date.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Leveraging Large Language Models to Predict Atomic Oxygen Erosion of Polymers in Low Earth Orbit. Georgia Institute of Technology; Air Force Research Laboratory; The Ohio State University, posted 22 Oct 2026. Source: https://arxiv.org/html/2611.12910. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-10-2611-12910.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Leveraging%20Large%20Language%20Models%20to%20Predict%20Atomic%20Oxygen%20Erosion%20of%20Polymers%20in%20Low%20Earth%20Orbit&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-2611-12910.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-2611-12910.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-10-2611-12910.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-10-2611-12910">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-materials.html">Browse materials discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 155 active materials entries with a source publication date in 2026, 49 (31.6%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 155 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=materials&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-09-gpt4o-literature-guided-limoobr4-conductor.html">GPT-4o-assisted literature screening nominates low-lithium LiMoOBr₄ conductor</a> &middot; 21 Sep 2026 · Shared model family</li><li><a href="../share/2026-10-electro-optic-literature-extraction-audit.html">An audit found errors in screened AI-extracted electro-optic values</a> &middot; 25 Oct 2026 · Shared model family</li><li><a href="../share/2026-10-power-seeking-like-output-flags-vary-across-olmo-training.html">A judge flagged more concerning answers early in OLMo reinforcement learning than at the end</a> &middot; 22 Oct 2026 · Shared model family</li><li><a href="../share/2026-10-gpt4o-adhd-association-cue-sensitivity.html">GPT-4o’s gender associations for inattentive ADHD changed with cue wording</a> &middot; 24 Oct 2026 · Shared model family</li><li><a href="../share/2026-10-news-relation-emergence-concentrated-around-hubs.html">Newly appearing links concentrated around hubs in three news narratives</a> &middot; 26 Oct 2026 · Shared model family</li></ul></div></section>
 </main>
 

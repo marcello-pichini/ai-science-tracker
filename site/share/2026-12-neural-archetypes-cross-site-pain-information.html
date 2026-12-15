@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-12-neural-archetypes-cross-site-pain-information">
     <div class="voce-meta"><time datetime="2026-12-02">2 Dec 2026</time><a href="../profiles/org-university-of-oslo.html">University of Oslo; University of Strasbourg; Central Institute of Mental Health</a></div>
-    <h3>Neural archetype features add modest cross-site pain information</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> In 565 participants with complete data from eight imaging centers, a nonlinear classifier tested whether resting-state neural features added information about the presence of pain beyond behavioral assessments. Adding distances to three neural archetypes increased leave-one-center-out balanced accuracy from 66.04% to 69.67%; the AUC difference was 0.035, with a 95% interval from 0.000 to 0.070 and a one-sided p value of 0.025. Adding all 19 network features also improved AUC, and the two neural feature sets did not differ significantly. A ridge logistic comparator showed no added value from the neural features under the tested setup. This is a modest retrospective prediction result, separate from the pain-archetype association already reported in a 2025 preprint. Archetypes were derived using the broader cohort rather than refitted inside each held-out-center fold, limiting a fully independent representation-transfer interpretation. The analysis does not establish causation, chronic-pain prognosis or clinical utility.</p>
     <p class="tech"><span>Technology:</span> RUSBoost nonlinear tree ensemble; ridge logistic-regression comparator</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 2/5, novelty 2/5">Editorial relevance 40<span class="metro" aria-hidden="true"><i style="width:40%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://doi.org/10.1126/sciadv.aec7369" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-12-neural-archetypes-cross-site-pain-information&amp;record_id=2026-12-neural-archetypes-cross-site-pain-information&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-12-neural-archetypes-cross-site-pain-information.html&amp;source=https%3A%2F%2Fwww.science.org%2Fdoi%2F10.1126%2Fsciadv.aec7369" rel="noopener" aria-label="Suggest a correction: Neural archetype features add modest cross-site pain information">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Neural archetype features add modest cross-site pain information. University of Oslo; University of Strasbourg; Central Institute of Mental Health, published 2 Dec 2026. Source: https://www.science.org/doi/10.1126/sciadv.aec7369. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-12-neural-archetypes-cross-site-pain-information.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Neural%20archetype%20features%20add%20modest%20cross-site%20pain%20information&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-12-neural-archetypes-cross-site-pain-information.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-12-neural-archetypes-cross-site-pain-information.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-12-neural-archetypes-cross-site-pain-information.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-12-neural-archetypes-cross-site-pain-information">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 883 active medicine entries with a source publication date in 2026, 694 (78.6%) have the same annotated test type: <b>retrospective or benchmark</b>. 2 of 883 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2021-10-skin-electrical-resistance-as-a-diagnostic-and-therapeutic-biomarker-of-breast-cancer-me.html">Skin Electrical Resistance as a Diagnostic and Therapeutic Biomarker of Breast Cancer Measuring Lymphatic Regions</a> &middot; 27 Oct 2021 · Same field and first-listed affiliation</li><li><a href="../share/2026-11-linear-models-venlafaxine-serum-variation.html">Trained linear models predicted part of venlafaxine and metabolite concentration variation</a> &middot; 30 Nov 2026 · Same field and first-listed affiliation</li><li><a href="../share/2026-11-deepsurv-enm-cancer-risk.html">Deep survival model stratifies cancer incidence risk using metabolic disease and protein profiles</a> &middot; 20 Nov 2026 · Similar topic in the same field</li><li><a href="../share/2026-11-tyg-bmi-hypertension-cvd-prediction.html">TyG-BMI adds modest discrimination in retrospective cardiovascular prediction</a> &middot; 23 Nov 2026 · Similar topic in the same field</li><li><a href="../share/2021-11-an-intelligent-system-for-prediction-of-severity-of-sars-cov-2-in.html">An Intelligent System for Prediction of Severity of SARS-Cov-2 Infection and Progression to Critical Illness: Using Machine Learning Models</a> &middot; 30 Nov 2021 · Similar topic in the same field</li></ul></div></section>
 </main>
 

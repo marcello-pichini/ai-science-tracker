@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">The short version</h2><div class="plain-grid"><div><h3>In plain words</h3><p>A thermodynamics-informed transfer-learning workflow selected two alloys that were made and tested. Their tensile strengths were 472 ± 7 MPa and 569 ± 12 MPa, with elongations of 23.5 ± 0.5% and 14.9 ± 0.3%.</p></div><div><h3>Why it matters</h3><p>It suggests machine learning informed by thermodynamics can guide alloy design toward measured strength.</p></div></div><div class="plain-grid"><div><h3>How tested is it?</h3><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div><div><h3>What we still do not know</h3><p>These are laboratory properties, not industrial qualification. Independent replication and broad deployment are not established.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=CALPHAD-based%20transfer%20learning%20designs%20high-strength%20Al%E2%80%93Mg%E2%80%93Zn%20alloys&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-04-al-mg-zn-transfer-learning-alloys.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-04-al-mg-zn-transfer-learning-alloys.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-04-al-mg-zn-transfer-learning-alloys.png" download>Download image</a></li></ul></section><h2>For specialists</h2><div class="piatto"><article class="voce" id="2026-04-al-mg-zn-transfer-learning-alloys">
     <div class="voce-meta"><time datetime="2026-04-10">10 Apr 2026</time><a href="../profiles/org-central-south-university.html">Central South University; Changsha University of Science and Technology; China Three Gorges University</a></div>
-    <h3>CALPHAD-based transfer learning designs high-strength Al–Mg–Zn alloys</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A CALPHAD-informed transfer-learning and multi-objective optimization workflow selected two laboratory alloys. The abstract reports tensile strengths of 472 ± 7 MPa and 569 ± 12 MPa, with elongations of 23.5 ± 0.5% and 14.9 ± 0.3%. These are measured alloy properties, not industrial qualification.</p>
     <p class="tech"><span>Technology:</span> CALPHAD-informed transfer learning; ensemble regression; NSGA-II</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 4/5, validation 3/5, novelty 3/5">Editorial relevance 67<span class="metro" aria-hidden="true"><i style="width:67%"></i></span></span>
+
       <span class="etich">materials</span>
       <span class="collegamenti"><a href="https://www.nature.com/articles/s41524-026-02073-2" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-04-al-mg-zn-transfer-learning-alloys&amp;record_id=2026-04-al-mg-zn-transfer-learning-alloys&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-04-al-mg-zn-transfer-learning-alloys.html&amp;source=https%3A%2F%2Fwww.nature.com%2Farticles%2Fs41524-026-02073-2" rel="noopener" aria-label="Suggest a correction: CALPHAD-based transfer learning designs high-strength Al–Mg–Zn alloys">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> CALPHAD-based transfer learning designs high-strength Al–Mg–Zn alloys. Central South University; Changsha University of Science and Technology; China Three Gorges University, published 10 Apr 2026. Source: https://www.nature.com/articles/s41524-026-02073-2. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-04-al-mg-zn-transfer-learning-alloys.html.</p></article></div>
     <p class="sez-sub"><a href="/#discovery=2026-04-al-mg-zn-transfer-learning-alloys">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-materials.html">Browse materials discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 155 active materials entries with a source publication date in 2026, 106 (68.4%) have the same annotated test type: <b>direct test</b>. 0 of 155 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=materials&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2022-12-study-10-3390-ma16010306.html">Computer Alloy Design of Ti Modified Al-Si-Mg-Sr Casting Alloys for Achieving Simultaneous Enhancement in Strength and Ductility</a> &middot; 28 Dec 2022 · Same field and first-listed affiliation</li><li><a href="../share/2025-08-physics-informed-generative-learning-yields-experimentally-verified-single-phase-b2-intermetallic-alloys.html">Physics-informed generative learning yields experimentally verified single-phase B2 intermetallic alloys</a> &middot; 27 Aug 2025 · Same field and first-listed affiliation</li><li><a href="../share/2026-11-physics-informed-titanium-halide-electrolyte.html">Physics-informed deep learning guides a synthesized titanium halide electrolyte</a> &middot; 18 Nov 2026 · Same field and first-listed affiliation</li><li><a href="../share/2024-09-predicting-the-compressive-strength-of-sustainable-portland-cement.html">Predicting the Compressive Strength of Sustainable Portland Cement-Fly Ash Mortar Using Explainable Boosting Machine Learning Techniques</a> &middot; 27 Sep 2024 · Same field and first-listed affiliation</li><li><a href="../share/2025-08-study-10-1002-adma-202511814.html">Data-Driven Additive Discovery with HOMO-Descriptor Enables Durable Aqueous Zinc Batteries via Interfacial Kinetics Engineering</a> &middot; 29 Aug 2025 · Same field and first-listed affiliation</li></ul></div></section>
 </main>
 

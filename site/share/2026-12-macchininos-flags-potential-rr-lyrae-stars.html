@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-12-macchininos-flags-potential-rr-lyrae-stars">
     <div class="voce-meta"><time datetime="2026-12-03">3 Dec 2026</time><a href="../profiles/org-inaf-osservatorio-di-astrofisica-e-scienza-dello-spazio-di-bologna.html">INAF – Osservatorio di Astrofisica e Scienza dello Spazio di Bologna; INAF – Osservatorio Astronomico di Capodimonte</a></div>
-    <h3>Gaia machine-learning cascade flags 7,841 potential RR Lyrae stars</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> The MACCHININOS cascade classified Gaia DR4 candidate sources using learned anomaly rejection and hierarchical subtype classification. After Period–Wesenheit filtering, 29,828 RR Lyrae candidates remained: 21,987 matched literature catalogs and 7,841 were described as potential new discoveries. The latter are candidates, not individually confirmed new stars. Physical diagnostic diagrams and comparisons with the Gaia SOS pipeline support the classifications; the candidates are intended for the forthcoming DR4 catalog. The 16,215 literature-confirmed sources recovered from a broader DR3 classifier table are not new discoveries.</p>
     <p class="tech"><span>Technology:</span> Autoencoder; balanced random forest; TabPFN; XGBoost</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 2/5, novelty 2/5">Editorial relevance 47<span class="metro" aria-hidden="true"><i style="width:47%"></i></span></span>
+
       <span class="etich">astronomy</span>
       <span class="collegamenti"><a href="https://arxiv.org/abs/2612.05281" rel="noopener">Preprint (arXiv)</a><a href="https://arxiv.org/pdf/2612.05281" rel="noopener">Preprint (PDF)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-12-macchininos-flags-potential-rr-lyrae-stars&amp;record_id=2026-12-macchininos-flags-potential-rr-lyrae-stars&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-12-macchininos-flags-potential-rr-lyrae-stars.html&amp;source=https%3A%2F%2Farxiv.org%2Fabs%2F2612.05281" rel="noopener" aria-label="Suggest a correction: Gaia machine-learning cascade flags 7,841 potential RR Lyrae stars">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Gaia machine-learning cascade flags 7,841 potential RR Lyrae stars. INAF – Osservatorio di Astrofisica e Scienza dello Spazio di Bologna; INAF – Osservatorio Astronomico di Capodimonte, posted 3 Dec 2026. Source: https://arxiv.org/abs/2612.05281. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-12-macchininos-flags-potential-rr-lyrae-stars.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Gaia%20machine-learning%20cascade%20flags%207%2C841%20potential%20RR%20Lyrae%20stars&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-12-macchininos-flags-potential-rr-lyrae-stars.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-12-macchininos-flags-potential-rr-lyrae-stars.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-12-macchininos-flags-potential-rr-lyrae-stars.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-12-macchininos-flags-potential-rr-lyrae-stars">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-astronomy.html">Browse astronomy discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 51 active astronomy entries with a source publication date in 2026, 33 (64.7%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 51 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=astronomy&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-12-gaia-dr4-gamma-doradus-gradient-boosted-classifier.html">Gradient-boosted classifier recovers 22,315 gamma Doradus candidates missing from Gaia DR4</a> &middot; 7 Dec 2026 · Similar topic in the same field</li><li><a href="../share/2022-12-random-forest-selected-trapum-pulsars.html">Random Forest selection guided discovery of nine TRAPUM millisecond pulsars</a> &middot; 16 Dec 2022 · Similar topic in the same field</li><li><a href="../share/2024-03-astronomaly-three-lens-candidates.html">Learned anomaly search identifies three previously unlisted gravitational-lens candidates</a> &middot; 15 Sep 2023 · Similar topic in the same field</li><li><a href="../share/2022-04-random-forest-alert-screening-leads-to-spectroscopic-confirmation-of-four-changing-look-agns.html">Random-forest alert screening leads to spectroscopic confirmation of four changing-look AGNs</a> &middot; 5 Apr 2022 · Similar topic in the same field</li><li><a href="../share/2026-12-gaia-dr4-new-variable-agn-candidates.html">Gaia analysis identifies 71,686 additional variable active-galaxy candidates</a> &middot; 1 Dec 2026 · Similar topic in the same field</li></ul></div></section>
 </main>
 

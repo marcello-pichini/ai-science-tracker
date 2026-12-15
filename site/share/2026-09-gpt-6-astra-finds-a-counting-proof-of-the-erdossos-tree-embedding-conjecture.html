@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">The short version</h2><div class="plain-grid"><div><h3>In plain words</h3><p>A counting argument proves that every finite graph with average degree greater than t−2 contains every tree on t vertices. The exposition records that GPT-6 Astra discovered the proof; a Lean repository checks the benchmark formalization.</p></div><div><h3>Why it matters</h3><p>It suggests an AI model can find a proof of a known open conjecture, with a machine-checked formal version.</p></div></div><div class="plain-grid"><div><h3>How tested is it?</h3><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 3 of 4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span> <span data-i18n>Independently or prospectively checked</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div><div><h3>What we still do not know</h3><p>It is a preprint. The Lean check is against the benchmark formalization, which has a minor difference in one case, and no independent audit is stated.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=GPT-6%20Astra%20finds%20a%20counting%20proof%20of%20the%20Erd%C5%91s%E2%80%93S%C3%B3s%20tree-embedding%20conjecture&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-09-gpt-6-astra-finds-a-counting-proof-of-the-erdossos-tree-embedding-conjecture.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-09-gpt-6-astra-finds-a-counting-proof-of-the-erdossos-tree-embedding-conjecture.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-09-gpt-6-astra-finds-a-counting-proof-of-the-erdossos-tree-embedding-conjecture.png" download>Download image</a></li></ul></section><h2>For specialists</h2><div class="piatto"><article class="voce" id="2026-09-gpt-6-astra-finds-a-counting-proof-of-the-erdossos-tree-embedding-conjecture">
     <div class="voce-meta"><time datetime="2026-09-15">15 Sep 2026</time><a href="../profiles/org-epoch-ai-frontiermath-erdos.html">Epoch AI FrontierMath Erdős; OpenAI; Monash University</a></div>
-    <h3>GPT-6 Astra finds a counting proof of the Erdős–Sós tree-embedding conjecture</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A counting argument proves that every finite graph with average degree greater than t−2 contains every tree on t vertices, resolving the Erdős–Sós conjecture. The proof counts adjacency-marked vertex orderings and uses an induction on the tree to bound those not supporting a rooted copy. The exposition states the sharp classical theorem and records its proof was discovered by GPT-6 Astra; a Lean repository checks the benchmark formalization of the result. Related expository papers present the same proof.</p>
     <p class="tech"><span>Technology:</span> Pre-release OpenAI GPT-6 Astra in the FrontierMath Erdős benchmark</p>
     <p class="modello">Family GPT-6: <a href="../profiles/family-gpt6.html">profile</a> &middot; <a href="../models.html#fam-gpt6">models page</a></p>
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 4/5, validation 4/5, novelty 3/5">Editorial relevance 73<span class="metro" aria-hidden="true"><i style="width:73%"></i></span></span>
+
       <span class="etich">mathematics</span>
       <span class="collegamenti"><a href="https://arxiv.org/abs/2609.17877" rel="noopener">Preprint</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-09-gpt-6-astra-finds-a-counting-proof-of-the-erdossos-tree-embedding-conjecture&amp;record_id=2026-09-gpt-6-astra-finds-a-counting-proof-of-the-erdossos-tree-embedding-conjecture&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-09-gpt-6-astra-finds-a-counting-proof-of-the-erdossos-tree-embedding-conjecture.html&amp;source=https%3A%2F%2Farxiv.org%2Fabs%2F2609.17877" rel="noopener" aria-label="Suggest a correction: GPT-6 Astra finds a counting proof of the Erdős–Sós tree-embedding conjecture">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Preprint · <b>Test context:</b> prospective or independent check. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>GPT-6 Astra autonomously found the counting proof while solving Erdős problem 548 in the FrontierMath Erdős benchmark; the exposition author reports the discovery and lays out the proof. A Lean 4 repository states the proof was machine-checked by a Comparator against the benchmark’s formal statement.</dd></div><div><dt>Test and result</dt><dd>A counting argument proves that every finite graph with average degree greater than t−2 contains every tree on t vertices, resolving the Erdős–Sós conjecture.</dd></div><div><dt>Limitation / still unknown</dt><dd>The arXiv paper is an exposition of the proof, not the original benchmark output. The linked Lean proof is machine-checked against the benchmark formalization; the registry notes a minor parity-case difference in that compared statement, while the paper’s counting lemma derives the sharp classical average-degree threshold. This remains a preprint and no independent audit of the formalization is stated.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://arxiv.org/pdf/2609.17877v1" rel="noopener">https://arxiv.org/pdf/2609.17877v1</a> · <a href="https://github.com/tadamcz/erdos548" rel="noopener">https://github.com/tadamcz/erdos548</a> · <a href="https://arxiv.org/abs/2609.15893" rel="noopener">https://arxiv.org/abs/2609.15893</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Preprint · <b>Test context:</b> prospective or independent check. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>GPT-6 Astra autonomously found the counting proof while solving Erdős problem 548 in the FrontierMath Erdős benchmark; the exposition author reports the discovery and lays out the proof. A Lean 4 repository states the proof was machine-checked by a Comparator against the benchmark’s formal statement.</dd></div><div><dt>Limitation / still unknown</dt><dd>The arXiv paper is an exposition of the proof, not the original benchmark output. The linked Lean proof is machine-checked against the benchmark formalization; the registry notes a minor parity-case difference in that compared statement, while the paper’s counting lemma derives the sharp classical average-degree threshold. This remains a preprint and no independent audit of the formalization is stated.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://arxiv.org/pdf/2609.17877v1" rel="noopener">https://arxiv.org/pdf/2609.17877v1</a> · <a href="https://github.com/tadamcz/erdos548" rel="noopener">https://github.com/tadamcz/erdos548</a> · <a href="https://arxiv.org/abs/2609.15893" rel="noopener">https://arxiv.org/abs/2609.15893</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked as the original source.</p>
       <p>Review scope and date are not recorded; source checked does not establish full-text review.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> GPT-6 Astra finds a counting proof of the Erdős–Sós tree-embedding conjecture. Epoch AI FrontierMath Erdős; OpenAI; Monash University, posted 15 Sept 2026. Source: https://arxiv.org/abs/2609.17877. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-09-gpt-6-astra-finds-a-counting-proof-of-the-erdossos-tree-embedding-conjecture.html.</p></article></div>
     <p class="sez-sub"><a href="/#discovery=2026-09-gpt-6-astra-finds-a-counting-proof-of-the-erdossos-tree-embedding-conjecture">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-mathematics.html">Browse mathematics discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 53 active mathematics entries with a source publication date in 2026, 20 (37.7%) have the same annotated test type: <b>prospective or independent check</b>. 3 of 53 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=mathematics&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-10-gpt-6-astra-proves-a-linear-coloring-bound-for-graphs-excluding-clique-minors.html">GPT-6 Astra proves a linear coloring bound for graphs excluding clique minors</a> &middot; 4 Oct 2026 · Shared model family</li><li><a href="../share/2026-10-gpt-6-pro-proves-an-optimal-anticoncentration-bound-for-polynomial-littlewoodofford-inequalities.html">GPT-6 Pro proves an optimal anticoncentration bound for polynomial Littlewood–Offord inequalities</a> &middot; 6 Oct 2026 · Shared model family</li><li><a href="../share/2026-10-gpt-6-astra-resolves-the-spectral-isometry-conjecture-for-arbitrary-unital-c-algebras.html">GPT-6 Astra resolves the spectral isometry conjecture for arbitrary unital C*-algebras</a> &middot; 29 Oct 2026 · Shared model family</li><li><a href="../share/2026-10-gpt-6-pro-proves-a-quadratic-size-threshold-suffices-for-random-permutations-to-contain-every-length-n-pattern.html">GPT-6 Pro proves a quadratic-size threshold suffices for random permutations to contain every length-n pattern</a> &middot; 9 Oct 2026 · Shared model family</li><li><a href="../share/2026-11-ehrhart-positivity-polypositroids.html">AI assists a proof of Ehrhart positivity for integral polypositroids</a> &middot; 19 Nov 2026 · Shared model family</li></ul></div></section>
 </main>
 

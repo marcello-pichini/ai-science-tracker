@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-08-gpt-5-6-helps-prove-an-exact-mapping-between-frustrated-and-field-driven-spin-chains">
     <div class="voce-meta"><time datetime="2026-08-31">31 Aug 2026</time><a href="../profiles/org-brookhaven-national-laboratory.html">Brookhaven National Laboratory</a></div>
-    <h3>GPT-5.6 helps prove an exact mapping between frustrated and field-driven spin chains</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A single-author preprint proves that every finite one-dimensional open O(n) spin chain with arbitrary inhomogeneous nearest- and next-nearest-neighbor interactions has an exact, temperature-independent Hamiltonian mapping to a simpler nearest-neighbor chain with axial single-spin potentials. A parallel result for q-state Potts chains yields a closed-form solution for every q ≥ 2 and finite chain length. The theorem generalizes a 1990 Heisenberg-chain challenge and connects spontaneous collective behavior from competing interactions to field-induced behavior.</p>
     <p class="tech"><span>Technology:</span> OpenAI GPT-5.6 Sol; GPT-5.6 Sol Pro for final adversarial manuscript review</p>
     <p class="modello">Family GPT-5: <a href="../profiles/family-gpt5.html">profile</a> &middot; <a href="../models.html#fam-gpt5">models page</a></p>
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 3/5, novelty 3/5">Editorial relevance 60<span class="metro" aria-hidden="true"><i style="width:60%"></i></span></span>
+
       <span class="etich">physics</span>
       <span class="collegamenti"><a href="https://arxiv.org/abs/2609.00322" rel="noopener">Preprint (arXiv)</a><a href="https://doi.org/10.48550/arXiv.2609.00322" rel="noopener">Preprint (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-08-gpt-5-6-helps-prove-an-exact-mapping-between-frustrated-and-field-driven-spin-chains&amp;record_id=2026-08-gpt-5-6-helps-prove-an-exact-mapping-between-frustrated-and-field-driven-spin-chains&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-08-gpt-5-6-helps-prove-an-exact-mapping-between-frustrated-and-field-driven-spin-chains.html&amp;source=https%3A%2F%2Farxiv.org%2Fabs%2F2609.00322" rel="noopener" aria-label="Suggest a correction: GPT-5.6 helps prove an exact mapping between frustrated and field-driven spin chains">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Preprint · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Yin credits GPT-5.6 Sol with the recursive Householder moving-frame proof and recognizing a generalization to arbitrary interaction functions. He credits himself with recognizing hidden reciprocity and extending the theorem to arbitrary spatial inhomogeneity. The September 23 revision also documents a final adversarial manuscript review by GPT-5.6 Sol Pro. Yin reports that he reviewed and verified the AI-generated scientific content.</dd></div><div><dt>Test and result</dt><dd>A single-author preprint proves that every finite one-dimensional open O(n) spin chain with arbitrary inhomogeneous nearest- and next-nearest-neighbor interactions has an exact, temperature-independent Hamiltonian mapping to a simpler nearest-neighbor chain with axial single-spin potentials.</dd></div><div><dt>Limitation / still unknown</dt><dd>This is a single-author arXiv preprint, not yet peer reviewed. The theorem concerns classical one-dimensional open chains and exact Hamiltonian mappings; the paper discusses possible experimental relevance but reports no experimental test. The author assumes responsibility for reviewing and verifying AI-generated content; Mathematica 14.3 was also used to verify results.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://arxiv.org/html/2609.00322v1" rel="noopener">https://arxiv.org/html/2609.00322v1</a> · <a href="https://arxiv.org/html/2609.00322v2" rel="noopener">https://arxiv.org/html/2609.00322v2</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Preprint · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Yin credits GPT-5.6 Sol with the recursive Householder moving-frame proof and recognizing a generalization to arbitrary interaction functions. He credits himself with recognizing hidden reciprocity and extending the theorem to arbitrary spatial inhomogeneity. The September 23 revision also documents a final adversarial manuscript review by GPT-5.6 Sol Pro. Yin reports that he reviewed and verified the AI-generated scientific content.</dd></div><div><dt>Limitation / still unknown</dt><dd>This is a single-author arXiv preprint, not yet peer reviewed. The theorem concerns classical one-dimensional open chains and exact Hamiltonian mappings; the paper discusses possible experimental relevance but reports no experimental test. The author assumes responsibility for reviewing and verifying AI-generated content; Mathematica 14.3 was also used to verify results.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://arxiv.org/html/2609.00322v1" rel="noopener">https://arxiv.org/html/2609.00322v1</a> · <a href="https://arxiv.org/html/2609.00322v2" rel="noopener">https://arxiv.org/html/2609.00322v2</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked separately.</p>
       <p>Review scope and date are not recorded; source checked does not establish full-text review.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> GPT-5.6 helps prove an exact mapping between frustrated and field-driven spin chains. Brookhaven National Laboratory, posted 31 Aug 2026. Source: https://arxiv.org/abs/2609.00322. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-08-gpt-5-6-helps-prove-an-exact-mapping-between-frustrated-and-field-driven-spin-chains.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=GPT-5.6%20helps%20prove%20an%20exact%20mapping%20between%20frustrated%20and%20field-driven%20spin%20chains&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-08-gpt-5-6-helps-prove-an-exact-mapping-between-frustrated-and-field-driven-spin-chains.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-08-gpt-5-6-helps-prove-an-exact-mapping-between-frustrated-and-field-driven-spin-chains.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-08-gpt-5-6-helps-prove-an-exact-mapping-between-frustrated-and-field-driven-spin-chains.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-08-gpt-5-6-helps-prove-an-exact-mapping-between-frustrated-and-field-driven-spin-chains">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-physics.html">Browse physics discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 112 active physics entries with a source publication date in 2026, 37 (33.0%) have the same annotated test type: <b>direct test</b>. 0 of 112 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=physics&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-08-ame-nine-parties-dimension-ten.html">A Lean proof constructs a maximally entangled state for nine ten-level parties</a> &middot; 28 Aug 2026 · Shared model family</li><li><a href="../share/2026-11-deepradio-a-human-agent-workspace-for-physical-radio-development.html">DeepRadio: A Human-Agent Workspace for Physical Radio Development</a> &middot; 6 Nov 2026 · Shared model family</li><li><a href="../share/2026-02-gpt52-gluoni.html">GPT-5.2 proposes a formula for nonzero gluon amplitudes</a> &middot; 13 Feb 2026 · Shared model family</li><li><a href="../share/2026-09-codex-calibrazione-qubit.html">Codex agents perform measurements and calibrations on a six-qubit chip</a> &middot; 8 Sep 2026 · Shared model family</li><li><a href="../share/2026-03-gpt52-gravitoni.html">GPT-5.2 Pro extends a scattering-amplitude result to gravitons</a> &middot; 4 Mar 2026 · Shared model family</li></ul></div></section>
 </main>
 

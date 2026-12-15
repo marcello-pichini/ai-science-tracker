@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-11-catboost-occult-lymph-node-metastasis-nsclc">
     <div class="voce-meta"><time datetime="2026-11-12">12 Nov 2026</time><a href="../profiles/org-affiliated-hospital-of-southwest-medical-university.html">Affiliated Hospital of Southwest Medical University; The First Affiliated Hospital of Zhengzhou University</a></div>
-    <h3>CatBoost model predicts occult lymph node metastasis in early lung cancer</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Among 12 machine-learning algorithms using 46 preoperative features, a 10-feature CatBoost model predicted occult lymph node metastasis in clinical T1N0 NSCLC with consolidation-to-tumour ratio above 0.5. Occult metastasis occurred in 16.5% of 1,784 development patients and 18.5% of 525 external patients, with AUC 0.870 (0.827-0.906) internally and 0.855 (0.814-0.895) externally, and SHAP explained features. External calibration overestimated risk at intermediate-to-high probabilities, and prospective validation is required.</p>
     <p class="tech"><span>Technology:</span> CatBoost classifier for occult lymph node metastasis</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 2/5, novelty 2/5">Editorial relevance 40<span class="metro" aria-hidden="true"><i style="width:40%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://www.researchsquare.com/article/rs-11458105/v1" rel="noopener">Preprint (v1)</a><a href="https://www.researchsquare.com/article/rs-11458105/v1.pdf" rel="noopener">Preprint (PDF)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-11-catboost-occult-lymph-node-metastasis-nsclc&amp;record_id=2026-11-catboost-occult-lymph-node-metastasis-nsclc&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-catboost-occult-lymph-node-metastasis-nsclc.html&amp;source=https%3A%2F%2Fwww.researchsquare.com%2Farticle%2Frs-11458105%2Fv1" rel="noopener" aria-label="Suggest a correction: CatBoost model predicts occult lymph node metastasis in early lung cancer">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> CatBoost model predicts occult lymph node metastasis in early lung cancer. Affiliated Hospital of Southwest Medical University; The First Affiliated Hospital of Zhengzhou University, posted 12 Nov 2026. Source: https://www.researchsquare.com/article/rs-11458105/v1. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-11-catboost-occult-lymph-node-metastasis-nsclc.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=CatBoost%20model%20predicts%20occult%20lymph%20node%20metastasis%20in%20early%20lung%20cancer&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-catboost-occult-lymph-node-metastasis-nsclc.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-catboost-occult-lymph-node-metastasis-nsclc.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-11-catboost-occult-lymph-node-metastasis-nsclc.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-11-catboost-occult-lymph-node-metastasis-nsclc">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 883 active medicine entries with a source publication date in 2026, 694 (78.6%) have the same annotated test type: <b>retrospective or benchmark</b>. 2 of 883 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2025-06-construction-of-a-radiogenomics-predictive-model-for-kras-mutatio.html">Construction of a radiogenomics predictive model for KRAS mutation status in patients with non-small cell lung cancer</a> &middot; 26 Jun 2025 · Same field and first-listed affiliation</li><li><a href="../share/2026-03-nsclc-occult-lymph-node-lantern-xgb.html">LANTERN-XGB predicts occult lymph node metastasis in early lung cancer</a> &middot; 30 Mar 2026 · Similar topic in the same field</li><li><a href="../share/2026-09-machine-learning-based-prediction-of-lymph-node-metastasis-in-papillary-thyroi.html">Machine learning-based prediction of lymph node metastasis in papillary thyroid carcinoma: an interpretable multidimensional model</a> &middot; 28 Sep 2026 · Similar topic in the same field</li><li><a href="../share/2025-12-vit-ct-histological-grade-laryngeal-cancer.html">Vision transformer on CT predicts grade of laryngeal and hypopharyngeal cancer</a> &middot; 27 Dec 2025 · Similar topic in the same field</li><li><a href="../share/2026-07-development-and-validation-of-an-interpretable-machine-learning-model.html">Development and validation of an interpretable machine learning model for the early diagnosis of invasive pulmonary aspergillosis in patients with severe fever with thrombocytopenia syndrome: a retrospective cohort study</a> &middot; 30 Jul 2026 · Similar topic in the same field</li></ul></div></section>
 </main>
 

@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2025-12-paroxysmal-af-sinus-rhythm-holter-deep-learning">
     <div class="voce-meta"><time datetime="2025-12-27">27 Dec 2025</time><a href="../profiles/org-mita-hospital.html">Mita Hospital</a></div>
-    <h3>Deep learning detects paroxysmal atrial fibrillation from sinus-rhythm Holter ECG in a prospective trial</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked (abstract only).</p>
     <p class="sommario"><b>Finding:</b> Convolutional models were trained on 20,000 30-s sinus-rhythm Holter blocks (cross-validation sensitivity 84.2%, specificity 66.2%) and a separate set of 54 patients tuned the threshold (84.9% and 69.9%). In a prospective multicentre trial of 24 patients with AF within 7 days and 20 controls, sensitivity was 91.7% (95% CI 73.0-99.0) and specificity 65.0% (40.8-84.6). The trial is small (n=44) with modest specificity.</p>
     <p class="tech"><span>Technology:</span> Convolutional deep-learning classifier of 30-s sinus-rhythm ECG blocks</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 4/5, novelty 2/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://doi.org/10.1007/s12325-025-03461-8" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2025-12-paroxysmal-af-sinus-rhythm-holter-deep-learning&amp;record_id=2025-12-paroxysmal-af-sinus-rhythm-holter-deep-learning&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-12-paroxysmal-af-sinus-rhythm-holter-deep-learning.html&amp;source=https%3A%2F%2Fdoi.org%2F10.1007%2Fs12325-025-03461-8" rel="noopener" aria-label="Suggest a correction: Deep learning detects paroxysmal atrial fibrillation from sinus-rhythm Holter ECG in a prospective trial">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Deep learning detects paroxysmal atrial fibrillation from sinus-rhythm Holter ECG in a prospective trial. Mita Hospital, published 27 Dec 2025. Source: https://doi.org/10.1007/s12325-025-03461-8. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2025-12-paroxysmal-af-sinus-rhythm-holter-deep-learning.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 3 of 4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span> <span data-i18n>Independently or prospectively checked</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Deep%20learning%20detects%20paroxysmal%20atrial%20fibrillation%20from%20sinus-rhythm%20Holter%20ECG%20in%20a%20prospective%20trial&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-12-paroxysmal-af-sinus-rhythm-holter-deep-learning.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-12-paroxysmal-af-sinus-rhythm-holter-deep-learning.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2025-12-paroxysmal-af-sinus-rhythm-holter-deep-learning.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2025-12-paroxysmal-af-sinus-rhythm-holter-deep-learning">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2025.html">Browse 2025 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 503 active medicine entries with a source publication date in 2025, 23 (4.6%) have the same annotated test type: <b>prospective or independent check</b>. 0 of 503 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2025#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2020-05-detection-of-atrial-fibrillation-using-a-ring-type-wearable-device-cardiotracker-and-deep-learning-analysis-of-photoplethysmography-signals-prospe-8dbe3ddf5120.html">Detection of Atrial Fibrillation Using a Ring-Type Wearable Device (CardioTracker) and Deep Learning Analysis of Photoplethysmography Signals: Prospective Observational Proof-of-Concept Study</a> &middot; 21 May 2020 · Similar topic in the same field</li><li><a href="../share/2026-06-af-detection-ambulatory-ecg-dnn.html">Deep neural network detects atrial fibrillation and flutter in long-term ambulatory ECG</a> &middot; 30 Jun 2026 · Similar topic in the same field</li><li><a href="../share/2023-09-1161-jaha-123-030543.html">Validation of a Deep Learning Algorithm for Continuous, Real-Time Detection of Atrial Fibrillation Using a Wrist-Worn Device in an Ambulatory Environment</a> &middot; 26 Sep 2023 · Similar topic in the same field</li><li><a href="../share/2022-10-diagnosis-of-depth-of-submucosal-invasion-in-colorectal-cancer-with-ai.html">Diagnosis of Depth of Submucosal Invasion in Colorectal Cancer with AI Using Deep Learning</a> &middot; 31 Oct 2022 · Similar topic in the same field</li><li><a href="../share/2021-09-covid-eye-region-cnn-prescreening.html">CNN screens eye-region phone photos for COVID-19 in a China-Spain multicentre study</a> &middot; 18 Sep 2021 · Similar topic in the same field</li></ul></div></section>
 </main>
 

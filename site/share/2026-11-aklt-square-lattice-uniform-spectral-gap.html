@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-11-aklt-square-lattice-uniform-spectral-gap">
     <div class="voce-meta"><time datetime="2026-11-18">18 Nov 2026</time><a href="../profiles/org-affiliation-not-reported.html">Affiliation not reported</a></div>
-    <h3>AI assists a proof of a uniform gap for the square-lattice AKLT model</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> The preprint reports a uniform lower bound for the spectral gap on sufficiently large square-lattice tori and uniqueness results for the ground state.</p>
     <p class="tech"><span>Technology:</span> Claude Opus 5.5; Fable 5.2; Luna 6; GPT-6.1 Sol; GPT-6 Astra</p>
     <p class="modello">Family Claude: <a href="../profiles/family-claude.html">profile</a> &middot; <a href="../models.html#fam-claude">models page</a></p>
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 4/5, novelty 3/5">Editorial relevance 67<span class="metro" aria-hidden="true"><i style="width:67%"></i></span></span>
+
       <span class="etich">physics</span>
       <span class="collegamenti"><a href="https://hexagonmath.org/2611.00580v1" rel="noopener">Preprint</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-11-aklt-square-lattice-uniform-spectral-gap&amp;record_id=2026-11-aklt-square-lattice-uniform-spectral-gap&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-aklt-square-lattice-uniform-spectral-gap.html&amp;source=https%3A%2F%2Fhexagonmath.org%2F2611.00580v1" rel="noopener" aria-label="Suggest a correction: AI assists a proof of a uniform gap for the square-lattice AKLT model">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> AI assists a proof of a uniform gap for the square-lattice AKLT model. Affiliation not reported, posted 18 Nov 2026. Source: https://hexagonmath.org/2611.00580v1. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-11-aklt-square-lattice-uniform-spectral-gap.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 3 of 4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span> <span data-i18n>Independently or prospectively checked</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=AI%20assists%20a%20proof%20of%20a%20uniform%20gap%20for%20the%20square-lattice%20AKLT%20model&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-aklt-square-lattice-uniform-spectral-gap.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-aklt-square-lattice-uniform-spectral-gap.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-11-aklt-square-lattice-uniform-spectral-gap.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-11-aklt-square-lattice-uniform-spectral-gap">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-physics.html">Browse physics discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>. Also linked model families: <a href="../profiles/family-gpt6.html">GPT-6</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 112 active physics entries with a source publication date in 2026, 6 (5.4%) have the same annotated test type: <b>prospective or independent check</b>. 0 of 112 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=physics&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-11-spinless-modular-bootstrap-optimal-bound.html">Claude agents report a Lean-checked sharp asymptotic bound for the spinless modular bootstrap</a> &middot; 7 Nov 2026 · Shared model family</li><li><a href="../share/2026-10-astra-assisted-gauge-invariant-lattice-fermion-measure.html">GPT-6 Astra assists a gauge-invariant lattice chiral-fermion measure construction</a> &middot; 6 Oct 2026 · Shared model family</li><li><a href="../share/2026-10-qubit-depolarizing-channel-certified-positivity.html">A certified input extends a lower bound for qubit-channel capacity</a> &middot; 19 Oct 2026 · Shared model family</li><li><a href="../share/2026-11-weak-coupling-hawking-page-transition.html">Claude agents calculate a three-loop coefficient supporting a first-order Hawking–Page transition at weak coupling</a> &middot; 7 Nov 2026 · Shared model family</li><li><a href="../share/2026-11-qora-robust-quantum-control.html">QORA designs quantum control sequences that extend spin coherence in diamond</a> &middot; 16 Nov 2026 · Shared model family</li></ul></div></section>
 </main>
 

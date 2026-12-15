@@ -49,53 +49,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -130,7 +87,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-11-physics-based-differentiable-imaging-detects-51-eridani-b-in-a-jwst-band-where-standard-processing-did-not">
     <div class="voce-meta"><time datetime="2026-11-04">4 Nov 2026</time>Northwestern University; California Institute of Technology; Massachusetts Institute of Technology; Space Telescope Science Institute</div>
-    <h3>Physics-based differentiable imaging detects 51 Eridani b in a JWST band where standard processing did not</h3>
+
 
     <p class="sommario"><b>Finding:</b> Not listed as a discovery: the lead researchers explicitly state that FLIP did not use AI. Its automatic-differentiation tools optimize a physics-based instrument model. A physics-based coronagraph model optimized with automatic differentiation and gradient descent recovered 51 Eridani b in JWST/NIRCam F430M images at 4.3 μm, where the published standard-processing result was a non-detection. The paper also reports two- to fifteen-fold sensitivity gains across its test observations.</p>
     <p class="tech"><span>Technology:</span> FLIP (Physics-based Learning for Imaging Planets), a differentiable instrument model optimized with automatic differentiation</p>
@@ -140,7 +97,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
       <span class="etich">physics</span>
       <span class="collegamenti"><a href="https://www.nature.com/articles/s41586-026-11213-z.pdf" rel="noopener">Published article (PDF)</a><a href="https://doi.org/10.1038/s41586-026-11213-z" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-11-physics-based-differentiable-imaging-detects-51-eridani-b-in-a-jwst-band-where-standard-processing-did-not&amp;record_id=2026-11-physics-based-differentiable-imaging-detects-51-eridani-b-in-a-jwst-band-where-standard-processing-did-not&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-physics-based-differentiable-imaging-detects-51-eridani-b-in-a-jwst-band-where-standard-processing-did-not.html&amp;source=https%3A%2F%2Fwww.nature.com%2Farticles%2Fs41586-026-11213-z.pdf" rel="noopener" aria-label="Suggest a correction: Physics-based differentiable imaging detects 51 Eridani b in a JWST band where standard processing did not">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>The researchers state that this work did not use AI, although it used computational tools also used to train AI models. FLIP optimized a physics-based telescope model using automatic differentiation.</dd></div><div><dt>Test and result</dt><dd>A physics-based coronagraph model optimized with automatic differentiation and gradient descent recovered 51 Eridani b in JWST/NIRCam F430M images at 4.3 μm, where the published standard-processing result was a non-detection.</dd></div><div><dt>Limitation / still unknown</dt><dd>The planet 51 Eridani b was already discovered by ground-based imaging in 2015; the new finding is its first JWST image in the 4.3 μm carbon-dioxide band, not discovery of a previously unknown planet. Performance estimates are based on a limited set of three target systems and should not be generalized to all JWST data.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://www.nature.com/articles/s41586-026-11213-z.pdf" rel="noopener">https://www.nature.com/articles/s41586-026-11213-z.pdf</a> · <a href="https://www.nature.com/articles/s41586-026-11213-z" rel="noopener">https://www.nature.com/articles/s41586-026-11213-z</a> · <a href="https://ciera.northwestern.edu/2026/11/10/hidden-planet-emerges-from-the-glare/" rel="noopener">https://ciera.northwestern.edu/2026/11/10/hidden-planet-emerges-from-the-glare/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>The researchers state that this work did not use AI, although it used computational tools also used to train AI models. FLIP optimized a physics-based telescope model using automatic differentiation.</dd></div><div><dt>Limitation / still unknown</dt><dd>The planet 51 Eridani b was already discovered by ground-based imaging in 2015; the new finding is its first JWST image in the 4.3 μm carbon-dioxide band, not discovery of a previously unknown planet. Performance estimates are based on a limited set of three target systems and should not be generalized to all JWST data.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://www.nature.com/articles/s41586-026-11213-z.pdf" rel="noopener">https://www.nature.com/articles/s41586-026-11213-z.pdf</a> · <a href="https://www.nature.com/articles/s41586-026-11213-z" rel="noopener">https://www.nature.com/articles/s41586-026-11213-z</a> · <a href="https://ciera.northwestern.edu/2026/11/10/hidden-planet-emerges-from-the-glare/" rel="noopener">https://ciera.northwestern.edu/2026/11/10/hidden-planet-emerges-from-the-glare/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked separately.</p>
       <p>Review scope and date are not recorded; source checked does not establish full-text review.</p>

@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">The short version</h2><div class="plain-grid"><div><h3>In plain words</h3><p>An adaptive-learning loop guided robotic synthesis, starting from 36 samples and making 14 new formulations. Four beat the best initial sample, and the best had about 33% higher activity, 16.3 mA mg⁻¹ at 0.8 V.</p></div><div><h3>Why it matters</h3><p>It suggests learning-guided robotic synthesis can improve a catalyst within a defined search space.</p></div></div><div class="plain-grid"><div><h3>How tested is it?</h3><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div><div><h3>What we still do not know</h3><p>The 33% gain is versus the best initial sample, measured by rotating-disk tests, not a fuel-cell device. Not all 10 billion combinations were tested.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Adaptive%20learning%20finds%20higher-activity%20Fe%E2%80%93N%E2%80%93C%20oxygen-reduction%20catalysts&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-03-adaptive-learning-finds-higher-activity-fenc-oxygen-reduction-catalysts.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-03-adaptive-learning-finds-higher-activity-fenc-oxygen-reduction-catalysts.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2023-03-adaptive-learning-finds-higher-activity-fenc-oxygen-reduction-catalysts.png" download>Download image</a></li></ul></section><h2>For specialists</h2><div class="piatto"><article class="voce" id="2023-03-adaptive-learning-finds-higher-activity-fenc-oxygen-reduction-catalysts">
     <div class="voce-meta"><time datetime="2023-03-01">1 Mar 2023</time><a href="../profiles/org-los-alamos-national-laboratory.html">Los Alamos National Laboratory; Argonne National Laboratory</a></div>
-    <h3>Adaptive learning finds higher-activity Fe–N–C oxygen-reduction catalysts</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> An adaptive-learning design-of-experiments loop guided robotic high-throughput synthesis of Fe–N–C oxygen-reduction electrocatalysts across a six-dimensional process/composition space. Starting from 36 characterized samples, the team synthesized 14 additional catalyst formulations from a nominal search space of roughly 10 billion combinations. Four outperformed the best sample in the initial dataset; the best showed about 33% higher ORR activity, reported as 16.3 mA mg⁻¹ at 0.8 V in rotating-disk measurements.</p>
     <p class="tech"><span>Technology:</span> Adaptive learning framework with machine-learning surrogates, statistical inference, uncertainty quantification, and global optimization, paired with robotic high-throughput synthesis</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 3/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">materials</span>
       <span class="collegamenti"><a href="https://www.sciencedirect.com/science/article/pii/S0378775322015609" rel="noopener">Published article (sciencedirect.com)</a><a href="https://doi.org/10.1016/j.jpowsour.2022.232583" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2023-03-adaptive-learning-finds-higher-activity-fenc-oxygen-reduction-catalysts&amp;record_id=2023-03-adaptive-learning-finds-higher-activity-fenc-oxygen-reduction-catalysts&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-03-adaptive-learning-finds-higher-activity-fenc-oxygen-reduction-catalysts.html&amp;source=https%3A%2F%2Fwww.sciencedirect.com%2Fscience%2Farticle%2Fpii%2FS0378775322015609" rel="noopener" aria-label="Suggest a correction: Adaptive learning finds higher-activity Fe–N–C oxygen-reduction catalysts">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>The model-based design-of-experiments tool used current measurements and uncertainty to select subsequent synthesis conditions in a six-dimensional search space. It guided the selection of 14 samples for synthesis and measurement, producing four catalysts that exceeded the initial best. Robotic high-throughput synthesis and RRDE testing generated the experimental feedback; researchers interpreted the results.</dd></div><div><dt>Test and result</dt><dd>An adaptive-learning design-of-experiments loop guided robotic high-throughput synthesis of Fe–N–C oxygen-reduction electrocatalysts across a six-dimensional process/composition space.</dd></div><div><dt>Limitation / still unknown</dt><dd>The finding concerns optimized Fe–N–C catalyst formulations and synthesis conditions within the study’s defined six-dimensional search; it is not discovery of a new catalyst family or proof that all approximately 10 billion combinations were tested. The 33% improvement is relative to the best sample in the initial 36-sample dataset. Activity was measured using rotating-ring disk electrode testing, not a fuel-cell device or long-duration operating demonstration. The study reports 14 newly synthesized catalysts, four of which outperformed the initial samples.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://www.sciencedirect.com/science/article/pii/S0378775322015609" rel="noopener">https://www.sciencedirect.com/science/article/pii/S0378775322015609</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>The model-based design-of-experiments tool used current measurements and uncertainty to select subsequent synthesis conditions in a six-dimensional search space. It guided the selection of 14 samples for synthesis and measurement, producing four catalysts that exceeded the initial best. Robotic high-throughput synthesis and RRDE testing generated the experimental feedback; researchers interpreted the results.</dd></div><div><dt>Limitation / still unknown</dt><dd>The finding concerns optimized Fe–N–C catalyst formulations and synthesis conditions within the study’s defined six-dimensional search; it is not discovery of a new catalyst family or proof that all approximately 10 billion combinations were tested. The 33% improvement is relative to the best sample in the initial 36-sample dataset. Activity was measured using rotating-ring disk electrode testing, not a fuel-cell device or long-duration operating demonstration. The study reports 14 newly synthesized catalysts, four of which outperformed the initial samples.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://www.sciencedirect.com/science/article/pii/S0378775322015609" rel="noopener">https://www.sciencedirect.com/science/article/pii/S0378775322015609</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked separately.</p>
       <p>Review scope and date are not recorded; source checked does not establish full-text review.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Adaptive learning finds higher-activity Fe–N–C oxygen-reduction catalysts. Los Alamos National Laboratory; Argonne National Laboratory, published 1 Mar 2023. Source: https://www.sciencedirect.com/science/article/pii/S0378775322015609. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2023-03-adaptive-learning-finds-higher-activity-fenc-oxygen-reduction-catalysts.html.</p></article></div>
     <p class="sez-sub"><a href="/#discovery=2023-03-adaptive-learning-finds-higher-activity-fenc-oxygen-reduction-catalysts">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-materials.html">Browse materials discoveries</a>. <a href="../profiles/year-2023.html">Browse 2023 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 40 active materials entries with a source publication date in 2023, 25 (62.5%) have the same annotated test type: <b>direct test</b>. 0 of 40 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=materials&amp;year=2023#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2024-11-data-driven-de-novo-design-of-super-adhesive-hydrogels.html">Data-Driven De Novo Design of Super-Adhesive Hydrogels</a> &middot; 27 Nov 2024 · Similar topic in the same field</li><li><a href="../share/2025-07-llm-guided-search-yields-three-synthesized-lithium-ion-cathodes-with-higher-initial-capacity-than-nmc811.html">LLM-guided search yields three synthesized lithium-ion cathodes with higher initial capacity than NMC811</a> &middot; 21 Jul 2025 · Similar topic in the same field</li><li><a href="../share/2025-07-offline-rl-agbii4-film-microstructure.html">Offline reinforcement learning identifies an AgBiI4 film-processing condition</a> &middot; 3 Jul 2025 · Similar topic in the same field</li><li><a href="../share/2025-07-autobot.html">AutoBot: robotic optimization of halide perovskites</a> &middot; 25 Jul 2025 · Similar topic in the same field</li><li><a href="../share/2021-09-ml-guided-ptfecu-nanocatalyst-shows-enhanced-oxygen-reduction-activity-and-durability.html">ML-guided PtFeCu nanocatalyst shows enhanced oxygen-reduction activity and durability</a> &middot; 28 Jun 2021 · Similar topic in the same field</li></ul></div></section>
 </main>
 

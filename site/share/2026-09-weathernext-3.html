@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-09-weathernext-3">
     <div class="voce-meta"><time datetime="2026-09-03">3 Sep 2026</time><a href="../profiles/org-google-deepmind.html">Google DeepMind; Google Research</a></div>
-    <h3>WeatherNext 3: a global AI model for weather forecasting</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> WeatherNext 3 incorporates recent geostationary satellite observations to issue forecasts hourly. The station head provides temperature and humidity predictions at roughly 5 km spacing. In the authors’ early-lead precipitation benchmark against WeatherNext 2 and ECMWF ENS, forecast error measured by CRPS fell by up to 60% when scored against the IMERG satellite product, 30% against US radar and 10% against rain gauges. IMERG also served as a training target.</p>
     <p class="tech"><span>Technology:</span> WeatherNext 3</p>
     <p class="modello">Family WeatherNext: <a href="../profiles/family-weathernext.html">profile</a> &middot; <a href="../models.html#fam-weathernext">models page</a></p>
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 4/5, validation 2/5, novelty 2/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">climate</span>
       <span class="collegamenti"><a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/introducing-weathernext-3/" rel="noopener">Blog post</a><a href="https://arxiv.org/abs/2609.03582" rel="noopener">Preprint</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-09-weathernext-3&amp;record_id=2026-09-weathernext-3&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-09-weathernext-3.html&amp;source=https%3A%2F%2Fblog.google%2Finnovation-and-ai%2Fmodels-and-research%2Fgoogle-deepmind%2Fintroducing-weathernext-3%2F" rel="noopener" aria-label="Suggest a correction: WeatherNext 3: a global AI model for weather forecasting">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> WeatherNext 3: a global AI model for weather forecasting. Google DeepMind; Google Research, announced 3 Sept 2026. Source: https://blog.google/innovation-and-ai/models-and-research/google-deepmind/introducing-weathernext-3/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-09-weathernext-3.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=WeatherNext%203%3A%20a%20global%20AI%20model%20for%20weather%20forecasting&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-09-weathernext-3.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-09-weathernext-3.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-09-weathernext-3.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-09-weathernext-3">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-climate.html">Browse climate discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 50 active climate entries with a source publication date in 2026, 45 (90.0%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 50 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=climate&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-08-weathernext-cicloni.html">WeatherNext Cyclones: forecasting cyclones one day earlier</a> &middot; 6 Aug 2026 · Shared model family</li><li><a href="../share/2026-05-weathernext-melissa.html">WeatherNext and Hurricane Melissa: earlier warning in Jamaica</a> &middot; 19 May 2026 · Shared model family</li><li><a href="../share/2023-11-graphcast.html">GraphCast: global 10-day weather forecasts</a> &middot; 14 Nov 2023 · Same field and first-listed affiliation</li><li><a href="../share/2024-12-gencast.html">GenCast: ensemble weather forecasts with a diffusion model</a> &middot; 4 Dec 2024 · Same field and first-listed affiliation</li><li><a href="../share/2025-07-alphaearth.html">AlphaEarth Foundations: a 10-meter map of Earth</a> &middot; 30 Jul 2025 · Same field and first-listed affiliation</li></ul></div></section>
 </main>
 

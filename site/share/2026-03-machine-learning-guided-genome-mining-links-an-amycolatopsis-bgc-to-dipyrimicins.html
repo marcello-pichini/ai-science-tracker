@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-03-machine-learning-guided-genome-mining-links-an-amycolatopsis-bgc-to-dipyrimicins">
     <div class="voce-meta"><time datetime="2026-03-26">26 Mar 2026</time><a href="../profiles/org-vanderbilt-university.html">Vanderbilt University</a></div>
-    <h3>Machine-learning-guided genome mining links an Amycolatopsis BGC to dipyrimicins</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A machine-learning model that predicted antibacterial activity from biosynthetic-gene-cluster sequences prioritized Amycolatopsis azurea DSM 43854. Bioactivity-guided fractionation recovered dipyrimicins A and B from this strain, and genome analysis linked them to a previously uncharacterized dip BGC with a 76% predicted antibacterial probability; broth-microdilution assays confirmed activity against several test strains.</p>
     <p class="tech"><span>Technology:</span> Machine-learning predictor of antibacterial activity from biosynthetic gene clusters</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 3/5, novelty 2/5">Editorial relevance 47<span class="metro" aria-hidden="true"><i style="width:47%"></i></span></span>
+
       <span class="etich">biology</span>
       <span class="collegamenti"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13122635/" rel="noopener">Published article (PMC)</a><a href="https://doi.org/10.1021/acs.jnatprod.6c00057" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-03-machine-learning-guided-genome-mining-links-an-amycolatopsis-bgc-to-dipyrimicins&amp;record_id=2026-03-machine-learning-guided-genome-mining-links-an-amycolatopsis-bgc-to-dipyrimicins&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-03-machine-learning-guided-genome-mining-links-an-amycolatopsis-bgc-to-dipyrimicins.html&amp;source=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC13122635%2F" rel="noopener" aria-label="Suggest a correction: Machine-learning-guided genome mining links an Amycolatopsis BGC to dipyrimicins">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>The model ranked biosynthetic clusters and prioritized A. azurea DSM 43854 for experimental work. Researchers performed bioactivity-guided fractionation, isolated the compounds, linked them to the previously uncharacterized dip BGC, and tested antibacterial activity. The dip BGC was absent from the model’s training set, providing an out-of-training-set test of the prioritization approach.</dd></div><div><dt>Test and result</dt><dd>Bioactivity-guided fractionation recovered dipyrimicins A and B from this strain, and genome analysis linked them to a previously uncharacterized dip BGC with a 76% predicted antibacterial probability; broth-microdilution assays confirmed activity against several test strains.</dd></div><div><dt>Limitation / still unknown</dt><dd>Dipyrimicins themselves had been reported previously from a related Amycolatopsis strain; the paper’s new result is their isolation from A. azurea DSM 43854 and first linkage to its BGC, not discovery of the molecules as novel compounds. Reported antibacterial potency was moderate and tested against a few strains (for dipyrimicin A, MICs included 32 µg/mL for B. spizizenii and 64 µg/mL for S. aureus; &gt;128 µg/mL for P. aeruginosa). Proposed functions of some tailoring genes remain speculative.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13122635/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC13122635/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>The model ranked biosynthetic clusters and prioritized A. azurea DSM 43854 for experimental work. Researchers performed bioactivity-guided fractionation, isolated the compounds, linked them to the previously uncharacterized dip BGC, and tested antibacterial activity. The dip BGC was absent from the model’s training set, providing an out-of-training-set test of the prioritization approach.</dd></div><div><dt>Limitation / still unknown</dt><dd>Dipyrimicins themselves had been reported previously from a related Amycolatopsis strain; the paper’s new result is their isolation from A. azurea DSM 43854 and first linkage to its BGC, not discovery of the molecules as novel compounds. Reported antibacterial potency was moderate and tested against a few strains (for dipyrimicin A, MICs included 32 µg/mL for B. spizizenii and 64 µg/mL for S. aureus; &gt;128 µg/mL for P. aeruginosa). Proposed functions of some tailoring genes remain speculative.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13122635/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC13122635/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked separately.</p>
       <p>Review scope and date are not recorded; source checked does not establish full-text review.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Machine-learning-guided genome mining links an Amycolatopsis BGC to dipyrimicins. Vanderbilt University, published 26 Mar 2026. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13122635/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-03-machine-learning-guided-genome-mining-links-an-amycolatopsis-bgc-to-dipyrimicins.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Machine-learning-guided%20genome%20mining%20links%20an%20Amycolatopsis%20BGC%20to%20dipyrimicins&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-03-machine-learning-guided-genome-mining-links-an-amycolatopsis-bgc-to-dipyrimicins.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-03-machine-learning-guided-genome-mining-links-an-amycolatopsis-bgc-to-dipyrimicins.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-03-machine-learning-guided-genome-mining-links-an-amycolatopsis-bgc-to-dipyrimicins.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-03-machine-learning-guided-genome-mining-links-an-amycolatopsis-bgc-to-dipyrimicins">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-biology.html">Browse biology discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 389 active biology entries with a source publication date in 2026, 246 (63.2%) have the same annotated test type: <b>direct test</b>. 2 of 389 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=biology&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-06-mutexagpt-cold-adapted-amylase-variants.html">MutexaGPT-guided cold-adapted amylase variants</a> &middot; 19 Jun 2026 · Same field and first-listed affiliation</li><li><a href="../share/2026-11-comprog-kidney-spatial-receiver-associations.html">ComProg links kidney signaling patterns to cell responses</a> &middot; 27 Nov 2026 · Same field and first-listed affiliation</li><li><a href="../share/2023-12-machine-learning-identifies-bacterial-strains-and-combinations-that-reduce-pathogen-colonization-in-arabidopsis.html">Machine learning identifies bacterial strains and combinations that reduce pathogen colonization in Arabidopsis</a> &middot; 2 Dec 2023 · Similar topic in the same field</li><li><a href="../share/2026-04-defensepredictor-uncovers-dozens-of-previously-unknown-bacterial-anti-phage-systems.html">DefensePredictor uncovers dozens of previously unknown bacterial anti-phage systems</a> &middot; 2 Apr 2026 · Similar topic in the same field</li><li><a href="../share/2025-09-machine-learning-guided-mining-identifies-91-previously-unknown-pet-hydrolases-including-acid-active-enzymes.html">Machine-learning-guided mining identifies 91 previously unknown PET hydrolases, including acid-active enzymes</a> &middot; 3 Sep 2025 · Similar topic in the same field</li></ul></div></section>
 </main>
 

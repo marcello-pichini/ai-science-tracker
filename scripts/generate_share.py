@@ -4,10 +4,10 @@
 Outputs (all generated, never edit by hand; rerun this script instead):
   og/<id>.png      1200x630 social preview card, rendered with headless Chrome and
                    saved as a 32-color PNG with Pillow (`python3 -m pip install --user pillow`)
-  share/<id>.html  full, indexable discovery page (self-canonical; no redirect, no noindex),
+  share/<id>.html  full discovery page with a stable canonical,
                    reusing the live header/footer from index.html and assets/catalog-ui.js
                    for the same source-check and correction text as the catalog
-  sitemap.xml, robots.txt  list every discovery page, not only the top-level pages
+  sitemap.xml, robots.txt  list eligible discovery and collection pages
 
 Usage:
   python3 scripts/generate_share.py            # pages, sitemap, robots, and changed cards
@@ -42,6 +42,7 @@ from model_families import discovery_links
 from entities import organization as canonical_organization
 from dataset_manifest import write_manifest, stamp_pages, write_component_jsonld
 import evidence_levels
+from share_detail import comparison_index, comparison_html
 
 from site_paths import site_root
 
@@ -564,7 +565,7 @@ def safe_url(u):
     return u if re.match(r'^https?://', u or '') else '#'
 
 
-def discovery_article(d, fam, ui, link_title=False, archived=False):
+def discovery_article(d, fam, ui, link_title=False, archived=False, detail_page=False):
     """Same fields and markup as index.html's voce(), minus JS-only copy controls."""
     p = score(d)
     family = (f'<p class="modello">Family {esc(fam["name"])}: <a href="profiles/family-{quote(fam["id"])}.html">profile</a> '
@@ -573,12 +574,19 @@ def discovery_article(d, fam, ui, link_title=False, archived=False):
     title_html = f'<a href="share/{esc(d["id"])}.html">{esc(d["title"])}</a>' if link_title else esc(d['title'])
     r = d['relevance']
     # An archived entry keeps its text and reason but is no longer scored as an active discovery.
-    meter = '' if archived else (f'<span class="punteggio" title="Impact {r["impact"]}/5, validation {r["validation"]}/5, novelty {r["novelty"]}/5">'
+    meter = '' if archived or detail_page else (f'<span class="punteggio" title="Impact {r["impact"]}/5, validation {r["validation"]}/5, novelty {r["novelty"]}/5">'
                                  f'Editorial relevance {p}<span class="metro" aria-hidden="true"><i style="width:{p}%"></i></span></span>')
     organization = esc(d['organization']) if archived else f'<a href="profiles/org-{slug(lead_org(d["organization"]))}.html">{esc(d["organization"])}</a>'
+    details = ui['details']
+    tested = (d.get('evidence') or {}).get('tested') or ''
+    if detail_page and len(tested.split()) >= 10 and tested in d['summary']:
+        repeated = '<div><dt>Test and result</dt><dd>' + esc(tested) + '</dd></div>'
+        details = details.replace(repeated, '')
+    if detail_page and not d.get('follow_up') and not d.get('relationships') and not d.get('follow_up_review'):
+        details = re.sub(r'<details class="source-details"><summary>Follow-up and relationships</summary>.*?</details>', '', details, flags=re.S)
     return f"""<article class="voce" id="{esc(d['id'])}">
     <div class="voce-meta"><time datetime="{esc(d['publication_date'])}">{esc(nice_date(d['publication_date']))}</time>{organization}</div>
-    <h3>{title_html}</h3>
+    {"" if detail_page else f"<h3>{title_html}</h3>"}
     {'' if archived else ui['status']}
     <p class="sommario"><b>{"Finding / tested result" if d.get("evidence", {}).get("tested") == d["summary"] else "Finding"}:</b> {esc(d['summary'])}</p>
     {tech}
@@ -588,7 +596,7 @@ def discovery_article(d, fam, ui, link_title=False, archived=False):
       <span class="etich">{esc(d['field'])}</span>
       <span class="collegamenti">{ui['links']} <a class="correction-link" href="{esc(ui['correction'])}" rel="noopener" aria-label="Suggest a correction: {esc(d['title'])}">Suggest a correction</a></span>
     </div>
-    {ui['details']}
+    {details}
   </article>"""
 
 
@@ -684,7 +692,7 @@ def has_retraction(record):
     return any(event['kind'] == 'retraction' for event in record.get('follow_up', ()))
 
 
-def write_discovery_pages(items, models, images, archived=False, related_items=None, plain=None):
+def write_discovery_pages(items, models, images, archived=False, related_items=None, plain=None, *, eligible=None):
     """Each page is a full, self-canonical page in the shared frame, indexable without
     JavaScript, replacing the earlier noindex/meta-refresh stub."""
     out = site_root(ROOT) / 'share'
@@ -704,6 +712,9 @@ def write_discovery_pages(items, models, images, archived=False, related_items=N
                    {link['target_id'] for link in row.get('relationships', [])}, row['ai_technology'].strip().casefold(),
                    topic_words(row))
                   for row in (items if related_items is None else related_items)]
+    active_context = items if related_items is None else related_items
+    comparisons = comparison_index(active_context)
+    comparison_snapshot = snapshot_date(active_context) if active_context else ''
     fields = {row['field'] for row, *_ in candidates}
     years = {row['publication_date'][:4] for row, *_ in candidates}
     budget = TITLE_MAX - len('Archived: ') if archived else TITLE_MAX
@@ -723,7 +734,7 @@ def write_discovery_pages(items, models, images, archived=False, related_items=N
     ui = run_catalog_ui(items, archived=bool(archived))
     for d in items:
         has_image = images or (site_root(ROOT) / 'og' / f'{d["id"]}.png').is_file()
-        article = discovery_article(d, fam_by_discovery.get(d['id']), ui[d['id']], archived=archived)
+        article = discovery_article(d, fam_by_discovery.get(d['id']), ui[d['id']], archived=archived, detail_page=True)
         more = ('<a href="/">Browse the current catalog</a>.' if archived else
                 f'<a href="/#discovery={quote(d["id"])}">Open in the full catalog</a> for filters, charts and related discoveries.')
         lead = f'{esc(d["organization"])} &middot; {esc(nice_date(d["publication_date"]))} &middot; {esc(d["field"])}'
@@ -756,11 +767,14 @@ def write_discovery_pages(items, models, images, archived=False, related_items=N
                            jsonld=(json_alternate('discoveries', d['id']) if not archived or has_retraction(d) else '')
                            + discovery_jsonld(d, d['id'] if has_image else 'default', archived),
                            # Without plain text the meter follows the finding, so each page opens with its own words.
-                           h2=(short if has_plain else '') + specialists, after='' if has_plain else short, more=more, extra=related_section(d, candidates, families_by_discovery),
+                           h2=(short if has_plain else '') + specialists, after='' if has_plain else short, more=more, extra=('' if archived else comparison_html(d, comparisons, comparison_snapshot)) + related_section(d, candidates, families_by_discovery),
                            header=header, footer=footer, lead=lead,
                            article=article if archived else cite_inside(article, f'<p><b>Cite this entry:</b> {esc(ui[d["id"]]["reference"])}</p>'))
         page = page.replace(f'<title>{esc(d["title"])} · {SITE}</title>',
                             f'<title>{"Archived: " if archived else ""}{esc(titles[d["id"]])}</title>', 1)
+        if eligible is not None and d['id'] not in eligible:
+            page = re.sub(r'<meta name="robots"[^>]*>\s*', '', page)
+            page = page.replace('<link rel="canonical"', '<meta name="robots" content="noindex, follow">\n<link rel="canonical"', 1)
         (out / f'{d["id"]}.html').write_text('\n'.join(line.rstrip() for line in relocate(page).splitlines()) + '\n')
 
 
@@ -890,10 +904,10 @@ def notable_results(rows, question, plain=None, collection=None):
 
 def collection_paths(stem, count):
     return [f'profiles/{stem}{f"-page-{page}" if page > 1 else ""}.html'
-            for page in range(1, (count + COLLECTION_PAGE_SIZE - 1) // COLLECTION_PAGE_SIZE + 1)]
+            for page in range(1, max(1, (count + COLLECTION_PAGE_SIZE - 1) // COLLECTION_PAGE_SIZE) + 1)]
 
 
-def write_profile_pages(items, models, archived=(), plain=None):
+def write_profile_pages(items, models, archived=(), plain=None, *, eligible=None, protected_orgs=()):
     """Static, indexable organization and model-family profiles. Organization
     pages omit model releases: profile.html maps labs to Epoch organizations with an alias list
     that lives only in its script, and copying it here would let the two drift."""
@@ -919,6 +933,8 @@ def write_profile_pages(items, models, archived=(), plain=None):
             for old in {slug(legacy), legacy_slug(legacy)}:
                 if old != new:
                     aliases.setdefault(old, set()).add(new)
+
+    visible_orgs = search_organizations(items, eligible, protected_orgs)
 
     def years(rows):
         ys = sorted(d['publication_date'][:4] for d in rows)
@@ -956,6 +972,12 @@ def write_profile_pages(items, models, archived=(), plain=None):
         pages.append(path)
 
     def emit_collection(key, title, lead, desc, rows, stem, interactive, overview, head_title):
+        if eligible is not None:
+            total = len(rows)
+            rows = [d for d in rows if d['id'] in eligible]
+            if len(rows) != total:
+                lead += f'. Showing {len(rows):,} selected entries. Open the filtered catalog for all {total:,}.'
+                overview = notable_results(rows, 'Selected results', plain) if rows else ''
         paths = collection_paths(stem, len(rows))
         for index, path in enumerate(paths):
             start = index * COLLECTION_PAGE_SIZE
@@ -987,7 +1009,7 @@ def write_profile_pages(items, models, archived=(), plain=None):
         emit(name, name, f'{plural(len(rows), "discovery", "discoveries")} from {years(rows)} where {name if known else "this label"} is the first-listed organization',
              describe(f'{plural(len(rows), "AI-enabled discovery", "AI-enabled discoveries")} {source}, {"with" if len(rows) == 1 else "each with"} the original paper, AI role and evidence limits. Latest: {rows[0]["title"]}.', 160, keep=name),
              rows, f'profiles/org-{slug(name)}.html', f'profile.html?org={quote(name)}', organization=known,
-             noindex=not org_indexable(name, len(rows)),
+             noindex=name not in visible_orgs,
              head_title=next((t for t in (head, short and f'{short}: {plural(len(rows), "AI discovery", "AI discoveries")}', short) if t and len(t) <= 60), head))
     archived_orgs = {}
     for d in archived:
@@ -1113,11 +1135,9 @@ def write_profile_pages(items, models, archived=(), plain=None):
                         hub_title(f'{len(rows):,} AI research discoveries in {year}'))
     topics = ''.join(f'<li><a href="profiles/field-{slug(f)}.html">{esc(f)}</a> ({len(r):,})</li>' for f, r in sorted(by_field.items(), key=lambda kv: (-len(kv[1]), kv[0])))
     yearly = ''.join(f'<li><a href="profiles/year-{y}.html">{y}</a> ({len(r):,})</li>' for y, r in sorted(by_year.items(), reverse=True))
-    unknown_groups = {n: rows for n, rows in by_org.items() if canonical_organization(rows[0]['organization'])['kind'] == 'unknown affiliation'}
-    labs = ''.join(f'<li><a href="profiles/org-{slug(n)}.html">{esc(n)}</a> ({len(r):,})</li>' for n, r in sorted(by_org.items(), key=lambda kv: (-len(kv[1]), kv[0])) if n not in unknown_groups)
+    labs = ''.join(f'<li><a href="profiles/org-{slug(n)}.html">{esc(n)}</a> ({len(r):,})</li>' for n, r in sorted(by_org.items(), key=lambda kv: (-len(kv[1]), kv[0])) if n in visible_orgs)
     fams = ''.join(f'<li><a href="profiles/family-{quote(f["id"])}.html">{esc(f["name"])}</a> ({len(f["discoveries"]):,})</li>' for f in sorted(models['families'], key=lambda f: (-len(f['discoveries']), f['name'])) if f['discoveries'])
-    unknown_links = ''.join(f'<li><a href="profiles/org-{slug(n)}.html">{esc(n)}</a> ({len(rows):,})</li>' for n, rows in unknown_groups.items())
-    directory = f'<h2>Fields</h2><ul class="elenco-profili">{topics}</ul><h2>Years</h2><ul class="elenco-profili">{yearly}</ul><h2>Organizations</h2><ul class="elenco-profili">{labs}</ul><h2>Unknown affiliation</h2><p>These entries do not establish an institution; original author and source labels are preserved.</p><ul class="elenco-profili">{unknown_links}</ul><h2>Model families</h2><ul class="elenco-profili">{fams}</ul>'
+    directory = f'<h2>Fields</h2><ul class="elenco-profili">{topics}</ul><h2>Years</h2><ul class="elenco-profili">{yearly}</ul><h2>Organizations</h2><ul class="elenco-profili">{labs}</ul><p>Use the <a href="profile.html">full directory</a> to find all affiliations, including single studies. Unknown affiliations are grouped separately.</p><h2>Model families</h2><ul class="elenco-profili">{fams}</ul>'
     retractions = ''.join(f'<li><a href="share/{quote(row["id"])}.html">{esc(row["title"])}</a></li>'
                           for row in archived if has_retraction(row))
     if retractions:
@@ -1125,14 +1145,17 @@ def write_profile_pages(items, models, archived=(), plain=None):
     page = PAGE.format(after="", title='AI discoveries by field, year, lab and model family', site=SITE, desc='Browse source-linked AI scientific discoveries by discipline, publication year, organization and model family.', base=BASE,
                        path='profiles/index.html', img='default', imgalt=DEFAULT_ALT, header=header, footer=footer,
                        jsonld=profile_jsonld('AI discoveries by field, year, lab and model family', 'Browse source-linked AI scientific discoveries by discipline, publication year, organization and model family.', 'profiles/index.html'),
-                       lead=f'{len([n for n in by_org if not non_organization(n)]):,} organizations and {len([f for f in models["families"] if f["discoveries"]]):,} model families', article=directory,
+                       lead=f'{len([n for n in by_org if n in visible_orgs]):,} organizations and {len([f for f in models["families"] if f["discoveries"]]):,} model families', article=directory,
                        more='<a href="profile.html">Open the interactive directory</a>.', extra='', h2='')
     (site_root(ROOT) / 'profiles/index.html').write_text('\n'.join(line.rstrip() for line in relocate(fit_title(page)).splitlines()) + '\n')
     pages.append('profiles/index.html')
     current = set(pages)
     for old in out.glob('*-page-*.html'):
         if re.fullmatch(r'(?:year-|field-).+-page-[0-9]+[.]html', old.name) and f'profiles/{old.name}' not in current:
-            old.unlink()
+            if eligible is None:
+                old.unlink()
+            else:
+                redirect(old.name, {old.name.split('-page-')[0] + '.html'})
     lead_slugs = {d['id']: slug(lead_org(d['organization'])) for d in items}
     real = {p[len('profiles/'):] for p in current if p.startswith('profiles/org-')} - redirected
     stale = {}
@@ -1447,9 +1470,15 @@ The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); s
         f'Licensed CC BY 4.0 (attribute "{SITE}" with a link). Structured data: {BASE}data/discoveries.json\n\n' + count_sentence(items) + '\n' + entries)
 
 
-def write_sitemap(items, models, archived=(), vuln_pages=()):
-    org_counts = Counter(lead_org(d['organization']) for d in items)
-    orgs = sorted(o for o, n in org_counts.items() if org_indexable(o, n))
+def search_organizations(items, eligible, protected_orgs):
+    counts = Counter(lead_org(d['organization']) for d in items if eligible is None or d['id'] in eligible)
+    if set(protected_orgs) - {lead_org(d['organization']) for d in items}:
+        raise ValueError('Unknown protected organization')
+    return {o for o, n in counts.items() if org_indexable(o, n)} | set(protected_orgs)
+
+
+def write_sitemap(items, models, archived=(), vuln_pages=(), *, eligible=None, protected_orgs=()):
+    orgs = sorted(search_organizations(items, eligible, protected_orgs))
     fams = sorted(f['id'] for f in models['families'] if f['discoveries'])
     # Announcement and catalog-addition dates are not page-modification dates. lastmod is the date the
     # generator first saw the page's current substantive content (snapshot hashes and counts ignored),
@@ -1469,13 +1498,24 @@ def write_sitemap(items, models, archived=(), vuln_pages=()):
     urls += list(vuln_pages)
     urls += [f'profiles/org-{slug(o)}.html' for o in orgs]
     urls += [f'profiles/family-{quote(f)}.html' for f in fams]
-    for field, count in sorted(Counter(d['field'] for d in items).items()):
+    listed = [d for d in items if eligible is None or d['id'] in eligible]
+    fields = Counter({d['field']: 0 for d in items})
+    fields.update(d['field'] for d in listed)
+    years = Counter({d['publication_date'][:4]: 0 for d in items})
+    years.update(d['publication_date'][:4] for d in listed)
+    for field, count in sorted(fields.items()):
         urls.extend(collection_paths(f'field-{slug(field)}', count))
-    for year, count in sorted(Counter(d['publication_date'][:4] for d in items).items(), reverse=True):
+    for year, count in sorted(years.items(), reverse=True):
         urls.extend(collection_paths(f'year-{year}', count))
-    urls += [f'share/{quote(d["id"])}.html' for d in [*items, *archived]]
+    urls += [f'share/{quote(d["id"])}.html' for d in [*items, *archived] if eligible is None or d["id"] in eligible]
+
+    from i18n_site import english_only_enabled
+    if english_only_enabled():
+        LOCALES = ()
 
     def alternates(page):
+        if not LOCALES:
+            return ''
         links = [f'<xhtml:link rel="alternate" hreflang="en" href="{esc(public_url(page, "en"))}"/>']
         links += [f'<xhtml:link rel="alternate" hreflang="{LOCALE_META[code]["html"]}" href="{esc(public_url(page, code))}"/>' for code in LOCALES]
         links.append(f'<xhtml:link rel="alternate" hreflang="x-default" href="{esc(public_url(page, "en"))}"/>')
@@ -2288,6 +2328,8 @@ def main():
     plain = load_plain()
     validate_plain(plain)
     plain = usable_plain(plain, items)
+    from search_visibility import selection
+    eligible, protected_orgs = selection(ROOT, items, archived, plain)
     track_record_changes(items + archived, plain)
     write_page_summaries(items, models)
     write_hero_pulse(items)
@@ -2307,9 +2349,9 @@ def main():
     write_home_browse(items)
     if not args.no_images:
         render_cards(items + archived, args.force, args.reuse_images)
-    write_discovery_pages(items, models, not args.no_images, plain=plain)
-    write_discovery_pages(archived, models, not args.no_images, archived=True, related_items=items)
-    write_profile_pages(items, models, archived, plain=plain)
+    write_discovery_pages(items, models, not args.no_images, plain=plain, eligible=eligible)
+    write_discovery_pages(archived, models, not args.no_images, archived=True, related_items=items, eligible=eligible)
+    write_profile_pages(items, models, archived, plain=plain, eligible=eligible, protected_orgs=protected_orgs)
     write_catalog_evidence(items)
     vuln_pages = write_vulnerability_pages(overview, preview)
     write_llms_txt(items, models, overview)
@@ -2321,7 +2363,7 @@ def main():
     write_api(items, preview, overview, models, archived, manifest=manifest)
     stamp_pages(ROOT, manifest['snapshot_sha256'])
     write_locale_pages(ROOT)
-    write_sitemap(items, models, archived, vuln_pages)
+    write_sitemap(items, models, archived, vuln_pages, eligible=eligible, protected_orgs=protected_orgs)
     print(f'{len(items)} share pages, profile pages, sitemap.xml, feed.xml and robots.txt written')
 
 

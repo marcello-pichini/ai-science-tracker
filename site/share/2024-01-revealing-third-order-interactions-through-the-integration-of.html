@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2024-01-revealing-third-order-interactions-through-the-integration-of">
     <div class="voce-meta"><time datetime="2024-01-30">30 Jan 2024</time><a href="../profiles/org-middle-east-technical-university.html">Middle East Technical University</a></div>
-    <h3>Revealing third-order interactions through the integration of machine learning and entropy methods in genomic studies</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Random-forest ranking combined with entropy methods inferred third-order genetic interactions and candidate Alzheimer&#x27;s disease biomarker loci from named disease datasets. The loci remain candidates without independent biological verification.</p>
     <p class="tech"><span>Technology:</span> Random-forest feature ranking combined with entropy methods</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 2/5, novelty 2/5">Editorial relevance 40<span class="metro" aria-hidden="true"><i style="width:40%"></i></span></span>
+
       <span class="etich">biology</span>
       <span class="collegamenti"><a href="https://doi.org/10.1186/s13040-024-00355-3" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2024-01-revealing-third-order-interactions-through-the-integration-of&amp;record_id=2024-01-revealing-third-order-interactions-through-the-integration-of&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-01-revealing-third-order-interactions-through-the-integration-of.html&amp;source=https%3A%2F%2Flink.springer.com%2Farticle%2F10.1186%2Fs13040-024-00355-3" rel="noopener" aria-label="Suggest a correction: Revealing third-order interactions through the integration of machine learning and entropy methods in genomic studies">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Revealing third-order interactions through the integration of machine learning and entropy methods in genomic studies. Middle East Technical University, published 30 Jan 2024. Source: https://link.springer.com/article/10.1186/s13040-024-00355-3. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2024-01-revealing-third-order-interactions-through-the-integration-of.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Revealing%20third-order%20interactions%20through%20the%20integration%20of%20machine%20learning%20and%20entropy%20methods%20in%20genomic%20studies&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-01-revealing-third-order-interactions-through-the-integration-of.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-01-revealing-third-order-interactions-through-the-integration-of.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2024-01-revealing-third-order-interactions-through-the-integration-of.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2024-01-revealing-third-order-interactions-through-the-integration-of">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-biology.html">Browse biology discoveries</a>. <a href="../profiles/year-2024.html">Browse 2024 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 126 active biology entries with a source publication date in 2024, 31 (24.6%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 126 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=biology&amp;year=2024#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2024-10-construction-of-the-mirna-pyroptosis-related-molecular-regulatory.html">Construction of the miRNA/Pyroptosis-Related Molecular Regulatory Axis in Abdominal Aortic Aneurysm: Evidence From Transcriptome Data Combined With Multiple Machine Learning Approaches Followed by Experiment Validation</a> &middot; 30 Oct 2024 · Similar topic in the same field</li><li><a href="../share/2024-10-exploring-the-mechanisms-of-the-ferroptosis-related-gene-tgfbr1-in-autoimmune.html">Exploring the Mechanisms of the Ferroptosis-Related Gene TGFBR1 in Autoimmune Uveitis Based on Machine Learning Models</a> &middot; 28 Oct 2024 · Similar topic in the same field</li><li><a href="../share/2024-03-exploring-salt-tolerance-mechanisms-using-machine-learning-for-transcrip.html">Exploring salt tolerance mechanisms using machine learning for transcriptomic insights: case study in Spartina alterniflora</a> &middot; 28 Mar 2024 · Similar topic in the same field</li><li><a href="../share/2024-07-unraveling-pathogenesis-biomarkers-and-potential-therapeutic-agents-for.html">Unraveling pathogenesis, biomarkers and potential therapeutic agents for endometriosis associated with disulfidptosis based on bioinformatics analysis, machine learning and experiment validation</a> &middot; 26 Jul 2024 · Similar topic in the same field</li><li><a href="../share/2025-07-bind-large-scale-biological-interaction-network-discovery-through.html">Bind: large-scale biological interaction network discovery through knowledge graph-driven machine learning</a> &middot; 31 Jul 2025 · Similar topic in the same field</li></ul></div></section>
 </main>
 

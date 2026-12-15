@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-10-1128-spectrum-00994-26">
     <div class="voce-meta"><time datetime="2026-10-26">26 Oct 2026</time><a href="../profiles/org-shaoxing-people-s-hospital.html">Shaoxing People’s Hospital; Wenzhou Medical University; Guangdong Provincial People’s Hospital Zhuhai Hospital (Jinwan Central Hospital of Zhuhai); Shaoxing University</a></div>
-    <h3>Gut Clostridium aminophilum as a protective microbe in never-smoker lung cancer: insights from metagenomics and machine learning</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> The model prioritized Clostridium aminophilum as depleted in the LCINS cohort and as a candidate protective microbe; the paper reports supporting cell and mouse tumor-suppression experiments. Held-out test AUC 0.886 (mean 0.855); reduced abundance replicated in an independent NSCLC cohort (29 controls/27 cases), with in-vitro cell and in-vivo xenograft follow-up. The small cohort and non-LCINS replication limit clinical specificity; causal/organism-specific effects remain unresolved.</p>
     <p class="tech"><span>Technology:</span> glmBoost feature selection with ridge classification and SHAP</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 2/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">biology</span>
       <span class="collegamenti"><a href="https://doi.org/10.1128/spectrum.00994-26" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-10-1128-spectrum-00994-26&amp;record_id=2026-10-1128-spectrum-00994-26&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-1128-spectrum-00994-26.html&amp;source=https%3A%2F%2Fjournals.asm.org%2Fdoi%2F10.1128%2Fspectrum.00994-26" rel="noopener" aria-label="Suggest a correction: Gut Clostridium aminophilum as a protective microbe in never-smoker lung cancer: insights from metagenomics and machine learning">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>glmBoost feature selection plus ridge classification, interpreted with SHAP to prioritize a candidate gut microbe.</dd></div><div><dt>Test and result</dt><dd>The model prioritized Clostridium aminophilum as depleted in the LCINS cohort and as a candidate protective microbe; the paper reports supporting cell and mouse tumor-suppression experiments.</dd></div><div><dt>Limitation / still unknown</dt><dd>Held-out test AUC 0.886 (mean 0.855); reduced abundance replicated in an independent NSCLC cohort (29 controls/27 cases), with in-vitro cell and in-vivo xenograft follow-up. The small cohort and non-LCINS replication limit clinical specificity; causal/organism-specific effects remain unresolved.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://journals.asm.org/doi/10.1128/spectrum.00994-26" rel="noopener">https://journals.asm.org/doi/10.1128/spectrum.00994-26</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>glmBoost feature selection plus ridge classification, interpreted with SHAP to prioritize a candidate gut microbe.</dd></div><div><dt>Limitation / still unknown</dt><dd>Held-out test AUC 0.886 (mean 0.855); reduced abundance replicated in an independent NSCLC cohort (29 controls/27 cases), with in-vitro cell and in-vivo xenograft follow-up. The small cohort and non-LCINS replication limit clinical specificity; causal/organism-specific effects remain unresolved.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://journals.asm.org/doi/10.1128/spectrum.00994-26" rel="noopener">https://journals.asm.org/doi/10.1128/spectrum.00994-26</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked as the original source.</p>
       <p>Review date: 22 Nov 2026. Review scope: Primary source full text: Methods and Results; bibliographic record for the publication version and date.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Gut Clostridium aminophilum as a protective microbe in never-smoker lung cancer: insights from metagenomics and machine learning. Shaoxing People’s Hospital; Wenzhou Medical University; Guangdong Provincial People’s Hospital Zhuhai Hospital (Jinwan Central Hospital of Zhuhai); Shaoxing University, published 26 Oct 2026. Source: https://journals.asm.org/doi/10.1128/spectrum.00994-26. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-10-1128-spectrum-00994-26.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Gut%20Clostridium%20aminophilum%20as%20a%20protective%20microbe%20in%20never-smoker%20lung%20cancer%3A%20insights%20from%20metagenomics%20and%20machine%20learning&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-1128-spectrum-00994-26.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-1128-spectrum-00994-26.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-10-1128-spectrum-00994-26.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-10-1128-spectrum-00994-26">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-biology.html">Browse biology discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 389 active biology entries with a source publication date in 2026, 140 (36.0%) have the same annotated test type: <b>retrospective or benchmark</b>. 2 of 389 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=biology&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-11-ml-guided-moslosooflavone-diabetic-wound-repair.html">Machine learning helps prioritize a pathway for moslosooflavone wound repair in diabetic mice</a> &middot; 20 Nov 2026 · Similar topic in the same field</li><li><a href="../share/2025-11-identification-of-angiogenesis-related-hub-genes-in-proliferative-diabetic-retinopathy-via-integrate-0ca8aed3.html">Identification of angiogenesis-related hub genes in proliferative diabetic retinopathy via integrated transcriptomics and machine learning</a> &middot; 28 Nov 2025 · Similar topic in the same field</li><li><a href="../share/2026-05-integrating-machine-learning-and-spatiotemporal-transcriptomics-to-build-a-dia.html">Integrating machine learning and spatiotemporal transcriptomics to build a diagnostic model for osteosarcoma metastasis and to decipher the role of necroptosis genes</a> &middot; 30 May 2026 · Similar topic in the same field</li><li><a href="../share/2025-09-ml-selected-ntimp2-mmp-specificity.html">Machine learning selects an N-TIMP2 variant with altered MMP specificity</a> &middot; 5 Sep 2025 · Similar topic in the same field</li><li><a href="../share/2022-10-ligand-based-discovery-of-coronavir.html">Ligand-based discovery of coronavirus main protease inhibitors using MACAW molecular embeddings</a> &middot; 28 Oct 2022 · Similar topic in the same field</li></ul></div></section>
 </main>
 

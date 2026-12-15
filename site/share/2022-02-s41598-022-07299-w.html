@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2022-02-s41598-022-07299-w">
     <div class="voce-meta"><time datetime="2022-02-28">28 Feb 2022</time><a href="../profiles/org-weill-cornell-medicine.html">Weill Cornell Medicine; University of Southern California; Child Mind Institute; Albert Einstein College of Medicine; Icahn School of Medicine at Mount Sinai; University of California, Los Angeles</a></div>
-    <h3>Intra-topic latency as an automated behavioral marker of treatment response in autism spectrum disorder</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Across 210 child-social-partner dyads at four sites, the treatment group showed greater pre/post reduction in child latency than the matched treatment-as-usual group (change-score difference p&lt;0.001, d=0.43); latency also correlated with ADOS-2 calibrated severity score. The analysis uses repeated-measures mixed models with clinical covariates and examine site effects. This was not randomized; intervention and control representation differed by site, and 46.4% of dyads had different partners across visits. Authors call for validation in controlled trials and broader populations.</p>
     <p class="tech"><span>Technology:</span> A two-layer feed-forward DNN classifies speech/non-speech from MFCCs, while ASR and lexical-coherence segmentation identify conversation topics; the resulting intra-topic response latency is the studied behavioral measure.</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 2/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://www.nature.com/articles/s41598-022-07299-w" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2022-02-s41598-022-07299-w&amp;record_id=2022-02-s41598-022-07299-w&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2022-02-s41598-022-07299-w.html&amp;source=https%3A%2F%2Fwww.nature.com%2Farticles%2Fs41598-022-07299-w" rel="noopener" aria-label="Suggest a correction: Intra-topic latency as an automated behavioral marker of treatment response in autism spectrum disorder">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Automatic speech recognition and speaker analysis identified conversational turns. Topic segmentation used embeddings, allowing the authors to estimate waiting time within a topic.</dd></div><div><dt>Test and result</dt><dd>Across 210 child-social-partner dyads at four sites, the treatment group showed greater pre/post reduction in child latency than the matched treatment-as-usual group (change-score difference p&lt;0.001, d=0.43); latency also correlated with ADOS-2 calibrated severity score.</dd></div><div><dt>Limitation / still unknown</dt><dd>Treatment assignment was nonrandomized and site composition differed. Performance as a clinical response marker across other populations and treatment settings remains unestablished.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://www.nature.com/articles/s41598-022-07299-w" rel="noopener">https://www.nature.com/articles/s41598-022-07299-w</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Automatic speech recognition and speaker analysis identified conversational turns. Topic segmentation used embeddings, allowing the authors to estimate waiting time within a topic.</dd></div><div><dt>Limitation / still unknown</dt><dd>Treatment assignment was nonrandomized and site composition differed. Performance as a clinical response marker across other populations and treatment settings remains unestablished.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://www.nature.com/articles/s41598-022-07299-w" rel="noopener">https://www.nature.com/articles/s41598-022-07299-w</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked as the original source.</p>
       <p>Review date: 22 Nov 2026. Review scope: The primary full text documents an automated signal-processing/ML measure of intra-topic conversational latency and a specific four-site clinical finding in 210 children with ASD. In the treatment group, child latency declined from 2.94 to 2.69 seconds while the treatment-as-usual group increased from 2.63 to 3.05 seconds; the adjusted treatment contrast remained significant. The version of record was published 2022-02-28. The observational, nonrandomized design and site imbalance limit causal interpretation; the result is a candidate response measure, not proof of treatment efficacy.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Intra-topic latency as an automated behavioral marker of treatment response in autism spectrum disorder. Weill Cornell Medicine; University of Southern California; Child Mind Institute; Albert Einstein College of Medicine; Icahn School of Medicine at Mount Sinai; University of California, Los Angeles, published 28 Feb 2022. Source: https://www.nature.com/articles/s41598-022-07299-w. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2022-02-s41598-022-07299-w.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Intra-topic%20latency%20as%20an%20automated%20behavioral%20marker%20of%20treatment%20response%20in%20autism%20spectrum%20disorder&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2022-02-s41598-022-07299-w.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2022-02-s41598-022-07299-w.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2022-02-s41598-022-07299-w.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2022-02-s41598-022-07299-w">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2022.html">Browse 2022 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 333 active medicine entries with a source publication date in 2022, 276 (82.9%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 333 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2022#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2020-09-postpartum-depression-ehr-ml-prediction.html">Machine learning predicts postpartum depression from electronic health records</a> &middot; 30 Sep 2020 · Same field and first-listed affiliation</li><li><a href="../share/2026-03-study-10-64898-2026-03-26-714621.html">AI-Enforced Ultra-Large Virtual Screening Discovers Potent CD28 Binders</a> &middot; 29 Mar 2026 · Same field and first-listed affiliation</li><li><a href="../share/2026-06-study-10-1016-j-bmcl-2026-130717.html">OracleScreen-LILRB4 (HTS-Oracle v3): machine learning-guided discovery of myeloid immune checkpoint binders validated in patient-derived cells</a> &middot; 29 Jun 2026 · Same field and first-listed affiliation</li><li><a href="../share/2020-06-routine-labs-ml-sars-cov-2.html">Machine learning on routine blood tests predicts SARS-CoV-2 RT-PCR result</a> &middot; 19 Jun 2020 · Same field and first-listed affiliation</li><li><a href="../share/2020-03-deepmilo-a-deep-learning-approach-to-predict-the-impact-of-non-coding.html">DeepMILO: a deep learning approach to predict the impact of non-coding sequence variants on 3D chromatin structure</a> &middot; 26 Mar 2020 · Same field and first-listed affiliation</li></ul></div></section>
 </main>
 

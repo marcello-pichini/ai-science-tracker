@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2023-06-machine-learning-guided-experiments-identify-a-high-power-factor-pbse-snsb-thermoelectric-family">
     <div class="voce-meta"><time datetime="2023-06-28">28 Jun 2023</time><a href="../profiles/org-university-of-toronto.html">University of Toronto; King Abdullah University of Science and Technology (KAUST)</a></div>
-    <h3>Machine-learning-guided experiments identify a high-power-factor PbSe:SnSb thermoelectric family</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A closed-loop error-correction learning workflow guided synthesis of PbSe alloyed with SnSb and documented a previously unexplored low-temperature thermoelectric family. At 300 K, the best tested composition, 2 wt% SnSb-doped PbSe, had a measured power factor above 850 µW mK⁻² and more than twice that of PbSe. Density-functional calculations attribute the modeled transport improvement to Sn/Sb interactions that reduce hole effective mass.</p>
     <p class="tech"><span>Technology:</span> Closed-loop error-correction learning with a neural-network update to a prior materials-property model; composition representations compared included Magpie, Roost and CrabNet</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 3/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">materials</span>
       <span class="collegamenti"><a href="https://doi.org/10.1002/adma.202302575" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2023-06-machine-learning-guided-experiments-identify-a-high-power-factor-pbse-snsb-thermoelectric-family&amp;record_id=2023-06-machine-learning-guided-experiments-identify-a-high-power-factor-pbse-snsb-thermoelectric-family&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-06-machine-learning-guided-experiments-identify-a-high-power-factor-pbse-snsb-thermoelectric-family.html&amp;source=https%3A%2F%2Fadvanced.onlinelibrary.wiley.com%2Fdoi%2F10.1002%2Fadma.202302575" rel="noopener" aria-label="Suggest a correction: Machine-learning-guided experiments identify a high-power-factor PbSe:SnSb thermoelectric family">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>A model trained on published experimental thermoelectric data ranked candidate compositions, and a dense neural-network error-correction model incorporated local experimental comparisons to adapt predictions to the authors’ synthesis and measurement conditions. Iterative model-guided experiments selected the PbSe:SnSb family and 2 wt% SnSb-doped PbSe for characterization. AI supplied composition down-selection and adaptive experiment guidance; the authors synthesized and measured the samples.</dd></div><div><dt>Test and result</dt><dd>A closed-loop error-correction learning workflow guided synthesis of PbSe alloyed with SnSb and documented a previously unexplored low-temperature thermoelectric family.</dd></div><div><dt>Limitation / still unknown</dt><dd>The result is specific to the tested powder-processing, composition and measurement protocol, including synthesis below 300 °C; it is not evidence of device-level or commercial performance. The reported mechanism for the increased power factor is supported by DFT calculations, not a direct measurement of carrier effective mass. The paper compares the 2 wt% composition with PbSe and reports more than 2× power factor at room temperature.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://advanced.onlinelibrary.wiley.com/doi/10.1002/adma.202302575" rel="noopener">https://advanced.onlinelibrary.wiley.com/doi/10.1002/adma.202302575</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>A model trained on published experimental thermoelectric data ranked candidate compositions, and a dense neural-network error-correction model incorporated local experimental comparisons to adapt predictions to the authors’ synthesis and measurement conditions. Iterative model-guided experiments selected the PbSe:SnSb family and 2 wt% SnSb-doped PbSe for characterization. AI supplied composition down-selection and adaptive experiment guidance; the authors synthesized and measured the samples.</dd></div><div><dt>Limitation / still unknown</dt><dd>The result is specific to the tested powder-processing, composition and measurement protocol, including synthesis below 300 °C; it is not evidence of device-level or commercial performance. The reported mechanism for the increased power factor is supported by DFT calculations, not a direct measurement of carrier effective mass. The paper compares the 2 wt% composition with PbSe and reports more than 2× power factor at room temperature.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://advanced.onlinelibrary.wiley.com/doi/10.1002/adma.202302575" rel="noopener">https://advanced.onlinelibrary.wiley.com/doi/10.1002/adma.202302575</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked separately.</p>
       <p>Review scope and date are not recorded; source checked does not establish full-text review.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Machine-learning-guided experiments identify a high-power-factor PbSe:SnSb thermoelectric family. University of Toronto; King Abdullah University of Science and Technology (KAUST), published 28 Jun 2023. Source: https://advanced.onlinelibrary.wiley.com/doi/10.1002/adma.202302575. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2023-06-machine-learning-guided-experiments-identify-a-high-power-factor-pbse-snsb-thermoelectric-family.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Machine-learning-guided%20experiments%20identify%20a%20high-power-factor%20PbSe%3ASnSb%20thermoelectric%20family&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-06-machine-learning-guided-experiments-identify-a-high-power-factor-pbse-snsb-thermoelectric-family.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-06-machine-learning-guided-experiments-identify-a-high-power-factor-pbse-snsb-thermoelectric-family.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2023-06-machine-learning-guided-experiments-identify-a-high-power-factor-pbse-snsb-thermoelectric-family.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2023-06-machine-learning-guided-experiments-identify-a-high-power-factor-pbse-snsb-thermoelectric-family">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-materials.html">Browse materials discoveries</a>. <a href="../profiles/year-2023.html">Browse 2023 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 40 active materials entries with a source publication date in 2023, 25 (62.5%) have the same annotated test type: <b>direct test</b>. 0 of 40 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=materials&amp;year=2023#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-11-sparc-adaptive-model-composition-materials.html">SPARC adaptive model composition guides an oxygen-evolution catalyst campaign</a> &middot; 14 Nov 2026 · Same field and first-listed affiliation</li><li><a href="../share/2020-04-machine-learning-guided-synthesis-yields-a-new-blue-emitting-perovskite-like-single-crystal.html">Machine-learning-guided synthesis yields a new blue-emitting perovskite-like single crystal</a> &middot; 10 Mar 2020 · Same field and first-listed affiliation</li><li><a href="../share/2022-05-learned-cluster-expansion-guides-an-acidic-oxygen-evolution-catalyst.html">Learned cluster expansion guides an acidic oxygen-evolution catalyst</a> &middot; 18 May 2022 · Same field and first-listed affiliation</li><li><a href="../share/2023-08-active-learning-search-experimentally-realizes-a-high-zt-cu1xagxgate2-thermoelectric.html">Active-learning search experimentally realizes a high-zT Cu₁₋ₓAgₓGaTe₂ thermoelectric</a> &middot; 21 Aug 2023 · Similar topic in the same field</li><li><a href="../share/2026-10-machine-learning-driven-prediction-and-optimization-of-thermoelect.html">Machine Learning-Driven Prediction and Optimization of Thermoelectric Transport Properties in Ce-Doped CaMnO3 Ceramics</a> &middot; 20 Oct 2026 · Similar topic in the same field</li></ul></div></section>
 </main>
 

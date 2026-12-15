@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">The short version</h2><div class="plain-grid"><div><h3>In plain words</h3><p>NCIP-Net, a few-shot, weakly supervised convolutional network, diagnosed pneumonia on CT with an AUC of 0.919 in testing and 0.908 in external validation, above the tested Mask-R-CNN/SVM comparator.</p></div><div><h3>Why it matters</h3><p>It suggests a network trained on few labelled scans can detect COVID-19 pneumonia on CT.</p></div></div><div class="plain-grid"><div><h3>How tested is it?</h3><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div><div><h3>What we still do not know</h3><p>The data were retrospective, from two hospitals, with very few annotated training cases; prospective use in clinical triage is not reported.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=2019%20Novel%20Coronavirus-Infected%20Pneumonia%20on%20CT%3A%20A%20Feasibility%20Study%20of%20Few-Shot%20Learning%20for%20Computerized%20Diagnosis%20of%20Emergency%20Diseases&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2020-10-2019-novel-coronavirus-infected-pneumonia-on-ct-a-feasibility-stud.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2020-10-2019-novel-coronavirus-infected-pneumonia-on-ct-a-feasibility-stud.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2020-10-2019-novel-coronavirus-infected-pneumonia-on-ct-a-feasibility-stud.png" download>Download image</a></li></ul></section><h2>For specialists</h2><div class="piatto"><article class="voce" id="2020-10-2019-novel-coronavirus-infected-pneumonia-on-ct-a-feasibility-stud">
     <div class="voce-meta"><time datetime="2020-10-22">22 Oct 2020</time><a href="../profiles/org-guangzhou-perception-vision-medical-technology.html">Guangzhou Perception Vision Medical Technology; Xiangyang Central Hospital</a></div>
-    <h3>2019 Novel Coronavirus-Infected Pneumonia on CT: A Feasibility Study of Few-Shot Learning for Computerized Diagnosis of Emergency Diseases</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> NCIP-Net, trained with few-shot and weakly supervised learning on 9 confirmed COVID-19 pneumonia cases, 20 controls and 291 case-level labelled samples, reached AUC 0.919 on an independent test set of 293 patients and 0.908 in external validation, above a Mask R-CNN plus SVM comparator. Data were retrospective from two hospitals.</p>
     <p class="tech"><span>Technology:</span> Multitask deep convolutional neural network with few-shot and weakly supervised training</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 2/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8545285/" rel="noopener">Published article (PMC)</a><a href="https://doi.org/10.1109/access.2020.3033069" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2020-10-2019-novel-coronavirus-infected-pneumonia-on-ct-a-feasibility-stud&amp;record_id=2020-10-2019-novel-coronavirus-infected-pneumonia-on-ct-a-feasibility-stud&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2020-10-2019-novel-coronavirus-infected-pneumonia-on-ct-a-feasibility-stud.html&amp;source=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC8545285%2F" rel="noopener" aria-label="Suggest a correction: 2019 Novel Coronavirus-Infected Pneumonia on CT: A Feasibility Study of Few-Shot Learning for Computerized Diagnosis of Emergency Diseases">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> 2019 Novel Coronavirus-Infected Pneumonia on CT: A Feasibility Study of Few-Shot Learning for Computerized Diagnosis of Emergency Diseases. Guangzhou Perception Vision Medical Technology; Xiangyang Central Hospital, published 22 Oct 2020. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC8545285/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2020-10-2019-novel-coronavirus-infected-pneumonia-on-ct-a-feasibility-stud.html.</p></article></div>
     <p class="sez-sub"><a href="/#discovery=2020-10-2019-novel-coronavirus-infected-pneumonia-on-ct-a-feasibility-stud">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2020.html">Browse 2020 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 257 active medicine entries with a source publication date in 2020, 224 (87.2%) have the same annotated test type: <b>retrospective or benchmark</b>. 1 of 257 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2020#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2020-02-j-eng-2020-04-010.html">A Deep Learning System to Screen Novel Coronavirus Disease 2019 Pneumonia</a> &middot; 21 Feb 2020 · Similar topic in the same field</li><li><a href="../share/2026-03-ai-radiomics-hcc-vs-icc-ct.html">Radiomics and neural-network fusion separates HCC from cholangiocarcinoma on CT</a> &middot; 28 Mar 2026 · Similar topic in the same field</li><li><a href="../share/2020-03-covnet-covid-pneumonia-ct.html">COVNet deep learning separates COVID-19 from other pneumonia on chest CT</a> &middot; 19 Mar 2020 · Similar topic in the same field</li><li><a href="../share/2021-09-3d-multitask-lung-adenocarcinoma-ln-metastasis.html">3D multi-task deep learning predicts lymph node metastasis in T1 lung adenocarcinoma on CT</a> &middot; 30 Sep 2021 · Similar topic in the same field</li><li><a href="../share/2024-02-automl-dnn-asymptomatic-covid-chest-ct.html">Automated machine learning identifies asymptomatic COVID-19 carriers on chest CT</a> &middot; 27 Feb 2024 · Similar topic in the same field</li></ul></div></section>
 </main>
 

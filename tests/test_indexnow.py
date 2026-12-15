@@ -124,20 +124,29 @@ class IndexNowTest(unittest.TestCase):
                         'listed.html', 'delisted.html', 'directory/', 'directory/index.html')
             self.assertEqual(indexnow.changed_urls(base, head), sorted(ORIGIN + path for path in expected))
 
+    def test_large_template_change_keeps_moves_and_changed_records(self):
+        old, new, same, changed = [ORIGIN + 'share/' + i + '.html' for i in ('old','new','same','changed')]
+        result = indexnow.material_changes([old,new,same,changed], [old,same,changed], [new,same,changed],
+                                           {'same':1,'changed':1}, {'same':1,'changed':2})
+        self.assertEqual(result, sorted([old,new,changed]))
+
     def test_every_batch_is_submitted_and_failures_propagate(self):
         urls = [ORIGIN + str(i) for i in range(10001)]
-        with patch.object(indexnow, 'changed_urls', return_value=urls), patch('urllib.request.urlopen') as send:
+        with patch.object(indexnow, 'release_urls', return_value=urls), patch('urllib.request.urlopen') as send:
             send.return_value.__enter__.return_value.status = 200
-            indexnow.main('base', 'head')
+            with self.assertRaisesRegex(ValueError, 'limit exceeded'):
+                indexnow.main('base', 'head')
+            send.assert_not_called()
+            indexnow.send_batches(urls)
             batches = [json.loads(call.args[0].data)['urlList'] for call in send.call_args_list]
             self.assertEqual(batches, [urls[:10000], urls[10000:]])
             send.side_effect = [send.return_value, OSError('unavailable')]
             with self.assertRaises(OSError):
-                indexnow.main('base', 'head')
+                indexnow.send_batches(urls)
             send.side_effect = None
             send.return_value.__enter__.return_value.status = 204
             with self.assertRaisesRegex(RuntimeError, 'HTTP 204'):
-                indexnow.main('base', 'head')
+                indexnow.send_batches(urls)
 
 
 if __name__ == '__main__':

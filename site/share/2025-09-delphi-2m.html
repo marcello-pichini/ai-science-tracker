@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">The short version</h2><div class="plain-grid"><div><h3>In plain words</h3><p>A GPT-style transformer trained on about 0.4 million UK Biobank participants was evaluated without retraining on 1.9 million Danish individuals. It models rates for over 1,000 diseases and generates health trajectories up to 20 years ahead.</p></div><div><h3>Why it matters</h3><p>It suggests one model trained on health records can estimate risk across many diseases.</p></div></div><div class="plain-grid"><div><h3>How tested is it?</h3><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div><div><h3>What we still do not know</h3><p>This is retrospective risk modelling with training-population biases. It does not establish clinical benefit, and clinical deployment was not assessed.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Delphi-2M%20forecasts%20the%20risk%20of%20more%20than%201%2C000%20diseases&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-09-delphi-2m.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-09-delphi-2m.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2025-09-delphi-2m.png" download>Download image</a></li></ul></section><h2>For specialists</h2><div class="piatto"><article class="voce" id="2025-09-delphi-2m">
     <div class="voce-meta"><time datetime="2025-09-17">17 Sep 2025</time><a href="../profiles/org-german-cancer-research-center.html">German Cancer Research Centre DKFZ; EMBL-EBI; University of Copenhagen</a></div>
-    <h3>Delphi-2M forecasts the risk of more than 1,000 diseases</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> The September 2025 Nature version reports a GPT-style transformer trained on about 0.4 million UK Biobank participants and evaluated without retraining on 1.9 million Danish individuals. It models rates for more than 1,000 diseases and generates potential health trajectories up to 20 years ahead. This is retrospective risk modelling, with training-population biases; it does not establish a clinical benefit. The work also has a medRxiv preprint first posted on 7 June 2024.</p>
     <p class="tech"><span>Technology:</span> Delphi-2M (GPT-style generative transformer)</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 4/5, validation 2/5, novelty 4/5">Editorial relevance 60<span class="metro" aria-hidden="true"><i style="width:60%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12589094/" rel="noopener">Published article (PMC)</a><a href="https://doi.org/10.1038/s41586-025-09529-3" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2025-09-delphi-2m&amp;record_id=2025-09-delphi-2m&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-09-delphi-2m.html&amp;source=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC12589094%2F" rel="noopener" aria-label="Suggest a correction: Delphi-2M forecasts the risk of more than 1,000 diseases">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Delphi-2M forecasts the risk of more than 1,000 diseases. German Cancer Research Centre DKFZ; EMBL-EBI; University of Copenhagen, published 17 Sept 2025. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12589094/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2025-09-delphi-2m.html.</p></article></div>
     <p class="sez-sub"><a href="/#discovery=2025-09-delphi-2m">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2025.html">Browse 2025 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 503 active medicine entries with a source publication date in 2025, 380 (75.5%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 503 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2025#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2023-07-unetm-prostate-mri-transferability.html">A prostate MRI deep-learning system transfers to independent same-vendor institutions</a> &middot; 28 Jul 2023 · Same field and first-listed affiliation</li><li><a href="../share/2023-07-study-10-1007-s00259-023-06339-5.html">AI-derived marrow PET measures correlate with myeloma burden</a> &middot; 26 Jul 2023 · Same field and first-listed affiliation</li><li><a href="../share/2025-11-predicting-suicide-death-among-veterans-after-psychiatric-hospitalization-using-transformer-based-models-with-social-determinants-and-nlp.html">Predicting suicide death among veterans after psychiatric hospitalization using transformer based models with social determinants and NLP</a> &middot; 28 Nov 2025 · Similar topic in the same field</li><li><a href="../share/2022-12-predicting-perinatal-mortality-based-on-maternal-health-status-and-health-insurance-serv.html">Predicting perinatal mortality based on maternal health status and health insurance service using homogeneous ensemble machine learning methods</a> &middot; 28 Dec 2022 · Similar topic in the same field</li><li><a href="../share/2022-04-longitudinal-icu-mortality-imputation.html">Longitudinal models updated ICU mortality risk with incomplete records</a> &middot; 28 Apr 2022 · Similar topic in the same field</li></ul></div></section>
 </main>
 

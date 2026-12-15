@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">The short version</h2><div class="plain-grid"><div><h3>In plain words</h3><p>Swarm learning predicted two colorectal cancer markers without transferring patient images. Datasets covered over 5,000 patients. In two UK tests, the models generally beat local models and came close to models trained on pooled data.</p></div><div><h3>Why it matters</h3><p>It suggests hospitals can learn from each other’s data while keeping patient images at their own sites.</p></div></div><div class="plain-grid"><div><h3>How tested is it?</h3><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div><div><h3>What we still do not know</h3><p>This is a retrospective, research-grade prediction from slides, not a clinical test.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Swarm%20learning%20predicts%20colorectal%20cancer%20mutations%20from%20histopathology%20slides&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2022-04-swarm-learning-histopathology.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2022-04-swarm-learning-histopathology.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2022-04-swarm-learning-histopathology.png" download>Download image</a></li></ul></section><h2>For specialists</h2><div class="piatto"><article class="voce" id="2022-04-swarm-learning-histopathology">
     <div class="voce-meta"><time datetime="2022-04-25">25 Apr 2022</time><a href="../profiles/org-university-of-oxford.html">University of Oxford; Belfast Health and Social Care Trust; University of Leeds</a></div>
-    <h3>Swarm learning predicts colorectal cancer mutations from histopathology slides</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Across training and test cohorts from more than 5,000 patients, swarm learning models predicted BRAF status and microsatellite instability from routine colorectal cancer histology without transferring patient images. In two independent UK datasets, swarm models generally outperformed local models and approached pooled-data models, which performed better in some reduced-training comparisons. The work evaluated retrospective molecular prediction.</p>
     <p class="tech"><span>Technology:</span> Swarm learning with deep learning on histopathology images</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 4/5, validation 2/5, novelty 4/5">Editorial relevance 60<span class="metro" aria-hidden="true"><i style="width:60%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://www.nature.com/articles/s41591-022-01768-5" rel="noopener">Published article (nature.com)</a><a href="https://doi.org/10.1038/s41591-022-01768-5" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2022-04-swarm-learning-histopathology&amp;record_id=2022-04-swarm-learning-histopathology&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2022-04-swarm-learning-histopathology.html&amp;source=https%3A%2F%2Fwww.nature.com%2Farticles%2Fs41591-022-01768-5" rel="noopener" aria-label="Suggest a correction: Swarm learning predicts colorectal cancer mutations from histopathology slides">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Swarm learning predicts colorectal cancer mutations from histopathology slides. University of Oxford; Belfast Health and Social Care Trust; University of Leeds, published 25 Apr 2022. Source: https://www.nature.com/articles/s41591-022-01768-5. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2022-04-swarm-learning-histopathology.html.</p></article></div>
     <p class="sez-sub"><a href="/#discovery=2022-04-swarm-learning-histopathology">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2022.html">Browse 2022 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 333 active medicine entries with a source publication date in 2022, 276 (82.9%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 333 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2022#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2021-11-development-and-validation-of-a-deep-learning-algorithm-to-automatic-d.html">Development and Validation of a Deep Learning Algorithm to Automatic Detection of Pituitary Microadenoma From MRI</a> &middot; 29 Nov 2021 · Same field and first-listed affiliation</li><li><a href="../share/2026-10-oxami-coronary-stenosis-localization.html">A stenosis detector was tested on an external coronary angiography cohort</a> &middot; 23 Oct 2026 · Same field and first-listed affiliation</li><li><a href="../share/2022-08-study-10-1016-s2589-7500-22-00132-7.html">Constructing custom-made radiotranscriptomic signatures of vascular inflammation from routine CT angiograms: a prospective outcomes validation study in COVID-19</a> &middot; 26 Aug 2022 · Same field and first-listed affiliation</li><li><a href="../share/2022-05-ml-painful-diabetic-neuropathy.html">Machine learning classifies painful versus painless diabetic peripheral neuropathy</a> &middot; 29 May 2022 · Same field and first-listed affiliation</li><li><a href="../share/2026-11-boruta-proteomics-myocardial-infarction-risk.html">Machine learning selects a protein panel that improves myocardial infarction risk prediction</a> &middot; 17 Nov 2026 · Same field and first-listed affiliation</li></ul></div></section>
 </main>
 

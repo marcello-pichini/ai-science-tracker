@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">The short version</h2><div class="plain-grid"><div><h3>In plain words</h3><p>Pinal, a 16-billion-parameter model, designed proteins from text. In four tasks, including a fluorescent protein and a PET hydrolase, selected designs showed the intended function in the lab.</p></div><div><h3>Why it matters</h3><p>It suggests protein design can be steered by written descriptions of the wanted function.</p></div></div><div class="plain-grid"><div><h3>How tested is it?</h3><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div><div><h3>What we still do not know</h3><p>It is a proof of concept with selected designs: one active PETase among 94 screened, and no independent replication or broad hit rate.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Pinal%20designs%20functional%20proteins%20from%20natural-language%20descriptions&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-pinal-designs-functional-proteins-from-natural-language-descriptions.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-pinal-designs-functional-proteins-from-natural-language-descriptions.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-10-pinal-designs-functional-proteins-from-natural-language-descriptions.png" download>Download image</a></li></ul></section><h2>For specialists</h2><div class="piatto"><article class="voce" id="2026-10-pinal-designs-functional-proteins-from-natural-language-descriptions">
     <div class="voce-meta"><time datetime="2026-10-21">21 Oct 2026</time><a href="../profiles/org-westlake-university.html">Westlake University</a></div>
-    <h3>Pinal designs functional proteins from natural-language descriptions</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> The 16-billion-parameter Pinal model generated protein candidates from plain-language function descriptions. In four reported design tasks—fluorescent protein, PET hydrolase, alcohol dehydrogenase and metabolic H-protein—the selected designs displayed the intended function in laboratory tests; the best H-protein raised product titre 1.7-fold relative to native E. coli H-protein in a reconstituted CO2-fixation pathway.</p>
     <p class="tech"><span>Technology:</span> Pinal, a 16-billion-parameter protein foundation model with text-to-structure (T2struct) and text-conditioned sequence design (SaProt-T) components</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 4/5, validation 3/5, novelty 3/5">Editorial relevance 67<span class="metro" aria-hidden="true"><i style="width:67%"></i></span></span>
+
       <span class="etich">biology</span>
       <span class="collegamenti"><a href="https://www.nature.com/articles/s41586-026-11205-z" rel="noopener">Published article (nature.com)</a><a href="https://doi.org/10.1038/s41586-026-11205-z" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-10-pinal-designs-functional-proteins-from-natural-language-descriptions&amp;record_id=2026-10-pinal-designs-functional-proteins-from-natural-language-descriptions&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-pinal-designs-functional-proteins-from-natural-language-descriptions.html&amp;source=https%3A%2F%2Fwww.nature.com%2Farticles%2Fs41586-026-11205-z" rel="noopener" aria-label="Suggest a correction: Pinal designs functional proteins from natural-language descriptions">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Pinal maps natural-language function descriptions to candidate protein structures and sequences. The team filtered and ranked model outputs, selected candidates for synthesis, and tested intended functions. The paper reports lab-observed fluorescence, PET-hydrolysis/esterase activity, alcohol-dehydrogenase catalysis and H-protein activity; the latter improved titre in a reconstituted multi-enzyme pathway.</dd></div><div><dt>Test and result</dt><dd>In four reported design tasks—fluorescent protein, PET hydrolase, alcohol dehydrogenase and metabolic H-protein—the selected designs displayed the intended function in laboratory tests; the best H-protein raised product titre 1.7-fold relative to native E. coli H-protein in a reconstituted CO2-fixation pathway.</dd></div><div><dt>Limitation / still unknown</dt><dd>This is a primary-paper proof of concept with selected designs, not a broad hit-rate or industrial-performance demonstration. Experimental denominators vary substantially by task; extended data reports one active PETase among 94 screened and a fluorescent design selected from 29. The H-protein titre comparison was in a reconstituted pathway, not an organism or commercial process. No independent replication or therapeutic result is claimed.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://www.nature.com/articles/s41586-026-11205-z" rel="noopener">https://www.nature.com/articles/s41586-026-11205-z</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Pinal maps natural-language function descriptions to candidate protein structures and sequences. The team filtered and ranked model outputs, selected candidates for synthesis, and tested intended functions. The paper reports lab-observed fluorescence, PET-hydrolysis/esterase activity, alcohol-dehydrogenase catalysis and H-protein activity; the latter improved titre in a reconstituted multi-enzyme pathway.</dd></div><div><dt>Limitation / still unknown</dt><dd>This is a primary-paper proof of concept with selected designs, not a broad hit-rate or industrial-performance demonstration. Experimental denominators vary substantially by task; extended data reports one active PETase among 94 screened and a fluorescent design selected from 29. The H-protein titre comparison was in a reconstituted pathway, not an organism or commercial process. No independent replication or therapeutic result is claimed.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://www.nature.com/articles/s41586-026-11205-z" rel="noopener">https://www.nature.com/articles/s41586-026-11205-z</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked separately.</p>
       <p>Review scope and date are not recorded; source checked does not establish full-text review.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Pinal designs functional proteins from natural-language descriptions. Westlake University, published 21 Oct 2026. Source: https://www.nature.com/articles/s41586-026-11205-z. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-10-pinal-designs-functional-proteins-from-natural-language-descriptions.html.</p></article></div>
     <p class="sez-sub"><a href="/#discovery=2026-10-pinal-designs-functional-proteins-from-natural-language-descriptions">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-biology.html">Browse biology discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 389 active biology entries with a source publication date in 2026, 246 (63.2%) have the same annotated test type: <b>direct test</b>. 2 of 389 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=biology&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2025-04-esm-ezy-mining-identifies-multicopper-oxidases-and-asparaginases-with-experimentally-improved-catalytic-properties.html">ESM-Ezy mining identifies multicopper oxidases and asparaginases with experimentally improved catalytic properties</a> &middot; 6 Apr 2025 · Same field and first-listed affiliation</li><li><a href="../share/2023-11-chroma.html">Chroma: a generative model for protein design</a> &middot; 15 Nov 2023 · Similar topic in the same field</li><li><a href="../share/2026-08-claude-leganti.html">Claude designs protein binders for 15 targets</a> &middot; 18 Aug 2026 · Similar topic in the same field</li><li><a href="../share/2022-10-bayesian-language-model-antibody-library.html">Bayesian language-model design improved measured scFv binding</a> &middot; 7 Oct 2022 · Similar topic in the same field</li><li><a href="../share/2024-04-opencrispr.html">OpenCRISPR-1: a genome editor designed by language models</a> &middot; 22 Apr 2024 · Similar topic in the same field</li></ul></div></section>
 </main>
 

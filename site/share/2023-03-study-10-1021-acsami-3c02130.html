@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2023-03-study-10-1021-acsami-3c02130">
     <div class="voce-meta"><time datetime="2023-03-27">27 Mar 2023</time><a href="../profiles/org-koc-university.html">Koç University</a></div>
-    <h3>Integrating Molecular Simulations with Machine Learning Guides in the Design and Synthesis of [BMIM][BF4]/MOF Composites for CO2/N2 Separation</h3>
+
     <p class="source-status"><b>Editorial check:</b> Needs source check.</p>
     <p class="sommario"><b>Finding / tested result:</b> Simulation-trained tree regressors guided design of an out-of-dataset [BMIM][BF4]/UiO-66 composite. Lab measurements gave a CO₂/N₂ selectivity of 14 at the reported comparison point, versus 8.8 from the learned model and 7.9 in simulation.</p>
     <p class="tech"><span>Technology:</span> Simulation-trained random forest, Extra Trees and gradient-boosted regressors for gas adsorption</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 3/5, novelty 2/5">Editorial relevance 47<span class="metro" aria-hidden="true"><i style="width:47%"></i></span></span>
+
       <span class="etich">materials</span>
       <span class="collegamenti"><a href="https://doi.org/10.1021/acsami.3c02130" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2023-03-study-10-1021-acsami-3c02130&amp;record_id=2023-03-study-10-1021-acsami-3c02130&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-03-study-10-1021-acsami-3c02130.html&amp;source=https%3A%2F%2Fdoi.org%2F10.1021%2Facsami.3c02130" rel="noopener" aria-label="Suggest a correction: Integrating Molecular Simulations with Machine Learning Guides in the Design and Synthesis of [BMIM][BF4]/MOF Composites for CO2/N2 Separation">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Integrating Molecular Simulations with Machine Learning Guides in the Design and Synthesis of [BMIM][BF4]/MOF Composites for CO2/N2 Separation. Koç University, published 27 Mar 2023. Source: https://doi.org/10.1021/acsami.3c02130. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2023-03-study-10-1021-acsami-3c02130.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Integrating%20Molecular%20Simulations%20with%20Machine%20Learning%20Guides%20in%20the%20Design%20and%20Synthesis%20of%20%5BBMIM%5D%5BBF4%5D%2FMOF%20Composites%20for%20CO2%2FN2%20Separation&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-03-study-10-1021-acsami-3c02130.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-03-study-10-1021-acsami-3c02130.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2023-03-study-10-1021-acsami-3c02130.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2023-03-study-10-1021-acsami-3c02130">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-materials.html">Browse materials discoveries</a>. <a href="../profiles/year-2023.html">Browse 2023 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 40 active materials entries with a source publication date in 2023, 25 (62.5%) have the same annotated test type: <b>direct test</b>. 0 of 40 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=materials&amp;year=2023#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2025-07-study-10-34133-research-0794.html">Machine Learning for Selecting High-Energy Phosphate Cathode Materials</a> &middot; 29 Jul 2025 · Similar topic in the same field</li><li><a href="../share/2025-07-ml-selected-light-rare-earth-laves-magnetocaloric-phases.html">Machine learning guides magnetocaloric Laves-phase synthesis</a> &middot; 16 Jul 2025 · Similar topic in the same field</li><li><a href="../share/2026-10-study-10-1002-marc-70466.html">Machine-Learning-Guided Design of Soy Protein Isolate Film Mechanics</a> &middot; 26 Oct 2026 · Similar topic in the same field</li><li><a href="../share/2020-05-hob2-magnetocaloric-effect.html">HoB2 exhibits a large magnetocaloric response near 15 K</a> &middot; 12 May 2020 · Similar topic in the same field</li><li><a href="../share/2025-11-iterative-learning-cobalt-molybdenum-nitride-battery-catalyst.html">Iterative learning guides discovery of a cobalt-doped nitride battery catalyst</a> &middot; 7 Nov 2025 · Similar topic in the same field</li></ul></div></section>
 </main>
 

@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2020-08-adenylate-forming-enzymes-beta-lactone-nocardia">
     <div class="voce-meta"><time datetime="2020-08-21">21 Aug 2020</time><a href="../profiles/org-university-of-minnesota.html">University of Minnesota; University of Minnesota Rochester</a></div>
-    <h3>Machine learning maps adenylate-forming enzymes and finds a Nocardia beta-lactone pathway</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked (abstract only).</p>
     <p class="sommario"><b>Finding:</b> A machine-learning classifier predicted adenylate-forming enzyme function and substrate specificity from protein sequence and was applied to more than 50,000 candidate biosynthetic gene clusters across bacterial, fungal and plant genomes. It predicted beta-lactone synthetases in uncharacterised clusters conserved in more than 90 Nocardia strains. A candidate enzyme from Nocardia brasiliensis was purified and the pathway reconstituted in vitro, linking the cluster to the beta-lactone nocardiolactone. Only one enzyme was tested experimentally.</p>
     <p class="tech"><span>Technology:</span> Machine-learning classifier of adenylate-forming enzyme function from protein sequence</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 3/5, novelty 2/5">Editorial relevance 47<span class="metro" aria-hidden="true"><i style="width:47%"></i></span></span>
+
       <span class="etich">biology</span>
       <span class="collegamenti"><a href="https://doi.org/10.1074/jbc.ra120.013528" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2020-08-adenylate-forming-enzymes-beta-lactone-nocardia&amp;record_id=2020-08-adenylate-forming-enzymes-beta-lactone-nocardia&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2020-08-adenylate-forming-enzymes-beta-lactone-nocardia.html&amp;source=https%3A%2F%2Fdoi.org%2F10.1074%2Fjbc.ra120.013528" rel="noopener" aria-label="Suggest a correction: Machine learning maps adenylate-forming enzymes and finds a Nocardia beta-lactone pathway">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Machine learning maps adenylate-forming enzymes and finds a Nocardia beta-lactone pathway. University of Minnesota; University of Minnesota Rochester, published 21 Aug 2020. Source: https://doi.org/10.1074/jbc.ra120.013528. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2020-08-adenylate-forming-enzymes-beta-lactone-nocardia.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Machine%20learning%20maps%20adenylate-forming%20enzymes%20and%20finds%20a%20Nocardia%20beta-lactone%20pathway&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2020-08-adenylate-forming-enzymes-beta-lactone-nocardia.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2020-08-adenylate-forming-enzymes-beta-lactone-nocardia.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2020-08-adenylate-forming-enzymes-beta-lactone-nocardia.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2020-08-adenylate-forming-enzymes-beta-lactone-nocardia">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-biology.html">Browse biology discoveries</a>. <a href="../profiles/year-2020.html">Browse 2020 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 49 active biology entries with a source publication date in 2020, 20 (40.8%) have the same annotated test type: <b>direct test</b>. 0 of 49 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=biology&amp;year=2020#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-11-rootpainter-rhizobia-nodulation-plant-benefits.html">RootPainter separates nodulation from soybean yield benefits</a> &middot; 22 Nov 2026 · Same field and first-listed affiliation</li><li><a href="../share/2026-04-defensepredictor-uncovers-dozens-of-previously-unknown-bacterial-anti-phage-systems.html">DefensePredictor uncovers dozens of previously unknown bacterial anti-phage systems</a> &middot; 2 Apr 2026 · Similar topic in the same field</li><li><a href="../share/2026-05-machine-learning-metabolomics-identifies-widespread-promiscuous-activities-in-escherichia-coli-enzymes.html">Machine-learning metabolomics identifies widespread promiscuous activities in Escherichia coli enzymes</a> &middot; 12 May 2026 · Similar topic in the same field</li><li><a href="../share/2025-09-machine-learning-reveals-broad-and-previously-uncharacterized-fungal-polyketide-synthase-activity.html">Machine learning reveals broad and previously uncharacterized fungal polyketide-synthase activity</a> &middot; 4 Sep 2025 · Similar topic in the same field</li><li><a href="../share/2024-05-machine-learning-links-mycobacterial-protein-disorder-to-targeted-degradation-potential.html">Machine learning links mycobacterial protein disorder to targeted degradation potential</a> &middot; 14 May 2024 · Similar topic in the same field</li></ul></div></section>
 </main>
 

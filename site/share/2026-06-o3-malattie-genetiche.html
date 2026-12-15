@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-06-o3-malattie-genetiche">
     <div class="voce-meta"><time datetime="2026-06-18">18 Jun 2026</time><a href="../profiles/org-openai.html">OpenAI; Boston Children’s Hospital; Harvard Medical School; Harvard T.H. Chan School of Public Health</a></div>
-    <h3>Genetic reanalysis assisted by o3 contributes to 18 diagnoses</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Among 376 unresolved cases, o3 Deep Research proposed explanations reviewed by specialists: 18 diagnoses were clinically confirmed, seven of which had already been established elsewhere but were missing from local records. This was a retrospective study across heterogeneous cohorts, without a measure of time saved or effect on care; clinicians made the decisions.</p>
     <p class="tech"><span>Technology:</span> o3 Deep Research</p>
     <p class="modello">Family o1 / o3: <a href="../profiles/family-oserie.html">profile</a> &middot; <a href="../models.html#fam-oserie">models page</a></p>
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 4/5, validation 2/5, novelty 3/5">Editorial relevance 60<span class="metro" aria-hidden="true"><i style="width:60%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://openai.com/index/diagnose-rare-childhood-diseases/" rel="noopener">Press release</a><a href="https://doi.org/10.1056/aics2501343" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-06-o3-malattie-genetiche&amp;record_id=2026-06-o3-malattie-genetiche&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-06-o3-malattie-genetiche.html&amp;source=https%3A%2F%2Fopenai.com%2Findex%2Fdiagnose-rare-childhood-diseases%2F" rel="noopener" aria-label="Suggest a correction: Genetic reanalysis assisted by o3 contributes to 18 diagnoses">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Genetic reanalysis assisted by o3 contributes to 18 diagnoses. OpenAI; Boston Children’s Hospital; Harvard Medical School; Harvard T.H. Chan School of Public Health, announced 18 Jun 2026. Source: https://openai.com/index/diagnose-rare-childhood-diseases/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-06-o3-malattie-genetiche.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Genetic%20reanalysis%20assisted%20by%20o3%20contributes%20to%2018%20diagnoses&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-06-o3-malattie-genetiche.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-06-o3-malattie-genetiche.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-06-o3-malattie-genetiche.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-06-o3-malattie-genetiche">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 883 active medicine entries with a source publication date in 2026, 694 (78.6%) have the same annotated test type: <b>retrospective or benchmark</b>. 2 of 883 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2025-09-ai-assisted-transfer-matrix-analysis-yields-an-exact-solution-for-the-1d-frustrated-q-state-potts-model.html">AI-assisted transfer-matrix analysis yields an exact solution for the 1D frustrated q-state Potts model</a> &middot; 31 Mar 2025 · Shared model family</li><li><a href="../share/2020-07-xai-early-warning-critical-illness.html">Temporal neural networks predict three acute critical illnesses in retrospective Danish hospital records</a> &middot; 31 Jul 2020 · Similar topic in the same field</li><li><a href="../share/2026-03-large-language-model-detects-previously-undiagnosed-hea-urnal-pdig-0001317.html">Large language model detects previously undiagnosed heart failure with preserved ejection fraction in patients with metabolic-associated fatty liver disease: A multicenter cohort study</a> &middot; 31 Mar 2026 · Similar topic in the same field</li><li><a href="../share/2025-07-ehr-deep-learning-and-sequencing-identify-two-previously-undiagnosed-noonan-syndrome-cases.html">EHR deep learning and sequencing identify an undiagnosed Noonan syndrome case</a> &middot; 21 Jul 2025 · Similar topic in the same field</li><li><a href="../share/2026-01-ecg-coronary-artery-disease-deep-learning.html">Deep learning on resting 12-lead ECG predicts angiographic coronary artery disease</a> &middot; 29 Jan 2026 · Similar topic in the same field</li></ul></div></section>
 </main>
 

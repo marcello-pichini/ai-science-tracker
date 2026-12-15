@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2023-11-proteomics-forest-heart-failure-hcm">
     <div class="voce-meta"><time datetime="2023-07-14">14 Jul 2023</time><a href="../profiles/org-columbia-university-irving-medical-center.html">Columbia University Irving Medical Center; Massachusetts General Hospital; Harvard Medical School</a></div>
-    <h3>Plasma proteomics random forest predicts worsening heart failure in HCM</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked (abstract only).</p>
     <p class="sommario"><b>Finding:</b> In a multicentre prospective cohort of 389 patients with hypertrophic cardiomyopathy, plasma levels of 4986 proteins were measured at enrolment. An 11-protein random forest model trained at one institution (n=268) predicted worsening heart failure with an AUC of 0.87 (95% CI 0.76 to 0.98) in a test set from another institution (n=121). Pathway analysis of dysregulated proteins implicated the Ras-MAPK pathway, an association rather than a demonstrated mechanism.</p>
     <p class="tech"><span>Technology:</span> Random forest model on an 11-protein plasma proteomics signature</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 2/5, novelty 2/5">Editorial relevance 40<span class="metro" aria-hidden="true"><i style="width:40%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://doi.org/10.1136/heartjnl-2023-322644" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2023-11-proteomics-forest-heart-failure-hcm&amp;record_id=2023-11-proteomics-forest-heart-failure-hcm&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-11-proteomics-forest-heart-failure-hcm.html&amp;source=https%3A%2F%2Fdoi.org%2F10.1136%2Fheartjnl-2023-322644" rel="noopener" aria-label="Suggest a correction: Plasma proteomics random forest predicts worsening heart failure in HCM">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Plasma proteomics random forest predicts worsening heart failure in HCM. Columbia University Irving Medical Center; Massachusetts General Hospital; Harvard Medical School, published 14 Jul 2023. Source: https://doi.org/10.1136/heartjnl-2023-322644. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2023-11-proteomics-forest-heart-failure-hcm.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Plasma%20proteomics%20random%20forest%20predicts%20worsening%20heart%20failure%20in%20HCM&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-11-proteomics-forest-heart-failure-hcm.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-11-proteomics-forest-heart-failure-hcm.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2023-11-proteomics-forest-heart-failure-hcm.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2023-11-proteomics-forest-heart-failure-hcm">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2023.html">Browse 2023 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 379 active medicine entries with a source publication date in 2023, 308 (81.3%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 379 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2023#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2021-04-ml-genotype-positivity-hcm.html">Machine learning predicts genotype positivity in hypertrophic cardiomyopathy</a> &middot; 23 Apr 2021 · Same field and first-listed affiliation</li><li><a href="../share/2022-03-cyclegan-upper-abdominal-dose-validation.html">Synthetic CT supports retrospective upper-abdominal radiotherapy dose validation</a> &middot; 25 Mar 2022 · Same field and first-listed affiliation</li><li><a href="../share/2020-12-utilization-of-machine-learning-based-computer-vision-and-voice-analysis-to-derive.html">Utilization of Machine Learning-Based Computer Vision and Voice Analysis to Derive Digital Biomarkers of Cognitive Functioning in Trauma Survivors</a> &middot; 30 Dec 2020 · Same field and first-listed affiliation</li><li><a href="../share/2026-07-proteomics-reveals-novel-biomarkers-in-the-blood-for-sepsis-diagnosi.html">Proteomics Reveals Novel Biomarkers in the Blood for Sepsis Diagnosis</a> &middot; 30 Jul 2026 · Similar topic in the same field</li><li><a href="../share/2025-08-machine-learning-analysis-identifies-a-plasma-protein-signature-associated-with-als-years-before-symptoms.html">Machine-learning analysis identifies a plasma protein signature associated with ALS years before symptoms</a> &middot; 19 Aug 2025 · Similar topic in the same field</li></ul></div></section>
 </main>
 

@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-10-causal-prior-constrained-deep-learning-for-rapid-intensification-war">
     <div class="voce-meta"><time datetime="2026-10-29">29 Oct 2026</time><a href="../profiles/org-zhejiang-university.html">Zhejiang University</a></div>
-    <h3>Causal-prior-constrained deep learning for rapid-intensification warning of western North Pacific tropical cyclones</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Masked PCMCI+ learned cyclone dependencies that informed a causal-prior forecast model; the study reports associations from 522 storms and a forward 2020–2024 holdout, with the graph’s added forecast skill concentrated near its estimation period. The result is from the preprint version dated 2026-10-29; its peer-review status is not established.</p>
     <p class="tech"><span>Technology:</span> Masked PCMCI+ discovers cyclone dependencies, which a causal-prior-constrained deep-learning model uses for 24-hour rapid-intensification forecasts.</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 2/5, novelty 2/5">Editorial relevance 40<span class="metro" aria-hidden="true"><i style="width:40%"></i></span></span>
+
       <span class="etich">climate</span>
       <span class="collegamenti"><a href="https://arxiv.org/html/2610.40304v1" rel="noopener">Preprint</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-10-causal-prior-constrained-deep-learning-for-rapid-intensification-war&amp;record_id=2026-10-causal-prior-constrained-deep-learning-for-rapid-intensification-war&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-causal-prior-constrained-deep-learning-for-rapid-intensification-war.html&amp;source=https%3A%2F%2Farxiv.org%2Fhtml%2F2610.40304v1" rel="noopener" aria-label="Suggest a correction: Causal-prior-constrained deep learning for rapid-intensification warning of western North Pacific tropical cyclones">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Preprint · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Masked PCMCI+ discovers cyclone dependencies, which a causal-prior-constrained deep-learning model uses for 24-hour rapid-intensification forecasts.</dd></div><div><dt>Test and result</dt><dd>Masked PCMCI+ learned cyclone dependencies that informed a causal-prior forecast model; the study reports associations from 522 storms and a forward 2020–2024 holdout, with the graph’s added forecast skill concentrated near its estimation period.</dd></div><div><dt>Limitation / still unknown</dt><dd>This retrospective test covers western North Pacific cyclones. The graph’s added skill was strongest near its estimation period, and only one of five forecast members showed a statistically significant gain from the graph across the full holdout. Operational and cross-basin performance were not tested.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://arxiv.org/html/2610.40304v1" rel="noopener">https://arxiv.org/html/2610.40304v1</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Preprint · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Masked PCMCI+ discovers cyclone dependencies, which a causal-prior-constrained deep-learning model uses for 24-hour rapid-intensification forecasts.</dd></div><div><dt>Limitation / still unknown</dt><dd>This retrospective test covers western North Pacific cyclones. The graph’s added skill was strongest near its estimation period, and only one of five forecast members showed a statistically significant gain from the graph across the full holdout. Operational and cross-basin performance were not tested.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://arxiv.org/html/2610.40304v1" rel="noopener">https://arxiv.org/html/2610.40304v1</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked as the original source.</p>
       <p>Review date: 22 Nov 2026. Review scope: Original source read for the stated method, result and evaluation, with publication version details.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Causal-prior-constrained deep learning for rapid-intensification warning of western North Pacific tropical cyclones. Zhejiang University, posted 29 Oct 2026. Source: https://arxiv.org/html/2610.40304v1. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-10-causal-prior-constrained-deep-learning-for-rapid-intensification-war.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Causal-prior-constrained%20deep%20learning%20for%20rapid-intensification%20warning%20of%20western%20North%20Pacific%20tropical%20cyclones&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-causal-prior-constrained-deep-learning-for-rapid-intensification-war.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-10-causal-prior-constrained-deep-learning-for-rapid-intensification-war.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-10-causal-prior-constrained-deep-learning-for-rapid-intensification-war.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-10-causal-prior-constrained-deep-learning-for-rapid-intensification-war">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-climate.html">Browse climate discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 50 active climate entries with a source publication date in 2026, 45 (90.0%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 50 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=climate&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-12-deepenso-two-year-enso-prediction.html">Physics-constrained deep learning extends skillful ENSO forecasts to about two years</a> &middot; 9 Dec 2026 · Same field and first-listed affiliation</li><li><a href="../share/2025-04-sentinel2-methane-super-emitters.html">Deep transfer learning detects methane super-emitters in oil and gas fields from Sentinel-2</a> &middot; 9 Apr 2025 · Same field and first-listed affiliation</li><li><a href="../share/2026-11-wenhai-e2e-global-eddy-resolving-ocean-forecast.html">WenHai-E2E: end-to-end machine learning for global eddy-resolving ocean forecasts</a> &middot; 13 Nov 2026 · Similar topic in the same field</li><li><a href="../share/2025-11-aftershock-rate-deep-learning.html">Deep learning forecasts aftershock rates in seconds, comparable to ETAS</a> &middot; 25 Nov 2025 · Similar topic in the same field</li><li><a href="../share/2026-10-explore-the-ideology-of-deep-learning-in-enso-forecasts.html">Explore the ideology of deep learning in ENSO forecasts</a> &middot; 20 Oct 2026 · Similar topic in the same field</li></ul></div></section>
 </main>
 

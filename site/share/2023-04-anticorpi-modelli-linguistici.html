@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">The short version</h2><div class="plain-grid"><div><h3>In plain words</h3><p>Using language-model guidance, two rounds of lab evolution with at most 20 variants per antibody improved binding of four mature antibodies by up to sevenfold and three immature ones by up to 160-fold.</p></div><div><h3>Why it matters</h3><p>It suggests general protein language models can steer antibody improvement with few lab tests.</p></div></div><div class="plain-grid"><div><h3>How tested is it?</h3><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div><div><h3>What we still do not know</h3><p>No therapeutic benefit in humans is shown, and gains are smaller than natural somatic hypermutation.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Language%20models%20guide%20improvements%20to%20seven%20antibodies&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-04-anticorpi-modelli-linguistici.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-04-anticorpi-modelli-linguistici.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2023-04-anticorpi-modelli-linguistici.png" download>Download image</a></li></ul></section><h2>For specialists</h2><div class="piatto"><article class="voce" id="2023-04-anticorpi-modelli-linguistici">
     <div class="voce-meta"><time datetime="2023-04-24">24 Apr 2023</time><a href="../profiles/org-stanford-university.html">Stanford University</a></div>
-    <h3>Language models guide improvements to seven antibodies</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Two rounds of laboratory evolution, using at most 20 variants per antibody, improved the affinity of four mature antibodies by up to sevenfold and three immature ones by up to 160-fold. Biochemical and pseudovirus tests; no demonstration of therapeutic benefit in humans.</p>
     <p class="tech"><span>Technology:</span> Protein language models</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 4/5, validation 3/5, novelty 4/5">Editorial relevance 73<span class="metro" aria-hidden="true"><i style="width:73%"></i></span></span>
+
       <span class="etich">biology</span>
       <span class="collegamenti"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10869273/" rel="noopener">Published article (PMC)</a><a href="https://doi.org/10.1038/s41587-023-01763-2" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2023-04-anticorpi-modelli-linguistici&amp;record_id=2023-04-anticorpi-modelli-linguistici&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-04-anticorpi-modelli-linguistici.html&amp;source=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC10869273%2F" rel="noopener" aria-label="Suggest a correction: Language models guide improvements to seven antibodies">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Language models guide improvements to seven antibodies. Stanford University, published 24 Apr 2023. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10869273/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2023-04-anticorpi-modelli-linguistici.html.</p></article></div>
     <p class="sez-sub"><a href="/#discovery=2023-04-anticorpi-modelli-linguistici">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-biology.html">Browse biology discoveries</a>. <a href="../profiles/year-2023.html">Browse 2023 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 87 active biology entries with a source publication date in 2023, 59 (67.8%) have the same annotated test type: <b>direct test</b>. 0 of 87 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=biology&amp;year=2023#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2024-04-opencrispr.html">OpenCRISPR-1: a genome editor designed by language models</a> &middot; 22 Apr 2024 · Same recorded technology</li><li><a href="../share/2026-11-germinal-multi-antibody-antigenic-evolution.html">Antibody design across observed and forecasted antigenic evolution</a> &middot; 13 Nov 2026 · Same field and first-listed affiliation</li><li><a href="../share/2026-10-provada-protein-steering.html">ProVADA steers a protein generator to adapt proteins to non-native biological contexts</a> &middot; 18 Oct 2026 · Same field and first-listed affiliation</li><li><a href="../share/2025-09-evo-fagi.html">Genome language model Evo designs bacteriophage genomes, 16 of 285 designs yielding functional phages</a> &middot; 17 Sep 2025 · Same field and first-listed affiliation</li><li><a href="../share/2026-11-study-stand-in-effects-and-pooling-amplification-lessons-from-biological-world-models-for-testing-act.html">Stand-In Effects and Pooling Amplification: Lessons from Biological World Models for Testing Action Effects</a> &middot; 7 Nov 2026 · Same field and first-listed affiliation</li></ul></div></section>
 </main>
 

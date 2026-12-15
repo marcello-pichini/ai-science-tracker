@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2022-01-anemia-or-other-comorbidities-using-machine-learning-to-reveal-deeper-insights-int">
     <div class="voce-meta"><time datetime="2022-01-24">24 Jan 2022</time><a href="../profiles/org-kuwait-university.html">Kuwait University; University of Tasmania; University of Minnesota</a></div>
-    <h3>Anemia or other comorbidities? using machine learning to reveal deeper insights into the drivers of acute coronary syndromes in hospital admitted patients</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Machine-learning models evaluated data from 4,044 acute coronary syndrome admissions in four Gulf countries. Anemia ranked highest for in-hospital heart failure and bleeding, and heart failure ranked highest for mortality. The best reported AUROCs were 0.77, 0.75 and 0.85, respectively, under internal evaluation.</p>
     <p class="tech"><span>Technology:</span> Machine-learning analysis of acute-coronary-syndrome admissions identifies cohort-specific factors associated with in-hospital outcomes.</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 2/5, novelty 2/5">Editorial relevance 40<span class="metro" aria-hidden="true"><i style="width:40%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://doi.org/10.1371/journal.pone.0262997" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2022-01-anemia-or-other-comorbidities-using-machine-learning-to-reveal-deeper-insights-int&amp;record_id=2022-01-anemia-or-other-comorbidities-using-machine-learning-to-reveal-deeper-insights-int&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2022-01-anemia-or-other-comorbidities-using-machine-learning-to-reveal-deeper-insights-int.html&amp;source=https%3A%2F%2Fdoi.org%2F10.1371%2Fjournal.pone.0262997" rel="noopener" aria-label="Suggest a correction: Anemia or other comorbidities? using machine learning to reveal deeper insights into the drivers of acute coronary syndromes in hospital admitted patients">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Anemia or other comorbidities? using machine learning to reveal deeper insights into the drivers of acute coronary syndromes in hospital admitted patients. Kuwait University; University of Tasmania; University of Minnesota, published 24 Jan 2022. Source: https://doi.org/10.1371/journal.pone.0262997. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2022-01-anemia-or-other-comorbidities-using-machine-learning-to-reveal-deeper-insights-int.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Anemia%20or%20other%20comorbidities%3F%20using%20machine%20learning%20to%20reveal%20deeper%20insights%20into%20the%20drivers%20of%20acute%20coronary%20syndromes%20in%20hospital%20admitted%20patients&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2022-01-anemia-or-other-comorbidities-using-machine-learning-to-reveal-deeper-insights-int.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2022-01-anemia-or-other-comorbidities-using-machine-learning-to-reveal-deeper-insights-int.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2022-01-anemia-or-other-comorbidities-using-machine-learning-to-reveal-deeper-insights-int.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2022-01-anemia-or-other-comorbidities-using-machine-learning-to-reveal-deeper-insights-int">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2022.html">Browse 2022 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 333 active medicine entries with a source publication date in 2022, 276 (82.9%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 333 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2022#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2020-08-using-machine-learning-to-unveil-demographic-and-clinical-features-of.html">Using Machine Learning to Unveil Demographic and Clinical Features of COVID-19 Symptomatic and Asymptomatic Patients</a> &middot; 20 Aug 2020 · Same field and first-listed affiliation</li><li><a href="../share/2025-07-ml-cagib-cirrhosis-gi-bleeding-mortality.html">Machine learning on CAGIB components predicts in-hospital death in cirrhotic GI bleeding</a> &middot; 31 Jul 2025 · Similar topic in the same field</li><li><a href="../share/2020-11-risk-factors-and-socio-economic-burden-in-pancreatic-ductal-adenocarci.html">Risk factors and socio-economic burden in pancreatic ductal adenocarcinoma operation: a machine learning based analysis</a> &middot; 27 Nov 2020 · Similar topic in the same field</li><li><a href="../share/2023-09-study-of-prevalence-and-risk-factors-of-chemotherapy-induced-muco.html">Study of prevalence and risk factors of chemotherapy-induced mucositis in gastrointestinal cancer using machine learning models</a> &middot; 28 Sep 2023 · Similar topic in the same field</li><li><a href="../share/2023-03-machine-learning-prognosis-model-based-on-patient-reported-outcomes-for-chronic-he.html">Machine learning prognosis model based on patient-reported outcomes for chronic heart failure patients after discharge</a> &middot; 29 Mar 2023 · Similar topic in the same field</li></ul></div></section>
 </main>
 

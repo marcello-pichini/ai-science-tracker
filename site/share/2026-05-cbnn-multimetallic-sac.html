@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">The short version</h2><div class="plain-grid"><div><h3>In plain words</h3><p>The CBNN neural network screened 8,008 candidates. Its top W-Mo-Ru-Rh design on a perovskite support outperformed comparison catalysts in tests, and the ranking of 12 tested catalysts matched predictions.</p></div><div><h3>Why it matters</h3><p>It suggests one model trained across two material families can guide catalyst choice.</p></div></div><div class="plain-grid"><div><h3>How tested is it?</h3><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div><div><h3>What we still do not know</h3><p>Comparison is limited to catalysts made in this study. Use in batteries, energy storage or drug discovery is not shown. Counts come from the institute’s release.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Deep%20learning%20finds%20multimetallic%20single-atom%20catalysts%20across%20material%20families&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-05-cbnn-multimetallic-sac.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-05-cbnn-multimetallic-sac.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-05-cbnn-multimetallic-sac.png" download>Download image</a></li></ul></section><h2>For specialists</h2><div class="piatto"><article class="voce" id="2026-05-cbnn-multimetallic-sac">
     <div class="voce-meta"><time datetime="2026-05-28">28 May 2026</time><a href="../profiles/org-institute-for-basic-science-ibs-center-for-nanoparticle-research.html">Institute for Basic Science (IBS) Center for Nanoparticle Research; Seoul National University</a></div>
-    <h3>Deep learning finds multimetallic single-atom catalysts across material families</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> The Crossbreeding Neural Network (CBNN), trained jointly on carbon-supported single-atom catalysts and perovskite oxides, screened 8,008 candidates. Its top W-Mo-Ru-Rh design on a perovskite support outperformed the comparison catalysts in electrochemical tests, and the activity ranking of 12 tested catalysts matched the predictions. These counts come from the IBS institutional release; the paper abstract confirms the experimental result but does not quantify the activity gain. The Nature Materials paper was published on 28 May 2026.</p>
     <p class="tech"><span>Technology:</span> CBNN (Crossbreeding Neural Network)</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 4/5, validation 3/5, novelty 4/5">Editorial relevance 73<span class="metro" aria-hidden="true"><i style="width:73%"></i></span></span>
+
       <span class="etich">chemistry</span>
       <span class="collegamenti"><a href="https://www.ibs.re.kr/cop/bbs/BBSMSTR_000000000738/selectBoardArticle.do?nttId=26725&amp;pageIndex=1&amp;searchCnd=&amp;searchWrd=" rel="noopener">Press release</a><a href="https://doi.org/10.1038/s41563-026-02622-6" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-05-cbnn-multimetallic-sac&amp;record_id=2026-05-cbnn-multimetallic-sac&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-05-cbnn-multimetallic-sac.html&amp;source=https%3A%2F%2Fwww.ibs.re.kr%2Fcop%2Fbbs%2FBBSMSTR_000000000738%2FselectBoardArticle.do%3FnttId%3D26725%26pageIndex%3D1%26searchCnd%3D%26searchWrd%3D" rel="noopener" aria-label="Suggest a correction: Deep learning finds multimetallic single-atom catalysts across material families">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Deep learning finds multimetallic single-atom catalysts across material families. Institute for Basic Science (IBS) Center for Nanoparticle Research; Seoul National University, announced 28 May 2026. Source: https://www.ibs.re.kr/cop/bbs/BBSMSTR_000000000738/selectBoardArticle.do?nttId=26725&amp;pageIndex=1&amp;searchCnd=&amp;searchWrd=. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-05-cbnn-multimetallic-sac.html.</p></article></div>
     <p class="sez-sub"><a href="/#discovery=2026-05-cbnn-multimetallic-sac">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-chemistry.html">Browse chemistry discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 108 active chemistry entries with a source publication date in 2026, 85 (78.7%) have the same annotated test type: <b>direct test</b>. 1 of 108 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=chemistry&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2025-07-progressive-learning-single-atom-oxide-oer-catalysts.html">Progressive learning screened single-atom oxide catalysts for acidic oxygen evolution</a> &middot; 12 Jul 2025 · Similar topic in the same field</li><li><a href="../share/2024-11-ocx24.html">OCx24: experimental catalysts for evaluating prediction models</a> &middot; 19 Nov 2024 · Similar topic in the same field</li><li><a href="../share/2023-07-ml-guided-fe-mn-ni-nox-catalyst.html">Machine learning guides Fe–Mn–Ni catalysts for NOx reduction</a> &middot; 3 Jul 2023 · Similar topic in the same field</li><li><a href="../share/2026-10-generative-design-and-graph-neural-network-screening-of-novel-bimetallic-alloy-catalysts-for-the-hydrogen-evolution-reaction.html">Generative Design and Graph Neural Network Screening of Novel Bimetallic Alloy Catalysts for the Hydrogen Evolution Reaction</a> &middot; 30 Oct 2026 · Similar topic in the same field</li><li><a href="../share/2026-03-chathea-hea-fuel-cell.html">ChatHEA assistant guides high-entropy alloy catalysts for fuel cells</a> &middot; 14 Mar 2026 · Similar topic in the same field</li></ul></div></section>
 </main>
 

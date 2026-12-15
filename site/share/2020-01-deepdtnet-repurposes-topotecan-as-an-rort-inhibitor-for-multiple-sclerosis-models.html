@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2020-01-deepdtnet-repurposes-topotecan-as-an-rort-inhibitor-for-multiple-sclerosis-models">
     <div class="voce-meta"><time datetime="2020-01-13">13 Jan 2020</time><a href="../profiles/org-cleveland-clinic.html">Cleveland Clinic; Hunan University; Xiamen University; East China Normal University; East China University of Science and Technology; Case Western Reserve University; Harvard Medical School</a></div>
-    <h3>deepDTnet repurposes topotecan as an RORγt inhibitor for multiple-sclerosis models</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> The deep-learning model deepDTnet nominated RORγt as a previously unrecognized target of topotecan. A cell-based transcriptional reporter measured an IC50 of 0.43 ± 0.02 μM, separate assays supported direct binding, and topotecan reduced disease severity in a mouse model of experimental autoimmune encephalomyelitis. Efficacy in people with multiple sclerosis remains untested.</p>
     <p class="tech"><span>Technology:</span> deepDTnet, heterogeneous drug–gene–disease network embedding with deep learning</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 3/5, novelty 3/5">Editorial relevance 60<span class="metro" aria-hidden="true"><i style="width:60%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://pubmed.ncbi.nlm.nih.gov/34123272/" rel="noopener">Published article (PubMed)</a><a href="https://doi.org/10.1039/c9sc04336e" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2020-01-deepdtnet-repurposes-topotecan-as-an-rort-inhibitor-for-multiple-sclerosis-models&amp;record_id=2020-01-deepdtnet-repurposes-topotecan-as-an-rort-inhibitor-for-multiple-sclerosis-models&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2020-01-deepdtnet-repurposes-topotecan-as-an-rort-inhibitor-for-multiple-sclerosis-models.html&amp;source=https%3A%2F%2Fpubmed.ncbi.nlm.nih.gov%2F34123272%2F" rel="noopener" aria-label="Suggest a correction: deepDTnet repurposes topotecan as an RORγt inhibitor for multiple-sclerosis models">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> deepDTnet repurposes topotecan as an RORγt inhibitor for multiple-sclerosis models. Cleveland Clinic; Hunan University; Xiamen University; East China Normal University; East China University of Science and Technology; Case Western Reserve University; Harvard Medical School, published 13 Jan 2020. Source: https://pubmed.ncbi.nlm.nih.gov/34123272/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2020-01-deepdtnet-repurposes-topotecan-as-an-rort-inhibitor-for-multiple-sclerosis-models.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=deepDTnet%20repurposes%20topotecan%20as%20an%20ROR%CE%B3t%20inhibitor%20for%20multiple-sclerosis%20models&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2020-01-deepdtnet-repurposes-topotecan-as-an-rort-inhibitor-for-multiple-sclerosis-models.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2020-01-deepdtnet-repurposes-topotecan-as-an-rort-inhibitor-for-multiple-sclerosis-models.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2020-01-deepdtnet-repurposes-topotecan-as-an-rort-inhibitor-for-multiple-sclerosis-models.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2020-01-deepdtnet-repurposes-topotecan-as-an-rort-inhibitor-for-multiple-sclerosis-models">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2020.html">Browse 2020 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 257 active medicine entries with a source publication date in 2020, 19 (7.4%) have the same annotated test type: <b>direct test</b>. 1 of 257 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2020#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-11-finger-cuff-cnn-aortic-stenosis-screening.html">A finger-cuff waveform CNN screens for aortic stenosis in a multicenter cohort</a> &middot; 20 Nov 2026 · Same field and first-listed affiliation</li><li><a href="../share/2021-04-computationally-derived-cribriform-area-index-from-prostate-cancer-hematoxylin-and-eosin-images-is-associated-with-biochemical-recurrence-followin-522705bb164f.html">Computationally Derived Cribriform Area Index from Prostate Cancer Hematoxylin and Eosin Images Is Associated with Biochemical Recurrence Following Radical Prostatectomy and Is Most Prognostic in Gleason Grade Group 2</a> &middot; 30 Apr 2021 · Same field and first-listed affiliation</li><li><a href="../share/2020-01-hypotension-prediction-index-noninvasive.html">Hypotension Prediction Index evaluated on non-invasive arterial pressure waveforms</a> &middot; 27 Jan 2020 · Same field and first-listed affiliation</li><li><a href="../share/2026-05-study-10-1016-j-bioorg-2026-110056.html">Identification of LAMP2 as the direct target of aloperine derivatives for degrading PD-L1 through the lysosomal pathway based on deep learning model</a> &middot; 28 May 2026 · Similar topic in the same field</li><li><a href="../share/2022-03-mchr1-antagonist-krx-104130-nash.html">Machine-learning screen finds MCHR1 antagonist KRX-104130 active in a NASH mouse model</a> &middot; 30 Mar 2022 · Similar topic in the same field</li></ul></div></section>
 </main>
 

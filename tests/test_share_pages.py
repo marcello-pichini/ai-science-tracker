@@ -261,7 +261,23 @@ class SharePageTests(unittest.TestCase):
         self.assertIn('>Target &lt;title&gt;</a> ·', details)
         self.assertIn('>Old result</a> (archived)', details)
 
+    def test_pending_discovery_is_accessible_but_not_listed(self):
+        g = self.generator
+        models = {'families': [], 'models': []}
+        g.write_discovery_pages([self.record], models, False, eligible=set())
+        g.write_profile_pages([self.record], models, eligible=set())
+        g.write_sitemap([self.record], models, eligible=set())
+        page = (g.ROOT / 'share/test-discovery.html').read_text()
+        self.assertIn('content="noindex, follow"', page)
+        self.assertIn('rel="canonical"', page)
+        self.assertNotIn('share/test-discovery.html', (g.ROOT / 'sitemap.xml').read_text())
+        hub = (g.ROOT / ('profiles/year-' + self.record['publication_date'][:4] + '.html')).read_text()
+        self.assertNotIn('share/test-discovery.html', hub)
+        self.assertIn('filtered catalog', hub)
+
     def test_search_title_is_short_and_keeps_full_heading(self):
+        # Exercise the automatic title independently of the live record's override.
+        self.record.pop('search_title', None)
         g = self.generator
         long_title = 'An AI-assisted proof establishes a long and very specific combinatorial bound with optimal examples through order 52'
         row = dict(self.record, id='long', title=long_title, field='mathematics')
@@ -634,6 +650,7 @@ class SharePageTests(unittest.TestCase):
         archived = dict(self.record, id='archived', organization='Former Lab; Partner', summary='Archived: outside the catalog scope.')
         (g.ROOT / 'data').mkdir()
         for name, value in [('discoveries', [self.record]), ('archived-discoveries', [archived]),
+                            ('search-visibility', {'existing': [self.record['id'], 'archived'], 'promotions': {}, 'organizations': []}),
                             ('models', {'families': [], 'models': []})]:
             (g.ROOT / f'data/{name}.json').write_text(json.dumps(value))
         write_vulnerability_inputs(g.ROOT)

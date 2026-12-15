@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2024-04-colorectal-cancer-wsi-transfer-learning">
     <div class="voce-meta"><time datetime="2024-04-25">25 Apr 2024</time><a href="../profiles/org-tongji-hospital-tongji-university.html">Tongji Hospital, Tongji University; Tongren Hospital, Shanghai Jiao Tong University; Wision Ltd.</a></div>
-    <h3>Transfer-learning model localizes colorectal cancer on whole slide images</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked (abstract only).</p>
     <p class="sommario"><b>Finding:</b> A model transferred from an endoscopic polyp segmentation network localized colorectal cancer in 0.25 mm2 grids of whole slide images. On 858 consecutive cases (1,418 slides) from an external center it reached grid-level sensitivity 90.25%, specificity 96.60% and AUC 0.962, and slide-level sensitivity 99.39%. The evaluation was a retrospective emulation of prospective use, and the abstract does not show the effect on pathologists in detail.</p>
     <p class="tech"><span>Technology:</span> Transfer learning from a polyp segmentation model to grid-level colorectal cancer localization on whole slide images</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 2/5, novelty 2/5">Editorial relevance 40<span class="metro" aria-hidden="true"><i style="width:40%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://doi.org/10.3389/fonc.2024.1365364" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2024-04-colorectal-cancer-wsi-transfer-learning&amp;record_id=2024-04-colorectal-cancer-wsi-transfer-learning&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-04-colorectal-cancer-wsi-transfer-learning.html&amp;source=https%3A%2F%2Fdoi.org%2F10.3389%2Ffonc.2024.1365364" rel="noopener" aria-label="Suggest a correction: Transfer-learning model localizes colorectal cancer on whole slide images">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Transfer-learning model localizes colorectal cancer on whole slide images. Tongji Hospital, Tongji University; Tongren Hospital, Shanghai Jiao Tong University; Wision Ltd., published 25 Apr 2024. Source: https://doi.org/10.3389/fonc.2024.1365364. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2024-04-colorectal-cancer-wsi-transfer-learning.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Transfer-learning%20model%20localizes%20colorectal%20cancer%20on%20whole%20slide%20images&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-04-colorectal-cancer-wsi-transfer-learning.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-04-colorectal-cancer-wsi-transfer-learning.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2024-04-colorectal-cancer-wsi-transfer-learning.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2024-04-colorectal-cancer-wsi-transfer-learning">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2024.html">Browse 2024 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 415 active medicine entries with a source publication date in 2024, 331 (79.8%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 415 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2024#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2022-04-sepsis-cardiorenal-1-year-mortality.html">Nomogram and machine learning predict 1-year mortality in sepsis cardiorenal syndrome</a> &middot; 29 Apr 2022 · Same field and first-listed affiliation</li><li><a href="../share/2022-10-diagnosis-of-depth-of-submucosal-invasion-in-colorectal-cancer-with-ai.html">Diagnosis of Depth of Submucosal Invasion in Colorectal Cancer with AI Using Deep Learning</a> &middot; 31 Oct 2022 · Similar topic in the same field</li><li><a href="../share/2026-06-deep-learning-and-body-composition-model-for-predicting-postoperativ.html">Deep learning and body composition model for predicting postoperative complications in colorectal cancer</a> &middot; 29 Jun 2026 · Similar topic in the same field</li><li><a href="../share/2021-04-deep-multimagnification-breast-margins.html">Deep multi-magnification network segments carcinoma in breast shaved-margin slides</a> &middot; 26 Apr 2021 · Similar topic in the same field</li><li><a href="../share/2022-09-pancreatic-cancer-ct-nationwide.html">Deep learning detects pancreatic cancer on CT in a nationwide study</a> &middot; 13 Sep 2022 · Similar topic in the same field</li></ul></div></section>
 </main>
 

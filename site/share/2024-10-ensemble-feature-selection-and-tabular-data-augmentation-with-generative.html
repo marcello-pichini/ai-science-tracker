@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2024-10-ensemble-feature-selection-and-tabular-data-augmentation-with-generative">
     <div class="voce-meta"><time datetime="2024-10-30">30 Oct 2024</time><a href="../profiles/org-rey-juan-carlos-university.html">Rey Juan Carlos University; University Hospital of North Norway; University of Oslo</a></div>
-    <h3>Ensemble feature selection and tabular data augmentation with generative adversarial networks to enhance cutaneous melanoma identification and interpretability</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> In two dermoscopy benchmarks, researchers compared melanoma classifiers using selected features and synthetic training examples produced by CTGAN. The highest reported embedding-based AUROCs were 0.872 on PH2 and 0.760 on Derm7pt.</p>
     <p class="tech"><span>Technology:</span> Ensemble feature selection and GAN-based augmentation improve cutaneous-melanoma identification from tabular/image-derived lesion features.</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 2/5, novelty 2/5">Editorial relevance 47<span class="metro" aria-hidden="true"><i style="width:47%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11526724/" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2024-10-ensemble-feature-selection-and-tabular-data-augmentation-with-generative&amp;record_id=2024-10-ensemble-feature-selection-and-tabular-data-augmentation-with-generative&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-10-ensemble-feature-selection-and-tabular-data-augmentation-with-generative.html&amp;source=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC11526724%2F" rel="noopener" aria-label="Suggest a correction: Ensemble feature selection and tabular data augmentation with generative adversarial networks to enhance cutaneous melanoma identification and interpretability">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Ensemble feature selection and tabular data augmentation with generative adversarial networks to enhance cutaneous melanoma identification and interpretability. Rey Juan Carlos University; University Hospital of North Norway; University of Oslo, published 30 Oct 2024. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11526724/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2024-10-ensemble-feature-selection-and-tabular-data-augmentation-with-generative.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Ensemble%20feature%20selection%20and%20tabular%20data%20augmentation%20with%20generative%20adversarial%20networks%20to%20enhance%20cutaneous%20melanoma%20identification%20and%20interpretability&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-10-ensemble-feature-selection-and-tabular-data-augmentation-with-generative.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-10-ensemble-feature-selection-and-tabular-data-augmentation-with-generative.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2024-10-ensemble-feature-selection-and-tabular-data-augmentation-with-generative.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2024-10-ensemble-feature-selection-and-tabular-data-augmentation-with-generative">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2024.html">Browse 2024 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 415 active medicine entries with a source publication date in 2024, 331 (79.8%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 415 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2024#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2022-12-prediction-of-patient-satisfaction-after-treatment-of-chronic-neck-pain.html">Prediction of Patient Satisfaction after Treatment of Chronic Neck Pain with Mulligan&#x27;s Mobilization</a> &middot; 23 Dec 2022 · Same field and first-listed affiliation</li><li><a href="../share/2025-11-a-16-feature-ai-model-distinguished-sjogren-disease-from-clinically-similar-conditions-using-routine-tests.html">A 16-feature AI model distinguished Sjögren disease from clinically similar conditions using routine tests</a> &middot; 27 Nov 2025 · Similar topic in the same field</li><li><a href="../share/2020-01-peritumoral-ultrasound-features-improve-breast-nodal-prediction.html">Peritumoral ultrasound features improve prediction of breast-cancer nodal metastasis</a> &middot; 31 Jan 2020 · Similar topic in the same field</li><li><a href="../share/2020-06-study-10-3390-biom10060963.html">Concise Polygenic Models for Cancer-Specific Identification of Drug-Sensitive Tumors from Their Multi-Omics Profiles</a> &middot; 26 Jun 2020 · Similar topic in the same field</li><li><a href="../share/2026-11-xgboost-proteomic-depression-anxiety-risk.html">XGBoost classified depression and anxiety outcomes from protein features in a UK Biobank study</a> &middot; 30 Nov 2026 · Similar topic in the same field</li></ul></div></section>
 </main>
 

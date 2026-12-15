@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2025-05-autonomous-btsbot-nearby-follow-up-captures-an-infant-supernovas-flash-spectrum-and-constrains-progenitor-mass-loss">
     <div class="voce-meta"><time datetime="2025-05-29">29 May 2025</time><a href="../profiles/org-northwestern-university.html">Northwestern University; California Institute of Technology; Stockholm University; Liverpool John Moores University; NSF-Simons AI Institute for the Sky; Zwicky Transient Facility collaboration</a></div>
-    <h3>Autonomous BTSbot-nearby follow-up captures an infant supernova’s flash spectrum and constrains progenitor mass loss</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> The BTSbot-nearby system used the BTSbot machine-learning classifier to identify SN 2024jlf in ZTF data and autonomously trigger a spectroscopic follow-up request, enabling spectroscopy about 0.7 days after first light. The early spectra showed short-lived Hα, He II and C IV flash-ionization features; comparison with two radiative-hydrodynamics model grids constrained the red-supergiant progenitor’s enhanced pre-explosion mass-loss rate to roughly 10⁻⁴–10⁻³ solar masses per year.</p>
     <p class="tech"><span>Technology:</span> BTSbot machine-learning transient classifier integrated with the BTSbot-nearby autonomous follow-up program</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 3/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">astronomy</span>
       <span class="collegamenti"><a href="https://doi.org/10.3847/1538-4357/adcf1e" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2025-05-autonomous-btsbot-nearby-follow-up-captures-an-infant-supernovas-flash-spectrum-and-constrains-progenitor-mass-loss&amp;record_id=2025-05-autonomous-btsbot-nearby-follow-up-captures-an-infant-supernovas-flash-spectrum-and-constrains-progenitor-mass-loss&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-05-autonomous-btsbot-nearby-follow-up-captures-an-infant-supernovas-flash-spectrum-and-constrains-progenitor-mass-loss.html&amp;source=https%3A%2F%2Fiopscience.iop.org%2Farticle%2F10.3847%2F1538-4357%2Fadcf1e" rel="noopener" aria-label="Suggest a correction: Autonomous BTSbot-nearby follow-up captures an infant supernova’s flash spectrum and constrains progenitor mass loss">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>BTSbot identified the transient in ZTF alert data; host-distance and youth filters in BTSbot-nearby automatically triggered target-of-opportunity spectroscopy. This shortened latency to approximately seven minutes from alert-filter pass to first spectrum (spectroscopy was obtained about 0.7 days after first light), enabling observation of ephemeral flash features. Human and instrument teams obtained/interpreted observations; radiation-hydrodynamics models supported the mass-loss inference.</dd></div><div><dt>Test and result</dt><dd>The BTSbot-nearby system used the BTSbot machine-learning classifier to identify SN 2024jlf in ZTF data and autonomously trigger a spectroscopic follow-up request, enabling spectroscopy about 0.7 days after first light.</dd></div><div><dt>Limitation / still unknown</dt><dd>The AI contribution is event identification and automated prioritization, not inference of the stellar mass-loss physics. The rate is model-dependent and derived from two radiative-hydrodynamics code grids under adopted wind assumptions. The paper reports an individual nearby Type IIP event; this is not a population-level claim. The transient was originally reported to the Transient Name Server by a human observer, while the BTSbot-nearby program supplied rapid automated follow-up.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://iopscience.iop.org/article/10.3847/1538-4357/adcf1e" rel="noopener">https://iopscience.iop.org/article/10.3847/1538-4357/adcf1e</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>BTSbot identified the transient in ZTF alert data; host-distance and youth filters in BTSbot-nearby automatically triggered target-of-opportunity spectroscopy. This shortened latency to approximately seven minutes from alert-filter pass to first spectrum (spectroscopy was obtained about 0.7 days after first light), enabling observation of ephemeral flash features. Human and instrument teams obtained/interpreted observations; radiation-hydrodynamics models supported the mass-loss inference.</dd></div><div><dt>Limitation / still unknown</dt><dd>The AI contribution is event identification and automated prioritization, not inference of the stellar mass-loss physics. The rate is model-dependent and derived from two radiative-hydrodynamics code grids under adopted wind assumptions. The paper reports an individual nearby Type IIP event; this is not a population-level claim. The transient was originally reported to the Transient Name Server by a human observer, while the BTSbot-nearby program supplied rapid automated follow-up.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://iopscience.iop.org/article/10.3847/1538-4357/adcf1e" rel="noopener">https://iopscience.iop.org/article/10.3847/1538-4357/adcf1e</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked separately.</p>
       <p>Review scope and date are not recorded; source checked does not establish full-text review.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Autonomous BTSbot-nearby follow-up captures an infant supernova’s flash spectrum and constrains progenitor mass loss. Northwestern University; California Institute of Technology; Stockholm University; Liverpool John Moores University; NSF-Simons AI Institute for the Sky; Zwicky Transient Facility collaboration, published 29 May 2025. Source: https://iopscience.iop.org/article/10.3847/1538-4357/adcf1e. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2025-05-autonomous-btsbot-nearby-follow-up-captures-an-infant-supernovas-flash-spectrum-and-constrains-progenitor-mass-loss.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Autonomous%20BTSbot-nearby%20follow-up%20captures%20an%20infant%20supernova%E2%80%99s%20flash%20spectrum%20and%20constrains%20progenitor%20mass%20loss&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-05-autonomous-btsbot-nearby-follow-up-captures-an-infant-supernovas-flash-spectrum-and-constrains-progenitor-mass-loss.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-05-autonomous-btsbot-nearby-follow-up-captures-an-infant-supernovas-flash-spectrum-and-constrains-progenitor-mass-loss.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2025-05-autonomous-btsbot-nearby-follow-up-captures-an-infant-supernovas-flash-spectrum-and-constrains-progenitor-mass-loss.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2025-05-autonomous-btsbot-nearby-follow-up-captures-an-infant-supernovas-flash-spectrum-and-constrains-progenitor-mass-loss">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-astronomy.html">Browse astronomy discoveries</a>. <a href="../profiles/year-2025.html">Browse 2025 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 14 active astronomy entries with a source publication date in 2025, 8 (57.1%) have the same annotated test type: <b>direct test</b>. 0 of 14 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=astronomy&amp;year=2025#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2023-10-btsbot-workflow-automatically-confirms-and-classifies-sn-2023tyk.html">BTSbot workflow automatically confirms and classifies SN 2023tyk</a> &middot; 11 Oct 2023 · Same field and first-listed affiliation</li><li><a href="../share/2026-07-machine-learning-triage-identifies-a-dormant-wandering-black-hole-in-a-galaxys-outskirts.html">Machine-learning triage identifies a dormant wandering black hole in a galaxy’s outskirts</a> &middot; 2 Jun 2026 · Similar topic in the same field</li><li><a href="../share/2025-08-supernova-2023zkd-black-hole-merger.html">Machine-learning alert flags the unusual supernova SN 2023zkd for follow-up</a> &middot; 13 Aug 2025 · Similar topic in the same field</li><li><a href="../share/2026-11-fink-anomaly-detection-ztf.html">Isolation-forest anomaly detection in the Fink broker leads to discoveries in ZTF alerts</a> &middot; 4 Nov 2026 · Similar topic in the same field</li><li><a href="../share/2022-10-fleet-guided-observing-campaign-classifies-superluminous-supernovae.html">FLEET-guided observing campaign classifies superluminous supernovae</a> &middot; 19 Oct 2022 · Similar topic in the same field</li></ul></div></section>
 </main>
 

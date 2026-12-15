@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2023-03-machine-learning-techniques-for-the-identification-of-2023">
     <div class="voce-meta"><time datetime="2023-03-27">27 Mar 2023</time><a href="../profiles/org-al-quds-university.html">Al-Quds University; Istinye University; Lebanese University; Qatar University; University of Jordan; Saudi Food and Drug Authority; Taibah University; Zayed University; National Research Centre; Public Authority for Applied Education and Training; University of Bahrain; Sultan Qaboos University; Mu’tah University</a></div>
-    <h3>Machine Learning Techniques for the Identification of Risk Factors Associated with Food Insecurity among Adults in Arab countries during the COVID-19 Pandemic</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> In the Corona Cooking Survey analysis of 13,443 adults across Arab countries, 9.3% were classified as food insecure; prevalence was highest in Jordan, Palestine, Lebanon, and Saudi Arabia. On a balanced subset of 4,259, Gradient Boosting and Random Forest achieved reported accuracy of 81.6% and 81.4%; SHAP ranked country and age among key predictors. These are cross-sectional associations, not causal risk factors. The preprint describes a 70:20:10 train/test/validation split and 10-fold tuning. This is internal evaluation on the study survey, not external validation; the authors report limited country-specific sample sizes.</p>
     <p class="tech"><span>Technology:</span> Seven machine-learning algorithms classified Food Consumption Score groups; SHAP feature analysis ranked country, age, financial difficulty, depression, and food access among the most influential predictors.</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 2/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://assets-eu.researchsquare.com/files/rs-2545270/v1/7ffd1cb9-91a4-434f-8a36-7edbdd72a5a9.pdf" rel="noopener">Preprint</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2023-03-machine-learning-techniques-for-the-identification-of-2023&amp;record_id=2023-03-machine-learning-techniques-for-the-identification-of-2023&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-03-machine-learning-techniques-for-the-identification-of-2023.html&amp;source=https%3A%2F%2Fassets-eu.researchsquare.com%2Ffiles%2Frs-2545270%2Fv1%2F7ffd1cb9-91a4-434f-8a36-7edbdd72a5a9.pdf" rel="noopener" aria-label="Suggest a correction: Machine Learning Techniques for the Identification of Risk Factors Associated with Food Insecurity among Adults in Arab countries during the COVID-19 Pandemic">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Preprint · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Seven machine-learning algorithms classified Food Consumption Score groups; SHAP feature analysis ranked country, age, financial difficulty, depression, and food access among the most influential predictors.</dd></div><div><dt>Test and result</dt><dd>In the Corona Cooking Survey analysis of 13,443 adults across Arab countries, 9.3% were classified as food insecure; prevalence was highest in Jordan, Palestine, Lebanon, and Saudi Arabia. On a balanced subset of 4,259, Gradient Boosting and Random Forest achieved reported accuracy of 81.6% and 81.4%; SHAP ranked country and age among key predictors. These are cross-sectional associations, not causal risk factors.</dd></div><div><dt>Limitation / still unknown</dt><dd>The balanced test came from the same cross-sectional survey. Available inputs included change in the food consumption score. Accuracy does not establish prediction before measuring food consumption, causal risk factors or performance in other populations.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://assets-eu.researchsquare.com/files/rs-2545270/v1/7ffd1cb9-91a4-434f-8a36-7edbdd72a5a9.pdf" rel="noopener">https://assets-eu.researchsquare.com/files/rs-2545270/v1/7ffd1cb9-91a4-434f-8a36-7edbdd72a5a9.pdf</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10505318/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC10505318/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Preprint · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Seven machine-learning algorithms classified Food Consumption Score groups; SHAP feature analysis ranked country, age, financial difficulty, depression, and food access among the most influential predictors.</dd></div><div><dt>Limitation / still unknown</dt><dd>The balanced test came from the same cross-sectional survey. Available inputs included change in the food consumption score. Accuracy does not establish prediction before measuring food consumption, causal risk factors or performance in other populations.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://assets-eu.researchsquare.com/files/rs-2545270/v1/7ffd1cb9-91a4-434f-8a36-7edbdd72a5a9.pdf" rel="noopener">https://assets-eu.researchsquare.com/files/rs-2545270/v1/7ffd1cb9-91a4-434f-8a36-7edbdd72a5a9.pdf</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10505318/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC10505318/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked as the original source.</p>
       <p>Review date: 22 Nov 2026. Review scope: The primary v1 full text (posted 2023-03-27) reports a defined regional food-insecurity analysis and AI-derived feature ranking, with explicit internal evaluation. The source frames features as associations, not causes, and notes limited per-country sample sizes.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Machine Learning Techniques for the Identification of Risk Factors Associated with Food Insecurity among Adults in Arab countries during the COVID-19 Pandemic. Al-Quds University; Istinye University; Lebanese University; Qatar University; University of Jordan; Saudi Food and Drug Authority; Taibah University; Zayed University; National Research Centre; Public Authority for Applied Education and Training; University of Bahrain; Sultan Qaboos University; Mu’tah University, posted 27 Mar 2023. Source: https://assets-eu.researchsquare.com/files/rs-2545270/v1/7ffd1cb9-91a4-434f-8a36-7edbdd72a5a9.pdf. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2023-03-machine-learning-techniques-for-the-identification-of-2023.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Machine%20Learning%20Techniques%20for%20the%20Identification%20of%20Risk%20Factors%20Associated%20with%20Food%20Insecurity%20among%20Adults%20in%20Arab%20countries%20during%20the%20COVID-19%20Pandemic&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-03-machine-learning-techniques-for-the-identification-of-2023.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-03-machine-learning-techniques-for-the-identification-of-2023.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2023-03-machine-learning-techniques-for-the-identification-of-2023.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2023-03-machine-learning-techniques-for-the-identification-of-2023">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2023.html">Browse 2023 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 379 active medicine entries with a source publication date in 2023, 308 (81.3%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 379 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2023#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-11-ml-fall-history-profiles.html">Machine learning links multidomain profiles to fall history</a> &middot; 24 Nov 2026 · Similar topic in the same field</li><li><a href="../share/2026-09-machine-learning-based-prediction-of-28-day-mortality-i-0-2147-jir-s628783.html">Machine Learning-Based Prediction of 28-Day Mortality in Patients with Sepsis-Induced Cardiomyopathy: An Integrated Analysis of Inflammatory Biomarkers</a> &middot; 30 Sep 2026 · Similar topic in the same field</li><li><a href="../share/2024-07-predicting-adverse-birth-outcome-among-childbearing-women-in-sub.html">Predicting adverse birth outcome among childbearing women in Sub-Saharan Africa: employing innovative machine learning techniques</a> &middot; 29 Jul 2024 · Similar topic in the same field</li><li><a href="../share/2024-09-s12911-024-02684-z.html">The application of machine learning for identifying frailty in older patients during hospital admission</a> &middot; 27 Sep 2024 · Similar topic in the same field</li><li><a href="../share/2026-04-chd-risk-stacked-ensemble-framingham.html">Stacked machine-learning ensemble predicts coronary heart disease risk from routine data</a> &middot; 30 Apr 2026 · Similar topic in the same field</li></ul></div></section>
 </main>
 

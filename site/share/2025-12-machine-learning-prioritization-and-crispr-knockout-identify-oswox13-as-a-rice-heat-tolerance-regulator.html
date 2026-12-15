@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2025-12-machine-learning-prioritization-and-crispr-knockout-identify-oswox13-as-a-rice-heat-tolerance-regulator">
     <div class="voce-meta"><time datetime="2025-12-22">22 Dec 2025</time><a href="../profiles/org-hainan-university.html">Hainan University; Guizhou University; National Institute of Agricultural Science, Rural Development Administration (Republic of Korea); Pusan National University; Kookmin University</a></div>
-    <h3>Machine-learning prioritization and CRISPR knockout identify OsWOX13 as a rice heat-tolerance regulator</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Meta-transcriptomic comparison of heat-tolerant and susceptible rice genotypes yielded 409 meta-differentially expressed genes. Random-forest and XGBoost feature ranking with SHAP independently prioritized OsWOX13; CRISPR/Cas9 knockout lines showed lower survival under heat stress (~20% versus ~60% in wild type) and delayed flowering, with accompanying changes in ABA, oxidative-stress markers and stress/flowering-associated proteins.</p>
     <p class="tech"><span>Technology:</span> Random forest and XGBoost models with SHAP feature attribution</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 3/5, novelty 3/5">Editorial relevance 60<span class="metro" aria-hidden="true"><i style="width:60%"></i></span></span>
+
       <span class="etich">biology</span>
       <span class="collegamenti"><a href="https://pubmed.ncbi.nlm.nih.gov/41424172/" rel="noopener">Published article (PubMed)</a><a href="https://doi.org/10.1111/ppl.70714" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2025-12-machine-learning-prioritization-and-crispr-knockout-identify-oswox13-as-a-rice-heat-tolerance-regulator&amp;record_id=2025-12-machine-learning-prioritization-and-crispr-knockout-identify-oswox13-as-a-rice-heat-tolerance-regulator&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-12-machine-learning-prioritization-and-crispr-knockout-identify-oswox13-as-a-rice-heat-tolerance-regulator.html&amp;source=https%3A%2F%2Fpubmed.ncbi.nlm.nih.gov%2F41424172%2F" rel="noopener" aria-label="Suggest a correction: Machine-learning prioritization and CRISPR knockout identify OsWOX13 as a rice heat-tolerance regulator">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>The models prioritized stress-associated genes from meta-transcriptomic differences; OsWOX13 was among the top-ranked genes in both models. The team tested its predicted positive role using CRISPR/Cas9 knockout, followed by heat-stress survival, flowering, physiology and proteomic assays.</dd></div><div><dt>Test and result</dt><dd>Meta-transcriptomic comparison of heat-tolerant and susceptible rice genotypes yielded 409 meta-differentially expressed genes.</dd></div><div><dt>Limitation / still unknown</dt><dd>The PubMed primary abstract supports gene prioritization and knockout evidence, but does not establish detailed direct molecular targets or field-level yield effects. Reported survival figures concern the study&#39;s heat-stress condition and experimental lines; this is not evidence of breeding performance or resilience in field environments. Mechanistic pathway interpretations remain limited to associated physiological/proteomic measurements.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://pubmed.ncbi.nlm.nih.gov/41424172/" rel="noopener">https://pubmed.ncbi.nlm.nih.gov/41424172/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>The models prioritized stress-associated genes from meta-transcriptomic differences; OsWOX13 was among the top-ranked genes in both models. The team tested its predicted positive role using CRISPR/Cas9 knockout, followed by heat-stress survival, flowering, physiology and proteomic assays.</dd></div><div><dt>Limitation / still unknown</dt><dd>The PubMed primary abstract supports gene prioritization and knockout evidence, but does not establish detailed direct molecular targets or field-level yield effects. Reported survival figures concern the study&#39;s heat-stress condition and experimental lines; this is not evidence of breeding performance or resilience in field environments. Mechanistic pathway interpretations remain limited to associated physiological/proteomic measurements.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://pubmed.ncbi.nlm.nih.gov/41424172/" rel="noopener">https://pubmed.ncbi.nlm.nih.gov/41424172/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked separately.</p>
       <p>Review scope and date are not recorded; source checked does not establish full-text review.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Machine-learning prioritization and CRISPR knockout identify OsWOX13 as a rice heat-tolerance regulator. Hainan University; Guizhou University; National Institute of Agricultural Science, Rural Development Administration (Republic of Korea); Pusan National University; Kookmin University, published 22 Dec 2025. Source: https://pubmed.ncbi.nlm.nih.gov/41424172/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2025-12-machine-learning-prioritization-and-crispr-knockout-identify-oswox13-as-a-rice-heat-tolerance-regulator.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Machine-learning%20prioritization%20and%20CRISPR%20knockout%20identify%20OsWOX13%20as%20a%20rice%20heat-tolerance%20regulator&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-12-machine-learning-prioritization-and-crispr-knockout-identify-oswox13-as-a-rice-heat-tolerance-regulator.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-12-machine-learning-prioritization-and-crispr-knockout-identify-oswox13-as-a-rice-heat-tolerance-regulator.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2025-12-machine-learning-prioritization-and-crispr-knockout-identify-oswox13-as-a-rice-heat-tolerance-regulator.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2025-12-machine-learning-prioritization-and-crispr-knockout-identify-oswox13-as-a-rice-heat-tolerance-regulator">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-biology.html">Browse biology discoveries</a>. <a href="../profiles/year-2025.html">Browse 2025 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 140 active biology entries with a source publication date in 2025, 97 (69.3%) have the same annotated test type: <b>direct test</b>. 2 of 140 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=biology&amp;year=2025#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-01-study-10-1007-s10067-026-07950-1.html">Forest-based gene selection links PGAP1 and TMBIM1 expression to systemic sclerosis</a> &middot; 31 Jan 2026 · Similar topic in the same field</li><li><a href="../share/2026-01-applying-traditional-and-machine-learning-based-gwas-approaches-for-marker-trait-identification.html">Applying traditional and machine learning-based GWAS approaches for marker-trait identification in wheat</a> &middot; 28 Jan 2026 · Similar topic in the same field</li><li><a href="../share/2026-11-fabp4-platinum-resistance-ovarian-cancer.html">Machine learning prioritizes FABP4 as a platinum-resistance factor in ovarian cancer</a> &middot; 10 Nov 2026 · Similar topic in the same field</li><li><a href="../share/2020-12-estimating-the-growing-stem-volume-of-coniferous-plantations-based-on-random-fores.html">Estimating the Growing Stem Volume of Coniferous Plantations Based on Random Forest Using an Optimized Variable Selection Method</a> &middot; 17 Dec 2020 · Similar topic in the same field</li><li><a href="../share/2026-07-explainable-ai-identifies-recombination-and-chromatin-environment-as.html">Explainable AI identifies recombination and chromatin environment as key predictors of subgenome evolution in maize and Brassica</a> &middot; 14 Jul 2026 · Similar topic in the same field</li></ul></div></section>
 </main>
 

@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">The short version</h2><div class="plain-grid"><div><h3>In plain words</h3><p>In a randomized study of 5,869 adults, a post-hoc analysis found that procedures yielding benign pathology occurred in 0.95% with AI-assisted reporting and 3.54% with standard care. Among treated lesions the rates were 16.4% and 40.3%.</p></div><div><h3>Why it matters</h3><p>The trial tested whether AI-supported CT reporting can change intervention patterns. Clinicians made treatment decisions.</p></div></div><div class="plain-grid"><div><h3>How tested is it?</h3><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 3 of 4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span> <span data-i18n>Independently or prospectively checked</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div><div><h3>What we still do not know</h3><p>Single-centre, developer-run; treated-lesion result depends on post-randomization treatment; cystic renal mass subgroup not significant. No long-term cancer or safety data.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=CT-based%20AI%20risk%20support%20for%20cystic%20renal%20masses%3A%20multicenter%20validation%2C%20reader%20study%2C%20and%20a%20randomized%20implementation%20study&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-1016-j-eclinm-2026-104279.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-1016-j-eclinm-2026-104279.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-11-1016-j-eclinm-2026-104279.png" download>Download image</a></li></ul></section><h2>For specialists</h2><div class="piatto"><article class="voce" id="2026-11-1016-j-eclinm-2026-104279">
     <div class="voce-meta"><time datetime="2026-11-03">3 Nov 2026</time><a href="../profiles/org-changhai-hospital.html">Changhai Hospital; Naval Medical University; Hebei Medical University; Hohhot First Hospital; 411th Hospital of Rongtong Healthcare Group; First Hospital of Fuzhou; Hebei Provincial People’s Hospital</a></div>
-    <h3>CT-based AI risk support for cystic renal masses: multicenter validation, reader study, and a randomized implementation study</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A single-hospital randomized implementation study enrolled 5,869 adults undergoing contrast-enhanced abdominal CT. In a post-hoc analysis of all randomized participants, intervention yielding benign pathology occurred in 0.95% with AI-assisted reporting versus 3.54% with standard care, a difference of −2.59 percentage points (95% CI −3.38 to −1.85). Among treated lesions, the proportions were 16.4% and 40.3%. The treated cystic renal mass subgroup result was inconclusive. Separate retrospective validation included five external hospitals, and a six-radiologist crossover study found higher AUROC and shorter reading time with AI. The implementation study did not establish long-term clinical safety or cancer outcomes.</p>
     <p class="tech"><span>Technology:</span> KITE-CRM deep-learning CT malignancy-risk model</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 4/5, novelty 3/5">Editorial relevance 67<span class="metro" aria-hidden="true"><i style="width:67%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13755345/" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-11-1016-j-eclinm-2026-104279&amp;record_id=2026-11-1016-j-eclinm-2026-104279&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-1016-j-eclinm-2026-104279.html&amp;source=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC13755345%2F" rel="noopener" aria-label="Suggest a correction: CT-based AI risk support for cystic renal masses: multicenter validation, reader study, and a randomized implementation study">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> CT-based AI risk support for cystic renal masses: multicenter validation, reader study, and a randomized implementation study. Changhai Hospital; Naval Medical University; Hebei Medical University; Hohhot First Hospital; 411th Hospital of Rongtong Healthcare Group; First Hospital of Fuzhou; Hebei Provincial People’s Hospital, published 3 Nov 2026. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13755345/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-11-1016-j-eclinm-2026-104279.html.</p></article></div>
     <p class="sez-sub"><a href="/#discovery=2026-11-1016-j-eclinm-2026-104279">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 883 active medicine entries with a source publication date in 2026, 33 (3.7%) have the same annotated test type: <b>prospective or independent check</b>. 2 of 883 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-10-prophet-ct-perineural-invasion-pancreatic-cancer.html">An anatomy-informed CT phenotype estimates extrapancreatic perineural-invasion risk in pancreatic cancer</a> &middot; 28 Oct 2026 · Same field and first-listed affiliation</li><li><a href="../share/2025-06-establishment-and-validation-of-an-artificial-intelligence-based-system.html">Establishment and validation of an artificial intelligence-based system for identifying the culprit vessel in patients with ST-segment elevated myocardial infarction: the ALERT study</a> &middot; 30 Jun 2025 · Same field and first-listed affiliation</li><li><a href="../share/2025-12-early-esophageal-scc-multimodal-deep-learning.html">Multimodal deep learning detects early esophageal neoplasia and invasion depth</a> &middot; 30 Dec 2025 · Same field and first-listed affiliation</li><li><a href="../share/2023-05-identification-of-high-risk-factors-associated-with-mortality-at-1-3-and.html">Identification of high-risk factors associated with mortality at 1-, 3-, and 5-year intervals in gastric cancer patients undergoing radical surgery and immunotherapy: an 8-year multicenter retrospective analysis</a> &middot; 31 May 2023 · Similar topic in the same field</li><li><a href="../share/2023-08-masai-mammografia.html">MASAI: AI-assisted mammography screening in a randomized trial</a> &middot; 2 Aug 2023 · Similar topic in the same field</li></ul></div></section>
 </main>
 

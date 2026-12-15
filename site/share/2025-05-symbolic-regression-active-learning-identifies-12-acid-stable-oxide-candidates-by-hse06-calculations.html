@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2025-05-symbolic-regression-active-learning-identifies-12-acid-stable-oxide-candidates-by-hse06-calculations">
     <div class="voce-meta"><time datetime="2025-05-26">26 May 2025</time><a href="../profiles/org-fritz-haber-institute-of-the-max-planck-society.html">Fritz Haber Institute of the Max Planck Society</a></div>
-    <h3>Symbolic-regression active learning identifies 12 acid-stable oxide candidates by HSE06 calculations</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A SISSO symbolic-regression active-learning workflow identified 12 acid-stable oxide candidates from a pool of 1,470 within 30 active-learning iterations, using high-quality DFT-HSE06 Pourbaix calculations to evaluate oxygen-evolution stability. Many candidates had not been previously identified by widely used GGA calculations. The model’s property maps and uncertainty estimates helped direct calculations toward promising, underexplored regions of oxide space.</p>
     <p class="tech"><span>Technology:</span> SISSO symbolic regression with bootstrap and Monte Carlo feature-dropout ensembles in an active-learning loop</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 2/5, novelty 3/5">Editorial relevance 47<span class="metro" aria-hidden="true"><i style="width:47%"></i></span></span>
+
       <span class="etich">materials</span>
       <span class="collegamenti"><a href="https://www.nature.com/articles/s41524-025-01596-4" rel="noopener">Published article (nature.com)</a><a href="https://doi.org/10.1038/s41524-025-01596-4" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2025-05-symbolic-regression-active-learning-identifies-12-acid-stable-oxide-candidates-by-hse06-calculations&amp;record_id=2025-05-symbolic-regression-active-learning-identifies-12-acid-stable-oxide-candidates-by-hse06-calculations&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-05-symbolic-regression-active-learning-identifies-12-acid-stable-oxide-candidates-by-hse06-calculations.html&amp;source=https%3A%2F%2Fwww.nature.com%2Farticles%2Fs41524-025-01596-4" rel="noopener" aria-label="Suggest a correction: Symbolic-regression active learning identifies 12 acid-stable oxide candidates by HSE06 calculations">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>SISSO models learned compact descriptors of acid stability from existing calculations; model ensembles estimated prediction uncertainty, and a probability-of-feasibility acquisition strategy selected the next oxide for expensive DFT-HSE06 evaluation. The resulting feedback loop searched 1,470 candidates and identified 12 materials meeting the authors’ acid-stability criterion in 30 iterations, more efficiently than random selection.</dd></div><div><dt>Test and result</dt><dd>A SISSO symbolic-regression active-learning workflow identified 12 acid-stable oxide candidates from a pool of 1,470 within 30 active-learning iterations, using high-quality DFT-HSE06 Pourbaix calculations to evaluate oxygen-evolution stability.</dd></div><div><dt>Limitation / still unknown</dt><dd>This is a computational materials-property result, not experimental synthesis or electrochemical validation. The oxide structures were drawn from a known candidate space; the authors explicitly define “discovery” here as evaluating a previously unevaluated property, not discovering entirely new compounds. Acid stability is labeled at ΔG_Pourbaix^OER ≤ 0.10 eV/atom, a threshold that allows small positive values on the basis of potential self-passivation. The result depends on HSE06 DFT and the selected Pourbaix phases/conditions; practical catalytic stability must be tested experimentally.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://www.nature.com/articles/s41524-025-01596-4" rel="noopener">https://www.nature.com/articles/s41524-025-01596-4</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>SISSO models learned compact descriptors of acid stability from existing calculations; model ensembles estimated prediction uncertainty, and a probability-of-feasibility acquisition strategy selected the next oxide for expensive DFT-HSE06 evaluation. The resulting feedback loop searched 1,470 candidates and identified 12 materials meeting the authors’ acid-stability criterion in 30 iterations, more efficiently than random selection.</dd></div><div><dt>Limitation / still unknown</dt><dd>This is a computational materials-property result, not experimental synthesis or electrochemical validation. The oxide structures were drawn from a known candidate space; the authors explicitly define “discovery” here as evaluating a previously unevaluated property, not discovering entirely new compounds. Acid stability is labeled at ΔG_Pourbaix^OER ≤ 0.10 eV/atom, a threshold that allows small positive values on the basis of potential self-passivation. The result depends on HSE06 DFT and the selected Pourbaix phases/conditions; practical catalytic stability must be tested experimentally.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://www.nature.com/articles/s41524-025-01596-4" rel="noopener">https://www.nature.com/articles/s41524-025-01596-4</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked separately.</p>
       <p>Review scope and date are not recorded; source checked does not establish full-text review.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Symbolic-regression active learning identifies 12 acid-stable oxide candidates by HSE06 calculations. Fritz Haber Institute of the Max Planck Society, published 26 May 2025. Source: https://www.nature.com/articles/s41524-025-01596-4. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2025-05-symbolic-regression-active-learning-identifies-12-acid-stable-oxide-candidates-by-hse06-calculations.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Symbolic-regression%20active%20learning%20identifies%2012%20acid-stable%20oxide%20candidates%20by%20HSE06%20calculations&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-05-symbolic-regression-active-learning-identifies-12-acid-stable-oxide-candidates-by-hse06-calculations.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-05-symbolic-regression-active-learning-identifies-12-acid-stable-oxide-candidates-by-hse06-calculations.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2025-05-symbolic-regression-active-learning-identifies-12-acid-stable-oxide-candidates-by-hse06-calculations.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2025-05-symbolic-regression-active-learning-identifies-12-acid-stable-oxide-candidates-by-hse06-calculations">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-materials.html">Browse materials discoveries</a>. <a href="../profiles/year-2025.html">Browse 2025 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 58 active materials entries with a source publication date in 2025, 10 (17.2%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 58 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=materials&amp;year=2025#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2023-08-active-learning-search-experimentally-realizes-a-high-zt-cu1xagxgate2-thermoelectric.html">Active-learning search experimentally realizes a high-zT Cu₁₋ₓAgₓGaTe₂ thermoelectric</a> &middot; 21 Aug 2023 · Similar topic in the same field</li><li><a href="../share/2020-07-study-10-1039-d0sc01101k.html">Autonomous intelligent agents for accelerated materials discovery</a> &middot; 30 Jul 2020 · Similar topic in the same field</li><li><a href="../share/2025-10-active-learning-discovers-three-high-entropy-thermoelectrics-with-zt-above-2.html">Active learning discovers three high-entropy thermoelectrics with zT above 2</a> &middot; 9 Oct 2025 · Similar topic in the same field</li><li><a href="../share/2026-04-ml-guided-discovery-of-5ani-passivator-yields-high-efficiency-stable-perovskite-solar-cells.html">ML-guided discovery of 5ANI passivator yields high-efficiency, stable perovskite solar cells</a> &middot; 14 Apr 2026 · Similar topic in the same field</li><li><a href="../share/2022-10-high-entropy-invar-alloys.html">Machine learning and DFT discover high-entropy Invar alloys</a> &middot; 6 Oct 2022 · Similar topic in the same field</li></ul></div></section>
 </main>
 

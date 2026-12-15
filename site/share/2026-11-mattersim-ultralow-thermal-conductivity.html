@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-11-mattersim-ultralow-thermal-conductivity">
     <div class="voce-meta"><time datetime="2026-11-30">30 Nov 2026</time><a href="../profiles/org-university-of-science-and-technology-beijing.html">University of Science and Technology Beijing; Northwestern Polytechnical University</a></div>
-    <h3>MatterSim-guided screening predicts ultralow heat conduction</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Fine-tuned MatterSim screened 8,974 compounds for heat transport. First-principles calculations predicted room-temperature lattice thermal conductivity below 1 W/m/K in 104 of 149 evaluated low-conductivity candidates. These are calculated properties, not new measurements or proof of synthesis; the high-conductivity search recovered known examples.</p>
     <p class="tech"><span>Technology:</span> Fit-MatterSim</p>
     <p class="modello">Family MatterSim: <a href="../profiles/family-mattersim.html">profile</a> &middot; <a href="../models.html#fam-mattersim">models page</a></p>
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 3/5, novelty 3/5">Editorial relevance 60<span class="metro" aria-hidden="true"><i style="width:60%"></i></span></span>
+
       <span class="etich">materials</span>
       <span class="collegamenti"><a href="https://arxiv.org/abs/2611.40564" rel="noopener">Preprint (arXiv)</a><a href="https://arxiv.org/html/2611.40564v1" rel="noopener">Preprint (arXiv v1)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-11-mattersim-ultralow-thermal-conductivity&amp;record_id=2026-11-mattersim-ultralow-thermal-conductivity&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-mattersim-ultralow-thermal-conductivity.html&amp;source=https%3A%2F%2Farxiv.org%2Fabs%2F2611.40564" rel="noopener" aria-label="Suggest a correction: MatterSim-guided screening predicts ultralow heat conduction">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> MatterSim-guided screening predicts ultralow heat conduction. University of Science and Technology Beijing; Northwestern Polytechnical University, posted 30 Nov 2026. Source: https://arxiv.org/abs/2611.40564. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-11-mattersim-ultralow-thermal-conductivity.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=MatterSim-guided%20screening%20predicts%20ultralow%20heat%20conduction&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-mattersim-ultralow-thermal-conductivity.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-mattersim-ultralow-thermal-conductivity.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-11-mattersim-ultralow-thermal-conductivity.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-11-mattersim-ultralow-thermal-conductivity">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-materials.html">Browse materials discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 155 active materials entries with a source publication date in 2026, 106 (68.4%) have the same annotated test type: <b>direct test</b>. 0 of 155 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=materials&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-11-mattersim-phononic-gap-lithium-binaries.html">MatterSim screening identifies low-conductivity lithium-metal candidates</a> &middot; 23 Nov 2026 · Shared model family</li><li><a href="../share/2026-05-mattersim-tap.html">MatterSim and tantalum phosphide as a good heat conductor</a> &middot; 12 May 2026 · Shared model family</li><li><a href="../share/2026-10-predicted-copper-dice-lattice-in-molybdenum-disulfide.html">A model-screened copper pattern was lowest in a MoS₂ structure search</a> &middot; 27 Oct 2026 · Shared model family</li><li><a href="../share/2026-10-generative-design-and-graph-neural-network-screening-of-novel-bimetallic-alloy-catalysts-for-the-hydrogen-evolution-reaction.html">Generative Design and Graph Neural Network Screening of Novel Bimetallic Alloy Catalysts for the Hydrogen Evolution Reaction</a> &middot; 30 Oct 2026 · Shared model family</li><li><a href="../share/2022-08-hydroxide-oer-random-forest.html">Random forest predicts oxygen evolution activity and guides a new hydroxide catalyst</a> &middot; 31 Aug 2022 · Same field and first-listed affiliation</li></ul></div></section>
 </main>
 

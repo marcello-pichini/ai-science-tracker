@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import os
 import re
 import sys
 from datetime import date
@@ -109,53 +110,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -412,15 +370,11 @@ def refresh_chrome(text: str, switcher: str, page: str) -> str:
 
 
 def detect_html(pages: tuple[str, ...]) -> str:
-    # If storage throws, do not auto-redirect: the visitor could not keep an
-    # explicit English choice, and the next load would bounce them back.
     return (
         '<script>' + DETECT_FN +
         'try{document.documentElement.classList.add("js");}catch(e){}'
-        'try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}'
-        'if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}'
-        'var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:'
-        + json.dumps(list(pages)) + '});if(dest)location.replace(dest);}}catch(e){}</script>'
+        'try{var dest=astResolveLanguage({path:location.pathname,search:location.search||"",hash:location.hash||""});'
+        'if(dest)location.replace(dest);}catch(e){}</script>'
     )
 
 
@@ -1071,26 +1025,9 @@ def refresh_embedded_detection(text: str, pages: tuple[str, ...]) -> str:
     """Replace an already-inserted copy of the detector with the current one."""
     if 'astResolveLanguage' not in text:
         return text
-    fresh = DETECT_FN.strip()
-    text, n = re.subn(
-        r'(?:globalThis\.astCleanPath = function \(path\) \{.*?\n\};\n)?'
-        r'globalThis\.astResolveLanguage = function \(input\) \{.*?globalThis\.astEquivalent = function \(lang, path, search, hash, pages\) \{.*?\n\};',
-        fresh, text, flags=re.S)
-    if n < 1:
-        raise RuntimeError('could not refresh the language detector')
-    caller = (
-        'try{document.documentElement.classList.add("js");}catch(e){}'
-        'try{var saved=null;var storageOk=true;try{saved=localStorage.getItem("ast-lang");}catch(e){storageOk=false;}'
-        'if(storageOk){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}'
-        'var dest=astResolveLanguage({ua:navigator.userAgent||"",languages:navigator.languages&&navigator.languages.length?Array.prototype.slice.call(navigator.languages):[navigator.language||""],timezone:tz,path:location.pathname,search:location.search||"",hash:location.hash||"",saved:saved||"",pages:'
-        + json.dumps(list(pages)) + '});if(dest)location.replace(dest);}}catch(e){}'
-    )
-    text, n = re.subn(
-        r'try\{var saved=null;try\{saved=localStorage\.getItem\("ast-lang"\);\}catch\(e\)\{\}var tz="";try\{tz=Intl\.DateTimeFormat\(\)\.resolvedOptions\(\)\.timeZone\|\|"";\}catch\(e\)\{\}var dest=astResolveLanguage\(\{.*?\}\);if\(dest\)location\.replace\(dest\);\}catch\(e\)\{\}',
-        caller, text, count=1, flags=re.S)
-    if 'location.replace(dest)' in text and 'storageOk' not in text:
-        raise RuntimeError('could not refresh the language redirect')
-    return text
+    # Replace the head detector as a unit: historical callers read browser/storage hints.
+    return re.sub(r'<script>\s*(?:globalThis\.astCleanPath|globalThis\.astResolveLanguage).*?</script>',
+                  lambda _: detect_html(pages), text, count=1, flags=re.S)
 
 
 TITLE_SUFFIX = ' · AI Science Tracker'
@@ -1384,12 +1321,58 @@ def write_locale_pages(root: Path | None = None, strict: bool = True) -> None:
     if problems and strict:
         preview = '\n'.join(problems[:40])
         raise SystemExit(f'Untranslated prose ({len(problems)}):\n{preview}')
+    if english_only_enabled():
+        apply_english_only(root)
     # Silence unused in case a locale inherits English explicitly.
     del english
 
 
+def english_only_enabled() -> bool:
+    """Retirement is a separate opt-in release, never the default language policy."""
+    return os.environ.get('AST_ENGLISH_ONLY') == '1'
+
+
+def english_redirect_map() -> dict[str, str]:
+    """The 155 published alternate URLs have exact English equivalents."""
+    return {public_url(page, lang): public_url(page)
+            for lang in LOCALES for page in SITEMAP_PAGES if page != 'profile.html'}
+
+
+def apply_english_only(root: Path | None = None) -> None:
+    """Generate compatibility pages; keep translation sources and locale 404 status."""
+    root = root or ROOT
+    site = site_root(root)
+    for path in site.rglob('*.html'):
+        if path.relative_to(site).parts[0] in LOCALES:
+            continue
+        text = path.read_text(encoding='utf-8')
+        text = re.sub(r'<link rel="alternate" hreflang="[^"]+"[^>]*>\n?', '', text)
+        text = re.sub(r'<meta property="og:locale:alternate"[^>]*>\n?', '', text)
+        text = re.sub(r'<details\b[^>]*id="lang-details".*?</details>', '', text, flags=re.S)
+        path.write_text(text, encoding='utf-8')
+    for lang in LOCALES:
+        for page in SITEMAP_PAGES:
+            target = public_url(page)
+            # Query and fragment belong to the requested page, including deep links.
+            script = 'location.replace(' + json.dumps(target) + '+location.search+location.hash);'
+            text = ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
+                    '<meta name="viewport" content="width=device-width, initial-scale=1">'
+                    '<meta name="robots" content="noindex,follow">'
+                    '<title>Page moved · AI Science Tracker</title>'
+                    f'<link rel="canonical" href="{target}">'
+                    f'<script>{script}</script></head><body>'
+                    f'<p>This page is available in English. <a href="{target}">Continue to the page</a>.</p>'
+                    '</body></html>\n')
+            (site / lang / page).write_text(text, encoding='utf-8')
+        # A custom 404 remains an error response, with root-relative assets and links.
+        (site / lang / '404.html').write_text((site / '404.html').read_text(encoding='utf-8'), encoding='utf-8')
+
+
 def sitemap_entries() -> str:
     """Extra <url> rows for language editions, with hreflang alternates on every static page."""
+    if english_only_enabled():
+        return ''.join(f'<url><loc>{html.escape(public_url(page), quote=True)}</loc></url>\n'
+                       for page in SITEMAP_PAGES)
     rows = []
     for page in SITEMAP_PAGES:
         links = [f'<xhtml:link rel="alternate" hreflang="en" href="{html.escape(public_url(page, "en"), quote=True)}"/>']

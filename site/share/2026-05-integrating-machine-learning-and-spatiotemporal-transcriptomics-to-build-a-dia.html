@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-05-integrating-machine-learning-and-spatiotemporal-transcriptomics-to-build-a-dia">
     <div class="voce-meta"><time datetime="2026-05-30">30 May 2026</time><a href="../profiles/org-shandong-university-of-traditional-chinese-medicine.html">Shandong University of Traditional Chinese Medicine; Affiliated Hospital of Shandong University of Traditional Chinese Medicine</a></div>
-    <h3>Integrating machine learning and spatiotemporal transcriptomics to build a diagnostic model for osteosarcoma metastasis and to decipher the role of necroptosis genes</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A glmBoost+Ridge model selected seven genes from public osteosarcoma transcriptomic data to classify metastatic status; the paper reports AUC 0.861 in training and 0.873 in validation, plus RT-qPCR comparison across four cell lines. This is a retrospective computational diagnostic result with preliminary cell-line support, not a clinically validated diagnostic or causal mechanism.</p>
     <p class="tech"><span>Technology:</span> Gradient boosting with ridge regularization</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 2/5, novelty 3/5">Editorial relevance 47<span class="metro" aria-hidden="true"><i style="width:47%"></i></span></span>
+
       <span class="etich">biology</span>
       <span class="collegamenti"><a href="https://doi.org/10.1007/s12672-026-05293-6" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-05-integrating-machine-learning-and-spatiotemporal-transcriptomics-to-build-a-dia&amp;record_id=2026-05-integrating-machine-learning-and-spatiotemporal-transcriptomics-to-build-a-dia&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-05-integrating-machine-learning-and-spatiotemporal-transcriptomics-to-build-a-dia.html&amp;source=https%3A%2F%2Flink.springer.com%2Farticle%2F10.1007%2Fs12672-026-05293-6" rel="noopener" aria-label="Suggest a correction: Integrating machine learning and spatiotemporal transcriptomics to build a diagnostic model for osteosarcoma metastasis and to decipher the role of necroptosis genes">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Integrating machine learning and spatiotemporal transcriptomics to build a diagnostic model for osteosarcoma metastasis and to decipher the role of necroptosis genes. Shandong University of Traditional Chinese Medicine; Affiliated Hospital of Shandong University of Traditional Chinese Medicine, published 30 May 2026. Source: https://link.springer.com/article/10.1007/s12672-026-05293-6. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-05-integrating-machine-learning-and-spatiotemporal-transcriptomics-to-build-a-dia.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Integrating%20machine%20learning%20and%20spatiotemporal%20transcriptomics%20to%20build%20a%20diagnostic%20model%20for%20osteosarcoma%20metastasis%20and%20to%20decipher%20the%20role%20of%20necroptosis%20genes&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-05-integrating-machine-learning-and-spatiotemporal-transcriptomics-to-build-a-dia.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-05-integrating-machine-learning-and-spatiotemporal-transcriptomics-to-build-a-dia.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-05-integrating-machine-learning-and-spatiotemporal-transcriptomics-to-build-a-dia.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-05-integrating-machine-learning-and-spatiotemporal-transcriptomics-to-build-a-dia">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-biology.html">Browse biology discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 389 active biology entries with a source publication date in 2026, 140 (36.0%) have the same annotated test type: <b>retrospective or benchmark</b>. 2 of 389 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=biology&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-05-systematic-analysis-of-bacterial-lipopolysaccharide-related-genes-and-im.html">Systematic analysis of bacterial lipopolysaccharide-related genes and immune cell infiltration characteristics in pediatric septic shock using integrated bioinformatics and machine learning approaches</a> &middot; 29 May 2026 · Similar topic in the same field</li><li><a href="../share/2025-06-exploring-the-association-between-circadian-rhythms-and-osteoporo.html">Exploring the association between circadian rhythms and osteoporosis: new diagnostic and therapeutic targets identified via machine learning</a> &middot; 26 Jun 2025 · Similar topic in the same field</li><li><a href="../share/2025-11-identification-of-angiogenesis-related-hub-genes-in-proliferative-diabetic-retinopathy-via-integrate-0ca8aed3.html">Identification of angiogenesis-related hub genes in proliferative diabetic retinopathy via integrated transcriptomics and machine learning</a> &middot; 28 Nov 2025 · Similar topic in the same field</li><li><a href="../share/2026-11-fabp4-platinum-resistance-ovarian-cancer.html">Machine learning prioritizes FABP4 as a platinum-resistance factor in ovarian cancer</a> &middot; 10 Nov 2026 · Similar topic in the same field</li><li><a href="../share/2023-08-ml-rif-endometrial-metabolic-biomarkers.html">Machine learning selects metabolic biomarker genes for recurrent implantation failure</a> &middot; 30 Aug 2023 · Similar topic in the same field</li></ul></div></section>
 </main>
 

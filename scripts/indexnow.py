@@ -144,11 +144,46 @@ def changed_urls(base, head):
     return sorted(urls)
 
 
-def main(base, head):
+def material_changes(urls, before, after, old_records, new_records):
+    """For template-wide diffs, notify location and record changes only."""
+    affected = set(before) ^ set(after)
+    affected.update(ORIGIN + 'share/' + quote(key) + '.html'
+                    for key in old_records.keys() | new_records.keys()
+                    if old_records.get(key) != new_records.get(key))
+    return sorted(set(urls) & affected)
+
+
+def release_urls(base, head):
     urls = changed_urls(base, head)
+    if len(urls) <= 100:
+        return urls
+
+    def records(revision):
+        data = {}
+        for name in ('discoveries', 'archived-discoveries'):
+            for row in json.loads(git('show', f'{revision}:data/{name}.json')):
+                data[row['id']] = (name, row)
+        for key, value in json.loads(git('show', f'{revision}:data/plain-language.json'))['records'].items():
+            data[key] = (data.get(key), value)
+        return data
+
+    selected = material_changes(urls, snapshot(base)[1].values(), snapshot(head)[1].values(),
+                                records(base), records(head))
+    print(f'Large page change: selected {len(selected)} location or record changes from {len(urls)} URLs.')
+    return selected
+
+
+def main(base, head):
+    urls = release_urls(base, head)
+    if len(urls) > 100:
+        raise ValueError(f'Automatic notification limit exceeded ({len(urls)} URLs). No request sent.')
     if not urls:
         print('No changed pages.')
         return
+    send_batches(urls)
+
+
+def send_batches(urls):
     for start in range(0, len(urls), 10000):
         batch = urls[start:start + 10000]
         body = json.dumps({'host': HOST, 'key': KEY, 'keyLocation': f'{ORIGIN}{KEY}.txt',

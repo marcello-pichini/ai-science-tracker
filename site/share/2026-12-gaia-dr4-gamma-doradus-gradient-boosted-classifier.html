@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-12-gaia-dr4-gamma-doradus-gradient-boosted-classifier">
     <div class="voce-meta"><time datetime="2026-12-07">7 Dec 2026</time><a href="../profiles/org-ku-leuven.html">KU Leuven</a></div>
-    <h3>Gradient-boosted classifier recovers 22,315 gamma Doradus candidates missing from Gaia DR4</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A gradient-boosted classifier was trained on the Gaia Data Release 4 latent representation and the dominant frequency of the G time series for 141,121 sources, using TESS classifications as labels. The resulting main catalogue contains 22,315 gamma Doradus candidates, 16,928 of them in a high-purity subsample, and 85% are new, most of them classified as solar-like variables or left unclassified in Data Release 4, which lists only 408 gamma Doradus stars. Completeness decreases from 83% at G&lt;13 to 44% at G=14-15, with upper limits on purity of 0.92-0.97. TESS light curves confirm the dominant Gaia frequency for about 80% of the members, and about half of them are multiperiodic. The work is a preprint and the candidates have not been spectroscopically confirmed.</p>
     <p class="tech"><span>Technology:</span> Gradient-boosted classifier</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 2/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">astronomy</span>
       <span class="collegamenti"><a href="https://arxiv.org/abs/2612.11414" rel="noopener">Preprint</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-12-gaia-dr4-gamma-doradus-gradient-boosted-classifier&amp;record_id=2026-12-gaia-dr4-gamma-doradus-gradient-boosted-classifier&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-12-gaia-dr4-gamma-doradus-gradient-boosted-classifier.html&amp;source=https%3A%2F%2Farxiv.org%2Fabs%2F2612.11414" rel="noopener" aria-label="Suggest a correction: Gradient-boosted classifier recovers 22,315 gamma Doradus candidates missing from Gaia DR4">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Gradient-boosted classifier recovers 22,315 gamma Doradus candidates missing from Gaia DR4. KU Leuven, posted 7 Dec 2026. Source: https://arxiv.org/abs/2612.11414. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-12-gaia-dr4-gamma-doradus-gradient-boosted-classifier.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Gradient-boosted%20classifier%20recovers%2022%2C315%20gamma%20Doradus%20candidates%20missing%20from%20Gaia%20DR4&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-12-gaia-dr4-gamma-doradus-gradient-boosted-classifier.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-12-gaia-dr4-gamma-doradus-gradient-boosted-classifier.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-12-gaia-dr4-gamma-doradus-gradient-boosted-classifier.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-12-gaia-dr4-gamma-doradus-gradient-boosted-classifier">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-astronomy.html">Browse astronomy discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 51 active astronomy entries with a source publication date in 2026, 33 (64.7%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 51 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=astronomy&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-12-gaia-dr4-new-variable-agn-candidates.html">Gaia analysis identifies 71,686 additional variable active-galaxy candidates</a> &middot; 1 Dec 2026 · Similar topic in the same field</li><li><a href="../share/2024-06-machine-learning-helps-identify-61-new-cataclysmic-variables-in-sdss-v-spectroscopy.html">Machine learning helps identify 61 new cataclysmic variables in SDSS-V spectroscopy</a> &middot; 8 Nov 2024 · Similar topic in the same field</li><li><a href="../share/2026-12-macchininos-flags-potential-rr-lyrae-stars.html">Gaia machine-learning cascade flags 7,841 potential RR Lyrae stars</a> &middot; 3 Dec 2026 · Similar topic in the same field</li><li><a href="../share/2026-12-neural-network-vetting-ic348-brown-dwarf-companion.html">Neural-network vetting of a Hubble H-alpha survey identifies a brown dwarf companion in IC 348</a> &middot; 9 Dec 2026 · Similar topic in the same field</li><li><a href="../share/2022-10-fleet-guided-observing-campaign-classifies-superluminous-supernovae.html">FLEET-guided observing campaign classifies superluminous supernovae</a> &middot; 19 Oct 2022 · Similar topic in the same field</li></ul></div></section>
 </main>
 

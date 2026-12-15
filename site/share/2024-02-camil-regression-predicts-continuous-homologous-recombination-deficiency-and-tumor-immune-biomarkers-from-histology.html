@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2024-02-camil-regression-predicts-continuous-homologous-recombination-deficiency-and-tumor-immune-biomarkers-from-histology">
     <div class="voce-meta"><time datetime="2024-02-10">10 Feb 2024</time><a href="../profiles/org-tud-dresden-university-of-technology.html">Technische Universität Dresden; University Hospital Dresden</a></div>
-    <h3>CAMIL regression predicts continuous homologous-recombination deficiency and tumor immune biomarkers from histology</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A self-supervised, attention-based deep-learning regression model predicted continuous homologous-recombination deficiency (HRD) scores and tumor-microenvironment biomarkers from H&amp;E pathology slides. On TCGA internal validation, HRD classification AUROC exceeded 0.70 in five of seven cancer types; external CPTAC validation reached AUROC 0.81 for lung adenocarcinoma and 0.96 for endometrial cancer. In 2,297 colorectal-cancer patients in the DACHS cohort, continuous regression scores for leukocyte fraction and lymphocyte-infiltration-related signatures were independently prognostic in multivariable survival analysis.</p>
     <p class="tech"><span>Technology:</span> CAMIL regression, a self-supervised contrastive-clustering and attention-based multiple-instance deep-learning model</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 2/5, novelty 2/5">Editorial relevance 47<span class="metro" aria-hidden="true"><i style="width:47%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://www.nature.com/articles/s41467-024-45589-1.pdf" rel="noopener">Published article (PDF)</a><a href="https://doi.org/10.1038/s41467-024-45589-1" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2024-02-camil-regression-predicts-continuous-homologous-recombination-deficiency-and-tumor-immune-biomarkers-from-histology&amp;record_id=2024-02-camil-regression-predicts-continuous-homologous-recombination-deficiency-and-tumor-immune-biomarkers-from-histology&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-02-camil-regression-predicts-continuous-homologous-recombination-deficiency-and-tumor-immune-biomarkers-from-histology.html&amp;source=https%3A%2F%2Fwww.nature.com%2Farticles%2Fs41467-024-45589-1.pdf" rel="noopener" aria-label="Suggest a correction: CAMIL regression predicts continuous homologous-recombination deficiency and tumor immune biomarkers from histology">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>The model analyzed whole-slide H&amp;E images to estimate continuous HRD and tumor-microenvironment biomarker scores. The team compared regression with classification methods across cohorts, externally validated HRD predictions in CPTAC, and tested prognostic associations of predicted scores in a separate retrospective colorectal-cancer cohort.</dd></div><div><dt>Test and result</dt><dd>On TCGA internal validation, HRD classification AUROC exceeded 0.70 in five of seven cancer types; external CPTAC validation reached AUROC 0.81 for lung adenocarcinoma and 0.96 for endometrial cancer.</dd></div><div><dt>Limitation / still unknown</dt><dd>Retrospective computational pathology analysis; the model predicts molecular and immune-related biomarkers from slides and does not replace confirmatory molecular testing or establish treatment selection benefit. HRD performance varied by cancer type, with weak internal performance in some cohorts. The reported survival associations in DACHS are prognostic associations, not evidence that using model predictions improves patient outcomes. Scores and endpoints were tested in the named datasets.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://www.nature.com/articles/s41467-024-45589-1.pdf" rel="noopener">https://www.nature.com/articles/s41467-024-45589-1.pdf</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>The model analyzed whole-slide H&amp;E images to estimate continuous HRD and tumor-microenvironment biomarker scores. The team compared regression with classification methods across cohorts, externally validated HRD predictions in CPTAC, and tested prognostic associations of predicted scores in a separate retrospective colorectal-cancer cohort.</dd></div><div><dt>Limitation / still unknown</dt><dd>Retrospective computational pathology analysis; the model predicts molecular and immune-related biomarkers from slides and does not replace confirmatory molecular testing or establish treatment selection benefit. HRD performance varied by cancer type, with weak internal performance in some cohorts. The reported survival associations in DACHS are prognostic associations, not evidence that using model predictions improves patient outcomes. Scores and endpoints were tested in the named datasets.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://www.nature.com/articles/s41467-024-45589-1.pdf" rel="noopener">https://www.nature.com/articles/s41467-024-45589-1.pdf</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked separately.</p>
       <p>Review scope and date are not recorded; source checked does not establish full-text review.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> CAMIL regression predicts continuous homologous-recombination deficiency and tumor immune biomarkers from histology. Technische Universität Dresden; University Hospital Dresden, published 10 Feb 2024. Source: https://www.nature.com/articles/s41467-024-45589-1.pdf. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2024-02-camil-regression-predicts-continuous-homologous-recombination-deficiency-and-tumor-immune-biomarkers-from-histology.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=CAMIL%20regression%20predicts%20continuous%20homologous-recombination%20deficiency%20and%20tumor%20immune%20biomarkers%20from%20histology&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-02-camil-regression-predicts-continuous-homologous-recombination-deficiency-and-tumor-immune-biomarkers-from-histology.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2024-02-camil-regression-predicts-continuous-homologous-recombination-deficiency-and-tumor-immune-biomarkers-from-histology.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2024-02-camil-regression-predicts-continuous-homologous-recombination-deficiency-and-tumor-immune-biomarkers-from-histology.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2024-02-camil-regression-predicts-continuous-homologous-recombination-deficiency-and-tumor-immune-biomarkers-from-histology">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2024.html">Browse 2024 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 415 active medicine entries with a source publication date in 2024, 331 (79.8%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 415 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2024#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2021-05-deep-learning-improves-pancreatic-cancer-diagnosis-using-rna-based-variants-84f33ca3.html">Deep Learning Improves Pancreatic Cancer Diagnosis Using RNA-Based Variants</a> &middot; 28 May 2021 · Same field and first-listed affiliation</li><li><a href="../share/2026-03-nsclc-occult-lymph-node-lantern-xgb.html">LANTERN-XGB predicts occult lymph node metastasis in early lung cancer</a> &middot; 30 Mar 2026 · Same field and first-listed affiliation</li><li><a href="../share/2023-05-predicting-lymph-node-metastasis-status-from-primary-muscle-invasive-bladder-cancer-histology-slides-using-deep-learning-a-retrospective-multicenter-study.html">Predicting Lymph Node Metastasis Status from Primary Muscle-Invasive Bladder Cancer Histology Slides Using Deep Learning: A Retrospective Multicenter Study</a> &middot; 31 May 2023 · Similar topic in the same field</li><li><a href="../share/2025-03-a-weakly-supervised-deep-learning-framework-for-automated-pd.html">A weakly supervised deep learning framework for automated PD-L1 expression analysis in lung cancer</a> &middot; 31 Mar 2025 · Similar topic in the same field</li><li><a href="../share/2022-05-lncrna-signature-npc-metastasis.html">Machine learning selects a nine-lncRNA signature for nasopharyngeal cancer metastasis</a> &middot; 30 May 2022 · Similar topic in the same field</li></ul></div></section>
 </main>
 

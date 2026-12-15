@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-11-eeg-respiratory-gap-sleep-apnea-mortality">
     <div class="voce-meta"><time datetime="2026-11-24">24 Nov 2026</time><a href="../profiles/org-seoul-national-university.html">Seoul National University</a></div>
-    <h3>Deep learning EEG metric linked to mortality in obstructive sleep apnea</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A deep-learning model trained on 22,044 polysomnography recordings estimated the apnea-hypopnea index from a single EEG channel, correlating r=0.88 with the scored index in internal testing and r=0.50 to 0.62 in three external test sets. Two derived metrics, the discrepancy between the EEG-based and scored index and an estimate from epochs without scored respiratory events, were associated with all-cause and non-cardiovascular mortality among participants free of cardiovascular disease after adjustment for the apnea-hypopnea index and clinical risk factors; the event-free estimate was also associated with cardiovascular mortality in the highest versus lowest quartile. Data came from the KISS, MESA, MrOS and SHHS cohorts. The findings are retrospective associations in a preprint, external agreement is weaker, the abstract does not give hazard ratios or per-cohort sizes, and the authors suggest the discrepancy is not solely model error.</p>
     <p class="tech"><span>Technology:</span> Deep-learning model estimates the apnea-hypopnea index from a single EEG channel; derived discrepancy metrics are tested against mortality.</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 2/5, novelty 2/5">Editorial relevance 40<span class="metro" aria-hidden="true"><i style="width:40%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://doi.org/10.64898/2026.11.22.26368628" rel="noopener">Preprint</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-11-eeg-respiratory-gap-sleep-apnea-mortality&amp;record_id=2026-11-eeg-respiratory-gap-sleep-apnea-mortality&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-eeg-respiratory-gap-sleep-apnea-mortality.html&amp;source=https%3A%2F%2Fwww.medrxiv.org%2Fcontent%2F10.64898%2F2026.11.22.26368628v1.full" rel="noopener" aria-label="Suggest a correction: Deep learning EEG metric linked to mortality in obstructive sleep apnea">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Deep learning EEG metric linked to mortality in obstructive sleep apnea. Seoul National University, posted 24 Nov 2026. Source: https://www.medrxiv.org/content/10.64898/2026.11.22.26368628v1.full. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-11-eeg-respiratory-gap-sleep-apnea-mortality.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Deep%20learning%20EEG%20metric%20linked%20to%20mortality%20in%20obstructive%20sleep%20apnea&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-eeg-respiratory-gap-sleep-apnea-mortality.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-eeg-respiratory-gap-sleep-apnea-mortality.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-11-eeg-respiratory-gap-sleep-apnea-mortality.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-11-eeg-respiratory-gap-sleep-apnea-mortality">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 883 active medicine entries with a source publication date in 2026, 694 (78.6%) have the same annotated test type: <b>retrospective or benchmark</b>. 2 of 883 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2020-08-tumor-immune-profiles-noninvasively-estimated-by-fdg-pet-with-deep-lea.html">Tumor immune profiles noninvasively estimated by FDG PET with deep learning correlate with immunotherapy response in lung adenocarcinoma</a> &middot; 29 Aug 2020 · Same field and first-listed affiliation</li><li><a href="../share/2026-11-chest-radiograph-fracture-risk-deep-learning.html">Deep learning on routine chest radiographs assesses major osteoporotic fracture risk</a> &middot; 16 Nov 2026 · Same field and first-listed affiliation</li><li><a href="../share/2020-02-study-10-1002-jbm4-10337.html">CatBoost evaluates fragility-fracture risk in a community cohort</a> &middot; 10 Feb 2020 · Same field and first-listed affiliation</li><li><a href="../share/2025-11-epilepsy-longitudinal-trajectory-clusters.html">Longitudinal data revealed distinct epilepsy outcome trajectories</a> &middot; 27 Nov 2025 · Same field and first-listed affiliation</li><li><a href="../share/2025-10-automated-detection-of-lumbosacral-transitional-vertebrae-on-plain-lumbar-radiographs-using-a-d.html">Automated Detection of Lumbosacral Transitional Vertebrae on Plain Lumbar Radiographs Using a Deep Learning Model</a> &middot; 29 Oct 2025 · Same field and first-listed affiliation</li></ul></div></section>
 </main>
 

@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2025-06-using-a-deep-learning-based-decision-support-system-to-predict-eme">
     <div class="voce-meta"><time datetime="2025-06-30">30 Jun 2025</time><a href="../profiles/org-ajou-university-school-of-medicine.html">Ajou University School of Medicine; Heuron Co., Ltd.; Gachon University College of Medicine</a></div>
-    <h3>Using a Deep Learning-Based Decision Support System to Predict Emergent Large Vessel Occlusion Using Non-Contrast Computed Tomography</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Four clinicians read 477 noncontrast CT scans, including 112 with anterior-circulation large vessel occlusion. Consensus sensitivity rose from 75.9% to 92.0% with AI assistance and specificity rose from 83.0% to 92.6%. Readers saw the scans without AI first and with AI after a two-week washout.</p>
     <p class="tech"><span>Technology:</span> Deep-learning CT decision support is evaluated with readers for emergent large-vessel occlusion.</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 3/5, novelty 2/5">Editorial relevance 47<span class="metro" aria-hidden="true"><i style="width:47%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12250463/" rel="noopener">Published article (PMC)</a><a href="https://doi.org/10.3390/jcm14134635" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2025-06-using-a-deep-learning-based-decision-support-system-to-predict-eme&amp;record_id=2025-06-using-a-deep-learning-based-decision-support-system-to-predict-eme&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-06-using-a-deep-learning-based-decision-support-system-to-predict-eme.html&amp;source=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC12250463%2F" rel="noopener" aria-label="Suggest a correction: Using a Deep Learning-Based Decision Support System to Predict Emergent Large Vessel Occlusion Using Non-Contrast Computed Tomography">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Using a Deep Learning-Based Decision Support System to Predict Emergent Large Vessel Occlusion Using Non-Contrast Computed Tomography. Ajou University School of Medicine; Heuron Co., Ltd.; Gachon University College of Medicine, published 30 Jun 2025. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12250463/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2025-06-using-a-deep-learning-based-decision-support-system-to-predict-eme.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Using%20a%20Deep%20Learning-Based%20Decision%20Support%20System%20to%20Predict%20Emergent%20Large%20Vessel%20Occlusion%20Using%20Non-Contrast%20Computed%20Tomography&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-06-using-a-deep-learning-based-decision-support-system-to-predict-eme.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-06-using-a-deep-learning-based-decision-support-system-to-predict-eme.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2025-06-using-a-deep-learning-based-decision-support-system-to-predict-eme.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2025-06-using-a-deep-learning-based-decision-support-system-to-predict-eme">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2025.html">Browse 2025 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 503 active medicine entries with a source publication date in 2025, 100 (19.9%) have the same annotated test type: <b>direct test</b>. 0 of 503 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2025#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2024-09-impact-of-a-deep-learning-based-brain-ct-interpretation-algorithm-on-cli.html">Impact of a deep learning-based brain CT interpretation algorithm on clinical decision-making for intracranial hemorrhage in the emergency department</a> &middot; 27 Sep 2024 · Similar topic in the same field</li><li><a href="../share/2023-01-deep-learning-based-identification-of-bone-scintigraphies-containi.html">Deep learning based identification of bone scintigraphies containing metastatic bone disease foci</a> &middot; 25 Jan 2023 · Similar topic in the same field</li><li><a href="../share/2022-07-construction-of-a-new-automatic-grading-system-for-jaw-bone-mineral-density-level-based.html">Construction of a new automatic grading system for jaw bone mineral density level based on deep learning using cone beam computed tomography</a> &middot; 27 Jul 2022 · Similar topic in the same field</li><li><a href="../share/2020-05-amd-moorfields.html">An AI system predicts progression of macular degeneration</a> &middot; 18 May 2020 · Similar topic in the same field</li><li><a href="../share/2020-03-covnet-covid-pneumonia-ct.html">COVNet deep learning separates COVID-19 from other pneumonia on chest CT</a> &middot; 19 Mar 2020 · Similar topic in the same field</li></ul></div></section>
 </main>
 

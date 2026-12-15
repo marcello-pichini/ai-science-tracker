@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">The short version</h2><div class="plain-grid"><div><h3>In plain words</h3><p>AlphaFold highlighted a region of the PHGDH protein that resembled a DNA-binding structure. Experiments supported a role in gene regulation. Blocking that activity reduced amyloid pathology and improved some behaviors in mice.</p></div><div><h3>Why it matters</h3><p>It suggests AI structure predictions can generate hypotheses about protein roles that experiments then test.</p></div></div><div class="plain-grid"><div><h3>How tested is it?</h3><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div><div><h3>What we still do not know</h3><p>Results are from mice and organoids, not people. AlphaFold did not establish function or causality, and no human therapeutic outcome is reported.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=AlphaFold%20structure%20analysis%20helps%20reveal%20PHGDH%20transcriptional%20activity%20linked%20to%20Alzheimer%E2%80%99s%20amyloid%20pathology&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-04-alphafold-structure-analysis-helps-reveal-phgdh-transcriptional-activity-linked-to-alzheimers-amyloid-pathology.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-04-alphafold-structure-analysis-helps-reveal-phgdh-transcriptional-activity-linked-to-alzheimers-amyloid-pathology.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2025-04-alphafold-structure-analysis-helps-reveal-phgdh-transcriptional-activity-linked-to-alzheimers-amyloid-pathology.png" download>Download image</a></li></ul></section><h2>For specialists</h2><div class="piatto"><article class="voce" id="2025-04-alphafold-structure-analysis-helps-reveal-phgdh-transcriptional-activity-linked-to-alzheimers-amyloid-pathology">
     <div class="voce-meta"><time datetime="2025-04-23">23 Apr 2025</time><a href="../profiles/org-university-of-california-san-diego.html">University of California San Diego</a></div>
-    <h3>AlphaFold structure analysis helps reveal PHGDH transcriptional activity linked to Alzheimer’s amyloid pathology</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> AlphaFold-based structural analysis highlighted a helix-helix-turn-helix subdomain in PHGDH that resembles a TALE homeodomain, prompting tests of a previously unrecognized DNA-binding and transcriptional function. Experiments supported PHGDH binding to promoters and activation of IKKα and HMGB1 in astrocytes, independently of its metabolic enzyme activity. In mouse models and human brain organoids, PHGDH expression promoted amyloid pathology; a blood-brain-barrier-permeable inhibitor of its transcriptional function reduced amyloid pathology and improved measured behavioral deficits in mice.</p>
     <p class="tech"><span>Technology:</span> AlphaFold structure prediction, followed by structural comparison of the predicted PHGDH fold</p>
     <p class="modello">Family AlphaFold: <a href="../profiles/family-alphafold.html">profile</a> &middot; <a href="../models.html#fam-alphafold">models page</a></p>
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 3/5, novelty 4/5">Editorial relevance 67<span class="metro" aria-hidden="true"><i style="width:67%"></i></span></span>
+
       <span class="etich">biology</span>
       <span class="collegamenti"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12204802/" rel="noopener">Published article (PMC)</a><a href="https://doi.org/10.1016/j.cell.2025.03.045" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2025-04-alphafold-structure-analysis-helps-reveal-phgdh-transcriptional-activity-linked-to-alzheimers-amyloid-pathology&amp;record_id=2025-04-alphafold-structure-analysis-helps-reveal-phgdh-transcriptional-activity-linked-to-alzheimers-amyloid-pathology&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-04-alphafold-structure-analysis-helps-reveal-phgdh-transcriptional-activity-linked-to-alzheimers-amyloid-pathology.html&amp;source=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC12204802%2F" rel="noopener" aria-label="Suggest a correction: AlphaFold structure analysis helps reveal PHGDH transcriptional activity linked to Alzheimer’s amyloid pathology">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> AlphaFold structure analysis helps reveal PHGDH transcriptional activity linked to Alzheimer’s amyloid pathology. University of California San Diego, published 23 Apr 2025. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12204802/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2025-04-alphafold-structure-analysis-helps-reveal-phgdh-transcriptional-activity-linked-to-alzheimers-amyloid-pathology.html.</p></article></div>
     <p class="sez-sub"><a href="/#discovery=2025-04-alphafold-structure-analysis-helps-reveal-phgdh-transcriptional-activity-linked-to-alzheimers-amyloid-pathology">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-biology.html">Browse biology discoveries</a>. <a href="../profiles/year-2025.html">Browse 2025 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 140 active biology entries with a source publication date in 2025, 97 (69.3%) have the same annotated test type: <b>direct test</b>. 2 of 140 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=biology&amp;year=2025#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2023-09-ai-assisted-protein-family-analysis-identifies-a-tested-toxin-antitoxin-superfamily.html">AI-assisted protein-family analysis identifies a tested toxin-antitoxin superfamily</a> &middot; 13 Sep 2023 · Shared model family</li><li><a href="../share/2026-11-hells-midloop-acidic-patch-remodeling.html">AlphaFold-assisted analysis linked a HELLS-specific loop to enhanced nucleosome remodeling</a> &middot; 30 Nov 2026 · Shared model family</li><li><a href="../share/2026-11-alphafold-guided-ccr8-antagonist-binding-structure.html">AlphaFold-guided stabilization revealed a CCR8 antagonist-binding structure</a> &middot; 30 Nov 2026 · Shared model family</li><li><a href="../share/2026-11-alphafold-cdp-dag-structural-core-comparison.html">AlphaFold-based comparison found conserved cores despite divergent CDP-DAG synthase sequences</a> &middot; 30 Nov 2026 · Shared model family</li><li><a href="../share/2026-12-alphafold-mymr3-condensates.html">AlphaFold-guided MYMR-3 characterization reveals distinct stress-response condensates</a> &middot; 3 Dec 2026 · Shared model family</li></ul></div></section>
 </main>
 

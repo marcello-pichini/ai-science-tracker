@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2023-05-prediction-of-pelvic-organ-prolapse-postsurgical-outcome-using">
     <div class="voce-meta"><time datetime="2023-05-31">31 May 2023</time><a href="../profiles/org-university-of-south-carolina.html">University of South Carolina; University of South Carolina School of Medicine - Greenville; Prisma Health Greenville</a></div>
-    <h3>Prediction of Pelvic Organ Prolapse Postsurgical Outcome Using Biomaterial-Induced Blood Cytokine Levels: Machine Learning Approach</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> A small retrospective pilot used blood-marker measurements to classify known mesh exposure after pelvic organ prolapse surgery. In 20 previously operated patients, a neural network correctly classified 15 of 18 test observations. The evaluation does not establish preoperative prediction.</p>
     <p class="tech"><span>Technology:</span> Machine-learning prediction using biomaterial-induced blood cytokines</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 2/5, novelty 2/5">Editorial relevance 40<span class="metro" aria-hidden="true"><i style="width:40%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10267794/" rel="noopener">Published article (PMC)</a><a href="https://doi.org/10.2196/40402" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2023-05-prediction-of-pelvic-organ-prolapse-postsurgical-outcome-using&amp;record_id=2023-05-prediction-of-pelvic-organ-prolapse-postsurgical-outcome-using&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-05-prediction-of-pelvic-organ-prolapse-postsurgical-outcome-using.html&amp;source=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC10267794%2F" rel="noopener" aria-label="Suggest a correction: Prediction of Pelvic Organ Prolapse Postsurgical Outcome Using Biomaterial-Induced Blood Cytokine Levels: Machine Learning Approach">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Prediction of Pelvic Organ Prolapse Postsurgical Outcome Using Biomaterial-Induced Blood Cytokine Levels: Machine Learning Approach. University of South Carolina; University of South Carolina School of Medicine - Greenville; Prisma Health Greenville, published 31 May 2023. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10267794/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2023-05-prediction-of-pelvic-organ-prolapse-postsurgical-outcome-using.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Prediction%20of%20Pelvic%20Organ%20Prolapse%20Postsurgical%20Outcome%20Using%20Biomaterial-Induced%20Blood%20Cytokine%20Levels%3A%20Machine%20Learning%20Approach&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-05-prediction-of-pelvic-organ-prolapse-postsurgical-outcome-using.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-05-prediction-of-pelvic-organ-prolapse-postsurgical-outcome-using.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2023-05-prediction-of-pelvic-organ-prolapse-postsurgical-outcome-using.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2023-05-prediction-of-pelvic-organ-prolapse-postsurgical-outcome-using">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2023.html">Browse 2023 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 379 active medicine entries with a source publication date in 2023, 308 (81.3%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 379 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2023#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2023-05-ai-issue-of-data-imbalance-on-low-birthweight-baby-outcomes-prediction-and-associated-risk-fa.html">Issue of Data Imbalance on Low Birthweight Baby Outcomes Prediction and Associated Risk Factors Identification: Establishment of Benchmarking Key Machine Learning Models With Data Rebalancing Strategies</a> &middot; 31 May 2023 · Same field and first-listed affiliation</li><li><a href="../share/2026-10-decomposition-atlases-of-brains-and-kidneys-from-postmortem-ct-shape-a.html">Decomposition Atlases of Brains and Kidneys from Postmortem CT: Shape and Topological Data Analysis</a> &middot; 30 Oct 2026 · Same field and first-listed affiliation</li><li><a href="../share/2021-09-predicting-blood-concentration-of-tacrolimus-in-patients-with-autoimmune-diseases-using-machine-lear-966d4132.html">Predicting Blood Concentration of Tacrolimus in Patients With Autoimmune Diseases Using Machine Learning Techniques Based on Real-World Evidence</a> &middot; 24 Sep 2021 · Similar topic in the same field</li><li><a href="../share/2024-09-evaluation-of-rehabilitation-outcomes-in-patients-with-chr-10-3390-jfmk9040176.html">Evaluation of Rehabilitation Outcomes in Patients with Chronic Neurological Health Conditions Using a Machine Learning Approach</a> &middot; 26 Sep 2024 · Similar topic in the same field</li><li><a href="../share/2025-07-explainable-machine-learning-for-predicting-distant-metastases-in.html">Explainable machine learning for predicting distant metastases in renal cell carcinoma patients: a population-based retrospective study</a> &middot; 29 Jul 2025 · Similar topic in the same field</li></ul></div></section>
 </main>
 

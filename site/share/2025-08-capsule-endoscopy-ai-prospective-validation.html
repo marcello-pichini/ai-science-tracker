@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2025-08-capsule-endoscopy-ai-prospective-validation">
     <div class="voce-meta"><time datetime="2025-08-28">28 Aug 2025</time><a href="../profiles/org-sao-joao-university-hospital.html">Sao Joao University Hospital; University of Porto</a></div>
-    <h3>Deep learning assists capsule endoscopy reading in a multicenter prospective validation</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked (abstract only).</p>
     <p class="sommario"><b>Finding:</b> In 330 capsule endoscopy examinations from seven centers, AI-assisted readers detected at least one confirmed lesion in 96.1% of examinations, compared with 76.3% for standard reading. Separately, assisted reading found 605 of the 635 consensus lesions, versus 354 with standard reading. An independent expert performed the AI-assisted reads after standard reports. A review board examined both reports and the video, masked to which reading method identified each lesion.</p>
     <p class="tech"><span>Technology:</span> Deep learning model detecting and differentiating pleomorphic small-bowel lesions in capsule endoscopy videos</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 2/5, validation 4/5, novelty 2/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://doi.org/10.14309/ajg.0000000000003756" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2025-08-capsule-endoscopy-ai-prospective-validation&amp;record_id=2025-08-capsule-endoscopy-ai-prospective-validation&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-08-capsule-endoscopy-ai-prospective-validation.html&amp;source=https%3A%2F%2Fdoi.org%2F10.14309%2Fajg.0000000000003756" rel="noopener" aria-label="Suggest a correction: Deep learning assists capsule endoscopy reading in a multicenter prospective validation">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Deep learning assists capsule endoscopy reading in a multicenter prospective validation. Sao Joao University Hospital; University of Porto, published 28 Aug 2025. Source: https://doi.org/10.14309/ajg.0000000000003756. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2025-08-capsule-endoscopy-ai-prospective-validation.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 3 of 4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span> <span data-i18n>Independently or prospectively checked</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Deep%20learning%20assists%20capsule%20endoscopy%20reading%20in%20a%20multicenter%20prospective%20validation&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-08-capsule-endoscopy-ai-prospective-validation.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-08-capsule-endoscopy-ai-prospective-validation.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2025-08-capsule-endoscopy-ai-prospective-validation.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2025-08-capsule-endoscopy-ai-prospective-validation">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2025.html">Browse 2025 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 503 active medicine entries with a source publication date in 2025, 23 (4.6%) have the same annotated test type: <b>prospective or independent check</b>. 0 of 503 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2025#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-11-dmuvl-diagnet-lymphadenopathy-us.html">Deep learning on dual-modality ultrasound videos characterizes superficial lymphadenopathy</a> &middot; 30 Sep 2026 · Similar topic in the same field</li><li><a href="../share/2020-11-early-gastric-cancer-realtime-dcnn.html">Real-time deep neural network detects early gastric cancer on endoscopy</a> &middot; 27 Nov 2020 · Similar topic in the same field</li><li><a href="../share/2023-11-panda-pancreatic-cancer-ct.html">PANDA: pancreatic lesion detection on non-contrast CT with deep learning</a> &middot; 20 Nov 2023 · Similar topic in the same field</li><li><a href="../share/2022-07-dl-breast-us-multicenter-china.html">Deep learning on breast ultrasound images assists lesion diagnosis in China</a> &middot; 28 Jul 2022 · Similar topic in the same field</li><li><a href="../share/2026-08-endostrat-a-multicenter-study-of-ai-assisted-two-level--fmed-2026-1918150.html">Endostrat: a multicenter study of AI-assisted two-level risk stratification for gastric precancerous and early neoplastic lesion screening</a> &middot; 28 Aug 2026 · Similar topic in the same field</li></ul></div></section>
 </main>
 

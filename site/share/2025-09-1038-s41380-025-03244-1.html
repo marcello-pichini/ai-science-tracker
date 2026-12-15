@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2025-09-1038-s41380-025-03244-1">
     <div class="voce-meta"><time datetime="2025-09-29">29 Sep 2025</time><a href="../profiles/org-king-s-college-london.html">King’s College London; South London and Maudsley NHS Foundation Trust; Hospital General Universitario Gregorio Marañón; Universidad Complutense de Madrid; IDIBAPS; CIBERSAM; University of Barcelona; Hospital Universitario La Paz; University of Edinburgh; University College Dublin; University of Oulu; St John of God Hospitaller Services Group; Newcastle University; Cumbria, Northumberland, Tyne and Wear NHS Foundation Trust; Charité Universitätsmedizin Berlin; University of Ottawa; The Ottawa Hospital; Ottawa Hospital Research Institute; University of Pavia; Hospital del Mar; Zucker Hillside Hospital, Northwell Health; Zucker School of Medicine at Hofstra/Northwell; Feinstein Institutes for Medical Research</a></div>
-    <h3>Development and validation of a prognostic model and risk calculator for the estimation of bipolar-spectrum disorder risk in hospitalised adolescents with non-psychotic/non-bipolar mental disorders</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Among 105 hospitalized adolescents followed longitudinally, 18 developed bipolar-spectrum disorder; the model identified mania-like symptom variables associated with onset and reported estimated risk through four years, with discrimination peaking around month 20. Leave-one-out cross-validation (AUC 0.72 at month 20) and bootstrap out-of-bag validation (AUC up to 0.86). This is internal validation in a small cohort with 18 transitions; external and outpatient validation are absent, and attrition limits generalizability.</p>
     <p class="tech"><span>Technology:</span> Lasso-Cox survival model</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 2/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12916283/" rel="noopener">Published article</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2025-09-1038-s41380-025-03244-1&amp;record_id=2025-09-1038-s41380-025-03244-1&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-09-1038-s41380-025-03244-1.html&amp;source=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC12916283%2F" rel="noopener" aria-label="Suggest a correction: Development and validation of a prognostic model and risk calculator for the estimation of bipolar-spectrum disorder risk in hospitalised adolescents with non-psychotic/non-bipolar mental disorders">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Lasso-Cox machine-learning analysis uses baseline clinical and prodromal symptom characteristics from a prospective adolescent cohort to estimate risk of later bipolar-spectrum disorder.</dd></div><div><dt>Test and result</dt><dd>Among 105 hospitalized adolescents followed longitudinally, 18 developed bipolar-spectrum disorder; the model identified mania-like symptom variables associated with onset and reported estimated risk through four years, with discrimination peaking around month 20.</dd></div><div><dt>Limitation / still unknown</dt><dd>Leave-one-out cross-validation (AUC 0.72 at month 20) and bootstrap out-of-bag validation (AUC up to 0.86). This is internal validation in a small cohort with 18 transitions; external and outpatient validation are absent, and attrition limits generalizability.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12916283/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC12916283/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>Lasso-Cox machine-learning analysis uses baseline clinical and prodromal symptom characteristics from a prospective adolescent cohort to estimate risk of later bipolar-spectrum disorder.</dd></div><div><dt>Limitation / still unknown</dt><dd>Leave-one-out cross-validation (AUC 0.72 at month 20) and bootstrap out-of-bag validation (AUC up to 0.86). This is internal validation in a small cohort with 18 transitions; external and outpatient validation are absent, and attrition limits generalizability.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12916283/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC12916283/</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked as the original source.</p>
       <p>Review date: 22 Nov 2026. Review scope: Primary source full text: Methods and Results; bibliographic record for the publication version and date.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Development and validation of a prognostic model and risk calculator for the estimation of bipolar-spectrum disorder risk in hospitalised adolescents with non-psychotic/non-bipolar mental disorders. King’s College London; South London and Maudsley NHS Foundation Trust; Hospital General Universitario Gregorio Marañón; Universidad Complutense de Madrid; IDIBAPS; CIBERSAM; University of Barcelona; Hospital Universitario La Paz; University of Edinburgh; University College Dublin; University of Oulu; St John of God Hospitaller Services Group; Newcastle University; Cumbria, Northumberland, Tyne and Wear NHS Foundation Trust; Charité Universitätsmedizin Berlin; University of Ottawa; The Ottawa Hospital; Ottawa Hospital Research Institute; University of Pavia; Hospital del Mar; Zucker Hillside Hospital, Northwell Health; Zucker School of Medicine at Hofstra/Northwell; Feinstein Institutes for Medical Research, published 29 Sept 2025. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12916283/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2025-09-1038-s41380-025-03244-1.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Development%20and%20validation%20of%20a%20prognostic%20model%20and%20risk%20calculator%20for%20the%20estimation%20of%20bipolar-spectrum%20disorder%20risk%20in%20hospitalised%20adolescents%20with%20non-psychotic%2Fnon-bipolar%20mental%20disorders&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-09-1038-s41380-025-03244-1.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-09-1038-s41380-025-03244-1.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2025-09-1038-s41380-025-03244-1.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2025-09-1038-s41380-025-03244-1">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2025.html">Browse 2025 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 503 active medicine entries with a source publication date in 2025, 380 (75.5%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 503 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2025#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-09-multimodal-preclinical-tissue-classification.html">Multimodal neural fusion distinguishes tissue states in a small preclinical imaging cohort</a> &middot; 30 Sep 2026 · Same field and first-listed affiliation</li><li><a href="../share/2020-05-covid-symptom-app-prediction.html">Self-reported symptom app predicts likely COVID-19 infection in real time</a> &middot; 11 May 2020 · Same field and first-listed affiliation</li><li><a href="../share/2023-08-atherosclerosis-proteomic-atlas-signature.html">Proteomic atlas of carotid plaques with a machine-learning prognostic protein signature</a> &middot; 30 Aug 2023 · Same field and first-listed affiliation</li><li><a href="../share/2026-10-hrdpath-hrd-histopathology.html">HRDPath predicts homologous recombination deficiency from ovarian cancer slides</a> &middot; 21 Oct 2026 · Same field and first-listed affiliation</li><li><a href="../share/2022-04-electra-lead-extraction-event-models.html">Registry models estimate lead-extraction adverse-event labels</a> &middot; 27 Apr 2022 · Same field and first-listed affiliation</li></ul></div></section>
 </main>
 

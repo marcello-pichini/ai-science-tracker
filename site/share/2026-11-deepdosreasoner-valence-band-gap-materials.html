@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-11-deepdosreasoner-valence-band-gap-materials">
     <div class="voce-meta"><time datetime="2026-11-22">22 Nov 2026</time><a href="../profiles/org-cornell-university.html">Cornell University; Université catholique de Louvain; Matgenix; Griffith University; Toyota Research Institute; California Institute of Technology</a></div>
-    <h3>DeepDOSReasoner identifies materials with valence-band gaps</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> The DeepDOSReasoner preprint reports screening 8,106 crystal structures and confirming valence-band gaps in 25 of its top 50 candidates through new density-functional-theory calculations, versus 19 of 50 for Mat2Spec. Its learned crystal-to-spectrum model guided candidate selection. The 100-material evaluation set was enriched from both models; these are computational findings, and experimental synthesis and independent replication were not reported.</p>
     <p class="tech"><span>Technology:</span> DeepDOSReasoner</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 3/5, novelty 3/5">Editorial relevance 60<span class="metro" aria-hidden="true"><i style="width:60%"></i></span></span>
+
       <span class="etich">materials</span>
       <span class="collegamenti"><a href="https://arxiv.org/abs/2611.29132" rel="noopener">Preprint</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-11-deepdosreasoner-valence-band-gap-materials&amp;record_id=2026-11-deepdosreasoner-valence-band-gap-materials&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-deepdosreasoner-valence-band-gap-materials.html&amp;source=https%3A%2F%2Farxiv.org%2Fabs%2F2611.29132" rel="noopener" aria-label="Suggest a correction: DeepDOSReasoner identifies materials with valence-band gaps">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> DeepDOSReasoner identifies materials with valence-band gaps. Cornell University; Université catholique de Louvain; Matgenix; Griffith University; Toyota Research Institute; California Institute of Technology, posted 22 Nov 2026. Source: https://arxiv.org/abs/2611.29132. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-11-deepdosreasoner-valence-band-gap-materials.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=DeepDOSReasoner%20identifies%20materials%20with%20valence-band%20gaps&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-deepdosreasoner-valence-band-gap-materials.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-11-deepdosreasoner-valence-band-gap-materials.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-11-deepdosreasoner-valence-band-gap-materials.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-11-deepdosreasoner-valence-band-gap-materials">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-materials.html">Browse materials discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 155 active materials entries with a source publication date in 2026, 106 (68.4%) have the same annotated test type: <b>direct test</b>. 0 of 155 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=materials&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2021-12-bi2o3-autonomous-phase-diagram.html">Autonomous robotic system maps Bi2O3 synthesis phase diagram with active learning</a> &middot; 17 Dec 2021 · Same field and first-listed affiliation</li><li><a href="../share/2026-09-ai-guided-autonomous-experiments-map-phase-domains-in-bismuthtitanium-oxide-films.html">AI-guided autonomous experiments map phase domains in bismuth–titanium oxide films</a> &middot; 10 Sep 2026 · Same field and first-listed affiliation</li><li><a href="../share/2022-06-x-ray-machine-learning-analysis-reveals-opposing-cd-re-displacements-and-re-5d-involvement-in-cd2re2o7-structural-order.html">X-ray machine-learning analysis reveals opposing Cd/Re displacements and Re 5d involvement in Cd₂Re₂O₇ structural order</a> &middot; 9 Jun 2022 · Same field and first-listed affiliation</li><li><a href="../share/2026-11-machine-learning-aided-computational-discovery-of-boride-substrates-for-borophene-synt.html">Machine Learning Aided Computational Discovery of Boride Substrates for Borophene Synthesis</a> &middot; 31 Oct 2026 · Similar topic in the same field</li><li><a href="../share/2026-10-ml-screened-germanium-hybrid-perovskites.html">Discovery of germanium-based hybrid perovskites with high photovoltaic performance with machine-learning</a> &middot; 22 Oct 2026 · Similar topic in the same field</li></ul></div></section>
 </main>
 

@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <h2 class="vis-nascosto">Discovery</h2><div class="piatto"><article class="voce" id="2026-09-lhcb-observes-the-doubly-charmed-cc-baryon-with-an-8-7-global-significance">
     <div class="voce-meta"><time datetime="2026-09-18">18 Sep 2026</time><a href="../profiles/org-lhcb-collaboration.html">LHCb Collaboration; CERN</a></div>
-    <h3>LHCb observes the doubly charmed Ωcc⁺ baryon with an 8.7σ global significance</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Using 6.3 fb⁻¹ of 13.6 TeV proton-proton collisions recorded in 2024, LHCb observed an Ωc⁰π⁺ mass peak with 8.7σ global significance and identified it as the weakly decaying doubly charmed Ωcc⁺ baryon. The reported mass is 3725.9 ± 1.0 (stat) ± 0.2 (syst) ± 0.4 (lifetime) ± 0.6 (external) MeV/c². A boosted decision tree suppressed random-track combinatorial background; the result is a preprint submitted to Physical Review Letters.</p>
     <p class="tech"><span>Technology:</span> Boosted decision tree classifier (TMVA toolkit)</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 3/5, novelty 3/5">Editorial relevance 60<span class="metro" aria-hidden="true"><i style="width:60%"></i></span></span>
+
       <span class="etich">physics</span>
       <span class="collegamenti"><a href="https://arxiv.org/abs/2609.21921" rel="noopener">Preprint</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-09-lhcb-observes-the-doubly-charmed-cc-baryon-with-an-8-7-global-significance&amp;record_id=2026-09-lhcb-observes-the-doubly-charmed-cc-baryon-with-an-8-7-global-significance&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-09-lhcb-observes-the-doubly-charmed-cc-baryon-with-an-8-7-global-significance.html&amp;source=https%3A%2F%2Farxiv.org%2Fabs%2F2609.21921" rel="noopener" aria-label="Suggest a correction: LHCb observes the doubly charmed Ωcc⁺ baryon with an 8.7σ global significance">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Preprint · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>The BDT was trained on simulated Ωcc⁺ signal decays and wrong-charge Ωc⁰π⁻ combinations from data and used to suppress the dominant random-track combinatorial background in the offline candidate selection. The background rejection supported the mass-spectrum analysis yielding the first observation.</dd></div><div><dt>Test and result</dt><dd>Using 6.3 fb⁻¹ of 13.6 TeV proton-proton collisions recorded in 2024, LHCb observed an Ωc⁰π⁺ mass peak with 8.7σ global significance and identified it as the weakly decaying doubly charmed Ωcc⁺ baryon.</dd></div><div><dt>Limitation / still unknown</dt><dd>The source is an LHCb collaboration preprint submitted to PRL, not yet a peer-reviewed journal publication as of its arXiv version. The observed peak has 8.7σ global significance; the mass uncertainty includes an explicit lifetime-dependent selection-bias term because the Ωcc⁺ lifetime is unknown. BDT use is an analysis component, not the sole basis of the observation.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://arxiv.org/abs/2609.21921" rel="noopener">https://arxiv.org/abs/2609.21921</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Preprint · <b>Test context:</b> direct test. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>The BDT was trained on simulated Ωcc⁺ signal decays and wrong-charge Ωc⁰π⁻ combinations from data and used to suppress the dominant random-track combinatorial background in the offline candidate selection. The background rejection supported the mass-spectrum analysis yielding the first observation.</dd></div><div><dt>Limitation / still unknown</dt><dd>The source is an LHCb collaboration preprint submitted to PRL, not yet a peer-reviewed journal publication as of its arXiv version. The observed peak has 8.7σ global significance; the mass uncertainty includes an explicit lifetime-dependent selection-bias term because the Ωcc⁺ lifetime is unknown. BDT use is an analysis component, not the sole basis of the observation.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://arxiv.org/abs/2609.21921" rel="noopener">https://arxiv.org/abs/2609.21921</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked as the original source.</p>
       <p>Review scope and date are not recorded; source checked does not establish full-text review.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> LHCb observes the doubly charmed Ωcc⁺ baryon with an 8.7σ global significance. LHCb Collaboration; CERN, posted 18 Sept 2026. Source: https://arxiv.org/abs/2609.21921. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-09-lhcb-observes-the-doubly-charmed-cc-baryon-with-an-8-7-global-significance.html.</p></article></div><section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">How tested is it?</h2><div class="plain-grid"><div><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=LHCb%20observes%20the%20doubly%20charmed%20%CE%A9cc%E2%81%BA%20baryon%20with%20an%208.7%CF%83%20global%20significance&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-09-lhcb-observes-the-doubly-charmed-cc-baryon-with-an-8-7-global-significance.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-09-lhcb-observes-the-doubly-charmed-cc-baryon-with-an-8-7-global-significance.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-09-lhcb-observes-the-doubly-charmed-cc-baryon-with-an-8-7-global-significance.png" download>Download image</a></li></ul></section>
     <p class="sez-sub"><a href="/#discovery=2026-09-lhcb-observes-the-doubly-charmed-cc-baryon-with-an-8-7-global-significance">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-physics.html">Browse physics discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 112 active physics entries with a source publication date in 2026, 37 (33.0%) have the same annotated test type: <b>direct test</b>. 0 of 112 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=physics&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-10-lhcb-reports-first-single-experiment-evidence-for-b0-decay.html">LHCb reports first single-experiment evidence for B⁰ → μ⁺μ⁻ decay</a> &middot; 30 Oct 2026 · Same field and first-listed affiliation</li><li><a href="../share/2025-07-lhcb-observes-cp-violation-for-the-first-time-in-baryon-decays.html">LHCb observes CP violation for the first time in baryon decays</a> &middot; 21 Mar 2025 · Same field and first-listed affiliation</li><li><a href="../share/2025-07-lhcb-makes-the-first-high-significance-observation-of-the-rare-p-decay.html">LHCb makes the first high-significance observation of the rare Σ⁺ → pμ⁺μ⁻ decay</a> &middot; 8 Apr 2025 · Same field and first-listed affiliation</li><li><a href="../share/2022-08-atlas-boosted-decision-trees-enable-first-observation-of-triple-w-boson-production.html">ATLAS boosted decision trees enable first observation of triple-W boson production</a> &middot; 4 Aug 2022 · Similar topic in the same field</li><li><a href="../share/2026-02-first-observation-of-single-top-quark-production-with-a-w-and-z-boson-at-cms.html">First observation of single-top-quark production with a W and Z boson at CMS</a> &middot; 25 Feb 2026 · Similar topic in the same field</li></ul></div></section>
 </main>
 

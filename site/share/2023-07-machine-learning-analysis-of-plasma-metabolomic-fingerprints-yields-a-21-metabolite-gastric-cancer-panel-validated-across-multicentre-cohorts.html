@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,17 +88,17 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">The short version</h2><div class="plain-grid"><div><h3>In plain words</h3><p>Machine learning on plasma data from 1,944 retrospective participants selected a 21-metabolite panel. Five model types reached AUCs of 0.921-0.971 in discovery and 0.907-0.940 in external verification.</p></div><div><h3>Why it matters</h3><p>It suggests a blood metabolite panel could help tell gastric cancer from non-cancer cohorts.</p></div></div><div class="plain-grid"><div><h3>How tested is it?</h3><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div><div><h3>What we still do not know</h3><p>Panel selection used both retrospective datasets. One later test used cross-validation within that group. Routine screening performance and patient benefit remain unknown.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Machine-learning%20analysis%20of%20plasma%20metabolomic%20fingerprints%20yields%20a%2021-metabolite%20gastric-cancer%20panel%20validated%20across%20multicentre%20cohorts&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-07-machine-learning-analysis-of-plasma-metabolomic-fingerprints-yields-a-21-metabolite-gastric-cancer-panel-validated-across-multicentre-cohorts.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-07-machine-learning-analysis-of-plasma-metabolomic-fingerprints-yields-a-21-metabolite-gastric-cancer-panel-validated-across-multicentre-cohorts.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2023-07-machine-learning-analysis-of-plasma-metabolomic-fingerprints-yields-a-21-metabolite-gastric-cancer-panel-validated-across-multicentre-cohorts.png" download>Download image</a></li></ul></section><h2>For specialists</h2><div class="piatto"><article class="voce" id="2023-07-machine-learning-analysis-of-plasma-metabolomic-fingerprints-yields-a-21-metabolite-gastric-cancer-panel-validated-across-multicentre-cohorts">
     <div class="voce-meta"><time datetime="2023-07-17">17 Jul 2023</time><a href="../profiles/org-zhejiang-cancer-hospital.html">Zhejiang Cancer Hospital; Shanghai Jiao Tong University</a></div>
-    <h3>Machine-learning analysis of plasma metabolomic fingerprints yields a 21-metabolite gastric-cancer panel validated across multicentre cohorts</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> In a multicentre study, machine-learning analysis of plasma metabolic fingerprints from 1,944 retrospective participants selected a 21-metabolite panel that differentiated gastric-cancer from non-cancer cohorts; five model types achieved AUCs of 0.921–0.971 in discovery and 0.907–0.940 in external verification. A separate arm of 264 prospectively enrolled participants yielded diagnostic AUCs of 0.855–0.918 for NPELDI-MS and 0.856–0.916 for UPLC-MS. The UPLC-MS models were fitted and evaluated by fivefold cross-validation within that arm. The paper also reports a four-metabolite prognostic score based on retrospective survival data.</p>
     <p class="tech"><span>Technology:</span> Neural network, lasso regression, ridge regression, support-vector machine and random-forest models applied to plasma metabolic fingerprints</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 3/5, validation 2/5, novelty 3/5">Editorial relevance 53<span class="metro" aria-hidden="true"><i style="width:53%"></i></span></span>
+
       <span class="etich">medicine</span>
       <span class="collegamenti"><a href="https://gut.bmj.com/content/72/11/2051" rel="noopener">Published article (gut.bmj.com)</a><a href="https://doi.org/10.1136/gutjnl-2023-330045" rel="noopener">Published article (DOI)</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2023-07-machine-learning-analysis-of-plasma-metabolomic-fingerprints-yields-a-21-metabolite-gastric-cancer-panel-validated-across-multicentre-cohorts&amp;record_id=2023-07-machine-learning-analysis-of-plasma-metabolomic-fingerprints-yields-a-21-metabolite-gastric-cancer-panel-validated-across-multicentre-cohorts&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2023-07-machine-learning-analysis-of-plasma-metabolomic-fingerprints-yields-a-21-metabolite-gastric-cancer-panel-validated-across-multicentre-cohorts.html&amp;source=https%3A%2F%2Fgut.bmj.com%2Fcontent%2F72%2F11%2F2051" rel="noopener" aria-label="Suggest a correction: Machine-learning analysis of plasma metabolomic fingerprints yields a 21-metabolite gastric-cancer panel validated across multicentre cohorts">Suggest a correction</a></span>
     </div>
-    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>LASSO coefficient filtering helped select 21 metabolites. Its threshold was tuned on discrimination in both retrospective datasets. Five classifier types were evaluated using the resulting panel.</dd></div><div><dt>Test and result</dt><dd>In a multicentre study, machine-learning analysis of plasma metabolic fingerprints from 1,944 retrospective participants selected a 21-metabolite panel that differentiated gastric-cancer from non-cancer cohorts; five model types achieved AUCs of 0.921–0.971 in discovery and 0.907–0.940 in external verification.</dd></div><div><dt>Limitation / still unknown</dt><dd>The 21-metabolite selection threshold was tuned using both retrospective discovery and verification data. In the later specimen cohort, UPLC-MS measured six of the panel metabolites reliably, and its reported performance came from within-cohort cross-validation. Screening utility and patient benefit were not tested.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://gut.bmj.com/content/72/11/2051" rel="noopener">https://gut.bmj.com/content/72/11/2051</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
+    <p class="evidence-strip"><b>Publication:</b> Peer-reviewed paper · <b>Test context:</b> retrospective or benchmark. Catalog categories, not an evidence grade.</p><dl class="reading-context"><div><dt>AI contribution</dt><dd>LASSO coefficient filtering helped select 21 metabolites. Its threshold was tuned on discrimination in both retrospective datasets. Five classifier types were evaluated using the resulting panel.</dd></div><div><dt>Limitation / still unknown</dt><dd>The 21-metabolite selection threshold was tuned using both retrospective discovery and verification data. In the later specimen cohort, UPLC-MS measured six of the panel metabolites reliably, and its reported performance came from within-cohort cross-validation. Screening utility and patient benefit were not tested.</dd></div></dl><details class="source-details"><summary>Evidence sources and annotation context</summary><p><b>Evidence context</b> (descriptions follow the cited sources; test type is a catalog classification):</p><p>Evidence sources: <a href="https://gut.bmj.com/content/72/11/2051" rel="noopener">https://gut.bmj.com/content/72/11/2051</a></p></details><details class="source-details"><summary>Source checked · editorial details</summary>
       <p>The source page was checked against this entry. Independent confirmation is not assessed by this label.</p>
       <p>Source type: paper. Paper: linked separately.</p>
       <p>Review scope and date are not recorded; source checked does not establish full-text review.</p>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Machine-learning analysis of plasma metabolomic fingerprints yields a 21-metabolite gastric-cancer panel validated across multicentre cohorts. Zhejiang Cancer Hospital; Shanghai Jiao Tong University, published 17 Jul 2023. Source: https://gut.bmj.com/content/72/11/2051. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2023-07-machine-learning-analysis-of-plasma-metabolomic-fingerprints-yields-a-21-metabolite-gastric-cancer-panel-validated-across-multicentre-cohorts.html.</p></article></div>
     <p class="sez-sub"><a href="/#discovery=2023-07-machine-learning-analysis-of-plasma-metabolomic-fingerprints-yields-a-21-metabolite-gastric-cancer-panel-validated-across-multicentre-cohorts">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-medicine.html">Browse medicine discoveries</a>. <a href="../profiles/year-2023.html">Browse 2023 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 379 active medicine entries with a source publication date in 2023, 308 (81.3%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 379 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=medicine&amp;year=2023#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2025-10-a-six-metabolite-machine-learning-panel-and-isovalerylcarnitine-findings-for-gastric-cancer.html">A six-metabolite machine-learning panel and isovalerylcarnitine findings for gastric cancer</a> &middot; 27 Oct 2025 · Same field and first-listed affiliation</li><li><a href="../share/2025-11-early-prediction-of-thyroid-capsule-invasion-in-papillary-microcarcino.html">Early prediction of thyroid capsule invasion in papillary microcarcinoma using ultrasound-based deep learning models: a retrospective multicenter study</a> &middot; 27 Nov 2025 · Same field and first-listed affiliation</li><li><a href="../share/2025-05-proteomic-profiling-and-machine-learning-identified-an-externally-validated-diagnostic-panel-and-severity-markers-for-infective-endocarditis.html">Proteomic profiling and machine learning identified an externally validated diagnostic panel and severity markers for infective endocarditis</a> &middot; 30 May 2025 · Similar topic in the same field</li><li><a href="../share/2024-02-machine-learning-identifies-plasma-metabolite-panels-for-gastric-cancer-diagnosis-and-prognosis.html">Machine learning identifies plasma metabolite panels for gastric-cancer diagnosis and prognosis</a> &middot; 23 Feb 2024 · Similar topic in the same field</li><li><a href="../share/2023-03-sev-mirna-panel-laryngeal-cancer.html">Machine learning builds a plasma extracellular vesicle miRNA panel for laryngeal cancer</a> &middot; 17 Jan 2023 · Similar topic in the same field</li></ul></div></section>
 </main>
 

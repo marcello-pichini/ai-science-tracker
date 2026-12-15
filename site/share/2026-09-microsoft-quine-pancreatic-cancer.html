@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">The short version</h2><div class="plain-grid"><div><h3>In plain words</h3><p>Microsoft’s Quine, a biology model, prioritized thousands of compounds, and a handful were tested in pancreatic cancer cell lines. The top-ranked compounds gave the largest classical-to-basal shifts in wet-lab tests.</p></div><div><h3>Why it matters</h3><p>It suggests a biology model can rank compounds that change cancer cell states in the lab.</p></div></div><div class="plain-grid"><div><h3>How tested is it?</h3><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span> <span data-i18n>Tested directly in the study</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div><div><h3>What we still do not know</h3><p>It is an announcement with no paper or figures. How many compounds were tested is not reported, and cell-state shifts are not clinical efficacy.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Quine%20ranks%20compounds%20that%20shift%20pancreatic%20cancer%20cells%20toward%20a%20basal%20state&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-09-microsoft-quine-pancreatic-cancer.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-09-microsoft-quine-pancreatic-cancer.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2026-09-microsoft-quine-pancreatic-cancer.png" download>Download image</a></li></ul></section><h2>For specialists</h2><div class="piatto"><article class="voce" id="2026-09-microsoft-quine-pancreatic-cancer">
     <div class="voce-meta"><time datetime="2026-09-29">29 Sep 2026</time><a href="../profiles/org-microsoft-research.html">Microsoft Research; Broad Institute of Harvard and MIT</a></div>
-    <h3>Quine ranks compounds that shift pancreatic cancer cells toward a basal state</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Microsoft&#x27;s Quine, a multimodal biology world model, prioritized thousands of compounds for shifting tumor cell states, and a handful were tested in pancreatic ductal adenocarcinoma cell lines. The top-ranked compounds produced the largest classical-to-basal shifts, as validated by wet-lab experiments, and some moved cells toward a distinct third phenotype. The post gives no quantitative wet-lab figures and links no paper, and it measures cell-state changes rather than clinical efficacy.</p>
     <p class="tech"><span>Technology:</span> Quine, multimodal biology world model with interactive harness</p>
 
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 4/5, validation 3/5, novelty 4/5">Editorial relevance 73<span class="metro" aria-hidden="true"><i style="width:73%"></i></span></span>
+
       <span class="etich">biology</span>
       <span class="collegamenti"><a href="https://microsoft.com/en-us/research/blog/introducing-quine-an-ai-research-system-designed-for-the-complexity-of-biology" rel="noopener">Blog post</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2026-09-microsoft-quine-pancreatic-cancer&amp;record_id=2026-09-microsoft-quine-pancreatic-cancer&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2026-09-microsoft-quine-pancreatic-cancer.html&amp;source=https%3A%2F%2Fmicrosoft.com%2Fen-us%2Fresearch%2Fblog%2Fintroducing-quine-an-ai-research-system-designed-for-the-complexity-of-biology" rel="noopener" aria-label="Suggest a correction: Quine ranks compounds that shift pancreatic cancer cells toward a basal state">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Quine ranks compounds that shift pancreatic cancer cells toward a basal state. Microsoft Research; Broad Institute of Harvard and MIT, announced 29 Sept 2026. Source: https://microsoft.com/en-us/research/blog/introducing-quine-an-ai-research-system-designed-for-the-complexity-of-biology. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2026-09-microsoft-quine-pancreatic-cancer.html.</p></article></div>
     <p class="sez-sub"><a href="/#discovery=2026-09-microsoft-quine-pancreatic-cancer">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-biology.html">Browse biology discoveries</a>. <a href="../profiles/year-2026.html">Browse 2026 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 389 active biology entries with a source publication date in 2026, 246 (63.2%) have the same annotated test type: <b>direct test</b>. 2 of 389 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=biology&amp;year=2026#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-01-cleavenet-mmp13-substrates.html">CleaveNet designs peptide substrates with MMP13 cleavage profiles</a> &middot; 2 Mar 2025 · Same field and first-listed affiliation</li><li><a href="../share/2025-02-bioemu.html">BioEmu-1: ensembles of protein structures with deep learning</a> &middot; 5 Dec 2024 · Same field and first-listed affiliation</li><li><a href="../share/2026-10-pdac-glycolytic-lipogenic-tf-subtypes.html">Deep-learning flux inference distinguished pancreatic cancer metabolic subtypes</a> &middot; 2 Oct 2026 · Similar topic in the same field</li><li><a href="../share/2026-11-phage-display-ml-kras-lung-cancer-peptides.html">Phage display with machine learning finds peptide binders in KRAS-defined lung cancer</a> &middot; 4 Nov 2026 · Similar topic in the same field</li><li><a href="../share/2026-10-dynavelo-b-cell-perturbation-prediction.html">DynaVelo neural ODE model predicts rescue perturbations in germinal center B cells</a> &middot; 21 Oct 2026 · Similar topic in the same field</li></ul></div></section>
 </main>
 

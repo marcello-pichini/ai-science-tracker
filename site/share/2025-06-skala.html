@@ -50,53 +50,10 @@ globalThis.astCleanPath = function (path) {
   return path;
 };
 globalThis.astResolveLanguage = function (input) {
-  var SUPPORTED = {it:1, de:1, fr:1, es:1, zh:1};
-  var ua = input.ua || '';
-  var bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|applebot|linkedinbot|whatsapp|telegrambot|googlebot|googleother|google-extended|google-inspectiontool|google-read-aloud|duplexweb|adsbot|mediapartners|baiduspider|yandex|duckduckbot|semrush|ahrefs|petalbot|bytespider|gptbot|claudebot|amazonbot|ccbot|ia_archiver|facebookcatalog/i.test(ua);
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
   var raw = input.path || '/';
   var path = astCleanPath(raw);
-  var search = input.search || '';
-  var hash = input.hash || '';
-  var cleaned = path + search + hash;
-  // Crawlers are not sent to another language. They are sent from /index.html to /.
-  if (bot) return path === raw ? null : cleaned;
-  if (/^\/(it|de|fr|es|zh)(\/|$)/.test(path)) return path === raw ? null : cleaned;
-  var pages = input.pages || [];
-  var saved = input.saved || '';
-  var target = (saved === 'en' || SUPPORTED[saved]) ? saved : '';
-  if (!target) {
-    var list = input.languages || [];
-    for (var i = 0; i < list.length; i++) {
-      var tag = String(list[i] || '').toLowerCase();
-      var code = tag.split('-')[0];
-      // The Chinese edition is Simplified: Traditional-script tags (zh-TW, zh-HK, zh-Hant) stay on English.
-      if (code === 'zh' && !/^zh(?:-(?:cn|sg|hans)(?:-|$)|$)/.test(tag)) continue;
-      if (code === 'en' || SUPPORTED[code]) { target = code; break; }
-    }
-  }
-  if (!target) {
-    var hint = {
-      'Europe/Rome':'it','Europe/Vatican':'it','Europe/San_Marino':'it',
-      'Europe/Berlin':'de','Europe/Busingen':'de','Europe/Vienna':'de',
-      'Europe/Paris':'fr','Europe/Monaco':'fr',
-      'Europe/Madrid':'es','Atlantic/Canary':'es','Africa/Ceuta':'es','Europe/Andorra':'es',
-      'America/Mexico_City':'es','America/Argentina/Buenos_Aires':'es','America/Bogota':'es',
-      'America/Lima':'es','America/Santiago':'es','America/Montevideo':'es','America/Asuncion':'es',
-      'America/La_Paz':'es','America/Caracas':'es','America/Guayaquil':'es',
-      'Asia/Shanghai':'zh','Asia/Chongqing':'zh','Asia/Harbin':'zh','Asia/Urumqi':'zh'
-    };
-    if (hint[input.timezone || '']) target = hint[input.timezone];
-  }
-  if (target && target !== 'en' && SUPPORTED[target]) {
-    if (path === '/' || path === '') return '/' + target + '/' + search + hash;
-    var file = path.split('/').pop();
-    var dir = path.slice(0, path.length - file.length);
-    if (dir !== '/') return path === raw ? null : cleaned;
-    if (!file || file === 'index.html') return '/' + target + '/' + search + hash;
-    if (pages.indexOf(file) < 0) return path === raw ? null : cleaned;
-    return '/' + target + '/' + file + search + hash;
-  }
-  return path === raw ? null : cleaned;
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
 };
 globalThis.astEquivalent = function (lang, path, search, hash, pages) {
   search = search || '';
@@ -131,13 +88,13 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <section class="sez"><div class="wrap">
     <section class="plain-short" aria-labelledby="plain-short-h"><h2 id="plain-short-h">The short version</h2><div class="plain-grid"><div><h3>In plain words</h3><p>Skala, a neural-network exchange-correlation functional trained on about 150,000 energy differences, reached 0.85 kcal/mol on a W4-17 subset and was competitive with hybrid functionals on GMTKN55 at lower cost.</p></div><div><h3>Why it matters</h3><p>It suggests learned functionals can come close to high accuracy in quantum-chemistry calculations at lower cost.</p></div></div><div class="plain-grid"><div><h3>How tested is it?</h3><p><span class="evidence-meter"><span class="evidence-steps" role="img" aria-label="Step 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> <span data-i18n>Checked on existing data</span></span></p><p class="plain-note">The level reflects the test the original source reports. This site does not rerun it, and it does not say whether the result is correct.</p></div><div><h3>What we still do not know</h3><p>Accuracy is shown only within the training data’s chemical space. Broader chemistry is at an early stage, and it was not yet public.</p></div></div><ul class="plain-share" aria-label="Share this discovery"><li><a href="https://x.com/intent/post?text=Skala%3A%20a%20deep-learning%20exchange-correlation%20functional&amp;url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-06-skala.html" target="_blank" rel="noopener">Share on X</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-06-skala.html" target="_blank" rel="noopener">Share on LinkedIn</a></li><li><a href="../og/2025-06-skala.png" download>Download image</a></li></ul></section><h2>For specialists</h2><div class="piatto"><article class="voce" id="2025-06-skala">
     <div class="voce-meta"><time datetime="2025-06-18">18 Jun 2025</time><a href="../profiles/org-microsoft-research.html">Microsoft Research</a></div>
-    <h3>Skala: a deep-learning exchange-correlation functional</h3>
+
     <p class="source-status"><b>Editorial check:</b> Source checked.</p>
     <p class="sommario"><b>Finding:</b> Skala comes close to the 1 kcal/mol threshold on the W4-17 benchmark (0.85 kcal/mol on the single-reference subset) and is competitive with leading hybrid functionals on GMTKN55 at lower cost. It was trained on about 150,000 high-accuracy energy differences, roughly 100 times the previous dataset size. Accuracy is shown only within the training data&#x27;s chemical space; it was not yet public at the time.</p>
     <p class="tech"><span>Technology:</span> Skala (neural network for DFT)</p>
     <p class="modello">Family Skala: <a href="../profiles/family-skala.html">profile</a> &middot; <a href="../models.html#fam-skala">models page</a></p>
     <div class="voce-footer">
-      <span class="punteggio" title="Impact 4/5, validation 2/5, novelty 4/5">Editorial relevance 60<span class="metro" aria-hidden="true"><i style="width:60%"></i></span></span>
+
       <span class="etich">chemistry</span>
       <span class="collegamenti"><a href="https://www.microsoft.com/en-us/research/blog/breaking-bonds-breaking-ground-advancing-the-accuracy-of-computational-chemistry-with-deep-learning/" rel="noopener">Blog post</a><a href="https://arxiv.org/abs/2506.14665" rel="noopener">Preprint</a> <a class="correction-link" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml&amp;title=%5BCorrection%5D+2025-06-skala&amp;record_id=2025-06-skala&amp;entry=https%3A%2F%2Faisciencetracker.org%2Fshare%2F2025-06-skala.html&amp;source=https%3A%2F%2Fwww.microsoft.com%2Fen-us%2Fresearch%2Fblog%2Fbreaking-bonds-breaking-ground-advancing-the-accuracy-of-computational-chemistry-with-deep-learning%2F" rel="noopener" aria-label="Suggest a correction: Skala: a deep-learning exchange-correlation functional">Suggest a correction</a></span>
     </div>
@@ -150,6 +107,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
   <p><b>Cite this entry:</b> Skala: a deep-learning exchange-correlation functional. Microsoft Research, announced 18 Jun 2025. Source: https://www.microsoft.com/en-us/research/blog/breaking-bonds-breaking-ground-advancing-the-accuracy-of-computational-chemistry-with-deep-learning/. Catalog entry: AI Science Tracker, https://aisciencetracker.org/share/2025-06-skala.html.</p></article></div>
     <p class="sez-sub"><a href="/#discovery=2025-06-skala">Open in the full catalog</a> for filters, charts and related discoveries. <a href="../profiles/field-chemistry.html">Browse chemistry discoveries</a>. <a href="../profiles/year-2025.html">Browse 2025 discoveries</a>.</p>
   </div></section>
+<section class="sez"><div class="wrap prosa"><h2>Validation context in this catalog</h2><p>Of 37 active chemistry entries with a source publication date in 2025, 4 (10.8%) have the same annotated test type: <b>retrospective or benchmark</b>. 0 of 37 have no specified test type.</p><p>Catalog through 2026-12-14. Test type alone cannot establish replication or study quality.</p><p><a href="../index.html?field=chemistry&amp;year=2025#elenco">Browse this field and year</a> · <a href="../data/discoveries.json">Download the full active catalog</a></p></div></section>
   <section class="sez"><div class="wrap prosa"><h2>Related catalog entries</h2><p>Links use documented relationships where available, plus shared catalog context. A shared topic or model family does not establish a scientific dependency.</p><ul><li><a href="../share/2026-09-retrochimera.html">RetroChimera: predicting small-molecule synthesis</a> &middot; 21 Sep 2026 · Same field and first-listed affiliation</li><li><a href="../share/2021-12-dm21-funzionale.html">DM21: a neural network as a density-functional theory functional</a> &middot; 9 Dec 2021 · Similar topic in the same field</li><li><a href="../share/2024-10-fluorescent-maleimide-ann-design.html">Neural network guides design of new fluorescent heteroatom-functionalised maleimides</a> &middot; 29 Oct 2024 · Similar topic in the same field</li><li><a href="../share/2020-01-deep-learning-techniques-to-improve-the-performance-of-olive-oil.html">Deep Learning Techniques to Improve the Performance of Olive Oil Classification</a> &middot; 17 Jan 2020 · Similar topic in the same field</li><li><a href="../share/2020-06-del-trained-models-identify-experimentally-active-small-molecule-hits.html">DEL-trained models identify experimentally active small-molecule hits</a> &middot; 11 Jun 2020 · Similar topic in the same field</li></ul></div></section>
 </main>
 
