@@ -1,7 +1,7 @@
 {
   "id": "2025-04-the-use-of-a-convolutional-neural-network-to-automate-radiologic-scoring",
   "title": "The use of a convolutional neural network to automate radiologic scoring of computed tomography of paranasal sinuses",
-  "summary": "A convolutional network segmented paranasal-sinus CT scans and automated Lund–Mackay scoring against manual annotations; this is a bounded imaging-method evaluation.",
+  "summary": "A convolutional model enabled automatic Lund–Mackay scoring from sinus CT. The strongest agreement with manual outlines was in the maxillary sinus; the osteomeatal complex remained difficult to segment.",
   "field": "medicine",
   "ai_technology": "2D nnU-Net segmentation and rule-based Lund–Mackay scoring",
   "organization": "University of Toronto; Unity Health Toronto; North York General Hospital; Queen’s University; Islamic Azad University",
@@ -18,8 +18,8 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "A convolutional network segmented paranasal-sinus CT scans and automated Lund–Mackay scoring against manual annotations; this is a bounded imaging-method evaluation.",
-    "unknown": "Retrospective data came from one tertiary hospital. Performance was weaker for the osteomeatal complex and ethmoid sinuses. External performance and prospective clinical utility were not tested.",
+    "tested": "The retrospective study used 1,399 manually scored scans from one hospital, with manual outlines on 77 scans for segmentation. In fivefold cross-validation, mean segmentation Dice was 0.85 excluding the osteomeatal complex, where it was 0.18.",
+    "unknown": "The study did not test transport to another hospital, use in a live reporting workflow, or effects on patient outcomes.",
     "ai_role": "A 2D nnU-Net segmented the sinuses on CT. Adaptive image thresholding and pixel counting converted segmented opacification into Lund–Mackay scores.",
     "evidence_urls": [
       "https://doi.org/10.1186/s12938-025-01376-7"
@@ -27,7 +27,7 @@
     "test_type": "retrospective or benchmark"
   },
   "source_review": {
-    "date": "2026-11-22",
-    "scope": "Original source read for the stated method, result and evaluation, with publication version details."
+    "date": "2026-12-15",
+    "scope": "Primary article, abstract, segmentation results and Table 1."
   }
 }
