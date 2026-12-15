@@ -152,7 +152,7 @@ class PipelineTests(unittest.TestCase):
                 '.well-known/ai-catalog.json', 'sitemap.xml', 'robots.txt',
             ]
             paths = [*(f'site/{path}' for path in site_paths), 'README.md', 'data/new.json',
-                     'scripts/public-benchmark-inputs.json', 'api/new.json', 'work/private.csv']
+                     'scripts/public-benchmark-inputs.json', 'scripts/organization-redirects.json', 'api/new.json', 'work/private.csv']
             for path in paths:
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)

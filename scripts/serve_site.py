@@ -2,6 +2,7 @@
 """Serve the working website at its public URL paths for local development."""
 
 import argparse
+import io
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -14,6 +15,20 @@ SHARED_PATHS = frozenset(('api', 'data', 'docs', 'schema', 'CHANGELOG.md',
 class SiteHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT / 'site', **kwargs)
+
+    def send_head(self):
+        path = Path(self.translate_path(self.path))
+        if path.parent == ROOT / 'site/profiles' and not path.exists():
+            from profile_redirects import moved, routes
+            target = routes().get(path.name)
+            if target:
+                body = moved(target).encode()
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/html; charset=utf-8')
+                self.send_header('Content-Length', str(len(body)))
+                self.end_headers()
+                return io.BytesIO(body)
+        return super().send_head()
 
     def translate_path(self, path):
         site = Path(self.directory)

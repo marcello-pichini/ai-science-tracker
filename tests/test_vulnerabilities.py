@@ -53,7 +53,10 @@ class VulnerabilityTests(unittest.TestCase):
     def test_retired_case_pages_redirect_without_indexing(self):
         legacy = json.loads((ROOT / 'data/legacy-security-redirects.json').read_text())
         self.assertEqual(len(legacy), 1780)
-        stub = (SITE / 'profiles/security-2024-big-sleep-sqlite-prerelease.html').read_text()
+        from scripts.profile_redirects import routes, moved
+        for key in legacy + ['index']:
+            self.assertEqual(routes()[f'security-{key}.html'], '../security.html')
+        stub = moved(routes()['security-2024-big-sleep-sqlite-prerelease.html'])
         self.assertIn('<meta name="robots" content="noindex">', stub)
         self.assertIn('content="0; url=../security.html"', stub)
         sitemap = (SITE / 'sitemap.xml').read_text()

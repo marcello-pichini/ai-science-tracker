@@ -57,6 +57,9 @@ def redirect_page(target):
 
 def package(root):
     root = validate_root(root)
+    if (root / 'profiles').is_dir():
+        from profile_redirects import materialize
+        materialize(root)
     files = sorted(p for p in root.rglob('*.html') if p.is_file())
     updates, mappings = {}, {}
     for file in files:

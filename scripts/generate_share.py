@@ -550,10 +550,27 @@ def profile_jsonld(name, desc, path, organization=False, security=False, page_ty
 SLUG_LETTERS = str.maketrans({'ø': 'o', 'ß': 'ss', 'æ': 'ae', 'œ': 'oe', 'ł': 'l', 'đ': 'd', 'ı': 'i', 'þ': 'th', 'ð': 'd', 'ħ': 'h'})
 
 
+SHORT_PROFILE_PATHS = {
+    'shanghai-ninth-people-s-hospital-affiliated-to-shanghai-jiao-tong-university-school-of-medicine':
+        'shanghai-ninth-peoples-hospital',
+    'second-affiliated-hospital-and-yuying-children-s-hospital-of-wenzhou-medical-university':
+        'wenzhou-second-affiliated-yuying-hospital',
+    'shuguang-hospital-affiliated-to-shanghai-university-of-traditional-chinese-medicine':
+        'shuguang-hospital-shanghai',
+    'first-teaching-hospital-of-tianjin-university-of-traditional-chinese-medicine':
+        'tianjin-first-teaching-hospital-tcm',
+    'guangdong-provincial-people-s-hospital-guangdong-academy-of-medical-sciences':
+        'guangdong-provincial-peoples-hospital',
+    'sichuan-academy-of-medical-sciences-and-sichuan-provincial-people-s-hospital':
+        'sichuan-provincial-peoples-hospital',
+}
+
+
 def slug(text):
     # Accented letters keep their base letter ("Skåne" -> "skane"), so a slug never loses letters.
     folded = ''.join(c for c in unicodedata.normalize('NFKD', text.lower().translate(SLUG_LETTERS)) if not unicodedata.combining(c))
-    return re.sub(r'[^a-z0-9]+', '-', folded).strip('-')
+    key = re.sub(r'[^a-z0-9]+', '-', folded).strip('-')
+    return SHORT_PROFILE_PATHS.get(key, key)
 
 
 def legacy_slug(text):
@@ -920,7 +937,7 @@ def collection_paths(stem, count):
             for page in range(1, max(1, (count + COLLECTION_PAGE_SIZE - 1) // COLLECTION_PAGE_SIZE) + 1)]
 
 
-def write_profile_pages(items, models, archived=(), plain=None, *, eligible=None, protected_orgs=()):
+def write_profile_pages(items, models, archived=(), plain=None, *, eligible=None, protected_orgs=(), route_map=None):
     """Static, indexable organization and model-family profiles. Organization
     pages omit model releases: profile.html maps labs to Epoch organizations with an alias list
     that lives only in its script, and copying it here would let the two drift."""
@@ -1043,6 +1060,13 @@ def write_profile_pages(items, models, archived=(), plain=None, *, eligible=None
     if 'dkfz' not in slugs and 'german-cancer-research-center' in slugs:
         archived_orgs['dkfz'] = {'org-german-cancer-research-center.html'}
 
+    for old, new in SHORT_PROFILE_PATHS.items():
+        if new in slugs and old not in slugs:
+            archived_orgs[old] = {f'org-{new}.html'}
+
+    if route_map is not None:
+        previous_routes = route_map.copy()
+        route_map.clear()
     redirected = set()
 
     def redirect(path, targets):
@@ -1053,6 +1077,11 @@ def write_profile_pages(items, models, archived=(), plain=None, *, eligible=None
         # A generic fragment ("org-university-hospital") names no institution: send it to the directory.
         if path.startswith('org-') and not distinctive_words(path[len('org-'):-len('.html')]):
             target = 'index.html'
+        if route_map is not None and path.startswith('org-'):
+            route_map[path] = target
+            redirected.add(path)
+            pages.append(f'profiles/{path}')
+            return
         canonical = BASE + (target[3:] if target.startswith('../') else f'profiles/{target}')
         collection = path.startswith(('field-', 'year-'))
         title = 'Collection moved' if collection else 'Organization profile moved' if path.startswith('org-') else 'Model family profile moved'
@@ -1177,6 +1206,10 @@ def write_profile_pages(items, models, archived=(), plain=None, *, eligible=None
     lead_slugs = {d['id']: slug(lead_org(d['organization'])) for d in items}
     real = {p[len('profiles/'):] for p in current if p.startswith('profiles/org-')} - redirected
     stale = {}
+    if route_map is not None:
+        for name, target in previous_routes.items():
+            if f'profiles/{name}' not in current:
+                stale[name] = target
     for old in out.glob('org-*.html'):
         if f'profiles/{old.name}' not in current:
             # A retired profile keeps pointing at the organization its listed discoveries now belong to.
@@ -1191,6 +1224,9 @@ def write_profile_pages(items, models, archived=(), plain=None, *, eligible=None
 
     def resolve(name):
         for _ in range(10):  # follow earlier moves to a live profile, never through a loop
+            if route_map is not None and name in route_map:
+                name = route_map[name]
+                continue
             if name in real or name == 'index.html' or name.startswith('../share/'):
                 return name
             if name in stale:
@@ -1312,7 +1348,7 @@ def sources_table(sources):
                     f'<td>{esc(s["notice"])}</td></tr>' for s in sources) + '</tbody></table></div>')
 
 
-def write_vulnerability_pages(overview, preview):
+def write_vulnerability_pages(overview, preview, *, static_redirects=True):
     """security.html static blocks, one overview page per large product category, redirects for retired case pages."""
     t = overview['totals']
     page = (site_root(ROOT) / 'security.html').read_text()
@@ -1357,14 +1393,11 @@ def write_vulnerability_pages(overview, preview):
             'from the global vulnerability dataset.'), f'profiles/vulnerabilities-{c["slug"]}.html', article,
             f'{c["total"]:,} vulnerabilities · from the global vulnerability dataset',
             '<a href="security.html">Global vulnerability dataset</a> · <a href="dataset.html">Downloads and licences</a>', security=True)
-    # Retired AI-case pages (1,780 until 28 Nov 2026) point to the dataset page, never to a 404.
-    for old in json.loads((ROOT / 'data/legacy-security-redirects.json').read_text()) + ['index']:
-        target = 'security.html'
-        (site_root(ROOT) / f'profiles/security-{old}.html').write_text(
-            '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Moved · AI Science Tracker</title>'
-            f'<meta name="robots" content="noindex"><link rel="canonical" href="{BASE}{esc(target)}">'
-            f'<meta http-equiv="refresh" content="0; url=../{esc(target)}"></head>'
-            f'<body><p>This page moved to the <a href="../{esc(target)}">global vulnerability dataset</a>.</p></body></html>\n')
+    # The full build defers historical routes to the static hosting package.
+    if static_redirects:
+        from profile_redirects import moved
+        for old in json.loads((ROOT / 'data/legacy-security-redirects.json').read_text()) + ['index']:
+            (site_root(ROOT) / f'profiles/security-{old}.html').write_text(moved('../security.html'))
     return [f'profiles/vulnerabilities-{c["slug"]}.html' for c in pages]
 
 
@@ -2369,9 +2402,14 @@ def main():
         render_cards(items + archived, args.force, args.reuse_images)
     write_discovery_pages(items, models, not args.no_images, plain=plain, eligible=eligible)
     write_discovery_pages(archived, models, not args.no_images, archived=True, related_items=items, eligible=eligible)
-    write_profile_pages(items, models, archived, plain=plain, eligible=eligible, protected_orgs=protected_orgs)
+    route_path = ROOT / 'scripts/organization-redirects.json'
+    route_map = json.loads(route_path.read_text()) if route_path.exists() else None
+    write_profile_pages(items, models, archived, plain=plain, eligible=eligible,
+                        protected_orgs=protected_orgs, route_map=route_map)
+    if route_map is not None:
+        route_path.write_text(json.dumps(route_map, sort_keys=True, indent=2) + '\n')
     write_catalog_evidence(items)
-    vuln_pages = write_vulnerability_pages(overview, preview)
+    vuln_pages = write_vulnerability_pages(overview, preview, static_redirects=route_map is None)
     write_llms_txt(items, models, overview)
     write_feed(items)
     write_exports(items)
