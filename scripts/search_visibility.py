@@ -1,7 +1,10 @@
 """Keep the public catalog intact while selecting permanent search destinations."""
 from collections import Counter
 from datetime import date
+import html
 import json
+import re
+from urllib.parse import quote, unquote, urlsplit
 
 
 def selection(root, items, archived, plain):
@@ -22,3 +25,26 @@ def selection(root, items, archived, plain):
     if max(daily.values(), default=0) > 30:
         raise ValueError('Too many promotions on one date')
     return allowed, set(config['organizations'])
+
+
+def selected_context_links(page, eligible, visible_orgs, catalog_ids=None):
+    """Keep excluded studies accessible in the catalog without advertising thin pages."""
+    if eligible is None:
+        return page
+
+    def replace(match):
+        before, href, after, label = match.groups()
+        parsed = urlsplit(html.unescape(href))
+        if parsed.netloc or parsed.scheme or parsed.query or parsed.fragment:
+            return match.group(0)
+        path = unquote(parsed.path).lstrip('/')
+        if path.startswith('share/') and path.endswith('.html'):
+            record_id = path[len('share/'):-len('.html')]
+            if record_id not in eligible and (catalog_ids is None or record_id in catalog_ids):
+                return f'<a{before}href="/#discovery={quote(record_id)}"{after}>{label}</a>'
+        if visible_orgs is not None and path.startswith('profiles/org-') and path.endswith('.html'):
+            if path[len('profiles/org-'):-len('.html')] not in visible_orgs:
+                return label
+        return match.group(0)
+
+    return re.sub(r'<a\b([^>]*?\s)href="([^"]+)"([^>]*)>(.*?)</a>', replace, page, flags=re.S)

@@ -9,6 +9,7 @@ import tempfile
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from search_visibility import selected_context_links
 
 LOCALES = ('it', 'de', 'fr', 'es', 'zh')
 BASE = 'https://aisciencetracker.org/'
@@ -76,6 +77,11 @@ def package(root):
         from profile_redirects import materialize
         materialize(root)
     files = sorted(p for p in root.rglob('*.html') if p.is_file())
+    # Static dossiers and homepage highlights also cite active studies outside the sitemap.
+    data = root / 'data/discoveries.json'
+    active = {row['id'] for row in json.loads(data.read_text())} if data.exists() else set()
+    listed = {node.text for node in ET.parse(root / 'sitemap.xml').findall('{*}url/{*}loc')}
+    eligible = {key for key in active if BASE + 'share/' + key + '.html' in listed}
     updates, mappings = {}, {}
     for file in files:
         rel = file.relative_to(root)
@@ -90,6 +96,8 @@ def package(root):
             updates[file] = (root / '404.html').read_text() if rest == '404.html' else redirect_page(target)
         else:
             text = file.read_text()
+            if active and len(rel.parts) == 1 and BASE + ('' if rel.name == 'index.html' else rel.name) in listed:
+                text = selected_context_links(text, eligible, None, active)
             text = re.sub(r'<link\b(?=[^>]*\bhreflang\s*=)[^>]*>\s*', '', text, flags=re.I)
             text = re.sub(r'<meta\b(?=[^>]*\bproperty=[\"\']og:locale:alternate[\"\'])[^>]*>\s*', '', text, flags=re.I)
             # The shared navigation script uses lang-switch as its enclosing guard.

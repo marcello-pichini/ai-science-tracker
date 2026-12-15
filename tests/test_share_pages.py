@@ -275,6 +275,32 @@ class SharePageTests(unittest.TestCase):
         self.assertNotIn('share/test-discovery.html', hub)
         self.assertIn('filtered catalog', hub)
 
+    def test_selected_context_preserves_catalog_access_without_excluded_profile_links(self):
+        g = self.generator
+        source = ('<a href="share/kept.html">Kept</a>'
+                  '<a href="share/excluded.html">Excluded study</a>'
+                  '<a href="profiles/org-kept-lab.html">Kept lab</a>'
+                  '<a href="profiles/org-small-lab.html"><b>Small lab</b></a>'
+                  '<a href="/?field=biology">All biology</a>')
+        result = g.selected_context_links(source, {'kept'}, {'kept-lab'})
+        self.assertIn('href="share/kept.html"', result)
+        self.assertIn('href="/#discovery=excluded"', result)
+        self.assertNotIn('href="profiles/org-small-lab.html"', result)
+        self.assertIn('<b>Small lab</b>', result)
+        self.assertIn('href="profiles/org-kept-lab.html"', result)
+        self.assertIn('href="/?field=biology"', result)
+        self.assertEqual(g.selected_context_links(source, None, set()), source)
+
+    def test_detail_omits_test_already_in_plain_explanation(self):
+        g = self.generator
+        tested = 'Binders were experimentally validated against three drug-bound protein complexes.'
+        record = dict(self.record, evidence={'tested': tested})
+        ui = {'details': '<dl><div><dt>Test and result</dt><dd>' + tested + '</dd></div></dl>',
+              'status': '', 'links': '', 'correction': '#'}
+        text = g.discovery_article(record, None, ui, detail_page=True, plain_text_content=tested)
+        self.assertNotIn('<dt>Test and result</dt>', text)
+        self.assertIn('Test and result', g.discovery_article(record, None, ui, detail_page=True))
+
     def test_search_title_is_short_and_keeps_full_heading(self):
         # Exercise the automatic title independently of the live record's override.
         self.record.pop('search_title', None)
@@ -478,6 +504,26 @@ class SharePageTests(unittest.TestCase):
         self.assertIn(g.BASE + 'profiles/org-org-co.html', text)
         self.assertIn(g.BASE + f'profiles/year-{year}.html', text)
         self.assertNotIn('profile.html?org=', text)
+
+    def test_selected_navigation_skips_unlisted_study_and_keeps_the_full_timeline(self):
+        g = self.generator
+        rows = [dict(self.record, id=f'study-{i}', publication_date=f'2025-01-0{i}',
+                     organization='Example University') for i in (1, 2, 3)]
+        models = {'families': [], 'models': []}
+        selected = {'study-1', 'study-3'}
+        g.write_discovery_pages(rows, models, False, eligible=selected)
+        first = (g.ROOT / 'share/study-1.html').read_text()
+        self.assertIn('../share/study-3.html', first)
+        self.assertNotIn('../share/study-2.html', first)
+        self.assertIn('noindex, follow', (g.ROOT / 'share/study-2.html').read_text())
+        with patch.object(g, 'PROFILE_FULL_CARDS', 1):
+            g.write_profile_pages(rows, models, eligible=selected)
+        page = (g.ROOT / 'profiles/org-example-university.html').read_text()
+        self.assertIn('Showing 2 selected entries', page)
+        self.assertIn('profile.html?org=Example%20University', page)
+        self.assertNotIn('share/study-2.html', page)
+        self.assertIn('share/study-1.html', page)
+        self.assertIn('share/study-3.html', page)
 
     def test_large_collections_link_every_record_and_each_page_has_its_own_canonical(self):
         g = self.generator

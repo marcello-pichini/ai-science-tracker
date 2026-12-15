@@ -32,9 +32,9 @@
     },
     "2024-05-alphafold-3": {
       "headline": "AlphaFold 3 predicts how proteins, DNA, RNA and small molecules fit together",
-      "plain": "AlphaFold 3 predicts the joint 3D structures of proteins, nucleic acids, small molecules and ions; its developers report at least 50% greater accuracy than existing methods for protein interactions with other molecules.",
-      "why": "Seeing how molecules fit together is central to biology, and a free tool for non-commercial research makes such predictions widely available.",
-      "unknown": "How accurate it is on new experimental targets beyond the benchmarks is not described.",
+      "plain": "AlphaFold 3 used diffusion modeling to predict structures of proteins with DNA, RNA and other molecules. Its developers reported at least 50% greater accuracy for protein interactions than comparison methods.",
+      "why": "Joint predictions represent proteins together with interacting molecules, with benchmark gains over comparison methods.",
+      "unknown": "The abstract does not describe accuracy on new experimental targets outside the benchmarks.",
       "source": "fc6d684253b4"
     },
     "2021-11-exominer": {
@@ -74,8 +74,8 @@
     },
     "2022-07-alphafold-200-milioni": {
       "headline": "Predicted structures for over 200 million proteins are released for free",
-      "plain": "The AlphaFold Database, run with EMBL-EBI, grew from nearly 1 million to over 200 million predicted protein structures, free to use and download.",
-      "why": "Researchers anywhere can look up a predicted shape for almost any known protein.",
+      "plain": "AlphaFold expanded its freely available database from nearly one million to over 200 million predicted protein shapes. The release covered practically all cataloged proteins. These are predictions, not measurements.",
+      "why": "The expanded archive makes predicted shapes available for practically all cataloged proteins, without turning them into experimental measurements.",
       "unknown": "These are predictions, not measurements, and the announcement gives no accuracy figures for the new structures.",
       "source": "13d19963ef0a"
     },
@@ -151,17 +151,17 @@
     },
     "2026-09-claude-enzima-art": {
       "headline": "Claude agents flag a new enzyme system in DNA data, found mostly in bacteriophages",
-      "plain": "About 950 Claude agents searched a DNA-sequence database for 21 hours, narrowing about 3,500 candidate systems to 20. They flagged an uncharacterized enzyme system with a CRISPR-like repeat array; scientists did the lab work.",
-      "why": "It suggests AI agents can help find candidate biological systems in large sequence databases.",
-      "unknown": "The enzyme system’s main function is unknown; the work is a preprint and findings are preliminary.",
+      "plain": "Claude searched DNA sequences and flagged an enzyme system with a repeat array. Human lab work found distinct short RNAs from the array. The system’s main function remains unknown and findings are preliminary.",
+      "why": "Sequence search led to a biological system that humans could characterize in the laboratory, even though its main function remains unknown.",
+      "unknown": "The enzyme system’s main function is unknown. The work is a preprint and findings are preliminary.",
       "source": "41bd5077d656"
     },
     "2026-07-quantum-rl-willow": {
-      "source": "90b27e836c13",
       "headline": "AI control helped a Google quantum chip handle induced drift",
-      "plain": "Reinforcement learning tuned over 1,000 control parameters on Willow. Under induced drift, logical-error stability improved 2.4-fold with control steering and 3.5-fold with decoder steering added. Separate fine-tuning cut error about 20%.",
-      "why": "It suggests learning-based control could help keep quantum hardware stable as it drifts, though the evidence so far comes from short runs.",
-      "unknown": "The study used short hardware runs and included artificially induced drift. Uninterrupted steering and larger-scale performance were tested in simulation."
+      "plain": "Reinforcement learning adjusted Willow’s controls. Under injected drift, stability improved 2.4-fold, or 3.5-fold with decoder changes. Uninterrupted steering and larger-scale performance were tested only in simulation.",
+      "why": "Injected-drift experiments tested whether learning from error signals could stabilize quantum controls across repeated short hardware runs.",
+      "unknown": "The study used short hardware runs and included artificially induced drift. Uninterrupted steering and larger-scale performance were tested in simulation.",
+      "source": "90b27e836c13"
     },
     "2026-02-gpt52-gluoni": {
       "source": "dabe29296c08",
@@ -199,16 +199,16 @@
       "unknown": "This was a workshop review. The paper was withdrawn before a final decision or publication."
     },
     "2024-12-gencast": {
-      "source": "e9623984c92e",
       "headline": "GenCast, a Google AI model, beats a leading ensemble weather forecast on most measures",
-      "plain": "GenCast, a diffusion model, outperformed ECMWF’s ENS ensemble on 97.2% of 1,320 benchmark combinations in held-out 2019 data. One 15-day ensemble member takes about eight minutes on a TPU, and members can run in parallel.",
-      "why": "It suggests AI ensemble forecasts can match or beat an established ensemble system on many measures, and run in minutes.",
-      "unknown": "Forecasts remain uncertain beyond a few days, and physics-based models are still needed for training data and initial conditions."
+      "plain": "GenCast used diffusion modeling for weather ensembles. On unseen 2019 data, it beat ECMWF ENS on 97.2% of 1,320 targets. A fifteen-day ensemble member took about eight minutes. Physical models still supply starting conditions.",
+      "why": "The ensemble comparison supports weather prediction in minutes, while physics-based models still supply training data and initial conditions.",
+      "unknown": "Forecasts remain uncertain beyond a few days, and physics-based models are still needed for training data and initial conditions.",
+      "source": "e9623984c92e"
     },
     "2024-07-neuralgcm": {
       "headline": "NeuralGCM, a physics-plus-AI model, beats a leading ensemble in weather forecasts",
-      "plain": "NeuralGCM outperformed ECMWF-ENS in 95% of 2 to 15 day forecast cases at 1.4 degrees. At 2.8 degrees its mean 1980 to 2020 temperature error was 0.25 °C versus 0.75 °C for atmosphere-only models.",
-      "why": "It suggests combining neural networks with a physics-based solver can serve both weather and climate modelling.",
+      "plain": "NeuralGCM coupled a physical fluid solver with a network learning small-scale atmospheric processes. At 1.4-degree resolution, it beat ECMWF-ENS in 95% of tested two- to fifteen-day forecasts. It models only the atmosphere.",
+      "why": "The hybrid model was evaluated on both weather forecasts and long-term atmospheric temperature, linking learned processes with physical simulation.",
       "unknown": "It models only the atmosphere and is not yet a complete climate model.",
       "source": "67a9f5c95071"
     },
@@ -242,8 +242,8 @@
     },
     "2023-04-anticorpi-modelli-linguistici": {
       "headline": "Language models guide lab improvements to seven antibodies",
-      "plain": "Using language-model guidance, two rounds of lab evolution with at most 20 variants per antibody improved binding of four mature antibodies by up to sevenfold and three immature ones by up to 160-fold.",
-      "why": "It suggests general protein language models can steer antibody improvement with few lab tests.",
+      "plain": "Protein language models selected antibody variants for two laboratory rounds. Binding affinity rose up to sevenfold in four mature antibodies and 160-fold in three immature ones, using at most 20 variants per antibody.",
+      "why": "Language models helped choose a small set of antibody variants for experiments that improved existing binding affinity.",
       "unknown": "No therapeutic benefit in humans is shown, and gains are smaller than natural somatic hypermutation.",
       "source": "32958351a293"
     },
@@ -263,8 +263,8 @@
     },
     "2021-07-progen-enzimi": {
       "headline": "ProGen language model generates artificial lysozyme enzymes that work in the lab",
-      "plain": "A protein language model trained on over 280 million sequences generated artificial lysozymes. Two of five characterized in cells degraded bacterial cell walls, with activity comparable to egg-white lysozyme; crystallography supports it.",
-      "why": "It shows a language model can generate working enzymes that were tested in the lab.",
+      "plain": "A protein language model proposed artificial lysozymes. Two of five designs characterized in cells broke down bacterial cell walls about as effectively as egg-white lysozyme, supported by laboratory tests.",
+      "why": "The designed sequences had measurable enzyme activity, moving beyond predictions of what a protein might do.",
       "unknown": "Clinical applications are not demonstrated, and only five generated lysozyme families were characterized.",
       "source": "9f5564213d81"
     },
@@ -284,22 +284,22 @@
     },
     "2026-01-drugclip": {
       "headline": "DrugCLIP AI screens about 10,000 human proteins against 500 million compounds",
-      "plain": "DrugCLIP, using contrastive learning, screened roughly 10,000 human proteins against 500 million compounds. Experimental hits included 15% for the norepinephrine transporter, with two inhibitor structures, and 17.5% for TRIP12.",
-      "why": "It suggests AI can screen huge compound libraries against many protein targets, with some hits confirmed in the lab.",
-      "unknown": "Most database results remain computational; full assay denominators and genome-wide experimental coverage are not assessed.",
+      "plain": "DrugCLIP ranked protein-compound matches computationally. Laboratory hits included two targets, but most of the huge screen remains untested. The abstract omits full assay counts and genome-wide experimental coverage.",
+      "why": "Confirmed hits connect a very large computational screen to experiments, while leaving most predicted protein-compound matches untested.",
+      "unknown": "Most database results remain computational. The abstract does not state full assay denominators, uncertainty or genome-wide experimental coverage.",
       "source": "e302a3fba003"
     },
     "2025-07-autonomous-enzyme-engineering": {
       "headline": "AI-guided robotic lab improves two enzymes in four weeks with minimal human input",
-      "plain": "An AI-guided biofoundry engineered two enzymes in four rounds over four weeks, testing fewer than 500 variants each. One enzyme’s ethyl-iodide preference rose about 90-fold; YmPhytase activity improved 26-fold at neutral pH.",
-      "why": "It suggests machine learning plus lab automation can speed up enzyme engineering.",
+      "plain": "Models selected enzyme variants for an automated lab. Tests improved activity or substrate preference in two enzymes over four weeks. Broader applicability and fully autonomous operation remain unestablished.",
+      "why": "Model-selected variants improved enzyme properties in real experiments, linking sequence predictions to an automated cycle of testing and revision.",
       "unknown": "It was shown on only two enzymes, so broader applicability is not established.",
       "source": "e3630571345d"
     },
     "2020-10-akita-3d-genome": {
       "headline": "Akita neural network predicts how DNA folds in 3D from its sequence",
-      "plain": "Akita, a convolutional network, predicts chromatin contact maps for about 1 Mb of DNA. On held-out data it reaches a Pearson R of 0.61 and Spearman R of 0.56, and it learned an orientation-specific CTCF binding grammar.",
-      "why": "It suggests DNA sequence alone can predict aspects of 3D genome folding.",
+      "plain": "Akita learned to predict which DNA regions touch from their sequence. On unseen data, map correlations were 0.61 Pearson and 0.56 Spearman. It also learned direction-dependent rules for CTCF binding sites.",
+      "why": "The model linked DNA sequence to aspects of three-dimensional folding and learned rules about binding-site orientation.",
       "unknown": "The predictions are computational, and no experimental validation is described in the abstract.",
       "source": "f69b90da3877"
     },
@@ -311,23 +311,23 @@
       "unknown": "The tests used a proxy for hole mobility. They did not measure performance in a complete device or durability."
     },
     "2026-03-adaptive-experiment-planning-catalysts": {
-      "source": "6a3cfa67996e",
       "headline": "Adaptive AI planning finds multi-promoter catalysts in fewer than 50 experiments",
-      "plain": "A self-driving lab used adaptive planning to search over 10^13 promoter combinations with fewer than 50 experiments. In the second test cycle, propylene yield was 32.8% for the chosen catalyst and 29.5% for the reference.",
-      "why": "It suggests adaptive planning can search huge catalyst spaces with very few experiments.",
-      "unknown": "The comparison was for propane-to-propylene conversion with the catalysts and conditions the study tested."
+      "plain": "Adaptive AI chose catalyst experiments and explained ingredient interactions. The selected catalyst yielded 32.8% propylene versus 29.5% for the reference. Reduced deactivation was reported but not quantified.",
+      "why": "Fewer than 50 experiments explored a space of 10^13 promoter combinations and identified a catalyst with higher measured propylene yield.",
+      "unknown": "The comparison was for propane-to-propylene conversion with the catalysts and conditions the study tested.",
+      "source": "6a3cfa67996e"
     },
     "2023-11-panda-pancreatic-cancer-ct": {
       "headline": "PANDA deep-learning model spots pancreatic lesions on routine CT scans",
-      "plain": "PANDA was trained on non-contrast CT scans from 3,208 patients. The original model reached 84.6% sensitivity and 99.0% specificity in 16,420 patients. Across two retrospective cohorts, five cancers were missed by initial standard care.",
-      "why": "It suggests AI could help detect pancreatic lesions on scans not made for that purpose.",
-      "unknown": "Screening benefit is not established; prospective risk-benefit and cost studies and wider international validation are needed.",
+      "plain": "PANDA used deep learning to flag pancreatic lesions on non-contrast CT. In 16,420 retrospective patients, sensitivity was 84.6% and specificity 99.0%. Across two cohorts, five cancers had been missed by initial care.",
+      "why": "Retrospective detection included cancers missed by initial care, making prospective screening benefit a separate question.",
+      "unknown": "Screening benefit is not established. Prospective risk-benefit and cost studies and wider international validation are needed.",
       "source": "7980d4d5149b"
     },
     "2020-01-cadedb-colonoscopy-adenomas": {
       "headline": "AI polyp alerts raise adenoma detection in a double-blind colonoscopy trial",
-      "plain": "In a double-blind trial in China, 1,010 patients were randomized and 962 analyzed per protocol. AI polyp alerts raised adenoma detection to 34%, versus 28% with sham alerts (OR 1.36, 95% CI 1.03–1.79).",
-      "why": "It shows real-time AI alerts can raise detection of adenomas in a randomized trial.",
+      "plain": "Deep learning flagged possible polyps during colonoscopy. In a one-center randomized trial, doctors detected adenomas in 34% of patients analyzed with AI alerts versus 28% with sham alerts.",
+      "why": "Real-time alerts helped doctors find more adenomas in a randomized comparison with sham alerts.",
       "unknown": "The trial ran at one center. The abstract reports no intention-to-treat result. The effect on interval colorectal cancer remains unknown.",
       "source": "61588140f75e"
     },
@@ -347,8 +347,8 @@
     },
     "2026-04-anderson-conjecture-rethlas-archon": {
       "headline": "Two AI agents resolve a 2014 algebra problem and check it in Lean (preprint)",
-      "plain": "Rethlas, an informal reasoning agent, and Archon, a formal Lean agent, resolved an open commutative algebra problem posed in 2014 as a counterexample. The Lean 4 formalization has about 19,450 lines and took roughly 80 agent hours.",
-      "why": "It suggests AI agents can both find a proof idea and have it machine-checked.",
+      "plain": "Rethlas developed an algebraic counterexample and Archon translated it into Lean. Machine checking supports the encoded statement. The preprint presents a case study rather than a broad capability evaluation.",
+      "why": "Separate agents connected an informal counterexample with a machine-checked formal statement, rather than leaving the result as an unchecked argument.",
       "unknown": "It is a preprint, the Lean check covers the formal statement as written, and the case studies illustrate capabilities, not broad evaluations.",
       "source": "558607836b9c"
     },
@@ -367,11 +367,11 @@
       "unknown": "Evidence is biochemical, cell-based and in mice. Clinical effectiveness and safety have not been established."
     },
     "2023-07-machine-learning-analysis-of-plasma-metabolomic-fingerprints-yields-a-21-metabolite-gastric-cancer-panel-validated-across-multicentre-cohorts": {
-      "source": "06ca58dfe60e",
       "headline": "Machine learning finds a 21-metabolite blood panel that separates gastric cancer",
-      "plain": "Machine learning on plasma data from 1,944 retrospective participants selected a 21-metabolite panel. Five model types reached AUCs of 0.921-0.971 in discovery and 0.907-0.940 in external verification.",
-      "why": "It suggests a blood metabolite panel could help tell gastric cancer from non-cancer cohorts.",
-      "unknown": "Panel selection used both retrospective datasets. One later test used cross-validation within that group. Routine screening performance and patient benefit remain unknown."
+      "plain": "Machine learning selected 21 blood metabolites as a gastric-cancer panel. Verification AUCs were 0.907–0.940, but those data also helped tune selection. Later specimens were tested without establishing screening benefit.",
+      "why": "The panel distinguished cancer and non-cancer cohorts, but data-informed selection and later within-cohort testing limit screening claims.",
+      "unknown": "Panel selection used both retrospective datasets. One later test used cross-validation within that group. Routine screening performance and patient benefit remain unknown.",
+      "source": "06ca58dfe60e"
     },
     "2026-07-ai-guided-proof-search-solves-five-open-problems-in-banach-space-theory": {
       "headline": "ChatGPT 5.5 Pro and Codex agents help solve five open Banach space problems (preprint)",
@@ -382,23 +382,23 @@
     },
     "2026-03-ai-assisted-work-proves-a-latin-square-imbalance-bound-with-optimal-examples-through-order-52": {
       "headline": "Claude Opus 4.5 helps prove a Latin-square bound, checked in Lean (preprint)",
-      "plain": "An LLM agent with symbolic tools helped prove that every n×n Latin square with n ≡ 1 (mod 3) has imbalance at least 4n(n−1)/9. Matching examples were found for orders 4 through 52, and the bound was checked in Lean 4.",
-      "why": "It suggests an LLM plus symbolic tools can help prove a new mathematical bound.",
-      "unknown": "It is a preprint; tightness is shown by computation only for n=4,7,…,52, not proven for every larger order.",
+      "plain": "AI helped find and prove a Latin-square imbalance bound, checked in Lean. Computations found matching examples through size 52, but the preprint does not prove that the bound is attained at every larger size.",
+      "why": "The work separates a formally checked lower bound from the finite search for examples that attain it, whose success extends only through size 52.",
+      "unknown": "It is a preprint. Tightness is shown by computation only for n=4,7,…,52, not proven for every larger order.",
       "source": "893d4c1e670a"
     },
     "2026-11-ecg-biomarker-sudden-cardiac-death-deep-learning": {
       "headline": "Deep learning finds an ECG pattern linked to sudden cardiac death",
-      "plain": "A deep-learning ECG biomarker was evaluated retrospectively. Its high-risk group was 2.2% of the sample with a 7.0% annual sudden-cardiac-death rate, versus 4.6% for reduced LVEF; 86.1% were not flagged by LVEF.",
-      "why": "It suggests an ECG model could flag many high-risk people that reduced LVEF does not flag.",
-      "unknown": "The defibrillator finding is observational and subject to confounding; randomized testing of defibrillator benefit is needed.",
+      "plain": "Deep learning found an ECG risk pattern, tested in several countries. Defibrillator recipients had fewer deaths than model-expected, but confounding limits this association. Randomized testing is needed to establish benefit.",
+      "why": "The ECG pattern identified high-risk patients missed by reduced LVEF, but observational defibrillator comparisons cannot establish treatment benefit.",
+      "unknown": "The defibrillator finding is observational and subject to confounding. Randomized testing of defibrillator benefit is needed.",
       "source": "70d83557aeb7"
     },
     "2026-10-designed-metalloproteases": {
       "headline": "AI-designed zinc enzymes cut peptide bonds in lab tests, some in disease-linked proteins",
-      "plain": "RFdiffusion2 for Molecular Interfaces designed zinc-dependent proteases. The paper reports cleavage at the targeted bond in 36% of 135 designs, and some designs cleave disease-associated proteins in vitro.",
-      "why": "It suggests AI design can produce working protein-cutting enzymes.",
-      "unknown": "These are biochemical results; therapeutic efficacy, independent replication and clinical benefit are not established.",
+      "plain": "RFD2-MI designed zinc-based proteins to cut peptides. Tests found 36% of 135 designs cut the intended bond. Selected designs also cut disease-associated proteins in vitro, without establishing treatment benefit.",
+      "why": "Cutting at the intended bond tests both catalytic activity and targeting in designed proteases, without demonstrating a therapeutic effect.",
+      "unknown": "These are biochemical results. Therapeutic efficacy, independent replication and clinical benefit are not established.",
       "source": "c901b4f6247d"
     },
     "2023-12-bo-nonnoble-oer-catalysts": {
@@ -410,15 +410,15 @@
     },
     "2021-06-rl-chip-floorplanning": {
       "headline": "Google reinforcement-learning agent designs chip floorplans in under six hours",
-      "plain": "A reinforcement-learning agent generated chip floorplans in under six hours that the authors report as superior or comparable to human layouts in power, performance and area.",
-      "why": "It suggests reinforcement learning can speed up part of chip design.",
-      "unknown": "It is an engineering result, not a scientific discovery in the narrow sense; independent reproduction and later critiques were not assessed.",
+      "plain": "Reinforcement learning placed components in chip layouts in less than six hours. The authors report layouts matching or exceeding human designs on power, performance and area.",
+      "why": "The reported layouts put reinforcement learning to work on a chip-design step with measurable power, performance and area constraints.",
+      "unknown": "The comparison covers power, performance and area for the chip layouts the researchers tested. Whether the gains hold for other layouts remains open.",
       "source": "4a926e36605f"
     },
     "2022-09-hallucinating-symmetric-protein-assemblies": {
       "headline": "Network hallucination designs symmetric protein assemblies confirmed by structures",
-      "plain": "Deep-network hallucination generated symmetric protein assemblies. Crystal structures of seven designs matched the models (median RMSD 0.6 angstrom), and three cryo-EM structures of giant rings up to C33 symmetry were obtained.",
-      "why": "It suggests structure predictors can be used to design new symmetric proteins that form as intended.",
+      "plain": "A deep network designed symmetric protein assemblies. Seven crystal structures closely matched the models, with median deviation 0.6 angstrom. Cryo-electron microscopy resolved three giant rings.",
+      "why": "Agreement with crystal and cryo-electron microscopy structures supports the design of new symmetric protein assemblies.",
       "unknown": "The abstract does not give the fraction of failed designs.",
       "source": "99adb9d3fbac"
     },
@@ -479,25 +479,25 @@
       "unknown": "No prespecified noninferiority margin was identified, so noninferiority is not established."
     },
     "2026-11-pixels-over-symbols-sensory-realism-improves-behavioral-alignment-in-models-of-cognit": {
-      "source": "8a7c14694952",
       "headline": "Models given realistic images match human responses better (encoder also changed)",
-      "plain": "Sequential models given realistic images matched human responses better than models given abstract vectors on the tested visual-memory tasks. The comparison also changed the input encoder and its pretraining.",
-      "why": "It suggests how inputs are presented may change how closely a model matches human responses, though the encoder change prevents isolating that effect.",
-      "unknown": "It is a preprint. The study could not isolate the effect of more realistic images from that of the pretrained vision encoder. It does not establish a human cognitive mechanism."
+      "plain": "Models trained on realistic pictures behaved more like people on visual-memory tasks than abstract-input models. The input encoder and pretraining also changed, so the study could not isolate the cause of the improvement.",
+      "why": "Closer matches to human responses connect realistic visual input with model behavior, although the changed encoder prevents isolating the reason.",
+      "unknown": "It is a preprint. The study could not isolate the effect of more realistic images from that of the pretrained vision encoder. It does not establish a human cognitive mechanism.",
+      "source": "8a7c14694952"
     },
     "2026-10-validation-of-a-deep-neural-network-workflow-for-fully-automated": {
       "headline": "Deep neural network validated for automated chromosome analysis in dosimetry",
-      "plain": "A deep neural network workflow for detecting dicentric chromosomes was validated with threshold optimisation, calibration curves and independent testing in biological dosimetry, with the network doing the scoring.",
-      "why": "It suggests chromosome scoring for dosimetry can be automated with a validated network.",
+      "plain": "Neural networks separated chromosomes in images and scored abnormalities for radiation-dose assessment. Calibration and independent tests evaluated scoring. Transfer beyond the studied data and protocol remains unestablished.",
+      "why": "Calibration and independent tests examine automated chromosome scoring for radiation-dose assessment, rather than relying on image classification alone.",
       "unknown": "Generalizability beyond the reported population, data and protocol is not established.",
       "source": "35534562d3b7"
     },
     "2025-08-development-and-validation-of-a-deep-learning-model-for-early-det": {
-      "source": "85ac874b4f5a",
       "headline": "Deep-learning model detects diabetic retinopathy lesions in retinal images",
-      "plain": "DR_OAPL, a model that combines retinal images with learned text prompts, detected diabetic retinopathy lesions in existing datasets. The study reports AUCs of 0.874 on IDRiD and 0.862 on an EyePACS subset.",
-      "why": "It suggests such a model could support early screening for diabetic retinopathy.",
-      "unknown": "One test dataset also informed tuning; prospective screening and outcomes are untested. The study labels its EyePACS subset as smartphone images; IDRiD used a fundus camera."
+      "plain": "DR_OAPL combined retinal images and learned text prompts to detect diabetic eye damage. Tests used existing image datasets, including one used for tuning. Prospective screening and patient benefit remain untested.",
+      "why": "Tests on existing retinal images support the detector’s ability to recognize disease-related lesions, but leave its value in a screening service unresolved.",
+      "unknown": "One test dataset also informed tuning. Prospective screening and outcomes are untested. The study labels its EyePACS subset as smartphone images. IDRiD used a fundus camera.",
+      "source": "85ac874b4f5a"
     },
     "2026-08-medrxiv-2026-08-25-26361365": {
       "source": "2d39c92036dc",
@@ -549,11 +549,11 @@
       "source": "ea4096fb83f3"
     },
     "2026-02-congettura-fel": {
-      "source": "508ece850a7a",
       "headline": "AI system Axiom Prover generates a Lean-verified proof of Fel’s conjecture",
-      "plain": "Axiom Prover generated a proof of Fel’s conjecture on syzygies of numerical semigroups, checked in Lean 4 with Mathlib, with no hints, lemmas or manual corrections after the run began.",
-      "why": "It shows an AI system can produce a machine-checked proof of a stated mathematical conjecture.",
-      "unknown": "This journal report describes a single case. It does not give the number of attempts or the time taken."
+      "plain": "AxiomProver generated a Lean proof of Fel’s conjecture after receiving definitions, with no further hints reported. Lean checked the proof, but this single case does not establish general research automation.",
+      "why": "Lean checked a proof assembled by the model after initial definitions were supplied, providing a concrete single-case result for automated theorem proving.",
+      "unknown": "This journal report describes a single case. It does not give the number of attempts or the time taken.",
+      "source": "508ece850a7a"
     },
     "2025-11-popeve": {
       "headline": "AI model popEVE ranks candidate genes for developmental disorders; 25 added to DDG2P",
@@ -585,15 +585,15 @@
     },
     "2024-11-evo-science": {
       "headline": "AI model Evo designs a working CRISPR system and new DNA-cutting transposons",
-      "plain": "Evo, a DNA foundation model, designed EvoCas9-1, a CRISPR system sharing about 73% of its sequence with CRISPR-Cas9 but with comparable activity after eleven designs. It also designed new IS200/IS605 transposons.",
-      "why": "It suggests a model trained on DNA can design working gene-editing components.",
-      "unknown": "No success rates or error analysis are given. The ethics and safety study addressed potential risks, not efficacy.",
+      "plain": "Evo designed gene-editing components from learned DNA patterns. After eleven designs were tested, EvoCas9-1 had activity comparable to CRISPR-Cas9 at about 73% sequence similarity. It also designed transposons.",
+      "why": "Laboratory activity supports the design of gene-editing components from learned DNA patterns, rather than sequence generation alone.",
+      "unknown": "The announcement gives no success rates or error analysis. The ethics and safety study addressed potential risks.",
       "source": "ddddbece338a"
     },
     "2024-06-esm3-esmgfp": {
       "headline": "AI language model ESM3 designs a new fluorescent protein, esmGFP, tested in the lab",
-      "plain": "ESM3 designed esmGFP, a 229-amino-acid fluorescent protein with 96 mutations from the closest known protein, about 58% similar. In a second round of 96 designs, some proteins glowed as brightly as natural GFPs.",
-      "why": "It shows a language model can design a working protein far from known natural ones.",
+      "plain": "ESM3 generated fluorescent-protein candidates for lab tests. After a dim first design, a second round produced proteins about as bright as natural GFPs. The final esmGFP differs by 96 mutations from its closest known relative.",
+      "why": "Laboratory fluorescence confirmed function in a designed protein substantially different from its closest known natural relative.",
       "unknown": "The page lists no formal limitations. The designed B8 was about 50 times dimmer and slower to mature than natural GFPs.",
       "source": "7a8097bdbb07"
     },
@@ -620,17 +620,17 @@
     },
     "2023-06-llnl-cogsim-ignizione": {
       "headline": "AI-assisted model predicted a fusion experiment’s outcome before the NIF shot",
-      "plain": "The CogSim team predicted the 5 December 2022 NIF shot before it happened, with about a 50.2% chance of exceeding break-even. The shot gave 3.15 MJ of fusion energy from 2.05 MJ of laser energy delivered to the target.",
-      "why": "It shows AI-assisted modelling can estimate an experiment’s outcome and uncertainty in advance.",
+      "plain": "Deep learning, simulations and Bayesian statistics predicted a NIF fusion shot before it ran. Its 3.15 MJ output from 2.05 MJ delivered to the target matched the prediction. This excludes the whole facility’s energy use.",
+      "why": "The model estimated the shot’s outcome and uncertainty before it ran, complementing the experts who designed the experiment.",
       "unknown": "One good prediction does not validate a model. The figures are not the energy balance of the whole facility.",
       "source": "ce51a90e8534"
     },
     "2023-04-m87-primo": {
-      "source": "b078c8c1bae7",
-      "headline": "Machine learning sharpens the M87 black hole image; relative ring width at least halved",
-      "plain": "PRIMO, trained on more than 30,000 simulated black-hole images, reconstructed M87* from 2017 Event Horizon Telescope data. The paper reports a fractional ring width at least twofold smaller than previously reported.",
-      "why": "It suggests machine learning can extract more detail from existing telescope data.",
-      "unknown": "The method fills gaps using patterns learned from simulations."
+      "headline": "Machine learning sharpens the M87 black hole image. Relative ring width at least halved",
+      "plain": "PRIMO learned from simulated black-hole images to reconstruct M87* from 2017 observations. The ring measured 41.5 ± 0.6 microarcseconds across, with relative width at most half that previously reported.",
+      "why": "The reconstruction draws additional detail from existing telescope data by using patterns learned in simulations to fill observational gaps.",
+      "unknown": "The method fills gaps using patterns learned from simulations.",
+      "source": "b078c8c1bae7"
     },
     "2022-06-poro-nucleare": {
       "headline": "AlphaFold2 helps model over 90% of the human nuclear pore’s core",
@@ -648,9 +648,9 @@
     },
     "2021-07-rosettafold": {
       "headline": "RoseTTAFold, a neural network, predicts protein structures in about ten minutes on one PC",
-      "plain": "A three-track neural network computes a protein structure in about ten minutes on a single gaming computer. Baker’s group predicted hundreds of new structures, and the web server got over 4,500 requests in the previous month.",
-      "why": "It suggests protein structure prediction can be accessible to labs without large computing resources.",
-      "unknown": "The paper tested predictions against known structures and used them alongside experimental data. No general accuracy estimate is given for the hundreds of new predictions.",
+      "plain": "RoseTTAFold linked protein sequence, residue interactions and three-dimensional shape with a neural network. It predicted hundreds of structures, computing one in about ten minutes on a gaming computer.",
+      "why": "Structure prediction on a gaming computer broadens access to a task that also helps interpret experimental protein data.",
+      "unknown": "Tests on known structures do not tell us how closely each new prediction matches the actual protein.",
       "source": "67ed5fc538d2"
     },
     "2021-01-viral-escape-mit": {
@@ -668,23 +668,23 @@
       "source": "cb9419273afe"
     },
     "2026-01-smrtnet": {
-      "source": "09b09e40f468",
       "headline": "AI model SMRTnet predicts small molecules that bind RNA, with 40 hits in lab tests",
-      "plain": "SMRTnet found 40 small-molecule hits across ten disease-associated RNA targets, with nanomolar-to-micromolar binding. One predicted compound reduced MYC expression and inhibited proliferation in three cancer cell lines.",
-      "why": "It suggests AI can help find small molecules that bind disease-linked RNA.",
-      "unknown": "These are laboratory results from selected predictions and cancer cell lines. Therapeutic effectiveness and safety remain unestablished."
+      "plain": "SMRTnet predicted small molecules that bind RNA. Tests found 40 hits across ten targets. One changed MYC expression and cancer-cell behavior. These cell experiments do not establish treatment safety or efficacy.",
+      "why": "RNA-binding assays and cancer-cell experiments took selected model predictions beyond a computational ranking, without establishing a treatment.",
+      "unknown": "These are laboratory results from selected predictions and cancer cell lines. Therapeutic effectiveness and safety remain unestablished.",
+      "source": "09b09e40f468"
     },
     "2024-11-llm-rdf": {
       "headline": "Six GPT-4 agents guide a chemical synthesis from literature search to purification",
-      "plain": "Six GPT-4 agents supported copper/TEMPO alcohol oxidation, from literature search to purification. An agent-assisted scale-up gave 915 mg of product at 86% isolated yield and above 98% purity.",
-      "why": "It shows language-model agents can help with several steps of a real chemical workflow.",
-      "unknown": "It was not fully autonomous: chemists took part and thin-layer chromatography was done manually. Supplements were not assessed.",
+      "plain": "Six GPT-4 agents helped chemists plan, optimize and purify an alcohol-oxidation product. Scale-up yielded 915 mg at 86% isolated yield and over 98% purity. Chemists still participated, including manual chromatography.",
+      "why": "The scale-up and purification results connect agent assistance to a measured chemical product, while retaining chemist participation.",
+      "unknown": "Chemists participated, and thin-layer chromatography was performed manually. The workflow was not fully autonomous.",
       "source": "55ca5ae49d22"
     },
     "2025-08-archaeasins-antibiotics": {
       "headline": "Deep learning finds antibiotic peptides in archaea, 93% of 80 tested were active",
-      "plain": "APEX 1.1 scanned 233 archaeal proteomes. Of 80 synthesized candidates, 93% showed in vitro activity against key pathogens, and three selected compounds reduced a drug-resistant bacterium in animal models after a single dose.",
-      "why": "It suggests AI screening of unusual organisms can yield antibiotic candidates that work in lab and mouse tests.",
+      "plain": "APEX 1.1 ranked archaeal peptides as possible antibiotics. Of 80 made, 93% were active in vitro. Selected compounds reduced bacteria in animals, but efficacy varied by infection model and time after treatment.",
+      "why": "Activity in laboratory and animal tests connected archaeal sequence predictions to measured antibacterial effects, which varied by infection model.",
       "unknown": "Efficacy declined between days 2 and 4 in the skin model, the thigh model did not prevent infection, and only female mice were used.",
       "source": "efa09acf25c7"
     },
@@ -696,17 +696,17 @@
       "unknown": "Validation is in vitro only, with no in vivo testing. Two compounds were not confirmed, and the authors call it proof-of-concept."
     },
     "2025-04-mofgen-mof-agentici": {
-      "headline": "AI agent system MOFGen designs MOFs; five were synthesized, preprint reports",
-      "plain": "MOFGen, a multi-agent system combining language models, diffusion models and quantum-mechanical checks, generated hundreds of thousands of novel MOF structures. The authors report five AI-designed MOFs were synthesized.",
-      "why": "It suggests combining several AI agents can propose materials that labs then make.",
+      "headline": "AI agent system MOFGen designs MOFs. Five were synthesized, preprint reports",
+      "plain": "MOFGen combined language, diffusion and checking agents to propose hundreds of thousands of framework structures computationally. The authors report synthesizing five designs. Validation is described only generally in the preprint.",
+      "why": "The reported synthesis of five designs connects computational materials proposals with experiments, despite limited validation detail.",
       "unknown": "The structure counts are computational, the abstract describes validation only generally, and the preprint is not confirmed as peer-reviewed.",
       "source": "f7845878b1fd"
     },
     "2026-05-hard-metallic-glasses-vibann": {
       "headline": "Machine learning guides design of metallic glasses, hardest near 2,450 HV",
-      "plain": "VIBANN used 673 bulk metallic-glass compositions to guide the design of five alloys. The hardest, B68Nb24Fe4W4, measured 2,447 ± 44 HV at a 0.5 N indentation load.",
-      "why": "It suggests machine learning can guide alloy design even when validated data are scarce.",
-      "unknown": "The peak applies to one alloy and test load; hardness decreases with increasing load. Results apply under limited-data conditions.",
+      "plain": "VIBANN selected five metallic-glass alloys using learned representations and uncertainty. The hardest reached 2,447 ± 44 HV at a 0.5 N load. Hardness fell at higher loads, and evidence covers limited compositions.",
+      "why": "The synthesized alloys test a search strategy that considers uncertainty when validated composition data are scarce.",
+      "unknown": "The peak applies to one alloy and test load. Hardness decreases with increasing load. Results apply under limited-data conditions.",
       "source": "8e9f1926704c"
     },
     "2024-09-debunkbot-conspiracy": {
@@ -725,8 +725,8 @@
     },
     "2022-04-cupd-nanocube-nitrate-reduction": {
       "headline": "Machine learning guides CuPd nanocubes that turn nitrate into ammonia at 92.5% efficiency",
-      "plain": "Interpretable machine learning identified ordered B2 CuPd intermetallics. Synthesized CuPd nanocubes reached 92.5% Faradaic efficiency at -0.5 V RHE for nitrate reduction to ammonia.",
-      "why": "It suggests machine learning can supply design rules for catalysts that are then made and measured.",
+      "plain": "Interpretable machine learning identified promising copper-palladium catalysts. Synthesized CuPd nanocubes achieved 92.5% Faradaic efficiency for nitrate-to-ammonia conversion at −0.5 V RHE in electrochemical tests.",
+      "why": "The predicted catalyst design rules led to a material that researchers synthesized and tested for ammonia production.",
       "unknown": "Performance comes from the authors’ own electrochemical tests, and the design rules rest on a limited set of predicted intermetallics.",
       "source": "53153b4998d9"
     },
@@ -739,15 +739,15 @@
     },
     "2021-05-prenatal-chd-ensemble": {
       "headline": "AI reads fetal ultrasound to flag complex heart defects, AUC 0.99 in a retrospective test",
-      "plain": "Neural networks trained on 107,823 fetal ultrasound images reached an AUC of 0.99, 95% sensitivity and 96% specificity on 4,108 surveys with 0.9% CHD. Sensitivity was comparable to clinicians.",
-      "why": "It suggests AI could help screen fetal heart scans, based on retrospective data.",
-      "unknown": "It is a retrospective study with a low-prevalence internal test set. Prospective screening performance is not reported.",
+      "plain": "Neural networks recognized fetal heart views and flagged complex congenital defects. In 4,108 retrospective surveys, sensitivity was 95% and specificity 96%, with sensitivity comparable to clinicians.",
+      "why": "The retrospective results support further study of AI assistance for fetal heart screening, without establishing prospective performance.",
+      "unknown": "The retrospective test set had a low prevalence of defects. The abstract gives no results for prospective screening.",
       "source": "698863ef1666"
     },
     "2026-04-ai-guided-design-enables-e-coli-ribosomal-proteins-without-isoleucine": {
       "headline": "AI-guided design lets E. coli ribosomal proteins work without isoleucine",
-      "plain": "Researchers used protein design and generative AI to recode ribosomal proteins in E. coli to work without isoleucine. The engineered strain stayed viable and genomically stable over more than 450 laboratory generations.",
-      "why": "It shows a reduced amino-acid alphabet can support core translation machinery in this bacterium.",
+      "plain": "AI suggested replacements for isoleucine in E. coli ribosomal proteins. Engineered bacteria stayed viable and genetically stable beyond 450 lab generations but grew slower. Other cell proteins still used isoleucine.",
+      "why": "Viable bacteria demonstrate that the selected ribosomal proteins can function without isoleucine, even though the rest of the organism still needs it.",
       "unknown": "It is not a whole 19-amino-acid organism: the rest of the cell still uses isoleucine. Growth was slower than wild type.",
       "source": "4b4506d4b75c"
     },
@@ -767,8 +767,8 @@
     },
     "2026-10-gpt-6-astra-proves-a-linear-coloring-bound-for-graphs-excluding-clique-minors": {
       "headline": "GPT-6 Astra helped develop a proof of the Linear Hadwiger conjecture, preprint says",
-      "plain": "The authors present a proof that graphs with no K_t minor can be colored with at most Ct colors, for some constant C. GPT-6 Astra developed the proof after the authors directed it to the dense case and asked it to bridge bounds.",
-      "why": "It suggests an AI model can contribute a new argument to an open graph-theory problem under expert direction.",
+      "plain": "Guided by researchers, GPT-6 Astra developed a proof of a linear coloring bound for graphs excluding clique minors. The authors take responsibility for the preprint. The stronger full Hadwiger conjecture remains unresolved.",
+      "why": "The model supplied a new argument under expert direction, supporting the reported linear bound while leaving the stronger Hadwiger conjecture open.",
       "unknown": "It is a preprint, and it does not prove the stronger Hadwiger conjecture.",
       "source": "a6c3262ea444"
     },
@@ -795,23 +795,23 @@
     },
     "2026-04-al-mg-zn-transfer-learning-alloys": {
       "headline": "Transfer learning designs two Al–Mg–Zn alloys with strengths of 472 and 569 MPa",
-      "plain": "A thermodynamics-informed transfer-learning workflow selected two alloys that were made and tested. Their tensile strengths were 472 ± 7 MPa and 569 ± 12 MPa, with elongations of 23.5 ± 0.5% and 14.9 ± 0.3%.",
-      "why": "It suggests machine learning informed by thermodynamics can guide alloy design toward measured strength.",
+      "plain": "Machine learning helped select two alloys for experiments. Their measured strengths were 472 and 569 MPa, with different stretch before failure. Independent replication and industrial readiness remain unestablished.",
+      "why": "Producing and tensile-testing the selected alloys linked transferred materials knowledge to measured strength and ductility.",
       "unknown": "These are laboratory properties, not industrial qualification. Independent replication and broad deployment are not established.",
       "source": "59fad97a4984"
     },
     "2021-02-bpnet-tf-motif-syntax": {
       "headline": "Deep learning model BPNet reveals rules for how transcription factors bind DNA",
-      "plain": "BPNet predicted base-resolution binding profiles of pluripotency transcription factors from DNA sequence. Interpreting it revealed rules such as helical periodicity of Nanog binding, validated with CRISPR point mutations.",
-      "why": "It suggests interpreting a trained model can reveal rules of gene regulation that experiments confirm.",
+      "plain": "BPNet learned where gene-regulating proteins bind DNA. Interpreting its predictions revealed rules about binding-site spacing and cooperation, including Nanog patterns supported by CRISPR mutation tests.",
+      "why": "Model interpretation led to gene-regulation rules that could then be tested with targeted DNA changes.",
       "unknown": "Whether the rules hold beyond the studied transcription factors and cell type was not assessed.",
       "source": "aa0eab45393b"
     },
     "2022-12-car-t-signaling-motif-libraries-ml": {
       "headline": "Neural networks learn design rules for CAR T-cell signaling domains",
-      "plain": "A library of about 2,300 synthetic CAR costimulatory domains built from 13 motifs steered T-cell phenotypes. Neural networks extracted design rules, such as non-native TRAF and PLCG1 combinations that enhanced cytotoxicity and stemness.",
-      "why": "It suggests models can learn combinatorial design rules to guide receptor engineering.",
-      "unknown": "Efficacy in living animals is not reported, and clinical benefit is not established.",
+      "plain": "Neural networks examined about 2,300 engineered CAR signaling domains to learn design rules. Tested designs combining TRAF and PLCG1 motifs enhanced T-cell killing ability and stemness.",
+      "why": "Patterns learned from signaling combinations guided receptor designs with experimentally measured changes in T-cell behavior.",
+      "unknown": "The abstract does not report efficacy in living animals, and clinical benefit is not established.",
       "source": "6d75d0a503d2"
     },
     "2026-11-study-10-3390-ijms27219864": {
@@ -823,8 +823,8 @@
     },
     "2026-11-factored-neural-representations-reduce-forgetting-in-controlled-fine-tuning-experiments": {
       "headline": "Neural networks with factored representations forget less in controlled tests",
-      "plain": "In a one-dimensional regression task and an image-regression task, networks with unified factored representations lost less performance than fractured-entangled ones during repeated fine-tuning. Distillation also reduced forgetting.",
-      "why": "It suggests how a network represents information may affect how much it forgets when trained again.",
+      "plain": "Neural networks with unified factored representations forgot less during repeated fine-tuning in two regression domains. The preprint does not establish the same effect across broader architectures or learning settings.",
+      "why": "Controlled comparisons connect the organization of learned representations to retained performance after further training on compatible task variations.",
       "unknown": "This is a preprint. The tests cover selected regression and image tasks. Other architectures and continual-learning settings remain unestablished.",
       "source": "db9cffdf7672"
     },
@@ -836,9 +836,9 @@
       "source": "491c193fae27"
     },
     "2026-11-scaling-laws-in-machine-learning-on-non-ideal-experimental-data-enable-i": {
-      "headline": "Machine learning on 11,520 coatings: prediction error falls as data grows; designs tested",
-      "plain": "An automated platform made and measured 11,520 radiative-cooling coatings. Prediction error fell as a power law with more training data, and tested inverse designs matched a broadband-emitter target more closely with larger datasets.",
-      "why": "It suggests more experimental data steadily improves predictions even when the data are imperfect.",
+      "headline": "Machine learning on 11,520 coatings: prediction error falls as data grows. Designs tested",
+      "plain": "Models learned from 11,520 cooling coatings and proposed new designs. More data improved prediction and target-spectrum matching, but no tested design beat the best original sample. Results cover the explored materials.",
+      "why": "Larger experimental datasets improved prediction and target matching, but the new designs did not surpass the best coating already measured.",
       "unknown": "This is a preprint. The tested inverse designs did not outperform the best original sample. Claims are limited to the explored compositions and setup.",
       "source": "a0e81ae524cb"
     },
@@ -893,30 +893,30 @@
     },
     "2025-07-prediction-of-cell-states-and-key-transcription-factors-of-the-human-cornea-through-integrated-singl-9c9b928c": {
       "headline": "SVM tool maps human cornea cell states and flags candidate markers SLC6A6 and TNNC1",
-      "plain": "The study integrated four human cornea single-cell datasets, and an SVM predictor annotated external data. It suggested SLC6A6 in a limbal stem-cell state and TNNC1 in corneal endothelium, with protein-level checks reported.",
-      "why": "It suggests a shared cell atlas with a predictor can help compare lab-grown cornea models with adult tissue.",
+      "plain": "A classifier compared corneal cells with a four-dataset reference and highlighted possible cell-state markers. Protein checks supported the findings, but broader validation and ways to improve organoid models remain open.",
+      "why": "The shared cell reference made differences between organoids and adult cornea visible, while protein checks supported candidate markers of cell states.",
       "unknown": "Candidate markers and cell states need broader independent validation. Organoid differences do not show how to improve organoid models.",
       "source": "0c90f5fef162"
     },
     "2023-05-ml-alerts-epilepsy-surgery-referrals": {
       "headline": "ML alerts were linked to more epilepsy surgery referrals (imprecise estimate)",
-      "plain": "An NLP and SVM system screened neurology notes at one pediatric epilepsy center. Presurgical referrals were 9.8% with alerts and 3.1% in controls (adjusted HR 3.21; 95% CI 0.95–10.82; one-sided p=.03).",
-      "why": "It suggests automated alerts may prompt more referrals for surgery evaluation, though the estimate is imprecise.",
+      "plain": "AI screened children’s neurology notes for possible epilepsy surgery. In a randomized trial of 284 children, reported referral rates were 9.8% with provider alerts versus 3.1% with usual care. The estimate was imprecise.",
+      "why": "Provider alerts may increase referrals for surgical evaluation, although the trial’s estimate was imprecise and health benefit was not tested.",
       "unknown": "The study involved one center. The estimate was imprecise, used one-sided testing and followed a switch to time-to-referral as the primary analysis after the trial.",
       "source": "46f15319537f"
     },
     "2020-02-j-eng-2020-04-010": {
-      "source": "5fc660e64583",
       "headline": "3D deep-learning model separates COVID-19 from influenza pneumonia on CT, 86.7% accuracy",
-      "plain": "A 3D deep-learning model distinguished COVID-19 from influenza-A pneumonia and healthy cases, with 86.7% overall accuracy on a held-out set of 90 CT cases, 30 per category.",
-      "why": "It suggests a deep-learning model can tell these CT patterns apart in an internal test.",
-      "unknown": "The test was an internal held-out sample, not an independent external cohort. Clinical benefit and prospective utility are not established."
+      "plain": "Deep learning located possible infections on CT scans and classified cases. It correctly assigned 86.7% of 90 test cases to COVID-19, influenza-A pneumonia or healthy categories in an internal test.",
+      "why": "The internal test supports distinguishing these three CT categories, while leaving performance in routine clinical use unresolved.",
+      "unknown": "The internal test used balanced groups and excluded confirmed cases without visible CT findings. External screening performance and clinical benefit remain unestablished.",
+      "source": "5fc660e64583"
     },
     "2026-12-ridge-mechanical-risk-dsp-lung-cancer-tests": {
-      "headline": "Learned risk model points to DSP in lung cancer; cell and mouse tests follow",
-      "plain": "A lung-adenocarcinoma study used a StepCox-plus-Ridge prognostic model with single-cell analyses. DSP emerged, and knockdown in A549 cells and mouse xenografts supported effects on tumor growth and collagen deposition.",
-      "why": "It suggests a learned model can help pick a candidate gene to test in the lab.",
-      "unknown": "Human treatment benefit is not shown; the findings are preclinical, and DSP is not shown to be the only mechanical hub.",
+      "headline": "Learned risk model points to DSP in lung cancer. Cell and mouse tests follow",
+      "plain": "A learned risk model helped identify DSP for lung-cancer tests. Reducing DSP affected growth and collagen in cells and mice, but clinical benefit and hub exclusivity remain unproved. Model selection used cohort information.",
+      "why": "Cell and mouse interventions tested DSP after model-guided risk analysis, connecting a candidate gene to measured growth and collagen changes.",
+      "unknown": "Human treatment benefit is not shown. The findings are preclinical, and DSP is not shown to be the only mechanical hub.",
       "source": "3b727059ad5e"
     },
     "2026-11-vault-claude": {
@@ -935,8 +935,8 @@
     },
     "2026-06-gpt54-chan-lam": {
       "headline": "AI system finds an additive that improves a Chan-Lam coupling reaction in lab tests",
-      "plain": "GPT-5.4 linked to the Maria system identified TEMPO as a useful additive for coupling primary sulfonamides. Chemists reproduced higher yields in 11 of 14 substrate pairs at bench scale.",
-      "why": "It suggests an AI-run lab loop can propose chemistry that human chemists then reproduce.",
+      "plain": "GPT-5.4 helped plan automated chemistry experiments and identified TEMPO as an additive. Chemists improved yields in 11 of 14 bench-scale reaction pairs. Humans guided the work, and wider reproducibility remains open.",
+      "why": "Bench-scale repeats by chemists tested a concrete additive proposed through the AI-assisted laboratory cycle, beyond its automated reaction results.",
       "unknown": "It is a preprint. Independent reproducibility and generalization remain to be checked. Humans supervised the work, and it relied on specialized infrastructure.",
       "source": "3d33604bcf7b"
     },
@@ -948,11 +948,11 @@
       "source": "02b21ce10f5b"
     },
     "2025-11-kosmos": {
-      "source": "a6cbe177d1a3",
       "headline": "Reviewers rated 79.4% of 102 sampled Kosmos statements accurate (preprint)",
-      "plain": "A Kosmos run averaged about 1,500 papers and 42,000 lines of analysis code. Experts rated 79.4% of 102 sampled statements from three reports accurate. Three case studies repeated prior results, and the authors described four as new.",
-      "why": "It suggests an AI system can carry out much of a data-analysis and literature cycle with human-set goals.",
-      "unknown": "Kosmos can chase irrelevant significant findings. Validation varied across the four contributions the authors described as new, and some lab checks were still underway."
+      "plain": "Kosmos combined literature searches and code-based analysis into research reports. Scientists judged 79.4% of 102 sampled statements accurate. The authors warn of irrelevant correlations and unreliable time-saving estimates.",
+      "why": "The accuracy sample puts a measurable limit on the reports’ reliability, even though the system combined extensive literature searches with data analysis.",
+      "unknown": "Kosmos can chase irrelevant significant findings. Validation varied across the four contributions the authors described as new, and some lab checks were still underway.",
+      "source": "a6cbe177d1a3"
     },
     "2025-08-gpt4b-retro": {
       "headline": "AI model designs Yamanaka factor variants with over 50-fold higher marker levels in vitro",
@@ -970,8 +970,8 @@
     },
     "2025-02-evo2": {
       "headline": "Evo 2, a DNA-reading AI model, flags potentially pathogenic BRCA1 variants at over 90%",
-      "plain": "Evo 2 was trained on more than 9.3 trillion nucleotides from over 128,000 genomes. It tells benign from potentially pathogenic BRCA1 variants with over 90% accuracy and designs genetic elements.",
-      "why": "It suggests one model trained on many genomes can read and design DNA across tasks.",
+      "plain": "Evo 2 learned from over 128,000 genomes to analyze and design DNA. It distinguished benign from potentially pathogenic BRCA1 variants with over 90% accuracy. That figure concerns one gene, and the work is a preprint.",
+      "why": "The same genome-trained model supported DNA design and variant analysis, with the reported accuracy result limited to BRCA1.",
       "unknown": "The accuracy figure is for one gene, BRCA1 only. This is a preprint, and human pathogens were excluded from training.",
       "source": "5815e2e0041d"
     },
@@ -990,9 +990,9 @@
       "source": "fbefcf469076"
     },
     "2024-03-synthemol": {
-      "headline": "Generative AI proposes antibiotic candidates; six kill a resistant bacterium in the lab",
-      "plain": "SyntheMol proposed about 25,000 candidates in under nine hours. Of 58 synthesized, six killed a drug-resistant A. baumannii strain and two of those were not toxic in mice.",
-      "why": "It shows a generative model can propose antibiotic candidates that include lab-active compounds.",
+      "headline": "Generative AI proposes antibiotic candidates. Six kill a resistant bacterium in the lab",
+      "plain": "SyntheMol proposed antibiotics and synthesis recipes. Of 58 made, six killed resistant A. baumannii in the lab. Two showed no toxicity in mice. Treatment of infected animals was untested, and four active compounds were insoluble.",
+      "why": "Testing found antibacterial activity among generated compounds, while animal treatment efficacy remains untested.",
       "unknown": "Efficacy in infected animals is untested, the mechanism is unknown, and four of the six compounds were not water-soluble.",
       "source": "3d7693364d2d"
     },
@@ -1040,8 +1040,8 @@
     },
     "2021-07-bci-parole-paralisi": {
       "headline": "Neural networks decode a paralyzed man’s attempted words from brain signals",
-      "plain": "Neural networks turned attempted speech into on-screen sentences for a man with stroke-related paralysis. With a 50-word vocabulary, the median rate was 15.2 words per minute and the median word error rate was 25.6%.",
-      "why": "It suggests brain-signal decoding could help a person communicate by putting attempted words on a screen.",
+      "plain": "Deep learning read implanted brain signals as one man with paralysis tried to speak. Using 50 available words, it displayed sentences at a median 15.2 words per minute, with 25.6% median word error.",
+      "why": "The implanted system gave one participant a way to display attempted words, despite paralysis affecting speech.",
       "unknown": "It is a proof of principle in one person, with a limited vocabulary and an implant on the brain surface.",
       "source": "9e274df768b9"
     },
@@ -1060,23 +1060,23 @@
       "source": "a418177e66c8"
     },
     "2025-04-urania-detectors": {
-      "source": "838c357660a7",
       "headline": "Urania designs gravitational-wave detectors with up to 50-fold more volume in simulation",
-      "plain": "Urania, a computational search, designed interferometer layouts that in simulation increase potentially observable volume by up to 50-fold under the study constraints. Fifty designs are shared in a detector zoo.",
-      "why": "It suggests automated search can propose detector designs beyond hand-made ones.",
-      "unknown": "The detectors were evaluated in simulations. The projected gains depend on modeled noise and optical assumptions, and the designs have yet to be built."
+      "plain": "Urania searched simulated gravitational-wave detector layouts using optimization inspired by machine learning. Modeled observable volume rose up to fiftyfold under study constraints. The designs were not built.",
+      "why": "The simulated layouts expand the set of detector designs to investigate, with construction and operation still untested.",
+      "unknown": "The detectors were evaluated in simulations. The projected gains depend on modeled noise and optical assumptions, and the designs have yet to be built.",
+      "source": "838c357660a7"
     },
     "2025-09-gauss-strong-pnt": {
-      "source": "1192ce8101c1",
       "headline": "Gauss AI agent writes most of a Lean formalization of the strong Prime Number Theorem",
-      "plain": "Math Inc reports Gauss produced most statements and proofs for a Lean formalization of the strong Prime Number Theorem: about 25,000 lines and 1,100 theorems and definitions in three weeks, with human scaffolding.",
-      "why": "It suggests an AI agent can do much of the work of turning a known proof into computer-checked form.",
-      "unknown": "The project formalizes a known theorem. An independent Lean build checked the main result. It reported unfinished declarations elsewhere that the main result does not use."
+      "plain": "Gauss generated much of a Lean proof of a known prime-number theorem, with human guidance and reused work. A build checked the main result without using unfinished declarations elsewhere. This is not a new theorem.",
+      "why": "A checked formalization connects AI-generated proof steps to a known mathematical result, while human scaffolding and earlier work remain part of the achievement.",
+      "unknown": "The project formalizes a known theorem. An independent Lean build checked the main result. It reported unfinished declarations elsewhere that the main result does not use.",
+      "source": "1192ce8101c1"
     },
     "2025-12-rfdiffusion2-enzyme-active-sites": {
       "headline": "RFdiffusion2 designs enzyme scaffolds, tested in the lab for three reactions",
-      "plain": "RFdiffusion2 scaffolded all 41 active sites in a benchmark, versus 16 for earlier methods. Designs were tested, with fewer than 96 sequences needed per case to find active enzymes across three catalytic mechanisms.",
-      "why": "It suggests AI can design active enzymes from a description of the reaction site.",
+      "plain": "RFdiffusion2 built proteins around catalytic atoms. Tests found active enzymes for three reaction mechanisms, but activity remained below natural enzymes and placing the atoms alone did not ensure effective catalysis.",
+      "why": "Experimental activity across three mechanisms tests whether atom-level design instructions can yield working enzymes, beyond producing plausible structures.",
       "unknown": "The designs are not as active as native enzymes, and scaffolding catalytic atoms does not guarantee proficient enzymes.",
       "source": "d2827fc29b81"
     },
@@ -1138,15 +1138,15 @@
     },
     "2023-06-alphafold-assisted-structural-clustering-discovers-new-deaminase-functions-and-compact-base-editing-enzymes": {
       "headline": "AlphaFold2 structures help find compact gene-editing enzymes, one working in soybean",
-      "plain": "AlphaFold2 predictions were used to cluster the deaminase family. Most proteins in a DddA-like clade were not double-stranded DNA deaminases. A compact deaminase fit one AAV, and a clade member edited soybean.",
-      "why": "It suggests predicted structures can guide the search for useful enzymes.",
+      "plain": "AlphaFold2 grouped deaminase proteins by predicted shape, guiding experiments. Researchers found smaller enzymes, developed a compact deaminase suitable for single-AAV base-editor packaging, and showed editing in soybean.",
+      "why": "Grouping proteins by predicted shape helped researchers choose enzymes for experimental characterization and base-editing work.",
       "unknown": "Therapeutic use is still prospective. A 2024 correction followed the original article.",
       "source": "a43b9b40cb5e"
     },
     "2023-12-machine-learning-discovers-d-amino-acid-mixtures-that-boost-anti-biofilm-antibiotic-cocktails": {
       "headline": "Machine learning picks an amino-acid mix that boosts gentamicin against biofilms",
-      "plain": "A machine-learning-guided screen found a five-component D-amino-acid mixture. With gentamicin it cut P. aeruginosa burden about 95% in blood and 91% in lung tissue at 72 hours in a small mouse infection model.",
-      "why": "It suggests machine learning can help choose drug-helper mixtures that work in lab and mouse tests.",
+      "plain": "Machine learning selected an amino-acid blend for antibiotics. In infected mice given it with gentamicin, 72-hour bacterial burden fell about 91% in lung tissue and 95% in blood. The blend alone was not bactericidal.",
+      "why": "Model-guided mixture selection led to antibiotic combinations tested in the laboratory and in a small mouse infection model.",
       "unknown": "It was a small mouse model, not human treatment. The mixture alone was not bactericidal, and the full mechanism is unclear.",
       "source": "e7063fdae711"
     },
@@ -1194,9 +1194,9 @@
     },
     "2021-12-computed-yeast-protein-complexes": {
       "headline": "AI structure models predict hundreds of yeast protein complexes",
-      "plain": "RoseTTAFold and AlphaFold screened 8.3 million yeast protein pairs, found 1505 likely interactions and built models for 106 previously unidentified assemblies and 806 not structurally characterised.",
-      "why": "It suggests deep-learning models can scan whole proteomes for protein complexes.",
-      "unknown": "These are computational predictions only; experimental structural confirmation of the new assemblies is not reported in the abstract.",
+      "plain": "Deep-learning structure predictors searched yeast protein pairs, finding 1,505 likely interactions. They modeled 106 previously unidentified assemblies and 806 others without structural characterization.",
+      "why": "Protein-pair screening proposed assemblies for further investigation, while comparison with known structures provided a benchmark.",
+      "unknown": "These are computational predictions only. Experimental structural confirmation of the new assemblies is not reported in the abstract.",
       "source": "5b09836d545d"
     },
     "2023-01-generative-ai-de-novo-her2-antibody-design": {
@@ -1208,8 +1208,8 @@
     },
     "2026-11-reinhardt-conjecture-computer-assisted-proof": {
       "headline": "AI helps with a computer-assisted proof of the Reinhardt conjecture",
-      "plain": "Fei Xue reports that the smoothed regular octagon minimizes optimal lattice-packing density among centrally symmetric convex disks. ChatGPT explored bounds, and GPT-6.1 Sol is credited with proofs for six remaining types.",
-      "why": "It suggests AI models can contribute to proofs that also rely on computer checks.",
+      "plain": "AI helped develop parts of a reported proof about packing centrally symmetric planar shapes. The preprint uses a finite reduction and computer checks. Independent validation and certificate replay remain unestablished.",
+      "why": "AI-generated proof components contributed to a finite reduction with computer checks, while the overall preprint still lacks independent validation.",
       "unknown": "It is a preprint. Independent validation and an independently replayed certificate were not established.",
       "source": "7baa74d9b403"
     },
@@ -1249,18 +1249,18 @@
       "unknown": "This is prognostic stratification, not proof of treatment benefit."
     },
     "2023-05-adaptive-content-tuning-of-social-network-digital-health-interventions-u": {
-      "source": "3aab91213eb9",
       "headline": "Adaptive controller raises clicks on Facebook organ-donation education in a trial",
-      "plain": "A cluster-randomized California trial compared Facebook organ-donation education with and without adaptive PID content tuning across four demographic clusters over three months. Adaptive tuning raised clicks per 1,000 impressions.",
-      "why": "It suggests feedback-based content tuning can raise engagement with health messages.",
-      "unknown": "Clicks were a stand-in for awareness. Actual organ donation or lasting behavior change was not measured."
+      "plain": "Machine learning grouped California areas by demographics for both trial arms. Adaptive budget control increased Facebook clicks on organ-donation education over three months. The trial measured clicks, not donations.",
+      "why": "Adaptive allocation raised engagement with health messages, but clicks do not establish changes in organ-donation behavior.",
+      "unknown": "Clicks were a stand-in for awareness. Actual organ donation or lasting behavior change was not measured.",
+      "source": "3aab91213eb9"
     },
     "2026-11-agentic-ai-fault-tolerant-quantum-circuits": {
-      "source": "4225aa069b6d",
       "headline": "LLM-guided search finds quantum error-correction circuits that a verifier checks",
-      "plain": "An LLM-guided evolutionary search produced circuits for encoded-state preparation, logical gates and code switching across several error-correction codes. An exhaustive verifier checked their operations and fault-tolerance criteria.",
-      "why": "It suggests language-model search paired with exhaustive checking can produce verified circuit designs.",
-      "unknown": "The results are computational constructions, and no quantum-hardware demonstration is reported. It is a preprint."
+      "plain": "A language model searched for quantum circuits, guided by an exhaustive checker. Designs passed specified operation and fault-tolerance tests, but checks concern modeled faults. No quantum-hardware implementation was reported.",
+      "why": "Exhaustive checks turn model-proposed circuits into constructions verified for specified operations and modeled fault conditions.",
+      "unknown": "The results are computational constructions, and no quantum-hardware demonstration is reported. It is a preprint.",
+      "source": "4225aa069b6d"
     },
     "2022-03-10-1186-s13073-022-01034-w": {
       "source": "49cbc593a95d",
@@ -1270,11 +1270,11 @@
       "unknown": "The study does not establish whether scores were produced before outcomes were known or whether using the score changes clinical decisions or patient outcomes."
     },
     "2026-08-a-habitat-imaging-based-radiomics-and-deep-learning-fusion-for-pr": {
-      "source": "0ccd10784b83",
       "headline": "Ultrasound and deep-learning model predicts lymphovascular invasion in breast cancer",
-      "plain": "A model combining breast ultrasound radiomics and learned image features estimated lymphovascular invasion before surgery. In a retrospective study of 1,096 patients at three hospitals, external-test AUCs were 0.890 and 0.905.",
-      "why": "It suggests combined imaging features may help predict this feature before surgery.",
-      "unknown": "Testing was retrospective and used one manually outlined two-dimensional ultrasound image per tumor. Effects on treatment decisions and outcomes remain untested."
+      "plain": "AI combined breast-ultrasound features to estimate vessel invasion. Two external groups had AUCs of 0.890 and 0.905, but testing was retrospective with manually outlined images. Care decisions and outcomes were not tested.",
+      "why": "Comparison with surgical tissue findings tested a possible route to estimating vessel invasion from ultrasound before surgery.",
+      "unknown": "Testing was retrospective and used one manually outlined two-dimensional ultrasound image per tumor. Effects on treatment decisions and outcomes remain untested.",
+      "source": "0ccd10784b83"
     },
     "2024-03-predictors-of-flares-in-recent-onset-psoriatic-arthritis-results": {
       "source": "39590e30c3aa",
@@ -1285,24 +1285,24 @@
     },
     "2024-11-1038-s41598-024-79029-3": {
       "headline": "Machine learning links MRI features to heart-strain states in rat lung-pressure models",
-      "plain": "In two rat pulmonary-hypertension models, machine-learning analysis linked MRI features to adaptive versus maladaptive right-ventricular states and found extracellular-matrix increases at insertion points and septum.",
-      "why": "It suggests MRI measures could mark right-ventricular states, supported by tissue and RNA results.",
-      "unknown": "The findings are in rats; the proposed markers are preclinical and not clinically validated.",
+      "plain": "Machine learning linked MRI features to right-heart adaptation in two rat lung-pressure models. Tissue and RNA measurements supported extracellular-matrix increases during maladaptation. The markers remain preclinical.",
+      "why": "Tissue and RNA measurements corroborated MRI-linked heart states in rats, supporting further investigation of the proposed markers.",
+      "unknown": "The findings are in rats. The proposed markers are preclinical and not clinically validated.",
       "source": "aa48eac9d28a"
     },
     "2023-04-21203-rs-3-rs-2842280-v1": {
       "headline": "Skin-lesion AI tool DERM tested in real NHS use across 14,500 cases",
-      "plain": "In prospective use at two NHS sites, DERM was assessed across 14,500 cases. Among 8,571 lesions with confirmed outcomes, melanoma sensitivity was 95-100% and benign specificity was 40.7-73.4%.",
-      "why": "It suggests a skin-lesion AI can be assessed against confirmed outcomes in real NHS use.",
+      "plain": "DERM classified skin lesions and recommended referrals at two NHS sites. Among 8,571 lesions with known outcomes, melanoma sensitivity was 95–100%, while benign specificity was 40.7–73.4%.",
+      "why": "Deployment evidence connects lesion predictions to available clinical outcomes, while selection and verification limits affect interpretation.",
       "unknown": "It is a preprint with manufacturer ties, and selection and differential-verification limitations constrain interpretation.",
       "source": "48929103a88e"
     },
     "2020-02-badgr-self-supervised-robot-navigation": {
-      "source": "669cdfbe00fa",
       "headline": "BADGR robot learns outdoor navigation without human-labeled data",
-      "plain": "A learned predictive model supports self-supervised robot navigation. The first preprint version reports outdoor urban and off-road trials after 42 hours of robot experience.",
-      "why": "It suggests a robot can learn navigation from its own experience without human labels.",
-      "unknown": "There is no independent replication, and results are limited to the reported robot and routes."
+      "plain": "BADGR learned to predict action outcomes from a robot’s own experience, without human labels. After 42 hours of experience, outdoor tests covered city and off-road routes in static surroundings.",
+      "why": "The robot learned from its own actions, offering an alternative to navigation training with human-labeled examples.",
+      "unknown": "There is no independent replication, and results are limited to the reported robot and routes.",
+      "source": "669cdfbe00fa"
     },
     "2026-11-gpt-astra-free-hyperplane-arrangement-without-lattice": {
       "headline": "AI models credited with a counterexample in geometry, with proofs checked by computer",
@@ -1313,24 +1313,24 @@
     },
     "2026-10-openai-tre-risultati": {
       "headline": "OpenAI announces AI results in harmonic analysis, computer science and quantum theory",
-      "plain": "OpenAI announced results on local smoothing, a claimed disproof of the Exponential Time Hypothesis and claimed existence results for quantum field theories. It released manuscripts and Lean files for the first two.",
-      "why": "It suggests AI systems may contribute to results across several areas of mathematics and theoretical physics.",
+      "plain": "OpenAI announced model-generated results in three fields and released manuscripts and Lean files for two. Outside review conclusions were pending, and no physics proof materials accompanied the announcement.",
+      "why": "Released manuscripts and formal files make two announced results available for scrutiny, while the unreleased physics proof leaves a larger evidence gap.",
       "unknown": "External groups had not reported conclusions on the page, and the physics result was not released. Independent verification is not established.",
       "source": "4ac4a489ee6b"
     },
     "2026-08-radical-rai939": {
       "headline": "AI-guided lab produces an alloy that gained mass in a one-minute torch test, company says",
-      "plain": "Radical AI reports that AI-generated hypotheses and an autonomous lab produced new alloys. In a one-minute torch test run by Purdue Applied Research Institute, RAI-939 gained 0.25% mass while C103 lost 32%.",
-      "why": "It suggests AI-guided labs may yield materials that hold up in a harsh heat test.",
+      "plain": "AI hypotheses and an automated lab produced RAI-939. In a one-minute torch test it gained 0.25% mass while C103 lost 32%. The company gives no replication details, and small samples do not establish production scalability.",
+      "why": "The torch comparison provides a measured contrast with C103 under one harsh test, while missing replication details limit the company’s claim.",
       "unknown": "This is a company announcement without peer review. The page gives no repeated trials, sample sizes or replication details, and production scaling is still to be developed.",
       "source": "026c6892d9ea"
     },
     "2026-05-weathernext-melissa": {
-      "source": "a52cacb36c2b",
       "headline": "AI weather model WeatherNext forecast Hurricane Melissa’s Category 5 Jamaica landfall",
-      "plain": "Google reports an 80% probability of a Category 5 landfall in Jamaica five days ahead, rising to nearly 100% at three days. The National Hurricane Center found WeatherNext particularly skillful on Melissa’s track and intensity.",
-      "why": "It suggests AI forecasts could give earlier warning of severe storms.",
-      "unknown": "Melissa is one storm. Seasonal comparisons varied by measure and lead time, and predicting rapid intensification remains difficult."
+      "plain": "WeatherNext predicted Melissa’s Category 5 landfall risk days ahead. NHC found it skillful for this storm, but seasonal comparisons varied by measure and lead time. Weather Lab remained experimental.",
+      "why": "NHC’s assessment connects the AI forecast to an actual hurricane and operational use alongside other guidance, without establishing superiority at every lead time.",
+      "unknown": "Melissa is one storm. Seasonal comparisons varied by measure and lead time, and predicting rapid intensification remains difficult.",
+      "source": "a52cacb36c2b"
     },
     "2025-12-ipernucleo-doppio-lambda": {
       "headline": "Deep learning helps find a rare boron-13 double-Lambda hypernucleus in emulsion images",
@@ -1362,8 +1362,8 @@
     },
     "2025-01-masif-neosuperfici": {
       "headline": "AI-designed proteins recognize drug-bound complexes and switch on CAR T cells in the lab",
-      "plain": "MaSIF designed proteins that recognize complexes containing progesterone, venetoclax or actinonin, validated in the lab. A venetoclax-inducible system activated the antitumor activity of CAR T cells in vitro.",
-      "why": "It suggests deep learning on molecular surfaces can design proteins for new drug-controlled switches.",
+      "plain": "MaSIF used learned surface patterns to design proteins binding three drug-containing complexes. Lab tests confirmed binding, and a venetoclax-controlled system activated CAR T tumor killing in vitro, without clinical validation.",
+      "why": "Designed binding to drug-containing complexes enabled a drug-controlled CAR T switch in laboratory experiments.",
       "unknown": "This is a proof of concept in vitro, with no clinical validation. Binding sites are hard to predict.",
       "source": "9a8fdf68acea"
     },
@@ -1376,8 +1376,8 @@
     },
     "2024-06-ampsphere": {
       "headline": "Machine learning finds 863,498 candidate antimicrobial peptides in global microbial DNA",
-      "plain": "Machine learning identified 863,498 candidate sequences in microbial genomes and metagenomes. Of 100 synthesized peptides, 63 inhibited at least one tested strain, and some showed activity in animal models.",
-      "why": "It suggests microbial DNA is a large source of candidate antimicrobial molecules.",
+      "plain": "Machine learning proposed 863,498 possible antimicrobial peptides from microbial genetic data. Of 100 made and tested, 63 inhibited at least one tested strain. Some also showed activity in animal models.",
+      "why": "Microbial genetic data yielded a large candidate collection, and experiments confirmed antibacterial activity in a tested subset.",
       "unknown": "The catalog holds candidates, not clinically validated antibiotics. The abstract names neither the strains nor the animal models used.",
       "source": "62459158fdbd"
     },
@@ -1410,16 +1410,16 @@
       "source": "e3edecce8de0"
     },
     "2022-10-alphatensor": {
-      "source": "fb315ef2bb81",
       "headline": "AlphaTensor finds matrix multiplication methods with fewer steps",
-      "plain": "A reinforcement-learning agent found matrix-multiplication algorithms better than known ones for many sizes, such as 76 multiplications instead of 80 for 4×5 by 5×5. Hardware-tuned versions were 10–20% faster on V100 GPUs and TPU v2.",
-      "why": "It suggests AI search can improve a basic computing operation.",
-      "unknown": "The improvement over Strassen applies in a finite field. The search restricts which algorithms it can find, and speedups depend on the hardware and benchmark."
+      "plain": "AlphaTensor searched for matrix-multiplication algorithms using reinforcement learning. One example needed 76 multiplications instead of 80. Hardware-targeted algorithms ran 10–20% faster on the tested accelerators.",
+      "why": "The search improved operation counts and tested hardware speed for matrix multiplication, with gains depending on arithmetic and equipment.",
+      "unknown": "The improvement over Strassen applies in a finite field. The search restricts which algorithms it can find, and speedups depend on the hardware and benchmark.",
+      "source": "fb315ef2bb81"
     },
     "2022-04-fast-petase": {
       "headline": "AI-guided enzyme FAST-PETase breaks down PET plastic in laboratory tests",
-      "plain": "Machine learning helped select candidates for a plastic-degrading enzyme. In the lab, FAST-PETase almost completely degraded samples from 51 post-consumer thermoformed PET products within a week.",
-      "why": "It suggests AI-guided enzyme design can yield tools for breaking down plastic waste.",
+      "plain": "A machine-learning model suggested mutations for a PET-degrading enzyme. FAST-PETase nearly completely broke down laboratory samples from 51 used thermoformed PET products in a week.",
+      "why": "The laboratory results connect model-suggested enzyme mutations with breakdown of used PET products, without demonstrating industrial recycling.",
       "unknown": "Scale-up, field use at polluted sites and cost are not demonstrated. The work covers only PET.",
       "source": "0f204227858f"
     },
@@ -1439,37 +1439,37 @@
     },
     "2020-10-alberi-africa-nasa": {
       "headline": "AI counts over 1.8 billion trees across Africa’s drylands from satellite images",
-      "plain": "A convolutional neural network analyzed high-resolution images and located and measured the crowns of over 1.8 billion trees across 1.3 million km² of West Africa, checked against manual annotations and field data.",
-      "why": "It suggests AI can count individual trees across regions far too large to survey on foot.",
+      "plain": "A deep-learning network mapped individual tree crowns in satellite pictures: over 1.8 billion trees across 1.3 million square kilometers of West Africa. Checks used field data and manually marked images.",
+      "why": "Individual tree crowns could be mapped across a large dryland region, with field and manual checks supporting the detections.",
       "unknown": "The study counts trees but does not measure their stored carbon. The method can mistake stones for trees.",
       "source": "a29e8f290b52"
     },
     "2025-09-delphi-2m": {
       "headline": "Delphi-2M, a GPT-style model, forecasts the risk of more than 1,000 diseases",
-      "plain": "A GPT-style transformer trained on about 0.4 million UK Biobank participants was evaluated without retraining on 1.9 million Danish individuals. It models rates for over 1,000 diseases and generates health trajectories up to 20 years ahead.",
-      "why": "It suggests one model trained on health records can estimate risk across many diseases.",
+      "plain": "Delphi-2M learned health-history patterns to forecast over 1,000 diseases. It was tested without retraining in Danish records, but population biases and the absence of clinical-benefit testing limit interpretation.",
+      "why": "Testing in Danish records without retraining examined whether disease-risk patterns learned in the UK transferred to another population.",
       "unknown": "This is retrospective risk modelling with training-population biases. It does not establish clinical benefit, and clinical deployment was not assessed.",
       "source": "f66fab71b3f9"
     },
     "2026-01-erdos-728": {
-      "source": "1b1483cc9a3e",
       "headline": "GPT-5.2 Pro and Aristotle credited with a computer-checked proof for Erdős Problem #728",
-      "plain": "GPT-5.2 Pro produced the argument and Harmonic’s Aristotle produced a Lean proof of infinitely many triples with a logarithmic gap in a factorial divisibility condition.",
-      "why": "It suggests AI can produce a mathematical argument that a proof checker then verifies.",
-      "unknown": "The author describes the result as autonomous and reports checking the written argument. Independent peer review has not been established."
+      "plain": "GPT-5.2 Pro devised a factorial-divisibility argument, and Aristotle made a machine-checked Lean proof. The author checked the exposition, but independent peer review of the clarified problem’s proof remains unestablished.",
+      "why": "The machine-checked proof provides a formal test of the AI-generated argument, distinct from independent peer review of the mathematical result.",
+      "unknown": "The author describes the result as autonomous and reports checking the written argument. Independent peer review has not been established.",
+      "source": "1b1483cc9a3e"
     },
     "2026-02-cof-2000-lfast": {
       "headline": "GPT-4o agent guides robotic lab to a new framework material, COF-2000",
-      "plain": "A GPT-4o-based agent screened reaction conditions over a 96-condition matrix, refining them each round. It raised the crystallinity index of a reference covalent organic framework by 350% and yielded COF-2000, a new material.",
-      "why": "It suggests an AI agent can steer robotic experiments toward better-ordered materials.",
+      "plain": "LFAST used GPT-4o to select and revise synthesis conditions. Tests improved a reference framework’s crystallinity by 350% and produced COF-2000. Evidence covers two systems, without applications being investigated.",
+      "why": "Crystallinity measurements tied the agent’s changing synthesis choices to improved material order and the production of COF-2000.",
       "unknown": "Evidence rests on one benchmark system and one new COF, measured by crystallinity only. Applications are not pursued.",
       "source": "3a8e38aa1448"
     },
     "2025-12-computational-metallohydrolases": {
       "headline": "RFdiffusion2 designs working zinc enzymes, one with a crystal structure matching the model",
-      "plain": "RFdiffusion2 designed zinc metallohydrolases from quantum-chemistry active-site geometries. A first round of 96 designs gave an enzyme with catalytic efficiency of 16,000 M-1 s-1; a second round of 96 gave three more, up to 53,000.",
-      "why": "It suggests AI design can produce active enzymes from a chemical description of the reaction site.",
-      "unknown": "The evidence covers one designed enzyme family. Use in practical applications is not reported.",
+      "plain": "RFdiffusion2 designed proteins around sites containing zinc. Two rounds of 96 designs yielded active enzymes. A crystal structure closely matched the design.",
+      "why": "Active enzymes and a closely matching crystal structure support building proteins around a chemically specified zinc reaction site.",
+      "unknown": "The tests cover one family of designed enzymes. The abstract does not describe a practical application.",
       "source": "e0d8128d9f7f"
     },
     "2022-10-high-entropy-invar-alloys": {
@@ -1487,18 +1487,18 @@
       "unknown": "The comparison with the physics-based model did not cover northern winter. Results depend on the initial conditions, atmospheric inputs and test data."
     },
     "2026-05-deepmind-erdos-oeis-formal-search": {
-      "source": "a8b27df25cc7",
       "headline": "AI agent with Lean checking resolves 9 open Erdős problems and 44 OEIS conjectures",
-      "plain": "The AlphaProof Nexus agent used language-model proof search and Lean to solve 9 of 353 formalized Erdős problems and prove 44 of 492 OEIS conjectures. The reported cost per Erdős success was a few hundred dollars.",
-      "why": "It shows AI proof search with machine checking can settle some open problems, though only a small share of those attempted.",
-      "unknown": "This preprint covers the selected formalized problems. Missing mathematical results and incorrect intermediate statements could stall the search."
+      "plain": "AlphaProof Nexus searched with Gemini and checked proofs in Lean, succeeding on nine Erdős problems and 44 OEIS conjectures. Results concern selected formalized problems. Missing mathematical ingredients caused failures.",
+      "why": "The search covered 353 formalized Erdős problems and 492 OEIS conjectures. Most of each set remained unsolved by the system.",
+      "unknown": "This preprint covers the selected formalized problems. Missing mathematical results and incorrect intermediate statements could stall the search.",
+      "source": "a8b27df25cc7"
     },
     "2025-11-mind-captioning-fmri": {
-      "source": "e53cd5849675",
       "headline": "AI turns brain scans of viewed videos into text descriptions in six people",
-      "plain": "In six participants, a language-model pipeline translated fMRI responses to viewed videos into text describing their content. Video identification reached about 50% among 100 candidates, versus 1% chance.",
-      "why": "It suggests brain activity carries meaning that language models can put into words.",
-      "unknown": "The group was small and needed extensive per-person training. Clinical communication benefit and decoding arbitrary private thoughts were not tested."
+      "plain": "AI turned brain scans into video descriptions for six volunteers, identifying videos about half the time among 100 choices. Extensive training per person was needed. Unrestricted thought-reading was not tested.",
+      "why": "Descriptions from viewing and instructed recall connect language-model features to brain activity carrying semantic information in this trained setting.",
+      "unknown": "The group was small and needed extensive per-person training. Clinical communication benefit and decoding arbitrary private thoughts were not tested.",
+      "source": "e53cd5849675"
     },
     "2020-01-stimulated-raman-brain-tumor-diagnosis": {
       "headline": "AI reads brain tumour tissue images in about 150 seconds in a clinical trial",
@@ -1515,16 +1515,16 @@
       "source": "3e214cc2ee11"
     },
     "2026-05-google-era-empirical-research-assistance": {
-      "source": "94bab3e2c768",
       "headline": "Gemini-based system writes expert-level scientific code on six benchmarks",
-      "plain": "Google’s Gemini-based ERA produced expert-level software on six benchmarks. The journal paper reports 14 models that beat the CDC ensemble and other individual models in a retrospective COVID-19 hospitalization forecast comparison.",
-      "why": "It suggests AI can write and test research code that competes with human-developed methods.",
-      "unknown": "The journal’s COVID-19 comparison used past data, and the six tasks had predefined metrics. Performance beyond these benchmarks remains unestablished."
+      "plain": "ERA used Gemini and tree search to write scientific software. Its methods beat comparators on single-cell benchmarks and historical COVID-19 forecasts. Performance outside those predefined tasks remains unestablished.",
+      "why": "Public-leaderboard comparisons and historical forecasts tested generated research code against established methods on predefined scientific tasks.",
+      "unknown": "The journal’s COVID-19 comparison used past data, and the six tasks had predefined metrics. Performance beyond these benchmarks remains unestablished.",
+      "source": "94bab3e2c768"
     },
     "2021-06-hiv-field-rapid-tests-deep-learning": {
       "headline": "Deep learning reads HIV rapid-test photos from rural South Africa with high accuracy",
-      "plain": "Deep learning trained on 11,374 photos of HIV rapid tests. In a rural South African pilot using 190 photos of 38 tests, it reached 97.8% sensitivity and 100% specificity against an expert’s image readings.",
-      "why": "It suggests automated reading on a mobile device could reduce errors interpreting rapid tests.",
+      "plain": "Deep learning classified photos of HIV rapid tests for a mobile app. Against an expert’s image readings, a pilot using 190 photos of 38 tests achieved 97.8% sensitivity and 100% specificity.",
+      "why": "Automated photo reading made fewer interpretation errors than nurses and trainee health workers in this small pilot.",
       "unknown": "The pilot covered two test types in one rural setting. Performance on invalid tests and in other settings remains uncertain.",
       "source": "25d6f9e8e041"
     },
@@ -1551,8 +1551,8 @@
     },
     "2026-10-gpt-6-astra-resolves-the-spectral-isometry-conjecture-for-arbitrary-unital-c-algebras": {
       "headline": "GPT-6 Astra credited with proving a spectral isometry conjecture for C*-algebras",
-      "plain": "The paper proves that every unital surjective complex-linear spectral isometry between unital C*-algebras is a Jordan isomorphism. The authors say it is a human exposition of an AI-found proof, formally verified in Lean.",
-      "why": "It suggests an AI system can find a proof in pure mathematics that can then be written up and checked.",
+      "plain": "GPT-6 Astra reportedly found a proof classifying spectral-information-preserving maps in C*-algebras. The authors report Lean verification. Independent checking of that formalization remains unestablished.",
+      "why": "The reported proof gives a structural classification of spectral isometries, with human exposition and claimed formal checking following the model’s discovery.",
       "unknown": "It is a preprint, and no independent check of the Lean formalization is stated.",
       "source": "f92d7b179b79"
     },
@@ -1593,8 +1593,8 @@
     },
     "2024-06-deep-learning-enabled-antibiotic-discovery-through-molecular-de-extinc": {
       "headline": "Deep learning mines extinct organisms’ proteins for antibiotic peptides tested in the lab",
-      "plain": "Deep-learning ensembles scored 10,311,899 peptides from extinct-organism proteomes. Of 69 peptides synthesized and tested against bacterial pathogens, most killed bacteria by membrane depolarization, per the abstract.",
-      "why": "It suggests extinct organisms’ proteins can be mined for candidate antibiotics.",
+      "plain": "Deep-learning models ranked over ten million peptides from extinct organisms for antimicrobial action. Researchers made and tested 69 candidates. Most killed bacteria through membrane depolarization.",
+      "why": "Sequences from extinct organisms supplied candidates whose antibacterial activity could be measured in the laboratory.",
       "unknown": "The abstract does not report in vivo results or mechanistic details, and clinical relevance is not established.",
       "source": "557ba71d7446"
     },
@@ -1648,25 +1648,25 @@
       "source": "527b3a93ef38"
     },
     "2026-11-composable-ai-catalyst-discovery-catai": {
-      "headline": "CatAI ranks catalyst structures; a new zirconium catalyst beat a commercial one in tests",
-      "plain": "CatAI used learned, physics-grounded encoders to rank 7,097 catalyst structures. Of three candidates tested, CPP-Zr showed higher polymerization activity than the commercial comparator and kept activity in a 2 L reactor trial.",
-      "why": "It suggests AI ranking can narrow thousands of catalyst structures to a few worth testing.",
-      "unknown": "The tests cover one catalyst and its conditions, from a preprint. General industrial performance is not established.",
+      "headline": "CatAI ranks catalyst structures. A new zirconium catalyst beat a commercial one in tests",
+      "plain": "CatAI ranked catalysts and guided synthesis. Of three tested, CPP-Zr beat a commercial comparator and stayed active in a two-liter reactor. Results under these conditions do not establish general industrial performance.",
+      "why": "Ranking 7,097 structures narrowed the experimental search, with activity tests and a two-liter reactor trial supporting the selected catalyst.",
+      "unknown": "The preprint tests selected catalysts under the reported polymerization conditions. General industrial performance is not established.",
       "source": "5b7227fe43b3"
     },
     "2020-08-10-1016-s2352-4642-20-30239-x": {
-      "source": "ab06d5dab765",
       "headline": "AI seizure-detection tool improved recognition of newborn seizure hours in a trial",
-      "plain": "In a multicentre randomized trial, ANSeR-assisted EEG review improved recognition of seizure hours (66.0% vs 45.3%) but not patient-level seizure identification.",
-      "why": "It suggests AI assistance can help clinicians spot more neonatal seizure activity on EEG.",
-      "unknown": "The result is limited to detection performance, and patient-level identification did not improve."
+      "plain": "ANSeR flagged seizures in newborns’ EEG recordings. In a randomized multicenter trial, clinicians recognized 66.0% of seizure hours with AI help versus 45.3% without it. Infant-level identification did not improve.",
+      "why": "The benefit concerned recognition of seizure activity over time, rather than identifying more infants with seizures.",
+      "unknown": "The result is limited to detection performance, and patient-level identification did not improve.",
+      "source": "ab06d5dab765"
     },
     "2026-08-an-ensemble-model-approach-for-identifying-pulmonary-tuberculosis": {
-      "source": "c5bcb1618ee2",
       "headline": "Ensemble of AI models detects tuberculosis on chest X-rays, tested on outside data",
-      "plain": "A weighted ensemble of nine image classifiers identified pulmonary tuberculosis on chest X-rays. It reached a reported AUC of 0.880 on 138 images from a separate public dataset.",
-      "why": "It shows an ensemble of image models can detect tuberculosis on chest X-rays from a separate public dataset, though clinical use is untested.",
-      "unknown": "The evaluation used existing public datasets. How the external F1 score was calculated is unclear. Prospective screening performance and clinical benefit remain untested."
+      "plain": "Nine neural networks combined chest-X-ray predictions for tuberculosis. A separate 138-image dataset gave AUC 0.880. Other published metrics remain unclear, and prospective screening benefit was not tested.",
+      "why": "Testing images from a separate public dataset examined transfer beyond the training source, while leaving prospective screening performance unknown.",
+      "unknown": "The evaluation used existing public datasets. How the external F1 score was calculated is unclear. Prospective screening performance and clinical benefit remain untested.",
+      "source": "c5bcb1618ee2"
     },
     "2026-11-1016-j-eclinm-2026-104279": {
       "source": "116b6110a011",
@@ -1677,8 +1677,8 @@
     },
     "2024-11-modulation-of-iron-metabolism-by-new-chemicals-interacting-with-the-iron-regulatory-system-719429e5": {
       "headline": "AI-guided search finds a chemical that blocks iron-regulatory protein binding in cells",
-      "plain": "AI-guided ligand selection and cell experiments identified V004-0872 as an inhibitor of the IRP–IRE interaction. It implicated IRP2 Cys512 and was linked to altered transferrin-receptor and ferritin expression and reduced cellular iron.",
-      "why": "It suggests AI-guided screening can reveal a new chemical way to tune cellular iron handling.",
+      "plain": "AI ranked chemicals for screening against an iron-regulating protein. Cell tests identified V004-0872, implicated IRP2 Cys512 and linked inhibition to altered iron-regulatory proteins and reduced cellular iron.",
+      "why": "AI-guided screening led to cell experiments linking a candidate chemical with a previously unreported iron-regulation mechanism.",
       "unknown": "This is a cellular result. Safety, in-vivo activity and therapeutic benefit are not established.",
       "source": "479a9b234b0b"
     },
@@ -1698,8 +1698,8 @@
     },
     "2026-10-autonomous-wet-labs": {
       "headline": "AI agents with lab robots design DNA binders and proteins, with initial failures",
-      "plain": "AI agents designed DNA aptamers and protein binders that were tested in the lab over several rounds. Success rates reached 33.5% for myoglobin and 42.1% for α-thrombin, and early rounds failed.",
-      "why": "It suggests AI agents can run repeated design-and-test cycles in the lab.",
+      "plain": "AI revised DNA sequences after lab tests. Hit rates reached 33.5% for myoglobin and 42.1% for thrombin, after early failures. Evidence covers two targets and three rounds, with peer review unconfirmed.",
+      "why": "Changes made after failed early rounds connect the agents’ sequence decisions to experimental feedback, rather than a single untested design proposal.",
       "unknown": "Peer review of the three cited arXiv papers is unconfirmed. Only two protein targets and three rounds were tested.",
       "source": "86aba2be485b"
     },
@@ -1739,23 +1739,23 @@
       "unknown": "The pilot did not recover complete, intelligible sentences from free-form thinking. How reliably the safeguards would work in routine use remains unknown."
     },
     "2025-05-microsoft-discovery-refrigerante": {
-      "source": "602c1f5db7df",
       "headline": "Microsoft AI platform picks a PFAS-free data-center coolant in about 200 hours",
-      "plain": "Microsoft used AI models and high-performance simulations to identify a prototype PFAS-free immersion coolant in about 200 hours, then made it in under four months. Initial tests of key properties match predictions.",
-      "why": "It shows how simulations can narrow the search to a candidate that researchers can make and test.",
-      "unknown": "Microsoft calls it an experiment still under analysis, and only some properties have been tested."
+      "plain": "Microsoft combined AI with simulations to choose a prototype PFAS-free data-center coolant in about 200 hours. Researchers made it within four months, and some measured properties matched predictions. Analysis is ongoing.",
+      "why": "The search produced a candidate that researchers could synthesize and partly test, while analysis of its properties continues.",
+      "unknown": "Microsoft calls it an experiment still under analysis, and only some properties have been tested.",
+      "source": "602c1f5db7df"
     },
     "2025-01-antiveleno-proteine": {
       "headline": "AI-designed proteins neutralize snake toxins in lab and mouse tests",
-      "plain": "Small, stable proteins designed with AI bind and neutralize three-finger toxins from cobras and mambas in the lab. In mice they gave 80–100% survival against lethal neurotoxin doses, depending on the toxin.",
-      "why": "It suggests AI protein design can produce candidate antitoxins that work in lab and animal tests.",
+      "plain": "AI-designed proteins neutralized cobra and mamba three-finger toxins in laboratory tests. Survival of mice exposed to lethal neurotoxins was 80–100%, depending on toxin and antitoxin. Human trials were not reported.",
+      "why": "Laboratory neutralization and mouse survival support further investigation of these designed antitoxins, without establishing human treatment.",
       "unknown": "No human trials are reported, only one toxin type was covered, and traditional antivenoms remain central.",
       "source": "404318586bd7"
     },
     "2024-08-bci-parlato-ucdavis": {
       "headline": "A brain implant reaches 97.5% word accuracy in prompted speech tasks for one man with ALS",
-      "plain": "A man with ALS used a brain implant and machine learning to turn attempted speech into text and synthetic voice. After further training, he reached about 97.5% word accuracy in prompted tasks and logged over 248 hours of conversation.",
-      "why": "It suggests a speech implant can support spontaneous conversation for a person who cannot speak clearly.",
+      "plain": "Machine learning turned one man’s implanted brain signals into words and synthetic speech. Prompted-copy accuracy stayed near 97.5%. Selected conversation sessions averaged 3.7% word error. He had ALS.",
+      "why": "The participant used the implanted system for self-paced conversation, extending the evidence beyond prompted copying tasks.",
       "unknown": "The result comes from one participant with an invasive implant and is still experimental.",
       "source": "beaa6839864c"
     },
@@ -1768,23 +1768,23 @@
     },
     "2023-12-coscientist": {
       "headline": "Coscientist, a GPT-4 system, plans and runs chemistry experiments",
-      "plain": "A GPT-4-guided system designs, plans and runs experiments using web search, documentation, code and laboratory automation. It performed six tasks, including optimizing palladium cross-coupling reactions.",
-      "why": "It suggests a language model can direct chemical experiments with lab automation.",
+      "plain": "Coscientist used GPT-4 to plan experiments and operate search, code and laboratory tools. Six reported tasks included successful optimization of palladium-catalyzed cross-coupling reactions.",
+      "why": "The successful reaction-optimization task connects language-model planning with experimental automation.",
       "unknown": "The abstract does not say which tasks used physical hardware and which used simulation, and states no limitations.",
       "source": "2f6d49d09504"
     },
     "2023-10-evescape": {
       "headline": "EVEscape AI predicts which virus mutations may emerge, in a look-back test",
-      "plain": "From January 2020, EVEscape predicted SARS-CoV-2 mutations with accuracy similar to experimental antibody-binding assays and ranked their prevalence better. It also generalizes to HIV and influenza.",
-      "why": "It suggests variants might be anticipated before they spread, as a future aid for vaccine and therapy design.",
-      "unknown": "This was a retrospective check; prospective performance is not reported. Testing on Lassa and Nipah is ongoing.",
+      "plain": "EVEscape combined learned viral-sequence patterns with physical and structural information. Retrospectively, it predicted SARS-CoV-2 mutations about as accurately as antibody-binding assays and ranked prevalence better.",
+      "why": "Historical sequences supported retrospective forecasts of viral escape, providing a basis for testing future predictive use.",
+      "unknown": "This was a retrospective check. Prospective performance is not reported. Testing on Lassa and Nipah is ongoing.",
       "source": "72c435c0e362"
     },
     "2023-07-rfdiffusion": {
       "headline": "RFdiffusion AI designs new proteins, such as ones that bind tightly to a target",
-      "plain": "RFdiffusion, a guided diffusion model, generates tailored protein structures, such as proteins that bind tightly to another molecule. It outperforms previous methods across a wide range of problems.",
-      "why": "It suggests proteins can be designed to order. The software was released in March 2023.",
-      "unknown": "No success rates, sample sizes or benchmark numbers are given; only ‘a useful fraction’ of designs work as intended.",
+      "plain": "RFdiffusion generated protein shapes with a diffusion model. Researchers tested assemblies, metal-binding proteins and binders in the lab. One binder’s cryo-electron microscopy structure closely matched its design.",
+      "why": "The comparison let researchers see how closely a protein made in the lab matched the shape the model proposed.",
+      "unknown": "The announcement says a useful fraction of designs worked but gives no success rate, sample size or benchmark figures.",
       "source": "d94b870cc4b9"
     },
     "2023-05-lineardesign": {
@@ -1809,11 +1809,11 @@
       "unknown": "The training data covered ancient Greek inscriptions, and the assisted-restoration study involved two evaluators."
     },
     "2021-09-climate-trace": {
-      "source": "5d15dc1c45e3",
       "headline": "Machine learning on satellite data estimates global emissions above official reports",
-      "plain": "Machine learning on data from over 300 satellites and 11,100 sensors estimated oil and gas emissions in major countries at about twice UNFCCC reports, and India’s rice emissions at nearly three times the official 2016 inventory.",
-      "why": "It suggests satellite and sensor data analysed by machine learning can offer an independent check on reported emissions.",
-      "unknown": "It is an announcement with no peer review. The page says detail is still developing and the estimates are hedged and evolving."
+      "plain": "Climate TRACE used machine learning on satellite and sensor data to estimate emissions. Oil and gas estimates for major countries were about double UNFCCC reports. India’s rice estimate was nearly triple its 2016 inventory.",
+      "why": "The emissions estimates offer an independent comparison with official inventories, though their validation was not detailed in the announcement.",
+      "unknown": "It is an announcement with no peer review. The page says detail is still developing and the estimates are hedged and evolving.",
+      "source": "5d15dc1c45e3"
     },
     "2021-05-eagle-elettrocardiogrammi": {
       "headline": "AI alerts on heart tracings found more cases of weak heart pumping in a randomized trial",
@@ -1837,11 +1837,11 @@
       "source": "8353358e217c"
     },
     "2026-06-herculaneum-pherc-1667": {
-      "source": "c53895beec35",
       "headline": "Machine-learning ink detection on scans lets experts read a sealed Herculaneum scroll",
-      "plain": "Machine-learning ink detection on synchrotron scans let papyrologists read about 22 columns of a likely Stoic ethics text from scroll PHerc. 1667. Humans transcribed and reviewed every reading.",
-      "why": "It suggests unopened scrolls can be read from scans, with people checking the machine’s output.",
-      "unknown": "This is a preprint. The text is fragmentary because only the inner core survives; recovery across the library is future work."
+      "plain": "AI detected ink in scans of a Herculaneum scroll, helping specialists recover about 22 columns of likely Stoic ethics. Experts cross-checked readings. Only the inner core survives, and library-wide recovery remains future work.",
+      "why": "Specialists recovered readable text from a closed scroll by combining scan-based ink detection with human transcription and cross-checking.",
+      "unknown": "This is a preprint. The text is fragmentary because only the inner core survives. Recovery across the library is future work.",
+      "source": "c53895beec35"
     },
     "2026-04-qiushi-optical-bilinear-interaction": {
       "source": "544e3d1450f7",
@@ -1852,8 +1852,8 @@
     },
     "2025-12-riff-diff-enzyme-design": {
       "headline": "Riff-Diff designs enzymes with activity comparable to lab-evolved ones",
-      "plain": "Riff-Diff, a hybrid of machine learning and atomistic modelling, produced enzymes for retro-aldol and Morita-Baylis-Hillman reactions with activities comparable to enzymes optimized by experimental evolution.",
-      "why": "It suggests active enzymes can be designed computationally, with six high-resolution structures supporting near-atomic active-site placement.",
+      "plain": "Riff-Diff combined learned protein generation and atom-level modelling. Activity tests and six structures supported enzymes for two reactions. The abstract gives no overall success rate or thermal-stability measurements.",
+      "why": "Six high-resolution structures support the placement of catalytic groups, alongside measured activity for two kinds of reaction.",
       "unknown": "Overall design success rates and thermal stability are not stated in the abstract.",
       "source": "32916c839ad9"
     },
@@ -1866,38 +1866,38 @@
     },
     "2026-02-gpcr-exoframe-modulators": {
       "headline": "AI-designed proteins tune dopamine D1 receptor signalling in lab experiments",
-      "plain": "Researchers designed four proteins targeting the transmembrane region of the dopamine D1 receptor. Structural studies and assays showed several kinds of allosteric modulation, and one restored activity in loss-of-function mutants.",
-      "why": "It suggests AI-based protein design can produce molecules that tune a receptor’s signalling.",
+      "plain": "AI designed four proteins that alter dopamine D1 receptor activity. One restored activity in impaired receptor variants. Structural and functional tests support receptor effects, without showing patient benefit.",
+      "why": "The designed proteins changed receptor signaling in several ways, including restoring activity in impaired variants during receptor-level experiments.",
       "unknown": "These are receptor-level experiments. Whether they help patients is not established.",
       "source": "2fefd020b13c"
     },
     "2025-04-amie-diagnostic-dialogue": {
       "headline": "Conversational AI rated above primary care doctors in simulated consultations",
-      "plain": "In a blinded test with 159 case scenarios, AMIE and primary care physicians held text consultations with simulated patients. Specialists rated AMIE better on 30 of 32 axes, and patient actors on 25 of 26.",
-      "why": "It suggests a conversational AI can perform well in simulated diagnostic chats.",
+      "plain": "AMIE learned diagnostic conversation through self-play. In 159 simulated text consultations, specialists rated it above primary-care doctors on 30 of 32 measures and patient actors on 25 of 26. Real-world benefit remains untested.",
+      "why": "Specialist and patient-actor ratings support diagnostic dialogue in simulations, while leaving performance with real patients unresolved.",
       "unknown": "The evidence comes from simulated cases, not real patients. The authors say more research is needed before real-world use.",
       "source": "acd54960cb74"
     },
     "2025-12-levers-political-persuasion-ai": {
-      "source": "76e98c29edfe",
       "headline": "Study of 19 AI chatbots finds what makes them persuasive on politics",
-      "plain": "Three survey experiments collected 76,977 responses from 42,357 people and tested 19 language models on 707 British political issues. Persuasion-focused training raised measured effectiveness by up to 51%.",
-      "why": "Information density explained much of the variation, and personalization added little in these surveys. Greater persuasiveness sometimes came with more inaccuracies.",
-      "unknown": "Effects were measured in survey experiments, and accuracy was checked on only a subset of claims."
+      "plain": "Researchers used language models to persuade people in surveys. Persuasion-focused training improved effectiveness by up to 51%, but greater persuasion could bring more inaccuracies. Only a subset of claims was checked.",
+      "why": "Information density explained much of the variation in persuasion, while personalization added little. Stronger persuasion could also bring more inaccuracies.",
+      "unknown": "Effects were measured in survey experiments, and accuracy was checked on only a subset of claims.",
+      "source": "76e98c29edfe"
     },
     "2026-06-acropora-belize-satellite": {
-      "source": "ff3b7a550c1e",
       "headline": "Satellite-image model maps a collapse of Acropora corals in Belize and finds survivors",
-      "plain": "A machine-learning classifier on satellite images predicted a drop of over 90% in live Acropora cover from 2011 to 2023. Field searches in June 2025 found live or recently dead colonies at 28 of 42 predicted sites.",
-      "why": "It suggests satellite images and machine learning can guide searches for surviving coral colonies.",
-      "unknown": "It was a targeted check of flagged sites, not a blind test, and 14 of 42 predicted sites had no colonies found."
+      "plain": "AI mapped coral in satellite images and guided field searches. Colonies were found at 28 of 42 flagged sites. The targeted sampling, water depth and confusion with nearby features limit interpretation.",
+      "why": "Finding colonies at model-flagged locations connects satellite classification to field observations, including previously undocumented live colonies.",
+      "unknown": "It was a targeted check of flagged sites, not a blind test, and 14 of 42 predicted sites had no colonies found.",
+      "source": "ff3b7a550c1e"
     },
     "2021-10-19f-mri-copolymer-ml": {
-      "source": "f07be1b6dad4",
       "headline": "Machine learning guides automated polymer synthesis of agents beating leading 19F MRI ones",
-      "plain": "An automated platform made 397 copolymer compositions in cycles guided by machine learning. Exploring under 0.9% of the space, it found more than ten copolymers that outperformed state-of-the-art 19F MRI agents.",
-      "why": "It suggests machine learning can find good materials while testing only a small part of the options.",
-      "unknown": "Performance claims are limited to the compositions tested. In vivo imaging performance is not reported."
+      "plain": "Machine learning chose copolymers for an automated synthesis platform to make. Testing 397 compositions found more than ten that beat comparison fluorine-19 MRI materials, exploring under 0.9% of the composition space.",
+      "why": "Guided experiments found better-performing materials while sampling under 0.9% of the possible compositions.",
+      "unknown": "The comparison covers the materials tested. The abstract gives no results for imaging in living organisms.",
+      "source": "f07be1b6dad4"
     },
     "2026-09-microsoft-quine-pancreatic-cancer": {
       "headline": "Microsoft’s Quine AI ranks compounds that shift pancreatic cancer cells in lab tests",
@@ -1928,16 +1928,16 @@
       "source": "550ce86b2ad2"
     },
     "2026-10-ai-assisted-proof-establishes-a-dimension-independent-kls-isoperimetric-bound": {
-      "source": "9fb351320c57",
       "headline": "AI tools help prove a dimension-independent bound in the KLS conjecture, in a preprint",
-      "plain": "Two authors prove a dimension-independent bound on the Kannan–Lovász–Simonovits constant, resolving the KLS conjecture. They report that AI helped explore more than 100 approaches and develop and check proof steps.",
-      "why": "The work illustrates how AI helped with research-level mathematics. A separate group’s proof builds on an earlier result from the original authors.",
-      "unknown": "The original proof appeared as a preprint. Its authors report checking a streamlined proof in Lean. A separate Lean formalization uses their earlier result and additional work."
+      "plain": "AI helped researchers explore and refine a proof of a dimension-independent probability bound. Their revised preprint reports resolving KLS. Separate proof and formalization work builds on an earlier criterion.",
+      "why": "The revised argument removes dimension dependence from the reported bound, and a separate group’s proof builds on an earlier criterion from the authors.",
+      "unknown": "The original proof appeared as a preprint. Its authors report checking a streamlined proof in Lean. A separate Lean formalization uses their earlier result and additional work.",
+      "source": "9fb351320c57"
     },
     "2026-09-gpt-6-astra-finds-a-counting-proof-of-the-erdossos-tree-embedding-conjecture": {
       "headline": "GPT-6 Astra finds a counting proof of the Erdős–Sós tree conjecture, in a preprint",
-      "plain": "A counting argument proves that every finite graph with average degree greater than t−2 contains every tree on t vertices. The exposition records that GPT-6 Astra discovered the proof; a Lean repository checks the benchmark formalization.",
-      "why": "It suggests an AI model can find a proof of a known open conjecture, with a machine-checked formal version.",
+      "plain": "GPT-6 Astra found a counting proof of Erdős–Sós. Lean checked a benchmark statement, but a parity-case scope difference is noted. The exposition is a preprint and independent formalization auditing remains unestablished.",
+      "why": "The counting argument connects AI proof search to a classical graph problem, with a formal benchmark check whose scope needs separate attention.",
       "unknown": "It is a preprint. The Lean check is against the benchmark formalization, which has a minor difference in one case, and no independent audit is stated.",
       "source": "1e780430ae5e"
     },
@@ -1985,8 +1985,8 @@
     },
     "2026-10-tactile-guidance-improves-racket-skills": {
       "headline": "Tactile guidance, built with AI pose tracking, improved racket skills right after practice",
-      "plain": "After ten minutes of practice, 12 learners given contact and motion guidance gained 0.72 levels on a four-level expert scale, versus 0.05 for 12 learners given only proficiency-level feedback.",
-      "why": "It suggests tactile guidance can improve racket-skill ratings after a short practice session.",
+      "plain": "AI guided racket contact and timing. Twelve learners gained 0.72 rating levels versus 0.05 for 12 controls after ten minutes. The small study measured immediate skills, without establishing durability or match-play transfer.",
+      "why": "Random assignment and blinded expert ratings tested the immediate effect of detailed contact guidance beyond proficiency feedback alone.",
       "unknown": "It is a small preprint on immediate changes. Durability and transfer to match play are not established.",
       "source": "ebcb7d56c8ff"
     },
@@ -1998,11 +1998,11 @@
       "source": "f0181e7112fc"
     },
     "2026-11-mass-producing-training-data-with-surprising-side-effects": {
-      "source": "98b223bbd04f",
       "headline": "Automated search finds synthetic training datasets with surprising side effects on AI",
-      "plain": "Automated search and fine-tuning produced a large set of synthetic training datasets whose training had surprising effects on model behavior. Held-out scoring and a human study support a finding about training-data generalization.",
-      "why": "It suggests training data can change model behavior in ways that are hard to predict. In the human study, 25 researchers predicted at 63% versus 50% chance.",
-      "unknown": "It is a preprint. Effects were synthetic and mostly single-turn, and some were unstable across retraining."
+      "plain": "AI search made synthetic training datasets with unexpected behavioral effects. Researchers identified induced behavior in 63% of trials versus 50% chance. Some effects failed on retraining, and production-data transfer is unknown.",
+      "why": "Held-out scoring and a human comparison tested how hard it was to anticipate behavior from synthetic training sets.",
+      "unknown": "It is a preprint. Effects were synthetic and mostly single-turn, and some were unstable across retraining.",
+      "source": "98b223bbd04f"
     },
     "2026-11-prism-primitive-routing-via-in-context-skill-mixing-for-retentive-vla-ad": {
       "headline": "Robot-skill updates found to share a subspace, which a routing method then reuses",
@@ -2054,23 +2054,23 @@
       "unknown": "The test used selected historical segments. False alarms in continuous monitoring, prospective performance and effects on care remain untested."
     },
     "2026-10-compact-generative-model-phase-separating-proteins": {
-      "headline": "Small AI model designs short peptides; four of five show droplet-like signs (preliminary)",
-      "plain": "A model with about 17 million parameters, trained on 137 curated protein sequences, generated candidate peptides. Four of five synthesized peptides showed droplet-like and turbidity signatures at 1 mM in buffer.",
-      "why": "It suggests a compact model can learn sequence patterns tied to protein phase separation.",
+      "headline": "Small AI model designs short peptides. Four of five show droplet-like signs (preliminary)",
+      "plain": "A small generative model proposed peptides. Four of five tested showed condensation signs. The tiny sample and high concentration limit generalization, and liquid behavior or functional condensates were not established.",
+      "why": "Testing generated peptides linked learned sequence patterns to condensation signatures, while leaving the material’s liquid behavior unresolved.",
       "unknown": "Only five short peptides were tested. Liquid behavior was not confirmed and functional condensates were not established.",
       "source": "6883efba1349"
     },
     "2024-11-sciadv-aec8271": {
-      "headline": "Protein language model designs binders that lower β-catenin in cells and a mouse test",
-      "plain": "A protein-language model helped design candidate binders used in programmable degraders. Selected designs reduced abnormal β-catenin in cell experiments, and one candidate was tested in mice.",
-      "why": "It suggests language models can help design protein binders that remove a disease-linked protein.",
+      "headline": "Protein language model designs binders that lower β-catenin in cells",
+      "plain": "A protein language model designed binders for targeted protein removal. Selected designs lowered abnormal β-catenin in cells, and one candidate was tested in mice. Human safety and efficacy remain unestablished.",
+      "why": "Cell experiments connect model-designed binding with removal of abnormal β-catenin, while human benefit remains unestablished.",
       "unknown": "These are preclinical results. Human safety and therapeutic efficacy are not shown.",
       "source": "9b4033f223ba"
     },
     "2021-07-autocest-mri-protocol-optimization": {
       "headline": "AutoCEST AI optimizes MRI scan schedules, tested on phantoms and a mouse brain",
-      "plain": "AutoCEST jointly optimizes MRI scan schedules and a reconstruction network. In phantoms, concentration error was 2.42 mM versus 65.19 mM with an unoptimized schedule; mouse-brain imaging is a proof of concept.",
-      "why": "It suggests AI can improve MRI acquisition design.",
+      "plain": "AutoCEST learned MRI scan schedules alongside image reconstruction. In samples with known concentrations, error was 2.42 mM versus 65.19 mM with an unoptimized schedule. A mouse-brain test was proof of concept.",
+      "why": "Learning the scan schedule and reconstruction together reduced concentration error in test samples with known values.",
       "unknown": "Validation covers phantoms and one mouse-brain setting. No clinical validation is reported.",
       "source": "ed7515ba6cbf"
     },
@@ -2089,11 +2089,11 @@
       "source": "8ee00d41d64c"
     },
     "2026-08-openai-dieci-risultati": {
-      "source": "2c178e1b2098",
       "headline": "OpenAI announces ten math and theory results found by an internal AI model",
-      "plain": "OpenAI announced ten results on codes, non-sofic groups, arithmetic circuits, quantum games, lattices and combinatorics. An internal model found them, and each came with a Lean certificate, according to the source.",
-      "why": "It shows an AI model can be credited with results in several areas of mathematics, with formal certificates attached.",
-      "unknown": "An outside team rebuilt the ten Lean modules and checked 12 declarations. These checks cover the stated formal results, whose scope can differ from the written proofs."
+      "plain": "OpenAI reported ten mathematical results from an internal model. Researchers worked with the model to write up each argument, then the model translated it into the formal language Lean.",
+      "why": "The outside Lean rebuild adds evidence about the encoded proofs, while differences in statement scope still limit what those checks establish.",
+      "unknown": "An outside team rebuilt all ten modules and checked 12 declarations. The formal statements can differ in scope from the written proofs. Review depth varied by result.",
+      "source": "2c178e1b2098"
     },
     "2026-03-gpt52-gravitoni": {
       "headline": "GPT-5.2 Pro helps extend a particle-scattering result from gluons to gravitons",
@@ -2117,10 +2117,10 @@
       "unknown": "Initial conditions need extreme tuning, and the scaling formula is empirical. The preprint supplies numerical evidence for the candidates. Navier–Stokes remains open."
     },
     "2025-07-virtual-lab": {
-      "headline": "AI agents design 92 nanobodies against COVID variants; two bind recent strains better",
-      "plain": "AI agents led by a principal agent designed 92 nanobodies; humans wrote about 1% of the conversation. Lab tests found a range of binders; two bound better to spike from recent variants and kept strong binding to the original spike.",
-      "why": "It shows AI agents can run a protein-design pipeline that yields lab-confirmed binders, including two with improved binding to recent variants.",
-      "unknown": "The two are candidates for further investigation. Neutralization and clinical use are not reported.",
+      "headline": "AI agents design 92 nanobodies against COVID variants. Two bind recent strains better",
+      "plain": "AI agents proposed 92 nanobody designs for laboratory testing. Two bound more strongly to recent virus variants while retaining their ability to bind the original spike protein.",
+      "why": "Laboratory binding tests connected the agents’ design decisions to working nanobodies, including two with improved binding to recent variants.",
+      "unknown": "The two nanobodies are candidates for further study. The abstract reports neither virus neutralization nor clinical use.",
       "source": "be3eca7a15e0"
     },
     "2025-04-aardvark": {
@@ -2138,11 +2138,11 @@
       "source": "58efef3b9397"
     },
     "2024-07-alphaproof-imo": {
-      "source": "999c90c74936",
       "headline": "AlphaProof and AlphaGeometry 2 solve 4 problems from the 2024 Math Olympiad",
-      "plain": "The two systems solved 4 of 6 official IMO 2024 problems, scoring 28 of 42 points, one point below the gold threshold. Graders applied IMO rules.",
-      "why": "It shows AI systems can reach silver-medal level on competition problems.",
-      "unknown": "Problems were translated into formal language by hand, and some took up to three days of computation. Two combinatorics problems stayed unsolved."
+      "plain": "AlphaProof solved three 2024 Olympiad math problems, and AlphaGeometry 2 solved geometry. Together they earned 28 of 42 points. People formalized the questions first, and some computations took three days.",
+      "why": "The score demonstrates success on four official competition problems, with human formalization and longer computation than contestants had.",
+      "unknown": "Problems were translated into formal language by hand, and some took up to three days of computation. Two combinatorics problems stayed unsolved.",
+      "source": "999c90c74936"
     },
     "2024-04-laser-organici": {
       "source": "5c109bf8bdc3",
@@ -2152,9 +2152,9 @@
       "unknown": "The thin-film test measured amplified spontaneous emission in selected material. Commercial device performance remains unknown."
     },
     "2023-12-leganti-peptidi": {
-      "headline": "AI-designed proteins bind hormone peptides; a parathyroid sensor gave a 21-fold signal",
-      "plain": "Using RFdiffusion and ProteinMPNN, researchers designed proteins that bind helical peptides such as glucagon and parathyroid hormone. A parathyroid-hormone biosensor gave a 21-fold increase in bioluminescence.",
-      "why": "It shows AI design can make binders for flexible peptide targets that work in lab sensors.",
+      "headline": "AI-designed proteins bind hormone peptides. A parathyroid sensor gave a 21-fold signal",
+      "plain": "RFdiffusion and ProteinMPNN designed proteins that bind helical peptides. Tests detected low peptide concentrations in human serum. A parathyroid-hormone sensor increased its light signal 21-fold.",
+      "why": "The binders worked in peptide-detection experiments, including a sensor with a measurable light-signal response.",
       "unknown": "The abstract does not say how affinity was measured, and the press release gives no affinity values or limitations.",
       "source": "137835dd1bc4"
     },
@@ -2167,8 +2167,8 @@
     },
     "2023-07-pangu-weather": {
       "headline": "Pangu-Weather AI beats the ECMWF forecast model in medium-range tests, authors say",
-      "plain": "Pangu-Weather reports five-day Z500 RMSE of 296.7 versus 333.7 for ECMWF’s IFS, and a 24-hour global forecast in 1.4 seconds on a GPU. Mean cyclone-track error at three days was 120 km versus 162 km.",
-      "why": "It suggests an AI model can beat a leading operational model on these reanalysis-based tests.",
+      "plain": "Pangu-Weather used deep networks for forecasts. Retrospective five-day Z500 error was 296.7 versus 333.7 for ECMWF IFS. Cyclone-track error at three days was 120 versus 162 km. Some extremes were underestimated.",
+      "why": "The retrospective comparison supports fast, accurate forecasts from reanalysis inputs, while leaving operational-start performance unresolved.",
       "unknown": "Tests started from reanalysis data. The paper abstract gives no comparison starting from operational analyses. Some extremes were underestimated.",
       "source": "0dec8b92b14d"
     },
@@ -2181,8 +2181,8 @@
     },
     "2022-09-proteinmpnn": {
       "headline": "ProteinMPNN AI designs protein sequences in about one second",
-      "plain": "A neural network generates the amino-acid sequence for a given protein shape in about one second, over 200 times faster than the best previous software. Related lab tests found its designs folded as intended more often.",
-      "why": "It suggests machine learning can speed up protein design considerably.",
+      "plain": "ProteinMPNN uses a neural network to choose an amino-acid sequence for a specified protein shape in about a second. A related laboratory study found more designs folding as intended, including nanoscale rings.",
+      "why": "Fast sequence generation was paired with laboratory evidence that more designed proteins folded as intended.",
       "unknown": "The article gives no quantitative success rates, and notes protein data is scarce so trial and error is still needed.",
       "source": "c3cd8027d4af"
     },
@@ -2195,17 +2195,17 @@
     },
     "2021-07-alphafold-database": {
       "headline": "AlphaFold database releases predicted structures for 350,000 proteins, free",
-      "plain": "Predicted structures for the human proteome (about 20,000 proteins) and 20 other organisms, over 350,000 models, were published free through EMBL-EBI. 58% of residues have a confident prediction.",
-      "why": "It gives researchers wide access to predicted protein structures that complement experiments.",
+      "plain": "AlphaFold 2 supplied over 350,000 predicted protein structures free through EMBL-EBI, including roughly 20,000 human proteins and 20 other organisms. Predictions were confident for 58% of human residues.",
+      "why": "Free access lets researchers use predicted structures alongside experimental methods across human proteins and other organisms.",
       "unknown": "These are predictions. The abstract does not report experimental confirmation of new structures.",
       "source": "b622b20cd611"
     },
     "2021-04-combinatoria-reti-neurali": {
-      "source": "d6f321e29e71",
       "headline": "Reinforcement learning finds counterexamples to open math conjectures (preprint)",
-      "plain": "The deep cross-entropy method, a reinforcement-learning approach, found constructions and counterexamples to open conjectures in extremal combinatorics and graph theory, including a Brualdi–Cao question.",
-      "why": "It suggests learned search can produce checkable counterexamples in pure mathematics.",
-      "unknown": "The search grew costly at larger sizes, and the constructions do not establish optimal values in general."
+      "plain": "Reinforcement learning searched for mathematical objects that disprove open conjectures. It found directly checkable counterexamples in graph theory and combinatorics, including a Brualdi–Cao question.",
+      "why": "A search guided by reinforcement learning produced explicit objects that mathematicians can check as counterexamples.",
+      "unknown": "The search grew costly at larger sizes, and the constructions do not establish optimal values in general.",
+      "source": "d6f321e29e71"
     },
     "2020-07-chimico-robotico-mobile": {
       "headline": "A mobile robot guided by AI runs 688 experiments and finds better hydrogen photocatalysts",
@@ -2222,10 +2222,10 @@
       "source": "8d5020644cee"
     },
     "2024-11-evolvepro": {
-      "headline": "EVOLVEpro AI improves six proteins, up to 100-fold, with few experiments",
-      "plain": "EVOLVEpro combines protein language models, regression and experimental feedback to improve six proteins used in RNA production, genome editing and antibody binding, with gains up to 100-fold.",
-      "why": "It suggests active learning can improve useful proteins with few lab rounds.",
-      "unknown": "Per-protein data in the full paper and generalization beyond these proteins were not assessed. The date is the journal version.",
+      "headline": "EVOLVEpro improves six proteins, with gains up to 100-fold",
+      "plain": "EVOLVEpro used protein language models, regression and experimental feedback to choose variants. The journal version reports improvements in six proteins, with some desired properties increasing up to 100-fold.",
+      "why": "Experimental feedback guided successive variant choices across proteins used for RNA production, genome editing and antibody binding.",
+      "unknown": "Generalization beyond six studied proteins is not established. The indexed journal version followed a preprint describing five proteins.",
       "source": "23ac39f2a0b2"
     },
     "2021-10-eve-variant-effect": {
@@ -2237,15 +2237,15 @@
     },
     "2026-05-designed-generalist-binder-catalysis": {
       "headline": "AI-guided redesign turns a binding protein into a fluorophore binder and enzyme",
-      "plain": "Fragment screening of a designed protein guided its redesign into a fluorophore binder and a Kemp eliminase. LigandMPNN and structure prediction supported design; crystal structures and assays checked it. Efficiency was 3.2 million M⁻¹ s⁻¹.",
-      "why": "It shows AI design tools can support turning a binder into a working enzyme.",
-      "unknown": "Independent replication was not assessed. The journal version follows an earlier preprint.",
+      "plain": "AI-supported design and fragment experiments turned a binding protein into a binder and an enzyme. Structures and assays supported both functions. The kinetic and structural results come from the study itself.",
+      "why": "The redesigned protein acquired measured binding and catalytic functions, connecting AI-supported sequence choices with experiments and structures.",
+      "unknown": "The kinetic measurements and structural tests come from this study. The journal version follows an earlier preprint.",
       "source": "f8f295b9af19"
     },
     "2026-05-cbnn-multimetallic-sac": {
       "headline": "Neural network screens 8,008 catalysts and finds a top W-Mo-Ru-Rh design that tested well",
-      "plain": "The CBNN neural network screened 8,008 candidates. Its top W-Mo-Ru-Rh design on a perovskite support outperformed comparison catalysts in tests, and the ranking of 12 tested catalysts matched predictions.",
-      "why": "It suggests one model trained across two material families can guide catalyst choice.",
+      "plain": "A neural network ranked 8,008 possible catalysts. Tests of 12 matched its activity ordering, and the best beat study comparators for oxygen evolution. Performance in batteries or other uses was not demonstrated.",
+      "why": "The agreement between predicted and measured rankings across 12 catalysts tests the value of learning from two different material families.",
       "unknown": "Comparison is limited to catalysts made in this study. Use in batteries, energy storage or drug discovery is not shown. Counts come from the institute’s release.",
       "source": "b520020ac0a4"
     },
@@ -2328,16 +2328,16 @@
     },
     "2026-10-virtual-biotech-agents": {
       "headline": "The Virtual Biotech: over 37,000 AI agents analyze 55,984 drug trials",
-      "plain": "A human-guided multi-agent analysis of 55,984 trials found drugs targeting cell-type-specific genes were associated with a 48% greater likelihood of reaching market and 32% fewer adverse events.",
-      "why": "It suggests AI agents can mine trial data for patterns that may inform drug development.",
+      "plain": "AI agents analyzed 55,984 historical drug trials. Cell-type-specific targets were associated with better approval and adverse-event outcomes, while proposed treatment strategies remained untested. Patient benefit was not shown.",
+      "why": "Trial-outcome associations offer hypotheses for drug-development decisions, while the proposed lung-cancer strategy still requires experimental testing.",
       "unknown": "These are retrospective associations and hypotheses, not shown treatment benefits.",
       "source": "d27049ae3cec"
     },
     "2025-11-rfd2-mi-cysteine-proteases": {
       "headline": "RFD2-MI AI designs enzymes that cut specific peptide sequences, in a preprint",
-      "plain": "RFD2-MI designs cysteine proteases that cleave peptides in a sequence-dependent way. The preprint abstract reports rate enhancements up to 3 × 10^7 and crystal structures close to the design models.",
-      "why": "It suggests AI design can build working enzymes with chosen cutting targets.",
-      "unknown": "Independent replication and broader or clinical benefit are not established. This covers only the preprint abstract result.",
+      "plain": "RFD2-MI designed proteins to cut peptide chains at specific sequences. The preprint reports rate increases up to 30 million-fold and structures close to designs. Replication and clinical benefit remain unestablished.",
+      "why": "Measured reaction rates and crystal structures connect the generated protein designs to sequence-dependent cutting activity.",
+      "unknown": "Independent replication and broader or clinical benefit are not established. The result is reported in a preprint.",
       "source": "59919b2e6442"
     },
     "2023-09-extrapolative-ml-rwgs-catalyst": {
@@ -2370,9 +2370,9 @@
     },
     "2026-08-ame-nine-parties-dimension-ten": {
       "headline": "GPT-5.6 Sol and Lean construct a maximally entangled state for nine ten-level systems",
-      "plain": "A formal proof generated with GPT-5.6 Sol builds a pure state for nine ten-level quantum systems whose reduction to any four is maximally mixed. It shows an AME(9,10) state exists.",
-      "why": "It shows an AI proof-search harness with a Lean checker can settle an existence question.",
-      "unknown": "An early maintainer replay exceeded its time limit. It does not show hardware preparation.",
+      "plain": "GPT-5.6 Sol generated a Lean construction of a nine-system quantum state with maximally mixed four-system reductions. The proof was not independently replayed, and hardware preparation was not demonstrated.",
+      "why": "The construction addresses a precise quantum-state existence question, with proof generation and checking distinct from preparation on physical hardware.",
+      "unknown": "The proof was not independently replayed. The mathematical construction does not demonstrate preparation on quantum hardware.",
       "source": "aad021b607cd"
     },
     "2026-08-automated-microbial-recognition-from-gram-stained-micrographs-via-cnn-and-metadata-decision-support": {
@@ -2390,11 +2390,11 @@
       "unknown": "The study was retrospective. It did not establish performance outside UK Biobank or for predicting risk from a defined clinical baseline."
     },
     "2026-10-carbon-aware-electric-vehicle-routing-problem-with-decision-focused-lear": {
-      "source": "71e487897997",
       "headline": "AI that predicts grid carbon to cut route cost beats a standard forecast in simulation",
-      "plain": "Decision-focused learning trained a grid-carbon predictor against route cost. On synthetic German EV-routing instances, routes had 2.30% lower average realized cost than forecast-focused learning and won on 75.5% of instances.",
-      "why": "It suggests training a predictor for the decision, not forecast accuracy, can give better routes.",
-      "unknown": "It is a simulation result in a preprint, not deployment evidence. Instances are synthetic, and real vehicle routes are not reported."
+      "plain": "A predictor learned from the route costs its forecasts produced. Simulated German vehicle-routing cases cost 2.30% less on average than with forecast-focused learning. These synthetic cases do not demonstrate deployment.",
+      "why": "Lower simulated route costs despite larger forecast errors demonstrate why prediction quality and decision quality can differ in this routing setup.",
+      "unknown": "It is a simulation result in a preprint, not deployment evidence. Instances are synthetic, and real vehicle routes are not reported.",
+      "source": "71e487897997"
     },
     "2022-04-the-diagnostic-and-predictive-significance-of-immune-related-genes-and": {
       "headline": "Machine learning builds a six-gene diagnostic model for IgA nephropathy",
@@ -2418,11 +2418,11 @@
       "unknown": "The comparison uses one window per condition at one facility. Sustained routine performance and replication elsewhere are not established."
     },
     "2026-11-spinless-modular-bootstrap-optimal-bound": {
-      "source": "031cf1a1378d",
       "headline": "Claude agents report a sharp asymptotic spinless-bootstrap bound, checked in Lean",
-      "plain": "Claude agents derived a sharp asymptotic optimal-slope bound for the spinless modular bootstrap at large central charge. The proof was checked in Lean and reviewed by a physicist.",
-      "why": "It suggests AI agents can produce formally checked results in theoretical physics.",
-      "unknown": "It is a preprint in the spinless setting only. Formal verification covers the encoded theorem, not other settings. The next-order coefficient is conjectural."
+      "plain": "Claude agents developed a sharp asymptotic spinless-bootstrap bound, with physicist review and a Lean check. It covers the specified functional class at large central charge. The next-order coefficient remains conjectural.",
+      "why": "A Lean check and physicist review support the reported bound in a specified theoretical setting, without settling the conjectural next-order correction.",
+      "unknown": "It is a preprint in the spinless setting only. Formal verification covers the encoded theorem, not other settings. The next-order coefficient is conjectural.",
+      "source": "031cf1a1378d"
     },
     "2026-10-peddx-an-end-to-end-deep-learning-framework-for-pediatric-posteri": {
       "headline": "PedDx AI diagnoses children’s brain tumours from MRI, in a preprint",
@@ -2587,7 +2587,7 @@
     },
     "2022-11-machine-learning-guided-pbmc-proteomics-identifies-sle-diagnosis-and-activity-biomarker-panels": {
       "headline": "Machine learning identifies candidate protein panels for lupus assessment",
-      "plain": "Models prioritized blood-cell proteins for lupus diagnosis and disease activity. Tests in a separate 80-person cohort supported a six-protein diagnosis panel and a nine-protein panel distinguishing active from inactive disease.",
+      "plain": "Machine learning selected blood-cell protein panels for lupus diagnosis and activity. In 80 separate participants, diagnosis AUC was 0.723 versus healthy controls and 0.815 versus rheumatoid arthritis. Activity AUC was 0.990.",
       "why": "The study tests combinations of molecular signals rather than treating a single protein as a complete disease indicator.",
       "unknown": "The cross-sectional cohort was small and from the same clinical setting. Clinical usefulness, future flare prediction and broader population performance remain unknown.",
       "source": "4905f1e793aa"
@@ -4516,6 +4516,209 @@
       "why": "The study links automated transient screening with multi-wavelength observational follow-up.",
       "unknown": "The black hole’s origin remains uncertain, and its mass is estimated rather than directly measured.",
       "source": "80469a8b6e7a"
+    },
+    "2021-04-the-caresses-randomised-controlled-trial-exploring-the-health-rel": {
+      "headline": "A care-home robot trial found a change in emotional wellbeing",
+      "plain": "In a randomized trial, 33 residents completed two weeks of follow-up. Emotional wellbeing scores changed more in the CARESSES robot group than in residents receiving usual care.",
+      "why": "The trial found no significant difference in loneliness or physical health.",
+      "unknown": "The small trial could not separate the effect of cultural personalization or show whether the change lasted.",
+      "source": "7da240eec18b"
+    },
+    "2022-12-unsupervised-seismic-clustering-reveals-distinct-drainage-signals-at-gornergletscher": {
+      "headline": "A glacier's vibrations hint at an earlier start to drainage",
+      "plain": "A model grouped five weeks of vibrations from a Swiss glacier. One pattern appeared about two days before lake levels indicated flooding beneath the ice in 2007.",
+      "why": "The pattern suggests water may have started draining earlier than the lake record showed.",
+      "unknown": "Ice slipping against the bed or small fractures could explain some signals. The recordings do not show the path of the water.",
+      "source": "1438fc759ee4"
+    },
+    "2025-11-screendx-retrospective-copdgene-underdetected-ild": {
+      "headline": "ScreenDx flagged lung disease in a retrospective CT study",
+      "plain": "ScreenDx analysed CT scans from COPDGene. In a deliberately selected sample, it picked up 84.8% of cases that investigators had reclassified as clinically significant interstitial lung disease.",
+      "why": "The study measured how well the model could recognize cases in existing scans.",
+      "unknown": "The sample cannot tell us how many patients would benefit from screening. The timing of the detection threshold is unclear.",
+      "source": "d5b8efaf98a5"
+    },
+    "2026-11-grounded-but-not-immune-confirmation-bias-in-agent-as-a-judge": {
+      "headline": "A misleading first impression swayed AI judges",
+      "plain": "Four AI judges gathered evidence across five datasets. A false preliminary note sometimes led them to reverse a correct decision, even with decisive evidence in hand.",
+      "why": "In some tests the note overturned up to 40% of correct judgments.",
+      "unknown": "The experiment measured the influence of a controlled cue. It cannot predict how often a real attack would succeed.",
+      "source": "fc5747ab01dc"
+    },
+    "2026-11-mapping-the-phase-space-of-cubic-chiral-semiconductors-high-throughput-search-stability-and-prototyp-fbd25bb3": {
+      "headline": "A computer search narrowed the field of possible semiconductors",
+      "plain": "Researchers used machine learning and physics calculations to examine 24,227 crystal structures. They identified 368 semiconductor candidates on the calculated boundary of stability.",
+      "why": "Several families of structures also showed intermediate energy bands in the calculations.",
+      "unknown": "The predictions depend on the approximations used. Making and testing the materials would show whether those properties hold.",
+      "source": "afc6903f6ae9"
+    },
+    "2026-11-normative-competence-social-interaction-benchmark": {
+      "headline": "AI agents struggled to learn rules by watching others",
+      "plain": "In NormGym, agents had to finish a task while figuring out hidden rules. They sometimes changed course after a penalty but struggled to learn by watching others receive one.",
+      "why": "On unfamiliar layouts, Claude Opus 5 finished the task and followed the rules in 51.3% of trials.",
+      "unknown": "Fine-tuning left this gap unresolved in the tests. How agents would respond to rules in real communities remains open.",
+      "source": "1b9296cd6e39"
+    },
+    "2026-11-simulation-driven-approach-for-occlusion-based-non-line-of-sight-detec": {
+      "headline": "A model trained on simulated light detected hidden targets",
+      "plain": "Researchers trained a model on simulated patterns of light. It correctly judged whether a hidden target was present in 86.67% of 180 physical measurements.",
+      "why": "The test moved from simulated training examples to measurements of real targets.",
+      "unknown": "The task required a yes or no answer. It did not show whether the model could reconstruct the hidden scene.",
+      "source": "f1a2249248ed"
+    },
+    "2026-11-study-automatic-assistance-to-reduce-information-overload-during-software-issue-report-understanding": {
+      "headline": "Software reviewers reported less work with a discussion classifier",
+      "plain": "A classifier helped 30 practitioners review discussions about software issues. Participants reported a lighter workload with the tool, but accuracy varied across groups.",
+      "why": "The study measured workload and correct answers separately. Those measures gave different pictures of how the tool helped.",
+      "unknown": "Whether other software teams would see the same change in workload is unclear.",
+      "source": "53f4a7285016"
+    },
+    "2026-11-study-heads-that-write-not-just-point-image-retrieval-heads-in-vision-language-models": {
+      "headline": "Which parts of a vision model help it use several images?",
+      "plain": "Researchers studied how a model uses several images. Some attention heads both pointed to image information and helped write that information into the model’s response.",
+      "why": "Disabling selected heads let the team compare their contribution with that of randomly chosen heads.",
+      "unknown": "It remains unclear whether other models rely on the same overlap.",
+      "source": "4c48ed0dddb7"
+    },
+    "2026-11-study-same-answer-different-future-dissociating-belief-content-and-evidence-weight-in-language-models": {
+      "headline": "Similar first answers can change differently with new evidence",
+      "plain": "Three language models gave similar probability estimates after seeing either a sequence of outcomes or a count. When they saw the same new observations, their estimates changed in different ways.",
+      "why": "The first answer alone did not predict how the model would use the next piece of evidence.",
+      "unknown": "The experiment leaves open whether the same pattern holds in other kinds of reasoning.",
+      "source": "46666a7a5ca4"
+    },
+    "2026-11-the-memory-trap-language-agents-overgeneralize-from-benign-interactions": {
+      "headline": "Notes from earlier conversations changed later AI responses",
+      "plain": "In tests of six language models, notes saved from ordinary exchanges sometimes changed how the models responded later, including what they said about a piece of writing.",
+      "why": "The changes appeared even when the earlier interactions were benign.",
+      "unknown": "The prompts and simulated tasks cannot establish how often this happens in everyday use or whether it causes harm.",
+      "source": "401389100b29"
+    },
+    "2026-12-edge-dominant-icu-length-of-stay": {
+      "headline": "A model used links in patient records to estimate ICU stays",
+      "plain": "Researchers examined 94,441 intensive care stays. A model that used relationships in the records explained more variation in stay length than the strongest table-based model in the comparison.",
+      "why": "Its estimates got substantially worse when researchers removed details about those relationships.",
+      "unknown": "Some billing diagnoses may have been unavailable at prediction time. The models used different information, and the study did not test predictions in live care.",
+      "source": "21a32c6e153d"
+    },
+    "2026-12-kdm6b-asthma-ferroptosis-machine-learning": {
+      "headline": "A gene search led to asthma experiments in cells and mice",
+      "plain": "Several models singled out KDM6B in asthma samples. Reducing its activity in cells lowered markers of inflammation. In mice with asthma, emetine reduced mucus production and collagen deposits.",
+      "why": "The experiments connected a pattern in gene data with changes researchers could measure in airway cells.",
+      "unknown": "The search used one dataset. The predicted binding of emetine to KDM6B remains unconfirmed. The study did not test treatment in people.",
+      "source": "29afc5d762ed"
+    },
+    "2026-12-learned-gw-self-energy-twisted-hbn": {
+      "headline": "A model estimated electron energies in a 1,876-atom structure",
+      "plain": "QSENet learned from small groups of atoms. In a large twisted double layer of boron nitride, its calculations suggested that some energy bands may be less isolated than earlier calculations indicated.",
+      "why": "The model let researchers estimate how a correction to electron energies might change the picture at a larger scale.",
+      "unknown": "The direct comparison stopped at smaller structures. The largest prediction remains an extrapolation without independent replication or peer review.",
+      "source": "094bfbbc8b0d"
+    },
+    "2026-12-llm-agents-fast-radio-burst-dispersion-measure-models": {
+      "headline": "AI agents proposed equations for fast radio burst signals",
+      "plain": "One language model proposed equations for the spread in radio burst arrival times. Another checked the physics. A revised model of the contribution between galaxies fit data from 120 bursts better.",
+      "why": "Changing the model for the host galaxy as well produced a smaller gain.",
+      "unknown": "The comparison used one reference model and a small sample of bursts with known locations. The preprint awaits peer review and independent replication.",
+      "source": "3ded8586f199"
+    },
+    "2026-12-masif-mimicry-interface-reuse-interactomes": {
+      "headline": "A model found similar binding surfaces on proteins with different shapes",
+      "plain": "MaSIF-mimicry compared the surfaces of proteins in two predicted maps of human protein interactions. Proteins with very different structures often had similar patches where they could bind.",
+      "why": "Using the predicted positions helped models estimate how pairs of proteins fit together.",
+      "unknown": "The preprint used known binding partners as a check. The abstract describes no experiment confirming a new interaction.",
+      "source": "01cdc7e1757e"
+    },
+    "2026-12-prott5-mayfly-gill-regeneration-gene-families": {
+      "headline": "A protein model helped trace how mayflies regrow gills",
+      "plain": "Researchers used ProtT5 to predict functions for nearly all of a mayfly's genes. They tracked which genes were active as gills regrew, from an early immune response to later DNA copying and tissue recovery.",
+      "why": "Earlier comparisons with fruit flies had assigned functions to only 40% of the genes.",
+      "unknown": "The preprint tracks gene activity. The abstract describes no experiment testing what the highlighted gene families actually do during regrowth.",
+      "source": "cd7f2e052bfd"
+    },
+    "2026-12-qsar-pharmacophore-honokiol-antileishmanial": {
+      "headline": "A drug screen found activity against parasites inside human cells",
+      "plain": "Models guided a search for compounds with similar chemical features. Honokiol, a substance from magnolia bark, showed activity against Leishmania inside human immune cells.",
+      "why": "The researchers tested honokiol against two species of the parasite inside the same type of human cell.",
+      "unknown": "The preprint reports no test in infected animals. The experiments did not pinpoint the molecule that honokiol acts on.",
+      "source": "a5c362df39eb"
+    },
+    "2026-12-seek-math-agents-alpha-einstein-existence-theorem": {
+      "headline": "AI agents proposed a proof about the geometry of curved spaces",
+      "plain": "Over 32 days, AI agents tried two mathematical approaches and reused earlier results to argue that certain three-dimensional spaces admit a geometry called an alpha-Einstein metric.",
+      "why": "Separate AI sessions checked the arguments without seeing how the original work unfolded.",
+      "unknown": "Human review of the proof is incomplete. No proof assistant checked it, and the preprint has yet to undergo peer review.",
+      "source": "988ffda496c1"
+    },
+    "2026-12-self-organizing-maps-chandra-source-classification": {
+      "headline": "A model suggested labels for 6,225 Chandra X-ray detections",
+      "plain": "A model grouped X-ray detections by their spectra and how they varied. It assigned likely classes to about 53% of the previously unlabelled detections and left the rest open.",
+      "why": "One source can produce several detections. The count refers to observations, so it cannot tell us how many distinct sources were identified.",
+      "unknown": "The labels depend on matches to a reference catalog. The abstract reports no follow-up observations confirming the new classifications.",
+      "source": "1555a8ec1102"
+    },
+    "2026-12-sepsis-organ-failure-model-external-validation": {
+      "headline": "A sepsis model missed more cases in a second ICU database",
+      "plain": "A model estimated which patients with sepsis would develop problems in several organs. At the same alert threshold, sensitivity fell from 0.773 in the original data to 0.539 in a second database.",
+      "why": "The drop occurred even though the model ranked the importance of patient features similarly in both datasets.",
+      "unknown": "The databases defined organ problems differently. The study cannot isolate the cause of the drop or tell whether alerts would improve care.",
+      "source": "2be032225fe6"
+    },
+    "2026-12-silicatrix-calcium-silicate-structure-discovery": {
+      "headline": "A computer search found five possible crystal structures",
+      "plain": "SiliCatrix proposed crystals and used energy calculations to guide the next round of searches. Five structures containing calcium, aluminium, silicon and oxygen met the calculated stability criterion.",
+      "why": "In the earlier search without aluminium, later rounds produced a higher share of low-energy candidates.",
+      "unknown": "The work awaits peer review. The proposed crystals still need to be made and tested.",
+      "source": "5dc29c53a40e"
+    },
+    "2026-12-smitepro-hpab-l-dopa-protein-language-model": {
+      "headline": "A model helped select enzyme changes for L-DOPA production",
+      "plain": "SMITEpro ranked changes to HpaB, an enzyme used to produce L-DOPA. Researchers tested 119 substitutions. The best variant scored 42.5 times the wild type in their test.",
+      "why": "The team tested the rankings in new experiments. Of the changes they tried, 23.5% were hits.",
+      "unknown": "The preprint abstract omits assay details and replicate counts. The higher hit rate with a stability filter came from looking back at the results.",
+      "source": "590a706cf0c8"
+    },
+    "2026-12-ted-fibrosis-etfa-iqcb1-ml-biomarkers": {
+      "headline": "Two genes stood out in a small thyroid eye disease study",
+      "plain": "Three methods singled out ETFA and IQCB1. Both genes were less active in thyroid eye disease samples. The initial comparison included 12 cases and 14 controls.",
+      "why": "Two smaller datasets showed a similar direction of change, giving researchers a reason to test the pair in larger groups.",
+      "unknown": "The outside datasets were too small to establish how well the genes could distinguish people with the disease from those without it.",
+      "source": "c3a9a01194a9"
+    },
+    "2026-12-transformer-augmented-md-pcsk9-peptide-gateway": {
+      "headline": "Simulations suggest a side route for a peptide binding to PCSK9",
+      "plain": "A model extended simulations of the peptide Pep2-8 approaching PCSK9. The calculations put 71% of the binding flow through a region called Loop I and just 2.8% on the direct route.",
+      "why": "In the simulated pathway, the peptide could bind without a hidden pocket opening up.",
+      "unknown": "The estimates depend on computer-generated paths for one pair of molecules. The preprint abstract describes no experiment testing that route.",
+      "source": "4b42aa07a47f"
+    },
+    "2026-12-whole-blood-signature-intervertebral-disc-degeneration-cyp27a1": {
+      "headline": "Five genes in blood samples helped distinguish disc degeneration",
+      "plain": "Machine learning picked five genes whose activity in blood helped distinguish samples with and without disc degeneration. The model scored 0.84 on a measure of separation called AUC in another group.",
+      "why": "Repeating gene selection within each round of testing gave a lower score of 0.78.",
+      "unknown": "The five-gene pattern still needs testing in a prospective study of people matched by age.",
+      "source": "bcf6eb481c3e"
+    },
+    "2026-12-wwtr1-keloid-endothelial-feature-selection": {
+      "headline": "A gene linked to keloid scars also affected cell movement in the lab",
+      "plain": "Four methods pointed to WWTR1 in cells lining blood vessels. Researchers found higher levels of WWTR1 in keloid scars. Reducing its activity slowed the movement of blood vessel cells in a lab test.",
+      "why": "The cell experiment tested a possible role for a gene that stood out in scar tissue.",
+      "unknown": "The tissue came from seven patients. The proposed signals between cells in scars remain predictions, and WWTR1 is still a candidate target.",
+      "source": "5cf58ddc7b05"
+    },
+    "2026-12-xgboost-screen-cad-polygenic-risk-interactions": {
+      "headline": "Heart attack risk varied with the combination of genes and health measures",
+      "plain": "Machine learning helped researchers look for factors that changed the strength of the link between a genetic risk score and heart attacks. Age, kidney function and systolic blood pressure stood out.",
+      "why": "In UK Biobank, the relative link was stronger in younger people and in those with lower systolic blood pressure or higher kidney filtration rates.",
+      "unknown": "The analysis covered people of European ancestry. It cannot establish cause, and the abstract reports no replication in another cohort.",
+      "source": "693ca1ceea42"
+    },
+    "2026-12-xgboost-shap-autism-prevalence-new-york-districts": {
+      "headline": "Predictors of autism prevalence varied across New York school districts",
+      "plain": "Researchers compared 12 models using data from about 650 school districts. Fine particle pollution was most often the leading predictor of autism prevalence, but the pattern changed by district and year.",
+      "why": "Household income and population density also helped explain why the model gave different estimates across districts.",
+      "unknown": "The data describe districts. They cannot tell us what caused autism in an individual child or establish that pollution caused the differences.",
+      "source": "edb962730e99"
     }
   }
 }

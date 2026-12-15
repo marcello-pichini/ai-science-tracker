@@ -41,6 +41,20 @@ class EnglishPackageTests(unittest.TestCase):
             self.assertEqual(known,(root/'.well-known/ai-catalog.json').read_bytes())
             self.assertEqual(first,pe.package(root))
 
+    def test_catalog_links_retain_archive_and_external_citations(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as name:
+            root = Path(name)
+            self.fixture(root)
+            (root / 'data').mkdir()
+            (root / 'data/discoveries.json').write_text('[{"id":"study"}]')
+            home = root / 'index.html'
+            citations = ('<a href="share/archive.html">Correction</a>'
+                         '<a href="https://example.org/share/study.html">Source</a>')
+            home.write_text(home.read_text() + '<a href="share/study.html">Study</a>' + citations)
+            first = pe.package(root)
+            self.assertIn('<a href="/#discovery=study">Study</a>' + citations, home.read_text())
+            self.assertEqual(first, pe.package(root))
+
     def test_missing_counterpart_stops_before_writes(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as name:
             root=Path(name);self.fixture(root);(root/'it/unknown.html').write_text('unknown')

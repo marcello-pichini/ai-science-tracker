@@ -87,5 +87,7 @@ for (const html of [summary, comparison]) {
         self.assertIn('not verified model-version assignments or causal attribution', html)
         self.assertIn('Test context unspecified in annotation', html)
         self.assertIn('Not annotated in this catalog', html)
-        examples = html.split('<h3>Examples</h3>')[1]
+        grouped, examples = html.split('<h3>Examples</h3>')
+        for row in rows:
+            self.assertEqual(grouped.count('href="/#discovery=' + row['id'] + '"'), 1)
         self.assertLess(examples.index('discovery=a'), examples.index('discovery=b'))
