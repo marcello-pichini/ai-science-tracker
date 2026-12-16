@@ -334,7 +334,7 @@ if (label.textContent !== '中文') throw new Error('label ' + label.textContent
                    '"https://huggingface.co/datasets/marcello-pichini/ai-science-tracker",'
                    f'"{url}","https://www.wikidata.org/wiki/Q142372940",'
                    '"https://www.kaggle.com/datasets/marcellopichini/ai-science-tracker-ai-enabled-discoveries",'
-                   '"https://x.com/AISciTracker","https://www.youtube.com/@aisciencetracker"]')
+                   '"https://x.com/AISciTracker","https://www.youtube.com/channel/UCZML6UXxUp197KHI5bIdNGg"]')
         footers = [SITE / page for page in PAGES]
         footers += [SITE / 'materials-dossier.html', SITE / 'mathematics-dossier.html']
         for lang in LOCALES:

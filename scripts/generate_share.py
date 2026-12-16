@@ -458,7 +458,7 @@ PUBLISHER = {'@type': 'Organization', '@id': BASE + '#organization', 'name': SIT
                         'https://huggingface.co/datasets/marcello-pichini/ai-science-tracker',
                         'https://www.linkedin.com/company/aisciencetracker/', 'https://www.wikidata.org/wiki/Q142372940',
                         'https://www.kaggle.com/datasets/marcellopichini/ai-science-tracker-ai-enabled-discoveries',
-                        'https://x.com/AISciTracker', 'https://www.youtube.com/@aisciencetracker']}
+                        'https://x.com/AISciTracker', 'https://www.youtube.com/channel/UCZML6UXxUp197KHI5bIdNGg']}
 LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/'
 DATASET_ID = BASE + 'dataset.html#scientific-dataset'
 SECURITY_DATASET_ID = BASE + 'dataset.html#security-dataset'
