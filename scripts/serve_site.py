@@ -31,6 +31,18 @@ class SiteHandler(SimpleHTTPRequestHandler):
                 self.send_header('Content-Length', str(len(body)))
                 self.end_headers()
                 return io.BytesIO(body)
+        # The English package adds the shared link without rewriting each source page.
+        site = ROOT / 'site'
+        page = path / 'index.html' if path.is_dir() and self.path.split('?')[0].endswith('/') else path
+        if (page.parent in (site, site / 'profiles', site / 'share') and page.suffix == '.html'
+                and page.is_file() and (site / 'ai-safety.html').is_file()):
+            from safety_navigation import safety_navigation
+            body = safety_navigation(page.read_text(encoding='utf-8'), '' if page.parent == site else '../').encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            return io.BytesIO(body)
         return super().send_head()
 
     def translate_path(self, path):

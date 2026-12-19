@@ -1598,6 +1598,9 @@ def write_sitemap(items, models, archived=(), vuln_pages=(), *, eligible=None, p
     urls.extend(page for page in EDITORIAL_PAGES if (site_root(ROOT) / page).is_file())
     if (site_root(ROOT) / 'insights.html').is_file():
         urls.append('insights.html')
+    for page in ('ai-safety.html', 'ai-safety-dossier.html'):
+        if (site_root(ROOT) / page).is_file():
+            urls.append(page)
     urls += ['profiles/index.html']
     urls += ['profiles/catalog-evidence.html']
     urls += list(vuln_pages)
@@ -1775,6 +1778,7 @@ def write_api(items, preview, overview, models=None, archived=(), manifest=None)
             'vulnerabilities_overview': BASE + 'data/vulnerabilities-overview.json',
             'research_questions_by_field': BASE + 'data/research-problems/index.json',
             'math_attempts': BASE + 'data/open-problems.json',
+            **({'ai_safety': api + 'ai-safety/index.json'} if (ROOT / 'data/ai-safety.json').is_file() else {}),
             'models_list': BASE + 'data/models.json', 'model_progress': BASE + 'data/model-progress.json',
             'latest_discoveries': api + 'latest.json', 'doi_index': api + 'doi-index.json',
             'discoveries_by_field': api + 'fields/{field}.json', 'discoveries_by_year': api + 'years/{year}.json'},
@@ -2456,6 +2460,9 @@ def main():
     write_home_eligibility(eligible)
     from generate_insights import write_insights
     write_insights(items, models, plain, root=ROOT)
+    from ai_safety import build as write_safety
+    if (ROOT / 'data/ai-safety.json').is_file():
+        write_safety(ROOT)
     from generate_daily_report import write_daily_report
     write_daily_report(items, root=ROOT)
     sys.path.insert(0, str(Path(__file__).resolve().parent / 'claims'))

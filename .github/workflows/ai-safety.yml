@@ -1,0 +1,55 @@
+name: Publish AI Safety snapshot
+on:
+  workflow_dispatch:
+    inputs:
+      snapshot:
+        description: Approved SHA-256 of the live AI Safety JSON
+        type: string
+        required: true
+      destination:
+        description: Create a new AI Safety dataset
+        type: choice
+        options: [zenodo, huggingface, kaggle]
+        required: true
+
+permissions:
+  contents: read
+concurrency:
+  group: ai-safety-release
+  cancel-in-progress: false
+
+jobs:
+  create:
+    if: github.ref == 'refs/heads/main' && inputs.snapshot == '5b24db8d8442ac28f862bdd6c169cc6d166482743f9e3aa74bb08a420d426ff6'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify source and exports
+        env:
+          SNAPSHOT: ${{ inputs.snapshot }}
+        run: |
+          echo "$SNAPSHOT  data/ai-safety.json" | sha256sum --check
+          python3 -m unittest discover -s tests -p test_ai_safety.py
+      - if: inputs.destination == 'huggingface'
+        run: python3 -m pip install --quiet huggingface_hub
+      - if: inputs.destination == 'kaggle'
+        run: python3 -m pip install --quiet kaggle
+      - name: Create a new Zenodo dataset
+        if: inputs.destination == 'zenodo'
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+        run: python3 scripts/safety_release.py zenodo export
+      - name: Create a new Hugging Face dataset
+        if: inputs.destination == 'huggingface'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 scripts/safety_release.py huggingface export
+      - name: Create a new Kaggle dataset
+        if: inputs.destination == 'kaggle'
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: python3 scripts/safety_release.py kaggle export

@@ -77,6 +77,8 @@ def package(root):
     if (root / 'profiles').is_dir():
         from profile_redirects import materialize
         materialize(root)
+    from safety_navigation import safety_navigation
+    has_safety = (root / 'ai-safety.html').is_file()
     files = sorted(p for p in root.rglob('*.html') if p.is_file())
     # Static dossiers and homepage highlights also cite active studies outside the sitemap.
     data = root / 'data/discoveries.json'
@@ -106,6 +108,8 @@ def package(root):
             # The shared navigation script uses lang-switch as its enclosing guard.
             # Retain an empty hidden guard so mobile navigation still initializes.
             text = re.sub(r'<details\b[^>]*\bid="lang-details"[^>]*>.*?</details>', '<nav id="lang-switch" hidden></nav>', text, flags=re.S)
+            if has_safety:
+                text = safety_navigation(text, '../' * (len(rel.parts) - 1))
             updates[file] = text
     from profile_redirects import moved
     for key in active.intersection(SLUGS):
