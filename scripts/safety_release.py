@@ -1,11 +1,10 @@
-"""Prepare the AI Safety dataset and create new, distinct repositories only."""
+"""Publish a verified AI Safety snapshot to the existing dataset archives."""
 import hashlib
 import json
 import os
 from pathlib import Path
 import shutil
 import sys
-from urllib.parse import urlencode
 from urllib.request import urlopen
 
 import ai_safety as safety
@@ -14,9 +13,9 @@ from zenodo_upload import API, call
 NAME = 'AI Safety Research Dataset'
 SLUG = 'ai-safety-research'
 HOME = 'https://aisciencetracker.org/ai-safety.html'
-VERSION = '2026-12-18'
-DIGEST = '5b24db8d8442ac28f862bdd6c169cc6d166482743f9e3aa74bb08a420d426ff6'
-DESCRIPTION = ('A curated pilot from AI Science Tracker with eight claims from five studies of AI capabilities, '
+VERSION = '2026-12-19'
+DIGEST = 'a8fd3dd8e4088ba4f8c60d14dbcfded635243629f8860b27f6a5ad1c0255edbd'
+DESCRIPTION = ('A curated pilot from AI Science Tracker with 77 findings from 74 studies of AI capabilities, '
                'assisted performance, adverse outcomes and safeguards. The unit is a finding. Several findings can '
                'share an experiment. Counts describe this selection and cannot estimate how often AI causes harm. '
                'Each row includes a comparison, a limitation and a primary source. Original catalog text is CC BY 4.0. '
@@ -29,6 +28,10 @@ def prepare(folder, live=False):
     index = json.loads((root / safety.API / 'index.json').read_bytes())
     if index['snapshot_sha256'] != DIGEST or index['snapshot_date'] != VERSION:
         raise ValueError('Unrecognized release')
+    if live:
+        with urlopen('https://aisciencetracker.org/' + safety.API + 'index.json', timeout=45) as response:
+            if response.read() != (root / safety.API / 'index.json').read_bytes():
+                raise ValueError('Public manifest differs')
     for item in index['files']:
         path = root / item['path'].lstrip('/')
         raw = path.read_bytes()
@@ -66,28 +69,42 @@ The CSV contains all claims in a single partition. The partition name does not i
 
 
 def zenodo(folder):
-    # A prior deposit, including an unfinished one, must be reviewed before retrying.
-    query = urlencode({'q': f'title:"{NAME}"', 'size': 100})
-    existing = call('GET', f'{API}/deposit/depositions?{query}')
-    if existing:
-        raise ValueError('A matching Zenodo deposit already exists')
+    concept = '25410932'
+    record = call('GET', f'{API}/records/25410933/versions/latest')
+    if str(record['conceptrecid']) != concept or record['metadata']['title'] != NAME:
+        raise ValueError('Unexpected Zenodo dataset')
+    if record['metadata']['version'] == VERSION:
+        print('Already published', record['id'])
+        return
+    if str(record['id']) != '25410933':
+        raise ValueError('Unexpected predecessor')
     metadata = {'title': NAME, 'upload_type': 'dataset', 'version': VERSION, 'access_right': 'open',
                 'license': 'cc-by-4.0', 'creators': [{'name': 'Pichini, Marcello', 'orcid': '0009-0007-4958-371X'}],
                 'keywords': ['AI safety', 'evaluation', 'human interaction', 'research evidence'],
                 'description': f'<p>{DESCRIPTION}</p><p><a href="{HOME}">AI Science Tracker</a></p>',
                 'related_identifiers': [{'identifier': HOME, 'relation': 'isDocumentedBy', 'scheme': 'url',
                                          'resource_type': 'other'}]}
-    draft = call('POST', f'{API}/deposit/depositions', body={})
+    parent = f'{API}/deposit/depositions/{record["id"]}'
+    version = call('POST', parent + '/actions/newversion')
+    draft = call('GET', version['links']['latest_draft'])
+    if (str(draft['conceptrecid']) != concept or draft['submitted']
+            or str(draft['id']) == str(record['id']) or draft['metadata']['title'] != NAME):
+        raise ValueError('Unexpected Zenodo draft')
     url = f'{API}/deposit/depositions/{draft["id"]}'
     print('New Zenodo draft', draft['id'], flush=True)
+    expected = {p.name: hashlib.md5(p.read_bytes()).hexdigest() for p in folder.iterdir()}
+    if any(f['filename'] not in expected for f in draft['files']):
+        raise ValueError('Unexpected files in the new version')
+    for f in draft['files']:
+        call('DELETE', f'{url}/files/{f["id"]}')
     call('PUT', url, body={'metadata': metadata})
     for path in sorted(folder.iterdir()):
         with path.open('rb') as stream:
             call('PUT', draft['links']['bucket'] + '/' + path.name, data=stream, size=path.stat().st_size)
     current = call('GET', url)
     checks = {f['filename']: f['checksum'].split(':')[-1] for f in current['files']}
-    expected = {p.name: hashlib.md5(p.read_bytes()).hexdigest() for p in folder.iterdir()}
-    if checks != expected or current['metadata']['title'] != NAME:
+    if (checks != expected or current['metadata']['title'] != NAME
+            or current['metadata']['version'] != VERSION or str(current['conceptrecid']) != concept):
         raise ValueError('Zenodo draft mismatch')
     published = call('POST', url + '/actions/publish')
     print(published['id'], published.get('doi'), published.get('state'))
@@ -97,9 +114,8 @@ def huggingface(folder):
     from huggingface_hub import HfApi
     client = HfApi()
     repo = 'marcello-pichini/' + SLUG
-    client.create_repo(repo_id=repo, repo_type='dataset', exist_ok=False)
     result = client.upload_folder(repo_id=repo, repo_type='dataset', folder_path=folder,
-                                  commit_message='Publish AI Safety evidence and source snapshot')
+                                  commit_message='Update AI Safety evidence and source snapshot')
     print(result.commit_url)
 
 
@@ -110,7 +126,8 @@ def kaggle(folder):
     (folder / 'dataset-metadata.json').write_text(json.dumps(meta))
     if os.environ['KAGGLE_KEY'].startswith('KGAT_'):
         os.environ['KAGGLE_API_TOKEN'] = os.environ.pop('KAGGLE_KEY')
-    subprocess.run(['kaggle', 'datasets', 'create', '-p', str(folder), '--public'], check=True)
+    subprocess.run(['kaggle', 'datasets', 'version', '-p', str(folder),
+                    '-m', 'AI Safety evidence update ' + VERSION], check=True)
 
 
 if __name__ == '__main__':

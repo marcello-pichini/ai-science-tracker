@@ -8,11 +8,21 @@ The [dashboard](../ai-safety.html) summarizes a curated selection. The sample do
 
 The static API index lists root-relative paths, byte counts, SHA-256 digests and active totals. The snapshot identifier hashes the exact source JSON bytes. The CSV repeats parent fields, leaves null values blank and encodes related IDs as a JSON array. Include the snapshot identifier, claim ID and revision when citing a row. Cite the primary study for scientific results and credit AI Science Tracker with a link to the dashboard for the selection and classifications. CC BY 4.0 covers original catalog text. Source publications retain their own rights.
 
+## Reading the flat exports
+
+Export version 1.1.0 adds three columns to the CSV and API claim rows. The nested source JSON keeps schema 1.0.0. For exact reproduction, save the file digest from the API index alongside the source snapshot ID.
+
+- `value_kind` distinguishes an `estimate`, an `approximate_upper_bound` (at most about the stated value), an `exclusive_upper_bound` (strictly below it) and a `narrative` finding with no single encoded value. Narrative statements may report multiple group estimates, thresholds or test statistics. A blank numeric field never means zero.
+- `unit_code` is one of `relative_percent`, `adjusted_percentage_point_difference`, `normalized_score_difference`, `human_minutes` or `percent_of_cases`. It is null for narrative findings. The original `unit` remains available. An adjusted contrast can differ from the arithmetic difference between the two raw group means.
+- `finding_url` links to the active finding on the dashboard. Inactive rows have no dashboard link.
+
+For example, filter for `value_kind=estimate` before selecting point estimates. Check the comparison, outcome and experiment ID before comparing values. A relative change in time and a relative change in exam score measure different outcomes.
+
 ## Units and inclusion
 
 Select primary empirical studies with a specific comparison or reference, an identifiable outcome and material implications for capability, human reliance or mitigation. Include null and adverse results. Restrict sensitive fields to non-operational evidence. Keep statements bounded by the cited version. Check the article or original preprint, table or section, comparator, direction, units, authorship and relevant corrections before admission. Reject duplicate results and unresolved discrepancies.
 
-- A paper ID groups versions of the same work. Match DOI and preprint aliases, authors and title before creating an ID. The publication date refers to the cited version. A year alone indicates unknown month and day. The related URL identifies a correction or a follow-up. Becker links to the same team's later design update.
+- A paper ID groups versions of the same work. Match DOI and preprint aliases, authors and title before creating an ID. The publication date refers to the cited version. A year alone indicates that the full date is unavailable. The version label can preserve a known month. The related URL identifies a correction or a follow-up. Becker links to the same team's later design update.
 - An experiment ID groups outcomes sharing a design. The setting describes the evidence available, from a benchmark to controlled human use or field data. Editorial support is separate. A direct result appears in the cited source. A derived result needs an explicit calculation with the source values and denominator. Evaluator refers to the system or intervention under test. External evaluation alone does not establish replication.
 - A claim ID identifies one result for one comparison and outcome. Percent changes are relative to the stated control. Percentage thresholds are bounds, not point estimates. Null values denote narrative results. The replication field records evidence documented in this collection. `not_established` leaves replication open. Link related claims explicitly and describe differences in the limitation.
 - Keep IDs stable and increment revision on correction. Preserve dated source snapshots before updating them. Retain withdrawn or superseded rows with links to replacements in the export. Active totals omit them. Review the featured selection whenever a source changes. Bump the schema major version for incompatible changes.

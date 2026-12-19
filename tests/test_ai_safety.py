@@ -41,9 +41,26 @@ class SafetyTests(unittest.TestCase):
         self.assertEqual(manifest['active'], safety.report(api))
         self.assertTrue(json.loads((ROOT / 'api/v1/index.json').read_bytes())['endpoints']['ai_safety'].endswith('/ai-safety/index.json'))
 
+    def test_finding_links_and_value_semantics(self):
+        page = (ROOT / 'site' / safety.PATH).read_text()
+        rows = {r['claim_id']: r for r in self.rows}
+        for key, row in rows.items():
+            if row['status'] == 'active':
+                self.assertEqual(page.count(f'id="{key}"'), 1)
+                self.assertTrue(row['finding_url'].endswith('ai-safety.html#' + key))
+            else:
+                self.assertIsNone(row['finding_url'])
+        for key, kind, unit in [('asc-001', 'estimate', 'relative_percent'),
+                                ('asc-006', 'approximate_upper_bound', 'percent_of_cases'),
+                                ('asc-007', 'exclusive_upper_bound', 'percent_of_cases'),
+                                ('asc-008', 'narrative', None)]:
+            self.assertEqual((rows[key]['value_kind'], rows[key]['unit_code']), (kind, unit))
+        self.data['claims'][0]['status'] = 'withdrawn'
+        self.assertIsNone(safety.flatten(self.data)[0]['finding_url'])
+
     def test_invalid_claims(self):
         for change in (dict(experiment_id='ase-002'), dict(claim_id='asc-002'), dict(revision=True),
-                       dict(unit=None), dict(type='Unknown'), dict(added_date='2026-09-31'),
+                       dict(unit=None), dict(unit="unknown"), dict(type='Unknown'), dict(added_date='2026-09-31'),
                        dict(related_claim_ids=['asc-999']), dict(replication='independent'),
                        dict(statement='=1+1'), dict(value=float('nan')), dict(extra='unplanned')):
             with self.subTest(change=change), self.assertRaises(ValueError):
@@ -54,9 +71,16 @@ class SafetyTests(unittest.TestCase):
             safety.flatten(self.data)
 
     def test_reports_share_one_population(self):
-        june = safety.report(self.rows, '2025-06')
+        classroom = [r for r in self.rows if r['paper_id'] == 'asp-001']
+        june = safety.report(classroom, '2025-06')
         self.assertEqual((june['papers'], june['experiments'], june['claims']), (1, 1, 3))
-        self.assertEqual(june['claim_ids'], safety.report(self.rows, '2025-Q2')['claim_ids'])
+        self.assertEqual(june['claim_ids'], safety.report(classroom, '2025-Q2')['claim_ids'])
+        for period, months in [('2025-06', ('2025-06',)), ('2025-Q2', ('2025-04', '2025-05', '2025-06'))]:
+            expected = [r for r in self.rows if r['status'] == 'active' and r['publication_date'][:7] in months]
+            report = safety.report(self.rows, period)
+            self.assertEqual(report['claim_ids'], [r['claim_id'] for r in expected])
+            self.assertEqual(report['papers'], len({r['paper_id'] for r in expected}))
+            self.assertEqual(report['experiments'], len({r['experiment_id'] for r in expected}))
         self.assertIn('asc-005', safety.report(self.rows, '2025')['claim_ids'])
         for q in range(1, 5):
             self.assertNotIn('asc-005', safety.report(self.rows, f'2025-Q{q}')['claim_ids'])

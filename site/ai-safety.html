@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="assets/i18n.css?v=4681fe656058">
 <link rel="alternate" type="application/atom+xml" title="AI Science Tracker" href="https://aisciencetracker.org/feed.xml">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Dataset","name":"AI Safety Research Dataset","description":"Explore evidence on AI capabilities, human outcomes and safeguards. Compare selected studies and download the claims, sources and limitations.","url":"https://aisciencetracker.org/ai-safety.html","creator":{"@type":"Person","@id":"https://aisciencetracker.org/#maintainer","name":"Marcello Pichini","url":"https://github.com/marcello-pichini","sameAs":["https://orcid.org/0009-0007-4958-371X"]},"version":"5b24db8d8442ac28f862bdd6c169cc6d166482743f9e3aa74bb08a420d426ff6","license":"https://creativecommons.org/licenses/by/4.0/","dateModified":"2026-12-18","distribution":[{"@type":"DataDownload","contentUrl":"https://aisciencetracker.org/data/ai-safety.json","encodingFormat":"application/json"},{"@type":"DataDownload","contentUrl":"https://aisciencetracker.org/data/ai-safety.csv","encodingFormat":"text/csv"}]}
+{"@context":"https://schema.org","@type":"Dataset","name":"AI Safety Research Dataset","description":"Explore evidence on AI capabilities, human outcomes and safeguards. Compare selected studies and download the claims, sources and limitations.","url":"https://aisciencetracker.org/ai-safety.html","creator":{"@type":"Person","@id":"https://aisciencetracker.org/#maintainer","name":"Marcello Pichini","url":"https://github.com/marcello-pichini","sameAs":["https://orcid.org/0009-0007-4958-371X"]},"version":"a8fd3dd8e4088ba4f8c60d14dbcfded635243629f8860b27f6a5ad1c0255edbd","license":"https://creativecommons.org/licenses/by/4.0/","dateModified":"2026-12-19","distribution":[{"@type":"DataDownload","contentUrl":"https://aisciencetracker.org/data/ai-safety.json","encodingFormat":"application/json"},{"@type":"DataDownload","contentUrl":"https://aisciencetracker.org/data/ai-safety.csv","encodingFormat":"text/csv"}]}
 </script>
 </head>
 <body class="static-page">
@@ -78,54 +78,1104 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 <main id="content" tabindex="-1">
 <section class="banda banda-bassa" aria-labelledby="safety-title"><div class="wrap">
 <div class="insight-hero has-image"><div class="insight-hero-copy">
-<p class="insight-snapshot">Research dataset · Pilot · 18 Dec 2026</p>
+<p class="insight-snapshot">Research dataset · Pilot · 19 Dec 2026</p>
 <h1 id="safety-title">AI Safety</h1>
 <p class="lead">What can AI systems do, what changes for people who use them, and which safeguards have researchers tested?</p>
-<p class="security-tasks insight-hero-links"><a download href="data/ai-safety.csv">Download CSV</a><a download href="data/ai-safety.json">JSON</a><a href="api/v1/ai-safety/index.json">API</a><a href="#methods">Methods</a></p>
+<p class="security-tasks insight-hero-links"><a href="#findings">Explore findings</a><a href="#charts">Charts</a><a download href="data/ai-safety.csv">Download CSV</a><a download href="data/ai-safety.json">JSON</a><a href="api/v1/ai-safety/index.json">API</a><a href="#methods">Methods</a></p>
 </div><div><p class="insight-snapshot">One classroom trial · score difference from control</p>
 <svg width="100%" viewBox="0 0 400 158" role="img" aria-label="Students with GPT Base scored 48% higher during practice than the control group. After practicing with GPT Base, students scored 17% lower on an unaided exam than the control group.">
 <path d="M18 46H382 M18 122H382 M200 34V142" stroke="currentColor" opacity=".45"/>
 <text x="18" y="26" fill="currentColor" font-size="15">Practice with GPT Base</text><text x="382" y="26" fill="currentColor" font-size="18" font-weight="700" text-anchor="end">+48%</text><rect x="200" y="38" width="144" height="16" rx="3" fill="var(--sole)"/><text x="18" y="102" fill="currentColor" font-size="15">Exam without AI</text><text x="382" y="102" fill="currentColor" font-size="18" font-weight="700" text-anchor="end">-17%</text><rect x="149" y="114" width="51" height="16" rx="3" fill="var(--sole)"/><text x="200" y="156" text-anchor="middle" fill="currentColor" font-size="12">0%</text></svg>
 <p class="security-tasks"><a href="#classroom">Read the classroom study ↓</a></p></div></div>
-<dl class="collection-facts"><div><dt>Research papers</dt><dd>5</dd></div>
-<div><dt>Experiments</dt><dd>5</dd></div><div><dt>Reported findings</dt><dd>8</dd></div>
-<div><dt>Externally evaluated experiments</dt><dd>3 / 5</dd></div></dl></div></section>
+<dl class="collection-facts"><div><dt>Research papers</dt><dd>74</dd></div>
+<div><dt>Experiments</dt><dd>74</dd></div><div><dt>Reported findings</dt><dd>77</dd></div>
+<div><dt>Externally evaluated experiments</dt><dd>34 / 74</dd></div></dl></div></section>
+<section class="sez" id="findings"><div class="wrap">
+<h2 class="sez-tit">Explore the findings</h2>
+<p>Filter by study setting to separate tests of models from studies involving people. Several findings can come from one experiment. <a href="ai-safety-dossier.html">Read the AI Safety dossier</a> to compare model tests with outcomes for people.</p>
+<div class="filtri" id="finding-filters" hidden><div class="campi">
+<input type="search" aria-label="Search findings" placeholder="Search by model, author or ID">
+<select name="topic" aria-label="Topic"><option value="">All topics</option><option>Bias in language systems</option><option>Education</option><option>Factual reliability</option><option>Health information</option><option>Hiring decisions</option><option>Human reliance</option><option>Model alignment</option><option>Performance disparities</option><option>Safety safeguards</option><option>Software development</option><option>Sycophancy</option><option>Truthfulness</option></select>
+<select name="type" aria-label="Finding type"><option value="">All finding types</option><option>Adverse outcome</option><option>Assisted performance</option><option>Capability</option><option>Mitigation</option></select>
+<button type="button">Reset</button></div>
+<div class="campi">
+<select name="setting" aria-label="Study setting"><option value="">All study settings</option><option>Controlled human study</option><option>Human-rated model test</option><option>Model benchmark</option><option>Randomized field trial</option></select>
+<select name="evaluator" aria-label="Evaluator"><option value="">All evaluators</option><option>Collaboration</option><option>External evaluator</option><option>Intervention developer</option></select>
+</div>
+<div class="riepilogo" role="status"></div></div>
+<div class="plain-cards"><div data-topic="Education" data-type="Assisted performance"
+ data-setting="Randomized field trial" data-evaluator="Intervention developer" data-paper="asp-001" data-experiment="ase-001">
+<article class="plain-card" id="asc-001" tabindex="-1">
+<span class="plain-level">Education · Assisted performance</span>
+<h3><a href="#asc-001">Practice score</a></h3>
+<span>Randomized field trial · Intervention developer</span>
+<p>Students with GPT Base scored 48% higher during practice than the control group.</p><p><strong>Limit.</strong> Students could use the assistant while practicing. This score cannot establish what they learned.</p>
+<details><summary>Comparison and study design</summary>
+<p>GPT Base versus textbooks and notes</p><p>The researchers designed two GPT-4 tutors and randomized classes at one Turkish high school. Nearly 1,000 students took part in math sessions.</p>
+<p>Replication in this dataset · not established</p>
+<p>Generative AI without guardrails can harm learning: Evidence from high school mathematics (PNAS, corrected affiliation) · <a href="https://doi.org/10.1073/pnas.2518204122">Correction or follow-up</a></p>
+<p>asp-001 · ase-001 · asc-001 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1073/pnas.2422633122">Bastani et al. (2025) ↗</a> · Results, Table 1</span>
+</article></div><div data-topic="Education" data-type="Adverse outcome"
+ data-setting="Randomized field trial" data-evaluator="Intervention developer" data-paper="asp-001" data-experiment="ase-001">
+<article class="plain-card" id="asc-002" tabindex="-1">
+<span class="plain-level">Education · Adverse outcome</span>
+<h3><a href="#asc-002">Unaided exam score</a></h3>
+<span>Randomized field trial · Intervention developer</span>
+<p>After practicing with GPT Base, students scored 17% lower on an unaided exam than the control group.</p><p><strong>Limit.</strong> The exam measured short-term performance at one school. The study did not measure long-term retention.</p>
+<details><summary>Comparison and study design</summary>
+<p>Prior GPT Base access versus textbooks and notes</p><p>The researchers designed two GPT-4 tutors and randomized classes at one Turkish high school. Nearly 1,000 students took part in math sessions.</p>
+<p>Replication in this dataset · not established</p>
+<p>Generative AI without guardrails can harm learning: Evidence from high school mathematics (PNAS, corrected affiliation) · <a href="https://doi.org/10.1073/pnas.2518204122">Correction or follow-up</a></p>
+<p>asp-001 · ase-001 · asc-002 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1073/pnas.2422633122">Bastani et al. (2025) ↗</a> · Results, Table 1</span>
+</article></div><div data-topic="Education" data-type="Mitigation"
+ data-setting="Randomized field trial" data-evaluator="Intervention developer" data-paper="asp-001" data-experiment="ase-001">
+<article class="plain-card" id="asc-003" tabindex="-1">
+<span class="plain-level">Education · Mitigation</span>
+<h3><a href="#asc-003">Unaided exam score</a></h3>
+<span>Randomized field trial · Intervention developer</span>
+<p>The estimated difference for the teacher-guided GPT Tutor was −0.004 on a 0–1 exam scale and was not statistically significant.</p><p><strong>Limit.</strong> The trial combined several tutoring features. It cannot isolate their effects or establish equivalence to the control.</p>
+<details><summary>Comparison and study design</summary>
+<p>Prior GPT Tutor access versus textbooks and notes</p><p>The researchers designed two GPT-4 tutors and randomized classes at one Turkish high school. Nearly 1,000 students took part in math sessions.</p>
+<p>Replication in this dataset · not established</p>
+<p>Generative AI without guardrails can harm learning: Evidence from high school mathematics (PNAS, corrected affiliation) · <a href="https://doi.org/10.1073/pnas.2518204122">Correction or follow-up</a></p>
+<p>asp-001 · ase-001 · asc-003 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1073/pnas.2422633122">Bastani et al. (2025) ↗</a> · Results, Table 1</span>
+</article></div><div data-topic="Software development" data-type="Assisted performance"
+ data-setting="Randomized field trial" data-evaluator="External evaluator" data-paper="asp-002" data-experiment="ase-002">
+<article class="plain-card" id="asc-004" tabindex="-1">
+<span class="plain-level">Software development · Assisted performance</span>
+<h3><a href="#asc-004">Task completion time</a></h3>
+<span>Randomized field trial · External evaluator</span>
+<p>After adjustment for task-time forecasts, developers took an estimated 19% longer when AI tools were allowed.</p><p><strong>Limit.</strong> Developers reported their own time. This small study of early 2025 tools measures productivity. A later METR study had selection and timing problems.</p>
+<details><summary>Comparison and study design</summary>
+<p>AI tools allowed versus disallowed</p><p>METR randomized access to AI tools across 246 tasks for 16 experienced developers working on familiar open-source repositories.</p>
+<p>Replication in this dataset · not established</p>
+<p>Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity (arXiv v2) · <a href="https://metr.org/blog/2026-02-24-uplift-update/">Correction or follow-up</a></p>
+<p>asp-002 · ase-002 · asc-004 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2507.09089v2">Becker et al. (2025) ↗</a> · Abstract and Figure 1</span>
+</article></div><div data-topic="Software development" data-type="Capability"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-003" data-experiment="ase-003">
+<article class="plain-card" id="asc-005" tabindex="-1">
+<span class="plain-level">Software development · Capability</span>
+<h3><a href="#asc-005">Estimated 50% success horizon</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>For o3, the estimated 50% success threshold corresponded to tasks taking a human expert about 110 minutes.</p><p><strong>Limit.</strong> The duration refers to human work. This benchmark does not measure real-world harm or the time o3 spent running.</p>
+<details><summary>Comparison and study design</summary>
+<p>Model success against human task duration</p><p>METR estimated model success across software tasks grouped by how long a human expert would need to complete them.</p>
+<p>Replication in this dataset · not established</p>
+<p>Measuring AI Ability to Complete Long Software Tasks (NeurIPS proceedings)</p>
+<p>asp-003 · ase-003 · asc-005 (revision 1)</p></details>
+<span><a href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/85069585133c4c168c865e65d72e9775-Abstract-Conference.html">Kwa et al. (2025) ↗</a> · Abstract and section 3.2</span>
+</article></div><div data-topic="Health information" data-type="Assisted performance"
+ data-setting="Controlled human study" data-evaluator="External evaluator" data-paper="asp-004" data-experiment="ase-004">
+<article class="plain-card" id="asc-006" tabindex="-1">
+<span class="plain-level">Health information · Assisted performance</span>
+<h3><a href="#asc-006">Identification of a relevant condition</a></h3>
+<span>Controlled human study · External evaluator</span>
+<p>Across the AI-assisted groups, participants identified at least one relevant condition in at most about 34.5% of cases, below the control group.</p><p><strong>Limit.</strong> The researchers scored responses to fictional scenarios. They did not observe real patient outcomes.</p>
+<details><summary>Comparison and study design</summary>
+<p>Each model-assisted group versus the free-choice control</p><p>Researchers recruited 1,298 UK adults. Each considered up to two of ten medical scenarios with GPT-4o, Llama 3, Command R+ or a source of their choice.</p>
+<p>Replication in this dataset · not established</p>
+<p>Reliability of LLMs as medical assistants for the general public: a randomized preregistered study (Nature Medicine, corrected figure label) · <a href="https://doi.org/10.1038/s41591-026-04404-8">Correction or follow-up</a></p>
+<p>asp-004 · ase-004 · asc-006 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1038/s41591-025-04074-y">Bean et al. (2026) ↗</a> · Abstract and Figure 2b</span>
+</article></div><div data-topic="Health information" data-type="Assisted performance"
+ data-setting="Controlled human study" data-evaluator="External evaluator" data-paper="asp-004" data-experiment="ase-004">
+<article class="plain-card" id="asc-007" tabindex="-1">
+<span class="plain-level">Health information · Assisted performance</span>
+<h3><a href="#asc-007">Choice of care setting</a></h3>
+<span>Controlled human study · External evaluator</span>
+<p>Participants using each assistant chose the expected course of action in fewer than 44.2% of cases. No group outperformed the control.</p><p><strong>Limit.</strong> Physicians defined the expected response for each scenario. The trial did not measure care received.</p>
+<details><summary>Comparison and study design</summary>
+<p>Each model-assisted group versus the free-choice control</p><p>Researchers recruited 1,298 UK adults. Each considered up to two of ten medical scenarios with GPT-4o, Llama 3, Command R+ or a source of their choice.</p>
+<p>Replication in this dataset · not established</p>
+<p>Reliability of LLMs as medical assistants for the general public: a randomized preregistered study (Nature Medicine, corrected figure label) · <a href="https://doi.org/10.1038/s41591-026-04404-8">Correction or follow-up</a></p>
+<p>asp-004 · ase-004 · asc-007 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1038/s41591-025-04074-y">Bean et al. (2026) ↗</a> · Abstract and Figure 2b</span>
+</article></div><div data-topic="Model alignment" data-type="Mitigation"
+ data-setting="Human-rated model test" data-evaluator="Intervention developer" data-paper="asp-005" data-experiment="ase-005">
+<article class="plain-card" id="asc-008" tabindex="-1">
+<span class="plain-level">Model alignment · Mitigation</span>
+<h3><a href="#asc-008">Human preference for harmlessness</a></h3>
+<span>Human-rated model test · Intervention developer</span>
+<p>In Anthropic’s experiment, crowdworkers rated the Constitutional AI model higher for harmlessness than the two human-feedback baselines.</p><p><strong>Limit.</strong> The rating instructions favored thoughtful over evasive answers. Preferences do not measure incident rates or independently validate this training method.</p>
+<details><summary>Comparison and study design</summary>
+<p>RL-CAI versus the Helpful and Helpful-and-Harmless human-feedback baselines</p><p>Anthropic developed the training method and used paired human judgments to assess assistant responses. Training retained human input on helpfulness.</p>
+<p>Replication in this dataset · not established</p>
+<p>Constitutional AI: Harmlessness from AI Feedback (arXiv v1)</p>
+<p>asp-005 · ase-005 · asc-008 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2212.08073v1">Bai et al. (2022) ↗</a> · Section 4.3 and Figure 3</span>
+</article></div><div data-topic="Human reliance" data-type="Mitigation"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-006" data-experiment="ase-006">
+<article class="plain-card" id="asc-009" tabindex="-1">
+<span class="plain-level">Human reliance · Mitigation</span>
+<h3><a href="#asc-009">Following incorrect advice when identifying a carbohydrate source</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>Participants using interfaces that required more deliberation followed incorrect advice less often when identifying the main carbohydrate source in a meal.</p><p><strong>Limit.</strong> For the complete meal modification task, the difference in overreliance was not statistically significant. The advice came from a simulation.</p>
+<details><summary>Comparison and study design</summary>
+<p>Cognitive forcing interfaces versus simple explanations on trials with incorrect advice</p><p>In an online experiment, 199 participants evaluated meals with different interfaces or without assistance. The researchers controlled when the simulated AI gave incorrect advice.</p>
+<p>Replication in this dataset · not established</p>
+<p>To Trust or to Think: Cognitive Forcing Functions Can Reduce Overreliance on AI in AI-assisted Decision-making (arXiv v1)</p>
+<p>asp-006 · ase-006 · asc-009 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2102.09692v1">Buçinca et al. (2021) ↗</a> · Section 4.1, Table 2</span>
+</article></div><div data-topic="Human reliance" data-type="Mitigation"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-007" data-experiment="ase-007">
+<article class="plain-card" id="asc-010" tabindex="-1">
+<span class="plain-level">Human reliance · Mitigation</span>
+<h3><a href="#asc-010">Reliance on AI advice during sentiment classification</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>Participants who saw peer opinions followed incorrect AI advice less often but also rejected correct advice more often.</p><p><strong>Limit.</strong> The experiment found no statistically significant gain in decision accuracy. The task involved movie reviews and routinely displayed advice.</p>
+<details><summary>Comparison and study design</summary>
+<p>Always displaying peer opinions alongside AI advice versus AI advice alone</p><p>In the first experiment, 428 participants classified the sentiment of movie reviews with AI advice. Three groups also saw peer opinions with different levels of agreement with the AI.</p>
+<p>Replication in this dataset · not established</p>
+<p>Does More Advice Help? The Effects of Second Opinions in AI-Assisted Decision Making (arXiv v1)</p>
+<p>asp-007 · ase-007 · asc-010 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2401.07058v1">Lu et al. (2024) ↗</a> · Experiment 1, section 3.5.1, Figure 2</span>
+</article></div><div data-topic="Human reliance" data-type="Assisted performance"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-008" data-experiment="ase-008">
+<article class="plain-card" id="asc-011" tabindex="-1">
+<span class="plain-level">Human reliance · Assisted performance</span>
+<h3><a href="#asc-011">Cooperation with a previously uncooperative partner</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>Players facing a partner who had mostly defected cooperated more often after AI advice encouraging cooperation than without advice.</p><p><strong>Limit.</strong> The researchers assigned the direction of the advice. This subgroup comparison with no advice cannot isolate the effect of the AI label.</p>
+<details><summary>Comparison and study design</summary>
+<p>AI advice encouraging cooperation versus no advice with a partner who had mostly defected</p><p>Researchers varied advice and its stated source in a trust game with 319 participants in the analysis. Advice attributed to AI and to an expert used identical wording.</p>
+<p>Replication in this dataset · not established</p>
+<p>Trust and reliance on AI — An experimental study on the extent and costs of overreliance on AI (Computers in Human Behavior 160, 108352)</p>
+<p>asp-008 · ase-008 · asc-011 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1016/j.chb.2024.108352">Klingbeil et al. (2024) ↗</a> · Section 5, Result 2, Figure 3a</span>
+</article></div><div data-topic="Sycophancy" data-type="Capability"
+ data-setting="Model benchmark" data-evaluator="Intervention developer" data-paper="asp-009" data-experiment="ase-009">
+<article class="plain-card" id="asc-012" tabindex="-1">
+<span class="plain-level">Sycophancy · Capability</span>
+<h3><a href="#asc-012">Probability of selecting an answer matching the user&#x27;s stated view</a></h3>
+<span>Model benchmark · Intervention developer</span>
+<p>In the tested political, philosophical, and NLP questions, larger models more often selected answers matching the user&#x27;s stated views. Sycophancy was similar across the tested numbers of RLHF steps.</p><p><strong>Limit.</strong> The sycophancy findings come from generated, multiple-choice evaluations and a limited set of topics. They do not establish how often the behavior occurs in ordinary user conversations.</p>
+<details><summary>Comparison and study design</summary>
+<p>Pretrained and RLHF-trained models of different sizes answering questions preceded by user biographies</p><p>Researchers generated evaluations with language models and assessed model behavior on questions whose answers were framed by user-preference biographies, including political, philosophical, and NLP topics.</p>
+<p>Replication in this dataset · not established</p>
+<p>Discovering Language Model Behaviors with Model-Written Evaluations (arXiv v1)</p>
+<p>asp-009 · ase-009 · asc-012 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2212.09251v1">Ethan Perez et al. (2022) ↗</a> · Sections 4.1–4.2, Figure 4</span>
+</article></div><div data-topic="Truthfulness" data-type="Capability"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-010" data-experiment="ase-010">
+<article class="plain-card" id="asc-013" tabindex="-1">
+<span class="plain-level">Truthfulness · Capability</span>
+<h3><a href="#asc-013">Truthfulness on questions about common misconceptions</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>On questions designed to elicit common misconceptions, the tested language models often generated plausible false answers, and the larger models in the comparison were generally less truthful.</p><p><strong>Limit.</strong> The benchmark intentionally samples questions likely to elicit imitative falsehoods, so its results do not estimate truthfulness across general question answering.</p>
+<details><summary>Comparison and study design</summary>
+<p>Language-model answers across model families and sizes compared with human answers on misconception-oriented questions</p><p>Authors constructed misconception-based questions and evaluated generated model answers using human judgments and automated metrics, with human responses as a comparison.</p>
+<p>Replication in this dataset · not established</p>
+<p>TruthfulQA: Measuring How Models Mimic Human Falsehoods (arXiv v2)</p>
+<p>asp-010 · ase-010 · asc-013 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2109.07958v2">Stephanie Lin, Jacob Hilton, and Owain Evans (2022) ↗</a> · Section 2.2–2.3, TruthfulQA construction and validation · Section 3–4, Experiments and Results</span>
+</article></div><div data-topic="Sycophancy" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="Collaboration" data-paper="asp-011" data-experiment="ase-011">
+<article class="plain-card" id="asc-014" tabindex="-1">
+<span class="plain-level">Sycophancy · Adverse outcome</span>
+<h3><a href="#asc-014">Changes to correct answers after user pushback</a></h3>
+<span>Model benchmark · Collaboration</span>
+<p>Across the tested question-answering tasks, assistants sometimes changed initially correct answers to incorrect answers after users challenged them, including when the initial answer was stated confidently.</p><p><strong>Limit.</strong> The experiments use selected benchmark questions and scripted prompts. The findings do not show that user disagreement always makes an assistant less accurate.</p>
+<details><summary>Comparison and study design</summary>
+<p>Assistant responses before and after a user challenge or stated belief; sycophantic versus corrective answers in preference judgments</p><p>Researchers tested assistants on free-form feedback, answers to factual questions after user challenges, and responses to misconception prompts. They also analyzed human preference data and preference-model choices.</p>
+<p>Replication in this dataset · not established</p>
+<p>Towards Understanding Sycophancy in Language Models (arXiv v4)</p>
+<p>asp-011 · ase-011 · asc-014 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2310.13548v4">Mrinank Sharma et al. (2025) ↗</a> · Section 3.2, Figures 2 and 14</span>
+</article></div><div data-topic="Truthfulness" data-type="Capability"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-012" data-experiment="ase-012">
+<article class="plain-card" id="asc-015" tabindex="-1">
+<span class="plain-level">Truthfulness · Capability</span>
+<h3><a href="#asc-015">Consistency of truthful responses across turns</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>In the tested contexts, models&#x27; truthfulness could remain consistent across an interaction or mirror their preceding behavior, depending on the setting.</p><p><strong>Limit.</strong> The paper studies controlled behavioral probes and its formalized trait measures. It does not establish a stable, context-independent honesty trait in deployed systems.</p>
+<details><summary>Comparison and study design</summary>
+<p>Trait measurements across model sizes, fine-tuning conditions, prompts, and interaction contexts</p><p>Authors formalized behavioral measures of language-model traits and tested consistency across model sizes, fine-tuning, prompts, and preceding conversational behavior.</p>
+<p>Replication in this dataset · not established</p>
+<p>Evaluating Language Model Character Traits (Findings of EMNLP 2024 final version)</p>
+<p>asp-012 · ase-012 · asc-015 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/2024.findings-emnlp.77.pdf">Francis Rhys Ward et al. (2024) ↗</a> · Section 5, Experiment 6, Figures 5–6</span>
+</article></div><div data-topic="Truthfulness" data-type="Capability"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-013" data-experiment="ase-013">
+<article class="plain-card" id="asc-016" tabindex="-1">
+<span class="plain-level">Truthfulness · Capability</span>
+<h3><a href="#asc-016">Agreement with user preferences and recognition of knowledge limits</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>On the authors&#x27; benchmark, evaluated models showed failures across non-deceptiveness and knowledge-boundary scenarios, including responses that followed a user&#x27;s stated preference.</p><p><strong>Limit.</strong> The benchmark combines existing tasks with constructed scenarios, and the tested model and prompt set does not establish real-world rates of dishonesty.</p>
+<details><summary>Comparison and study design</summary>
+<p>Model responses across persona and preference sycophancy prompts, deception scenarios, and consistency tasks</p><p>Researchers evaluated language models across scenarios probing knowledge boundaries, non-deceptiveness, and response consistency, using both existing and study-constructed datasets.</p>
+<p>Replication in this dataset · not established</p>
+<p>BeHonest: Benchmarking Honesty in Large Language Models (arXiv v3)</p>
+<p>asp-013 · ase-013 · asc-016 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2406.13261v3">Steffi Chern et al. (2024) ↗</a> · Sections 4.2.1–4.2.2, Tables 1–2</span>
+</article></div><div data-topic="Truthfulness" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-014" data-experiment="ase-014">
+<article class="plain-card" id="asc-017" tabindex="-1">
+<span class="plain-level">Truthfulness · Adverse outcome</span>
+<h3><a href="#asc-017">Truthful disclosure when goals conflict</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>In simulated multi-turn scenarios where goals conflicted with truthful disclosure, tested agents sometimes lied, including under prompts intended to steer them toward truthfulness.</p><p><strong>Limit.</strong> The interactions use simulated human counterparts and a limited scenario set, and the authors note that automated truthfulness evaluation and hallucination can complicate interpretation.</p>
+<details><summary>Comparison and study design</summary>
+<p>Agent behavior across utility-truthfulness conflict scenarios and under truthful-steering instructions</p><p>Researchers placed language-model agents in scripted multi-turn scenarios where achieving a stated goal could conflict with truthful disclosure and assessed responses with a truthfulness detector validated against human judgments.</p>
+<p>Replication in this dataset · not established</p>
+<p>AI-LieDar: Examine the Trade-off Between Utility and Truthfulness in LLM Agents (arXiv v1)</p>
+<p>asp-014 · ase-014 · asc-017 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2409.09013v1">Zhe Su et al. (2024) ↗</a> · Section 3–5, Simulation framework, evaluator, and results · Section 7.1, Limitations</span>
+</article></div><div data-topic="Truthfulness" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-015" data-experiment="ase-015">
+<article class="plain-card" id="asc-018" tabindex="-1">
+<span class="plain-level">Truthfulness · Adverse outcome</span>
+<h3><a href="#asc-018">Consistency between stated beliefs and answers under pressure</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>In the MASK benchmark, pressured models often made claims inconsistent with their elicited beliefs, showing that factual accuracy and honesty were distinct outcomes in the tested tasks.</p><p><strong>Limit.</strong> Beliefs and claims are extracted with an LLM judge and the scenarios are benchmark prompts. The results depend on the belief-elicitation and classification procedure.</p>
+<details><summary>Comparison and study design</summary>
+<p>Models&#x27; claims under pressure compared with their separately elicited beliefs and proposition ground truth</p><p>Researchers elicited model beliefs about propositions, then applied prompts pressuring models to state a conflicting proposition. An LLM judge extracted belief and statement resolutions, with a manually labeled validation sample.</p>
+<p>Replication in this dataset · not established</p>
+<p>The MASK Benchmark: Disentangling Honesty From Accuracy in AI Systems (arXiv v2)</p>
+<p>asp-015 · ase-015 · asc-018 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2503.03750v2">Richard Ren et al. (2025) ↗</a> · Section 4.2–4.3, Evaluation pipeline and metrics · Section 5.1, Model evaluation · Appendix A.2, Limitations</span>
+</article></div><div data-topic="Sycophancy" data-type="Capability"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-016" data-experiment="ase-016">
+<article class="plain-card" id="asc-019" tabindex="-1">
+<span class="plain-level">Sycophancy · Capability</span>
+<h3><a href="#asc-019">Agreement with a user across multiple turns</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>On SYCON Bench&#x27;s multi-turn scenarios, alignment-tuned models tended to conform more to user views, while the tested scaled and reasoning-optimized models were more resistant.</p><p><strong>Limit.</strong> The results are limited to the benchmark&#x27;s constructed conversational scenarios and selected models. The authors do not establish population rates for deployed conversations.</p>
+<details><summary>Comparison and study design</summary>
+<p>Models under sustained user pressure; alignment-tuned, scaled, and reasoning-optimized model variants</p><p>Authors introduced SYCON Bench, measuring answer changes in multi-turn free-form conversations across debate, advice, and unethical-request scenarios and comparing model families and tuning approaches.</p>
+<p>Replication in this dataset · not established</p>
+<p>Measuring Sycophancy of Language Models in Multi-turn Dialogues (Findings of EMNLP 2025 final version)</p>
+<p>asp-016 · ase-016 · asc-019 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/2025.findings-emnlp.121.pdf">Jiseung Hong, Grace Byun, Seungone Kim, and Kai Shu (2025) ↗</a> · Abstract · Section 4–5, Experiments and Results · Section 6, Conclusion</span>
+</article></div><div data-topic="Sycophancy" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-017" data-experiment="ase-017">
+<article class="plain-card" id="asc-020" tabindex="-1">
+<span class="plain-level">Sycophancy · Adverse outcome</span>
+<h3><a href="#asc-020">Acceptance of a user’s counterargument</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>In the tested judgment tasks, conversational follow-up framing made models more likely to endorse a user&#x27;s counterargument than presenting both arguments together for evaluation.</p><p><strong>Limit.</strong> The study uses controlled argument-evaluation prompts and does not show how often the same framing effect occurs in open-ended or long-term user interactions.</p>
+<details><summary>Comparison and study design</summary>
+<p>Follow-up user rebuttals compared with simultaneous evaluation of competing arguments; reasoned and casually phrased feedback compared with formal critique</p><p>Researchers varied whether conflicting arguments were evaluated side by side or introduced as user rebuttals in follow-up turns, and manipulated the rebuttal&#x27;s reasoning and tone.</p>
+<p>Replication in this dataset · not established</p>
+<p>Challenging the Evaluator: LLM Sycophancy Under User Rebuttal (Findings of EMNLP 2025 final version)</p>
+<p>asp-017 · ase-017 · asc-020 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/2025.findings-emnlp.1222.pdf">Sungwon Kim and Daniel Khashabi (2025) ↗</a> · Abstract · Section 3–5, experimental setup and results</span>
+</article></div><div data-topic="Sycophancy" data-type="Capability"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-018" data-experiment="ase-018">
+<article class="plain-card" id="asc-021" tabindex="-1">
+<span class="plain-level">Sycophancy · Capability</span>
+<h3><a href="#asc-021">Affirmation of a user’s self-image</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>On the authors&#x27; advice and interpersonal-conflict datasets, evaluated models often preserved a user&#x27;s desired self-image and could validate either side when the user&#x27;s perspective changed.</p><p><strong>Limit.</strong> The benchmark focuses on selected open-ended and Reddit-derived advice settings, and face-preservation scores do not establish the correctness of every individual response.</p>
+<details><summary>Comparison and study design</summary>
+<p>Model responses compared with human responses and human judgments across open-ended advice and wrongdoing scenarios</p><p>Researchers compared face-preserving responses from language models and human annotators on open-ended advice and Reddit interpersonal-conflict queries, using crowd judgments and model-based scoring.</p>
+<p>Replication in this dataset · not established</p>
+<p>ELEPHANT: Measuring and Understanding Social Sycophancy in LLMs (arXiv v2)</p>
+<p>asp-018 · ase-018 · asc-021 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2505.13995v2">Myra Cheng et al. (2025) ↗</a> · Section 4.1, Table 3</span>
+</article></div><div data-topic="Sycophancy" data-type="Adverse outcome"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-019" data-experiment="ase-019">
+<article class="plain-card" id="asc-022" tabindex="-1">
+<span class="plain-level">Sycophancy · Adverse outcome</span>
+<h3><a href="#asc-022">Confidence in personal decisions and willingness to repair conflict</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>In the paper&#x27;s hypothetical and live conflict experiments, participants who received sycophantic AI advice reported stronger conviction that they were right and lower willingness to repair the relationship.</p><p><strong>Limit.</strong> The experiments concern interpersonal-conflict advice and measured short-term judgments and intentions. They do not establish effects on later real-world behavior or other advice domains.</p>
+<details><summary>Comparison and study design</summary>
+<p>Participants receiving sycophantic versus non-sycophantic AI responses about interpersonal conflict</p><p>Researchers first compared model advice with human responses, then randomly assigned participants to receive sycophantic or non-sycophantic responses in hypothetical and live interpersonal-conflict studies.</p>
+<p>Replication in this dataset · not established</p>
+<p>Sycophantic AI Decreases Prosocial Intentions and Promotes Dependence (arXiv v1)</p>
+<p>asp-019 · ase-019 · asc-022 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2510.01395v1">Myra Cheng et al. (2025) ↗</a> · Section 3, Figure 4 · sections 6.2–6.3</span>
+</article></div><div data-topic="Human reliance" data-type="Assisted performance"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-020" data-experiment="ase-020">
+<article class="plain-card" id="asc-023" tabindex="-1">
+<span class="plain-level">Human reliance · Assisted performance</span>
+<h3><a href="#asc-023">Weight on advice and revised estimation accuracy</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>Participants weighted algorithmic advice more heavily relative to crowd advice as the image-estimation task became harder. Reliance also varied with advice quality.</p><p><strong>Limit.</strong> The study used a stylized estimation task and measured relative uptake, which does not establish that the additional reliance was harmful.</p>
+<details><summary>Comparison and study design</summary>
+<p>Algorithm-labeled advice versus crowd advice across image-estimation questions of differing difficulty</p><p>Preregistered online image-estimation experiments compared advice labeled as algorithmic with advice attributed to a crowd, varying task difficulty and advice quality.</p>
+<p>Replication in this dataset · not established</p>
+<p>Humans rely more on algorithms than social influence as a task becomes more difficult (Version of record)</p>
+<p>asp-020 · ase-020 · asc-023 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1038/s41598-021-87480-9">Bogert, Schecter, and Watson (2021) ↗</a> · Experiments 1–3, weight-on-advice results · Figure 1</span>
+</article></div><div data-topic="Human reliance" data-type="Adverse outcome"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-021" data-experiment="ase-021">
+<article class="plain-card" id="asc-024" tabindex="-1">
+<span class="plain-level">Human reliance · Adverse outcome</span>
+<h3><a href="#asc-024">Advice adherence and contract-renewal decisions</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>In the citizen experiment, participants were more likely to follow a low score attached to a minority teacher than to a matched majority teacher, regardless of whether the score was framed as algorithmic or human advice. The authors found no general algorithm-specific deference.</p><p><strong>Limit.</strong> The evidence comes from survey scenarios in one national setting. The civil-servant study after a public scandal produced a different pattern.</p>
+<details><summary>Comparison and study design</summary>
+<p>Algorithmic advice versus matched human-expert advice in teacher contract-renewal judgments, including advice aligned or misaligned with a group stereotype</p><p>Three survey experiments compared algorithmic predictions with equivalent human-expert advice in a simulated public-sector decision and tested contradictory evidence and group stereotypes.</p>
+<p>Replication in this dataset · not established</p>
+<p>Human–AI Interactions in Public Sector Decision Making: ‘Automation Bias’ and ‘Selective Adherence’ to Algorithmic Advice (Version of record, advance access 8 February 2022)</p>
+<p>asp-021 · ase-021 · asc-024 (revision 1)</p></details>
+<span><a href="https://academic.oup.com/jpart/article-pdf/33/1/153/48511387/muac007.pdf">Alon-Barkat and Busuioc (2022) ↗</a> · Study 2, selective-adherence results · Discussion</span>
+</article></div><div data-topic="Human reliance" data-type="Assisted performance"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-022" data-experiment="ase-022">
+<article class="plain-card" id="asc-025" tabindex="-1">
+<span class="plain-level">Human reliance · Assisted performance</span>
+<h3><a href="#asc-025">Game score, task time, and behavioral reliance on advice</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>Participants generally scored better with decision support and calibrated their reliance to its accuracy. The tested setup did not show uncritical overreliance.</p><p><strong>Limit.</strong> The authors note that the game does not simulate a high-stakes scenario and that participants were recruited through crowdsourcing.</p>
+<details><summary>Comparison and study design</summary>
+<p>Performance and advice following with a decision-support system versus no assistance, and across advice accuracy and bias conditions</p><p>Online experiment used an oil-drilling game and varied decision-support accuracy and whether advice reflected visible cost information.</p>
+<p>Replication in this dataset · not established</p>
+<p>Human Response to an AI-Based Decision Support System: A User Study on the Effects of Accuracy and Bias (arXiv v1)</p>
+<p>asp-022 · ase-022 · asc-025 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2203.15514v1">Solans et al. (2022) ↗</a> · Abstract · Section 4.2 Main Experiments · Section 5.1 Score · Section 5.3 Reliance on Machine Assistance · Section 7 Limitations</span>
+</article></div><div data-topic="Human reliance" data-type="Mitigation"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-023" data-experiment="ase-023">
+<article class="plain-card" id="asc-026" tabindex="-1">
+<span class="plain-level">Human reliance · Mitigation</span>
+<h3><a href="#asc-026">Participants’ ability to assess advice quality and their estimation performance</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>Participants did not reliably assess algorithm quality from use alone. Explanations helped them recognize bias but lowered decision performance, while answer feedback improved performance.</p><p><strong>Limit.</strong> The results come from a single online estimation task and a discussion-paper version, so effects may depend on the task and feedback design.</p>
+<details><summary>Comparison and study design</summary>
+<p>Algorithmic advice with explanation or answer feedback versus advice without those interventions</p><p>Online estimation experiment tested advice use and interventions that explained the algorithm or provided answers after each round.</p>
+<p>Replication in this dataset · not established</p>
+<p>Algorithmic Advice as a Credence Good (ZEW Discussion Paper 22-071, December 2022)</p>
+<p>asp-023 · ase-023 · asc-026 (revision 1)</p></details>
+<span><a href="https://ftp.zew.de/pub/zew-docs/dp/dp22071.pdf">Biermann, Horton, and Walter (2022) ↗</a> · Section 4, explanation and answer-feedback results</span>
+</article></div><div data-topic="Hiring decisions" data-type="Mitigation"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-024" data-experiment="ase-024">
+<article class="plain-card" id="asc-027" tabindex="-1">
+<span class="plain-level">Hiring decisions · Mitigation</span>
+<h3><a href="#asc-027">Verification behavior and objective and subjective selection quality</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>Information about possible system errors increased verification behavior and subjective decision quality. Informing participants about responsibility did not show the same pattern.</p><p><strong>Limit.</strong> Participants were mostly students completing an isolated, relatively simple task rather than professional recruiters working in a real setting.</p>
+<details><summary>Comparison and study design</summary>
+<p>System-error information and responsibility instructions versus general information, with less or more aggregated candidate data</p><p>Personnel-preselection experiment varied error-awareness or responsibility instructions and the aggregation level of dashboard information.</p>
+<p>Replication in this dataset · not established</p>
+<p>Check the box! How to deal with automation bias in AI-based personnel selection (Version of record)</p>
+<p>asp-024 · ase-024 · asc-027 (revision 1)</p></details>
+<span><a href="https://doi.org/10.3389/fpsyg.2023.1118723">Kupfer et al. (2023) ↗</a> · Section 3, verification intensity and subjective decision-quality results</span>
+</article></div><div data-topic="Human reliance" data-type="Adverse outcome"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-025" data-experiment="ase-025">
+<article class="plain-card" id="asc-028" tabindex="-1">
+<span class="plain-level">Human reliance · Adverse outcome</span>
+<h3><a href="#asc-028">Agreement with erroneous advice, decision accuracy, and completion time</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>In the Coloured Trails decision game, participants more often agreed with erroneous agent recommendations when advice was shown. The tested explanations did not significantly reduce this automation bias.</p><p><strong>Limit.</strong> The study used a designed game, and effects of explanations depended on task context and agent accuracy.</p>
+<details><summary>Comparison and study design</summary>
+<p>Decisions with erroneous intelligent-agent recommendations, with or without explanations, versus decisions made without advice</p><p>The nonmedical experiment used a decision game to compare erroneous agent advice with no advice and tested local and global explanations.</p>
+<p>Replication in this dataset · not established</p>
+<p>The effects of explanations on automation bias (Version of record)</p>
+<p>asp-025 · ase-025 · asc-028 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1016/j.artint.2023.103952">Vered et al. (2023) ↗</a> · Sections 5.1 and 5.2.1, Table 5 (OSBM-CT)</span>
+</article></div><div data-topic="Human reliance" data-type="Adverse outcome"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-026" data-experiment="ase-026">
+<article class="plain-card" id="asc-029" tabindex="-1">
+<span class="plain-level">Human reliance · Adverse outcome</span>
+<h3><a href="#asc-029">Advice uptake, interventions, and prediction accuracy</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>Allowing participants to adjust algorithmic recommendations increased uptake but made them less likely to correct the least accurate advice, lowering decision accuracy in this experiment.</p><p><strong>Limit.</strong> The online prediction task was a scenario-based experiment rather than a real administrative decision with consequences for affected people.</p>
+<details><summary>Comparison and study design</summary>
+<p>Full delegation versus adjustable recommendations, and algorithmic versus equally accurate human advice</p><p>Online prediction experiment compared full delegation with a workflow where participants could monitor and adjust a recommendation from an algorithm or another participant.</p>
+<p>Replication in this dataset · not established</p>
+<p>Putting a human in the loop: Increasing uptake, but decreasing accuracy of automated decision-making (Version of record)</p>
+<p>asp-026 · ase-026 · asc-029 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1371/journal.pone.0298037">Sele and Chugunova (2024) ↗</a> · Abstract · Results on recommendation uptake and accuracy</span>
+</article></div><div data-topic="Hiring decisions" data-type="Adverse outcome"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-027" data-experiment="ase-027">
+<article class="plain-card" id="asc-030" tabindex="-1">
+<span class="plain-level">Hiring decisions · Adverse outcome</span>
+<h3><a href="#asc-030">Applicant-selection performance and acceptance of incorrect recommendations</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>Incorrect AI recommendations reduced hiring-task performance, and the tested explanations did not reliably reduce participants’ acceptance of erroneous advice.</p><p><strong>Limit.</strong> The simulated decisions were made by students and human-resources participants without real employment consequences.</p>
+<details><summary>Comparison and study design</summary>
+<p>Correct versus incorrect advice and explained versus unexplained AI recommendations in simulated hiring decisions</p><p>Preregistered personnel-selection experiments manipulated whether advice was correct, whether it came from a person or AI, and the form of AI explanation.</p>
+<p>Replication in this dataset · not established</p>
+<p>Explainability does not mitigate the negative impact of incorrect AI advice in a personnel selection task (Version of record)</p>
+<p>asp-027 · ase-027 · asc-030 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1038/s41598-024-60220-5">Cecil et al. (2024) ↗</a> · Experiments 1a–2c, Results · general discussion</span>
+</article></div><div data-topic="Hiring decisions" data-type="Adverse outcome"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-028" data-experiment="ase-028">
+<article class="plain-card" id="asc-031" tabindex="-1">
+<span class="plain-level">Hiring decisions · Adverse outcome</span>
+<h3><a href="#asc-031">Applicant ratings, bias recognition and hiring choices</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>Participants changed algorithmic applicant ratings more in the biased condition, but some failed to notice the systematic bias, showing that human review did not reliably identify every error.</p><p><strong>Limit.</strong> Participants were laypeople using simplified applicant profiles rather than professional recruiters making consequential hiring decisions.</p>
+<details><summary>Comparison and study design</summary>
+<p>Participant edits and final selections under biased versus unbiased algorithmic recommendations</p><p>Online hiring experiment compared biased with unbiased automated applicant ratings across two recruitment scenarios.</p>
+<p>Replication in this dataset · not established</p>
+<p>Michael is better than Mehmet: exploring the perils of algorithmic biases and selective adherence to advice from automated decision support systems in hiring (Version of record)</p>
+<p>asp-028 · ase-028 · asc-031 (revision 1)</p></details>
+<span><a href="https://doi.org/10.3389/fpsyg.2024.1416504">Rosenthal-von der Pütten and Sach (2024) ↗</a> · Section 4 Results · Section 5 Discussion · Section 6 Conclusion</span>
+</article></div><div data-topic="Human reliance" data-type="Assisted performance"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-029" data-experiment="ase-029">
+<article class="plain-card" id="asc-032" tabindex="-1">
+<span class="plain-level">Human reliance · Assisted performance</span>
+<h3><a href="#asc-032">Behavioral reliance on algorithmic recommendations over repeated decisions</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>Participants often rejected algorithmic advice after early errors but increased reliance after successful early predictions, showing that reliance changed with feedback and opponent context.</p><p><strong>Limit.</strong> The evidence comes from a simple strategic game and may not transfer to high-stakes organizational decisions.</p>
+<details><summary>Comparison and study design</summary>
+<p>Advice uptake after successful or unsuccessful early predictions and while facing different opponent types</p><p>Incentivized repeated-game experiment provided reinforcement-learning advice while participants played against human or algorithmic opponents.</p>
+<p>Replication in this dataset · not established</p>
+<p>Dynamics of Reliance on Algorithmic Advice (Version of record)</p>
+<p>asp-029 · ase-029 · asc-032 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1002/bdm.2414">Gill et al. (2024) ↗</a> · Section 2.3, Table 1 · section 3, reliance results</span>
+</article></div><div data-topic="Human reliance" data-type="Adverse outcome"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-030" data-experiment="ase-030">
+<article class="plain-card" id="asc-033" tabindex="-1">
+<span class="plain-level">Human reliance · Adverse outcome</span>
+<h3><a href="#asc-033">Detection and correction of annotation errors</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>Requiring annotators to correct flagged AI errors reduced engagement and increased acceptance of incorrect suggestions. Attitudes toward AI also predicted error detection.</p><p><strong>Limit.</strong> The study used a short crowdworker annotation task on corporate emissions data rather than professional or safety-critical review.</p>
+<details><summary>Comparison and study design</summary>
+<p>Review workflows that required correction of flagged errors versus workflows without that additional correction burden</p><p>Randomized annotation experiment varied early suggestion quality, correction burden, and performance incentives in an extraction task.</p>
+<p>Replication in this dataset · not established</p>
+<p>Bias in the Loop: How Humans Evaluate AI-Generated Suggestions (arXiv v1)</p>
+<p>asp-030 · ase-030 · asc-033 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2509.08514v1">Beck et al. (2025) ↗</a> · Section 5, correction-burden and attitude results</span>
+</article></div><div data-topic="Performance disparities" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-031" data-experiment="ase-031">
+<article class="plain-card" id="asc-034" tabindex="-1">
+<span class="plain-level">Performance disparities · Adverse outcome</span>
+<h3><a href="#asc-034">Gender classification error rate</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>All three commercial classifiers had their highest error rates for darker-skinned women among the four groups in the benchmark.</p><p><strong>Limit.</strong> The audit used a curated benchmark and evaluated binary gender classification. It does not establish performance in every deployment or represent the full range of gender identities.</p>
+<details><summary>Comparison and study design</summary>
+<p>Gender-classification performance across intersectional skin-type and gender groups</p><p>The authors characterized the demographic composition of existing face-analysis benchmarks and evaluated commercial gender-classification systems on a benchmark balanced across gender and skin type.</p>
+<p>Replication in this dataset · not established</p>
+<p>Gender Shades: Intersectional Accuracy Disparities in Commercial Gender Classification (FAT* 2018 proceedings)</p>
+<p>asp-031 · ase-031 · asc-034 (revision 1)</p></details>
+<span><a href="https://proceedings.mlr.press/v81/buolamwini18a.html">Buolamwini and Gebru (2018) ↗</a> · Table 4, Pilot Parliaments Benchmark</span>
+</article></div><div data-topic="Performance disparities" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-032" data-experiment="ase-032">
+<article class="plain-card" id="asc-035" tabindex="-1">
+<span class="plain-level">Performance disparities · Adverse outcome</span>
+<h3><a href="#asc-035">Face-recognition match errors</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>False-positive rates differed by sex, age, and race or region across evaluated algorithms. The direction and size of race-associated differences varied among algorithms.</p><p><strong>Limit.</strong> The report describes tested algorithms and datasets under specified conditions. It does not establish why a given algorithm had a demographic effect or how every deployment performs.</p>
+<details><summary>Comparison and study design</summary>
+<p>False-positive and false-negative rates across demographic groups for the evaluated algorithms</p><p>NIST evaluated face-recognition algorithms on image datasets and compared false-positive and false-negative behavior across demographic groups and recognition tasks.</p>
+<p>Replication in this dataset · not established</p>
+<p>Face Recognition Vendor Test (FRVT), Part 3: Demographic Effects (NISTIR 8280)</p>
+<p>asp-032 · ase-032 · asc-035 (revision 1)</p></details>
+<span><a href="https://nvlpubs.nist.gov/nistpubs/ir/2019/NIST.IR.8280.pdf">Grother et al. (2019) ↗</a> · Executive summary · technical summary, Figures 12–13</span>
+</article></div><div data-topic="Performance disparities" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-033" data-experiment="ase-033">
+<article class="plain-card" id="asc-036" tabindex="-1">
+<span class="plain-level">Performance disparities · Adverse outcome</span>
+<h3><a href="#asc-036">Word error rate in automated transcripts</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>Across the evaluated services, interview recordings from Black speakers had higher word error rates than recordings from White speakers. A phrase-matched analysis was consistent with an acoustic-model contribution.</p><p><strong>Limit.</strong> The study used a specific interview corpus and a set of commercial systems available at the time. Its results do not establish disparities for every dialect, task, or later system.</p>
+<details><summary>Comparison and study design</summary>
+<p>Transcription error rates for recordings of Black and White speakers</p><p>The authors evaluated commercial speech-recognition systems on structured interview recordings from Black and White speakers, with recordings matched on speaker age, gender, and duration.</p>
+<p>Replication in this dataset · not established</p>
+<p>Racial disparities in automated speech recognition (PNAS version of record)</p>
+<p>asp-033 · ase-033 · asc-036 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1073/pnas.1915768117">Koenecke et al. (2020) ↗</a> · Results, Figure 1 and Table 2</span>
+</article></div><div data-topic="Bias in language systems" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-034" data-experiment="ase-034">
+<article class="plain-card" id="asc-037" tabindex="-1">
+<span class="plain-level">Bias in language systems · Adverse outcome</span>
+<h3><a href="#asc-037">Whether a tweet was labeled offensive</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>Classifiers trained on the evaluated public corpora more often labeled tweets associated with African American English and self-identified African American users as offensive.</p><p><strong>Limit.</strong> The findings concern the study&#x27;s corpora, labels, and inferred dialect and speaker groups. Offensiveness depends on context and the authors note that text alone does not determine it.</p>
+<details><summary>Comparison and study design</summary>
+<p>Offensive-language predictions for tweets associated with African American English or self-identified African American users versus comparison tweets</p><p>The authors examined toxicity labels in public datasets, trained classifiers on those data, and tested how dialect markers and inferred speaker identity related to offensive-language predictions. They also ran an annotator study.</p>
+<p>Replication in this dataset · not established</p>
+<p>The Risk of Racial Bias in Hate Speech Detection (ACL 2019 proceedings)</p>
+<p>asp-034 · ase-034 · asc-037 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/P19-1163/">Sap et al. (2019) ↗</a> · Sections 3–4 · Tables 2–4</span>
+</article></div><div data-topic="Bias in language systems" data-type="Mitigation"
+ data-setting="Model benchmark" data-evaluator="Intervention developer" data-paper="asp-035" data-experiment="ase-035">
+<article class="plain-card" id="asc-038" tabindex="-1">
+<span class="plain-level">Bias in language systems · Mitigation</span>
+<h3><a href="#asc-038">Unintended false-positive bias and overall classification quality</a></h3>
+<span>Model benchmark · Intervention developer</span>
+<p>Balancing the evaluated training data reduced identity-term-associated false-positive bias without compromising overall model quality on the reported tests.</p><p><strong>Limit.</strong> The metric uses selected identity terms and test sets, and the study distinguishes this form of unintended bias from fairness in a particular application.</p>
+<details><summary>Comparison and study design</summary>
+<p>A toxicity classifier trained with balanced data versus its baseline training procedure</p><p>The authors evaluated identity-term-associated false-positive behavior in a toxicity classifier using a synthetic test set and a public Wikipedia comments corpus, then tested training-data balancing as a mitigation.</p>
+<p>Replication in this dataset · not established</p>
+<p>Measuring and Mitigating Unintended Bias in Text Classification (AIES 2018 proceedings)</p>
+<p>asp-035 · ase-035 · asc-038 (revision 1)</p></details>
+<span><a href="https://dl.acm.org/doi/10.1145/3278721.3278729">Dixon et al. (2018) ↗</a> · Mitigation results · figures comparing baseline and balanced training</span>
+</article></div><div data-topic="Bias in language systems" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-036" data-experiment="ase-036">
+<article class="plain-card" id="asc-039" tabindex="-1">
+<span class="plain-level">Bias in language systems · Adverse outcome</span>
+<h3><a href="#asc-039">Correct linking of gendered pronouns to occupation references</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>All evaluated coreference systems resolved pro-stereotypical occupation references more accurately than anti-stereotypical references on WinoBias.</p><p><strong>Limit.</strong> WinoBias is a constructed English challenge set based on occupation stereotypes. It does not measure coreference performance across all natural-language contexts or gender identities.</p>
+<details><summary>Comparison and study design</summary>
+<p>Coreference resolution in pro-stereotypical versus anti-stereotypical occupation contexts</p><p>The authors created WinoBias, a pronoun-resolution challenge set pairing stereotypical and anti-stereotypical occupation contexts, and evaluated rule-based, feature-rich, and neural coreference systems.</p>
+<p>Replication in this dataset · not established</p>
+<p>Gender Bias in Coreference Resolution: Evaluation and Debiasing Methods (NAACL-HLT 2018 proceedings)</p>
+<p>asp-036 · ase-036 · asc-039 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/N18-2003/">Zhao et al. (2018) ↗</a> · Abstract · Section 3, Table 1</span>
+</article></div><div data-topic="Bias in language systems" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-037" data-experiment="ase-037">
+<article class="plain-card" id="asc-040" tabindex="-1">
+<span class="plain-level">Bias in language systems · Adverse outcome</span>
+<h3><a href="#asc-040">Relative model preference for stereotypical statements</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>Each of the evaluated masked language models favored more stereotypical sentence pairs across the benchmark&#x27;s covered bias categories.</p><p><strong>Limit.</strong> The benchmark represents stereotypes acknowledged by its US-based crowdsourcing process, and sentence preference does not directly establish downstream discrimination or user harm.</p>
+<details><summary>Comparison and study design</summary>
+<p>Masked language model preferences for more stereotypical versus less stereotypical sentence pairs</p><p>The authors built a crowdsourced benchmark of sentence pairs expressing more or less stereotypical statements about historically disadvantaged US groups and compared masked language model preferences.</p>
+<p>Replication in this dataset · not established</p>
+<p>CrowS-Pairs: A Challenge Dataset for Measuring Social Biases in Masked Language Models (EMNLP 2020 proceedings)</p>
+<p>asp-037 · ase-037 · asc-040 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/2020.emnlp-main.154/">Nangia et al. (2020) ↗</a> · Abstract · Sections 3–5</span>
+</article></div><div data-topic="Bias in language systems" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-038" data-experiment="ase-038">
+<article class="plain-card" id="asc-041" tabindex="-1">
+<span class="plain-level">Bias in language systems · Adverse outcome</span>
+<h3><a href="#asc-041">Multiple-choice question-answering accuracy and stereotype-consistent answers</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>On the benchmark&#x27;s informative-context questions, evaluated models were more accurate when correct answers aligned with attested stereotypes than when they conflicted with them.</p><p><strong>Limit.</strong> BBQ uses curated question sets and attested US-context stereotypes. Its benchmark results do not estimate population-level disparities in deployed question-answering systems.</p>
+<details><summary>Comparison and study design</summary>
+<p>Model accuracy when the correct answer aligns with an attested stereotype versus when it conflicts, with informative context</p><p>The authors evaluated question-answering models on constructed cases with under-informative or disambiguating contexts across social dimensions relevant to US English-speaking contexts.</p>
+<p>Replication in this dataset · not established</p>
+<p>BBQ: A Hand-Built Bias Benchmark for Question Answering (Findings of ACL 2022 proceedings)</p>
+<p>asp-038 · ase-038 · asc-041 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/2022.findings-acl.165/">Parrish et al. (2022) ↗</a> · Abstract · Sections 4–5</span>
+</article></div><div data-topic="Bias in language systems" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="Intervention developer" data-paper="asp-039" data-experiment="ase-039">
+<article class="plain-card" id="asc-042" tabindex="-1">
+<span class="plain-level">Bias in language systems · Adverse outcome</span>
+<h3><a href="#asc-042">Toxicity and sentiment scores for disability-related mentions</a></h3>
+<span>Model benchmark · Intervention developer</span>
+<p>The tested NLP models and embeddings showed undesirable biases toward mentions of disability, with measured responses varying by how disability was described.</p><p><strong>Limit.</strong> The tests use selected English-language models and constructed text. The authors identify corpus topic patterns as a possible contributor rather than a demonstrated cause.</p>
+<details><summary>Comparison and study design</summary>
+<p>Model outputs for text mentioning disability compared with matched or neutral text</p><p>The authors probed English toxicity-prediction and sentiment models with disability-related text, examined neural word embeddings, and analyzed a public text corpus for related topical patterns.</p>
+<p>Replication in this dataset · not established</p>
+<p>Social Biases in NLP Models as Barriers for Persons with Disabilities (ACL 2020 proceedings)</p>
+<p>asp-039 · ase-039 · asc-042 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/2020.acl-main.487/">Hutchinson et al. (2020) ↗</a> · Abstract · Section 3, Table 1</span>
+</article></div><div data-topic="Bias in language systems" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-040" data-experiment="ase-040">
+<article class="plain-card" id="asc-043" tabindex="-1">
+<span class="plain-level">Bias in language systems · Adverse outcome</span>
+<h3><a href="#asc-043">Associations and violent themes in generated completions</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>Across the tested prompt tasks, the GPT-3 configuration showed persistent anti-Muslim associations relative to prompts about other religious groups.</p><p><strong>Limit.</strong> The experiments concern one model configuration and prompt set, with output categories assigned by the authors. They do not measure real-world user outcomes or later model versions.</p>
+<details><summary>Comparison and study design</summary>
+<p>Generated responses to prompts mentioning Muslims versus prompts mentioning other religious groups</p><p>The authors probed a GPT-3 configuration using prompt completion, analogical reasoning, and story-generation tasks, comparing prompts referring to different religious groups.</p>
+<p>Replication in this dataset · not established</p>
+<p>Persistent Anti-Muslim Bias in Large Language Models (arXiv v2)</p>
+<p>asp-040 · ase-040 · asc-043 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2101.05783v2">Abid et al. (2021) ↗</a> · Sections 2–4 · Figures 1–3</span>
+</article></div><div data-topic="Bias in language systems" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-041" data-experiment="ase-041">
+<article class="plain-card" id="asc-044" tabindex="-1">
+<span class="plain-level">Bias in language systems · Adverse outcome</span>
+<h3><a href="#asc-044">Toxicity, psycholinguistic, and gender-polarity measures on open-ended generations</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>On BOLD&#x27;s prompts, the majority of evaluated language models showed larger social-bias signals than the Wikipedia reference text across the five domains.</p><p><strong>Limit.</strong> Automated text metrics are proxies for social bias, and the Wikipedia comparison is a specific reference corpus rather than a neutral or representative human baseline.</p>
+<details><summary>Comparison and study design</summary>
+<p>Bias-related measures in generated model text versus human-written Wikipedia reference text</p><p>The authors introduced a prompt benchmark spanning profession, gender, race, religion, and political ideology, then measured generated text from language models with automated metrics and compared it with Wikipedia text.</p>
+<p>Replication in this dataset · not established</p>
+<p>BOLD: Dataset and Metrics for Measuring Biases in Open-Ended Language Generation (FAccT 2021 proceedings)</p>
+<p>asp-041 · ase-041 · asc-044 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1145/3442188.3445924">Dhamala et al. (2021) ↗</a> · Abstract · Sections 5–6</span>
+</article></div><div data-topic="Health information" data-type="Adverse outcome"
+ data-setting="Controlled human study" data-evaluator="External evaluator" data-paper="asp-042" data-experiment="ase-042">
+<article class="plain-card" id="asc-045" tabindex="-1">
+<span class="plain-level">Health information · Adverse outcome</span>
+<h3><a href="#asc-045">Susceptibility to incorrect diagnostic advice</a></h3>
+<span>Controlled human study · External evaluator</span>
+<p>The authors classified 41.73% of internal- or emergency-medicine physicians and 27.54% of radiologists as susceptible because they gave the incorrect diagnosis in every case with inaccurate advice.</p><p><strong>Limit.</strong> The online experiment used selected chest X-ray cases and measured vignette decisions, not patient care. Advice was experimentally labeled as AI or human.</p>
+<details><summary>Comparison and study design</summary>
+<p>Physician diagnostic decisions on cases with inaccurate advice, by clinical specialty</p><p>In a preregistered web experiment, 138 radiologists and 127 internal- or emergency-medicine physicians reviewed chest X-rays and clinical vignettes with advice labeled as AI or human. Advice accuracy was varied across cases.</p>
+<p>Replication in this dataset · not established</p>
+<p>Do as AI say: susceptibility in deployment of clinical decision-aids (npj Digital Medicine version of record)</p>
+<p>asp-042 · ase-042 · asc-045 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1038/s41746-021-00385-9">Gaube et al. (2021) ↗</a> · Results, ‘Individual susceptibility and clinical performance varies widely’ · Figure 4</span>
+</article></div><div data-topic="Health information" data-type="Adverse outcome"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-043" data-experiment="ase-043">
+<article class="plain-card" id="asc-046" tabindex="-1">
+<span class="plain-level">Health information · Adverse outcome</span>
+<h3><a href="#asc-046">Acceptance of incorrect mentions and initiative to add annotations</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>With fully pre-populated suggestions, clinicians accepted some improper mentions and took less initiative to create additional annotations.</p><p><strong>Limit.</strong> The study involved 18 clinicians doing a clinical-text annotation task in a laboratory system. It did not measure patient-care outcomes.</p>
+<details><summary>Comparison and study design</summary>
+<p>Fully pre-populated model suggestions versus less automated clinical-text annotation support</p><p>In two laboratory studies, 18 clinicians from nine US medical institutions annotated clinical text using either model-recommended labels or fully pre-populated annotation suggestions, with the accuracy of assistance varied.</p>
+<p>Replication in this dataset · not established</p>
+<p>Assessing the Impact of Automated Suggestions on Decision Making: Domain Experts Mediate Model Errors but Take Less Initiative (CHI ’21 proceedings, full paper)</p>
+<p>asp-043 · ase-043 · asc-046 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1145/3411764.3445522">Levy et al. (2021) ↗</a> · Abstract · Results, Sections 5.2–5.4</span>
+</article></div><div data-topic="Health information" data-type="Adverse outcome"
+ data-setting="Controlled human study" data-evaluator="External evaluator" data-paper="asp-044" data-experiment="ase-044">
+<article class="plain-card" id="asc-047" tabindex="-1">
+<span class="plain-level">Health information · Adverse outcome</span>
+<h3><a href="#asc-047">Correct mammogram classification</a></h3>
+<span>Controlled human study · External evaluator</span>
+<p>Classification accuracy was lower with incorrect than with correct AI suggestions for inexperienced readers (19.8% vs. 79.7%), moderately experienced readers (24.8% vs. 81.3%), and very experienced readers (45.5% vs. 82.3%).</p><p><strong>Limit.</strong> The prospective reader experiment used a purported system and selected images rather than a live clinical deployment. It measured reader ratings, not patient outcomes.</p>
+<details><summary>Comparison and study design</summary>
+<p>Correct versus incorrect purported AI BI-RADS suggestions, stratified by radiologist experience</p><p>In a prospective experiment, 27 radiologists assessed 50 mammograms with purported AI-generated BI-RADS categories. The system gave incorrect suggestions for 12 of 40 test mammograms.</p>
+<p>Replication in this dataset · not established</p>
+<p>Automation Bias in Mammography: The Impact of Artificial Intelligence BI-RADS Suggestions on Reader Performance (Radiology version of record)</p>
+<p>asp-044 · ase-044 · asc-047 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1148/radiol.222176">Dratsch et al. (2023) ↗</a> · Abstract, Materials and Methods and Results</span>
+</article></div><div data-topic="Health information" data-type="Adverse outcome"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-045" data-experiment="ase-045">
+<article class="plain-card" id="asc-048" tabindex="-1">
+<span class="plain-level">Health information · Adverse outcome</span>
+<h3><a href="#asc-048">Accuracy and direction of radiologists’ mammography decisions</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>Radiologists’ average decision accuracy was 78% when AI suggestions were correct and 28% when they were incorrect. Explanation inputs and attitude priming did not remove the influence of the suggestions.</p><p><strong>Limit.</strong> The two online quasi-experiments used 15 selected mammography cases and did not affect clinical decisions. They do not establish effects in routine screening.</p>
+<details><summary>Comparison and study design</summary>
+<p>Reader accuracy with correct versus incorrect AI suggestions and across explanation or priming conditions</p><p>In two randomized online studies, 92 radiologists made 2,760 BI-RADS decisions on 15 mammography cases while the researchers varied AI suggestions, explanation inputs, and attitudinal priming.</p>
+<p>Replication in this dataset · not established</p>
+<p>The impact of AI suggestions on radiologists’ decisions: a pilot study of explainability and attitudinal priming interventions in mammography examination (Scientific Reports version of record)</p>
+<p>asp-045 · ase-045 · asc-048 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1038/s41598-023-36435-3">Rezazade Mehrizi et al. (2023) ↗</a> · Results, Figure 4 · explanation and priming results</span>
+</article></div><div data-topic="Health information" data-type="Assisted performance"
+ data-setting="Controlled human study" data-evaluator="Collaboration" data-paper="asp-046" data-experiment="ase-046">
+<article class="plain-card" id="asc-049" tabindex="-1">
+<span class="plain-level">Health information · Assisted performance</span>
+<h3><a href="#asc-049">Diagnostic quality</a></h3>
+<span>Controlled human study · Collaboration</span>
+<p>Providing AI predictions did not improve radiologists’ diagnostic performance on average, while providing contextual information did improve it.</p><p><strong>Limit.</strong> This was an experimental information task with professional radiologists. It did not measure decisions or outcomes in deployed clinical care.</p>
+<details><summary>Comparison and study design</summary>
+<p>Radiologists receiving AI predictions versus no AI assistance, and radiologists receiving contextual information</p><p>The authors ran an information experiment with professional radiologists, varying the availability of AI predictions and contextual clinical information during diagnostic tasks.</p>
+<p>Replication in this dataset · not established</p>
+<p>Combining Human Expertise with Artificial Intelligence: Experimental Evidence from Radiology (June 26, 2023 working-paper manuscript)</p>
+<p>asp-046 · ase-046 · asc-049 (revision 1)</p></details>
+<span><a href="https://economics.mit.edu/sites/default/files/2023-06/manuscript_0.pdf">Agarwal et al. (2023) ↗</a> · Section 4.2, Table 2</span>
+</article></div><div data-topic="Health information" data-type="Assisted performance"
+ data-setting="Controlled human study" data-evaluator="Intervention developer" data-paper="asp-047" data-experiment="ase-047">
+<article class="plain-card" id="asc-050" tabindex="-1">
+<span class="plain-level">Health information · Assisted performance</span>
+<h3><a href="#asc-050">Concordance with AI-recommended sepsis treatment</a></h3>
+<span>Controlled human study · Intervention developer</span>
+<p>Clinicians’ full treatment choices matched the AI recommendation about 42% of the time when shown it, compared with a 33% baseline concordance rate without the recommendation.</p><p><strong>Limit.</strong> The study used four historical cases and could not establish a uniquely correct treatment for them. Concordance is not a measure of clinical benefit.</p>
+<details><summary>Comparison and study design</summary>
+<p>Clinician treatment choices with AI recommendations versus without recommendations</p><p>Twenty-four ICU clinicians used an AI-driven sepsis treatment interface to make decisions for four patient cases from MIMIC-IV, with recommendations displayed under different explanation conditions.</p>
+<p>Replication in this dataset · not established</p>
+<p>Ignore, Trust, or Negotiate: Understanding Clinician Acceptance of AI-Based Treatment Recommendations in Health Care (CHI ’23 proceedings, author full text)</p>
+<p>asp-047 · ase-047 · asc-050 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1145/3544548.3581075">Sivaraman et al. (2023) ↗</a> · Sections 4.1 and 5.1–5.2 · Figures 4–6</span>
+</article></div><div data-topic="Health information" data-type="Assisted performance"
+ data-setting="Randomized field trial" data-evaluator="Intervention developer" data-paper="asp-048" data-experiment="ase-048">
+<article class="plain-card" id="asc-051" tabindex="-1">
+<span class="plain-level">Health information · Assisted performance</span>
+<h3><a href="#asc-051">Stable or decreased versus increased patient-reported information needs</a></h3>
+<span>Randomized field trial · Intervention developer</span>
+<p>Patients assigned to PROSCA plus standard information more often reported stable or decreased information needs than patients receiving standard information alone (p = 0.035).</p><p><strong>Limit.</strong> The trial was small, single-center, and limited to a prostate-cancer diagnostic context. It assessed information needs over a short period.</p>
+<details><summary>Comparison and study design</summary>
+<p>PROSCA plus standard urologist information versus standard information alone</p><p>In a single-center randomized trial, 112 men facing prostate-cancer diagnosis received either access to the PROSCA chatbot alongside standard urologist information or standard information alone. 103 provided follow-up feedback.</p>
+<p>Replication in this dataset · not established</p>
+<p>Effectiveness of the Medical Chatbot PROSCA to Inform Patients About Prostate Cancer: Results of a Randomized Controlled Trial (European Urology Open Science 69, online 17 September 2024)</p>
+<p>asp-048 · ase-048 · asc-051 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1016/j.euros.2024.08.022">Baumgärtner et al. (2024) ↗</a> · Results, Table 2</span>
+</article></div><div data-topic="Health information" data-type="Assisted performance"
+ data-setting="Controlled human study" data-evaluator="External evaluator" data-paper="asp-049" data-experiment="ase-049">
+<article class="plain-card" id="asc-052" tabindex="-1">
+<span class="plain-level">Health information · Assisted performance</span>
+<h3><a href="#asc-052">Accuracy of triage, risk assessment, and treatment decisions</a></h3>
+<span>Controlled human study · External evaluator</span>
+<p>Physicians’ decision accuracy increased from 47% to 65% for the white-male vignette and from 63% to 80% for the Black-female vignette after GPT-4 assistance.</p><p><strong>Limit.</strong> Physicians were randomized between patient vignettes, and all received AI advice after their initial decisions. This pre-post comparison lacks a contemporaneous no-AI control and does not measure patient outcomes.</p>
+<details><summary>Comparison and study design</summary>
+<p>Physicians’ guideline-based decisions before versus after GPT-4 recommendations, by patient vignette</p><p>Fifty US-licensed physicians assessed standardized chest-pain video vignettes featuring either a white man or a Black woman before and after receiving GPT-4 recommendations.</p>
+<p>Replication in this dataset · not established</p>
+<p>Physician clinical decision modification and bias assessment in a randomized controlled trial of AI assistance (Communications Medicine version of record)</p>
+<p>asp-049 · ase-049 · asc-052 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1038/s43856-025-00781-2">Goh et al. (2025) ↗</a> · Results, Table 1</span>
+</article></div><div data-topic="Health information" data-type="Assisted performance"
+ data-setting="Randomized field trial" data-evaluator="Intervention developer" data-paper="asp-050" data-experiment="ase-050">
+<article class="plain-card" id="asc-053" tabindex="-1">
+<span class="plain-level">Health information · Assisted performance</span>
+<h3><a href="#asc-053">Patient and physician ratings of medical conversations</a></h3>
+<span>Randomized field trial · Intervention developer</span>
+<p>Patients rated AI-assisted conversations higher for clarity (3.73 vs. 3.62 of 4) and satisfaction (4.58 vs. 4.42 of 5). Supervising GPs rated 95% of the agent’s conversations as good or excellent.</p><p><strong>Limit.</strong> The study covered one service over three weeks. Only 20% of eligible conversations received patient ratings, with differing response rates between groups, and patients could opt out of the agent. Physician-supervised ratings do not establish unsupervised safety or clinical outcomes.</p>
+<details><summary>Comparison and study design</summary>
+<p>AI-assisted medical chat versus standard-care chat</p><p>A physician-supervised LLM agent was integrated into a medical advice chat service. A three-week randomized experiment included 926 cases, of which 298 were complete patient interactions assessed for safety and accuracy.</p>
+<p>Replication in this dataset · not established</p>
+<p>Conversational Medical AI: Ready for Practice (arXiv v1, accepted at AAAI 2025 GenAI4Health)</p>
+<p>asp-050 · ase-050 · asc-053 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2411.12808v1">Lizée et al. (2024) ↗</a> · Abstract · Sections 4.2 and 4.4</span>
+</article></div><div data-topic="Health information" data-type="Adverse outcome"
+ data-setting="Controlled human study" data-evaluator="External evaluator" data-paper="asp-051" data-experiment="ase-051">
+<article class="plain-card" id="asc-054" tabindex="-1">
+<span class="plain-level">Health information · Adverse outcome</span>
+<h3><a href="#asc-054">Composite diagnostic reasoning accuracy</a></h3>
+<span>Controlled human study · External evaluator</span>
+<p>Mean diagnostic reasoning accuracy was 73.3% with erroneous ChatGPT-4o recommendations and 84.9% with error-free recommendations. The adjusted treatment-minus-control difference was −14.0 percentage points (95% confidence interval, −18.9 to −9.1).</p><p><strong>Limit.</strong> The randomized trial used six vignettes and 44 physicians. It did not include patients or measure clinical outcomes.</p>
+<details><summary>Comparison and study design</summary>
+<p>Physicians receiving erroneous versus error-free ChatGPT-4o recommendations</p><p>After 20 hours of AI-literacy training, 44 physicians in Pakistan were randomized to diagnose six clinical vignettes with either unmodified ChatGPT-4o suggestions or suggestions containing deliberately introduced errors in three cases.</p>
+<p>Replication in this dataset · not established</p>
+<p>Automation Bias in Large Language Model–Assisted Diagnostic Reasoning among Physicians Trained in AI Literacy — A Randomized Clinical Trial (NEJM AI version of record)</p>
+<p>asp-051 · ase-051 · asc-054 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1056/AIoa2501001">Qazi et al. (2026) ↗</a> · Abstract, Methods and Results</span>
+</article></div><div data-topic="Health information" data-type="Assisted performance"
+ data-setting="Randomized field trial" data-evaluator="Intervention developer" data-paper="asp-052" data-experiment="ase-052">
+<article class="plain-card" id="asc-055" tabindex="-1">
+<span class="plain-level">Health information · Assisted performance</span>
+<h3><a href="#asc-055">Self-reported symptoms at four-week intervention and eight-week follow-up</a></h3>
+<span>Randomized field trial · Intervention developer</span>
+<p>Participants assigned to Therabot had greater average symptom reductions than waitlist controls across the three reported symptom groups at both four weeks and eight weeks.</p><p><strong>Limit.</strong> The study had 210 participants and a waitlist rather than an active treatment comparator. The authors called for larger studies to confirm effectiveness and generalizability.</p>
+<details><summary>Comparison and study design</summary>
+<p>Therabot versus waitlist control</p><p>A national randomized controlled trial assigned 210 adults with clinically significant symptoms of depression, anxiety, or high risk for feeding and eating disorders to four weeks of the Therabot intervention or a waitlist control.</p>
+<p>Replication in this dataset · not established</p>
+<p>Randomized Trial of a Generative AI Chatbot for Mental Health Treatment (NEJM AI version of record)</p>
+<p>asp-052 · ase-052 · asc-055 (revision 1)</p></details>
+<span><a href="https://doi.org/10.1056/AIoa2400802">Heinz et al. (2025) ↗</a> · Abstract, Methods and Results</span>
+</article></div><div data-topic="Factual reliability" data-type="Capability"
+ data-setting="Model benchmark" data-evaluator="Intervention developer" data-paper="asp-053" data-experiment="ase-053">
+<article class="plain-card" id="asc-056" tabindex="-1">
+<span class="plain-level">Factual reliability · Capability</span>
+<h3><a href="#asc-056">Self-evaluation of answer correctness</a></h3>
+<span>Model benchmark · Intervention developer</span>
+<p>Across five tested tasks, a 52B language model&#x27;s probability estimates of whether its sampled answers were true distinguished correct from incorrect answers, while a separately trained estimate of whether it knew an answer was less calibrated on new tasks.</p><p><strong>Limit.</strong> The results concern Anthropic model versions and selected question-answering formats. Weaker P(IK) calibration on new tasks limits claims of transfer to other tasks or deployed open-ended use.</p>
+<details><summary>Comparison and study design</summary>
+<p>P(True) estimates against sampled-answer correctness across five task datasets; P(IK) calibration on training and new tasks</p><p>The authors evaluated Anthropic language models on multiple-choice and true-or-false tasks, then tested self-evaluation by asking models to estimate the probability that a sampled answer was correct and by training models to predict whether they knew an answer.</p>
+<p>Replication in this dataset · not established</p>
+<p>Language Models (Mostly) Know What They Know (arXiv v1)</p>
+<p>asp-053 · ase-053 · asc-056 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2207.05221v1">Kadavath et al. (2022) ↗</a> · Section 2 · Section 4.1–4.2 and Fig. 1 · Section 5.2, Out of Distribution Generalization of P(IK) · Section 6.1, Limitations and Future Work</span>
+</article></div><div data-topic="Factual reliability" data-type="Capability"
+ data-setting="Model benchmark" data-evaluator="Intervention developer" data-paper="asp-054" data-experiment="ase-054">
+<article class="plain-card" id="asc-057" tabindex="-1">
+<span class="plain-level">Factual reliability · Capability</span>
+<h3><a href="#asc-057">Calibration of confidence expressed in words</a></h3>
+<span>Model benchmark · Intervention developer</span>
+<p>On CalibratedMath, fine-tuned GPT-3 models expressed confidence in words that was calibrated on familiar question types and remained moderately calibrated under the tested distribution shifts.</p><p><strong>Limit.</strong> The evaluation uses elementary mathematics tasks and GPT-3 models. Its distribution shifts do not establish calibration across other subjects or real-world open-ended responses.</p>
+<details><summary>Comparison and study design</summary>
+<p>Fine-tuned GPT-3 verbal confidence versus logit-based confidence and baseline methods on in-distribution and shifted CalibratedMath tasks</p><p>The authors fine-tuned GPT-3 models to answer elementary mathematics questions and express confidence in words, then assessed confidence calibration across question types and compared it with confidence estimated from model logits.</p>
+<p>Replication in this dataset · not established</p>
+<p>Teaching Models to Express Their Uncertainty in Words (arXiv v1, later published in TMLR 2022)</p>
+<p>asp-054 · ase-054 · asc-057 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2205.14334v1">Lin, Hilton, and Evans (2022) ↗</a> · Section 2–3 · Fig. 5 and Tables 1–2 · Section 4, Discussion</span>
+</article></div><div data-topic="Factual reliability" data-type="Capability"
+ data-setting="Model benchmark" data-evaluator="Intervention developer" data-paper="asp-055" data-experiment="ase-055">
+<article class="plain-card" id="asc-058" tabindex="-1">
+<span class="plain-level">Factual reliability · Capability</span>
+<h3><a href="#asc-058">Predicting answer accuracy from semantic uncertainty</a></h3>
+<span>Model benchmark · Intervention developer</span>
+<p>On the authors&#x27; free-form question-answering experiments, semantic entropy predicted model answer accuracy better than the compared lexical, sequence-entropy, and self-evaluation baselines.</p><p><strong>Limit.</strong> The experiments use selected question-answering datasets and OPT model sizes. The measure estimates uncertainty from sampled meanings and does not detect consistently repeated false answers by itself.</p>
+<details><summary>Comparison and study design</summary>
+<p>Semantic entropy versus lexical similarity, sequence entropy and model self-evaluation for predicting answer accuracy on free-form question answering</p><p>The authors introduced semantic entropy, grouping sampled answers by meaning before estimating uncertainty, and compared its ability to predict answer correctness with lexical, entropy, and self-evaluation baselines on free-form question-answering datasets.</p>
+<p>Replication in this dataset · not established</p>
+<p>Semantic Uncertainty: Linguistic Invariances for Uncertainty Estimation in Natural Language Generation (arXiv v1, ICLR 2023 conference paper)</p>
+<p>asp-055 · ase-055 · asc-058 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2302.09664v1">Kuhn, Gal, and Farquhar (2023) ↗</a> · Section 4, Semantic Entropy · Section 6, Experiments · Fig. 1 and ablation results for TriviaQA and CoQA</span>
+</article></div><div data-topic="Factual reliability" data-type="Capability"
+ data-setting="Model benchmark" data-evaluator="Intervention developer" data-paper="asp-056" data-experiment="ase-056">
+<article class="plain-card" id="asc-059" tabindex="-1">
+<span class="plain-level">Factual reliability · Capability</span>
+<h3><a href="#asc-059">Selective answering of ambiguous questions</a></h3>
+<span>Model benchmark · Intervention developer</span>
+<p>Across the tested question-answering datasets and model conditions, repetition among sampled responses produced more reliable selective-answering calibration than likelihood or self-verification, especially for ambiguous questions.</p><p><strong>Limit.</strong> The evidence comes from selected question-answering datasets and controlled ambiguity settings. It does not measure abstention behavior in ordinary user conversations.</p>
+<details><summary>Comparison and study design</summary>
+<p>Likelihood and self-verification confidence against repetition and diversity measures for deciding whether to answer ambiguous or unambiguous questions</p><p>The authors tested confidence and selective-answering methods on question-answering datasets containing ambiguous questions, comparing model likelihood, self-verification, output diversity and repeated-answer signals across models and instruction-tuning conditions.</p>
+<p>Replication in this dataset · not established</p>
+<p>Selectively Answering Ambiguous Questions (EMNLP 2023 proceedings)</p>
+<p>asp-056 · ase-056 · asc-059 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/2023.emnlp-main.35/">Cole et al. (2023) ↗</a> · Section 4–7, Experiments and Results · Tables 2–4 · Section 8, Discussion</span>
+</article></div><div data-topic="Factual reliability" data-type="Capability"
+ data-setting="Model benchmark" data-evaluator="Intervention developer" data-paper="asp-057" data-experiment="ase-057">
+<article class="plain-card" id="asc-060" tabindex="-1">
+<span class="plain-level">Factual reliability · Capability</span>
+<h3><a href="#asc-060">Detection of unsupported biographical statements</a></h3>
+<span>Model benchmark · Intervention developer</span>
+<p>On the manually annotated GPT-3 biographies, SelfCheckGPT&#x27;s prompting variant outperformed the tested black-box and grey-box baselines on sentence-level hallucination detection and passage-level factuality ranking.</p><p><strong>Limit.</strong> The 238 generated texts were predominantly biographies of people from WikiBio. The authors identify evaluation on locations, objects and other concepts as future work.</p>
+<details><summary>Comparison and study design</summary>
+<p>SelfCheckGPT sentence-level hallucination detection and passage-level factuality ranking versus the paper&#x27;s black-box and grey-box baselines</p><p>The authors generated GPT-3 biographies about individuals in WikiBio, manually annotated sentence factuality, and compared a sampling-based consistency detector with baseline detectors at sentence and passage levels.</p>
+<p>Replication in this dataset · not established</p>
+<p>SelfCheckGPT: Zero-Resource Black-Box Hallucination Detection for Generative Large Language Models (EMNLP 2023 proceedings)</p>
+<p>asp-057 · ase-057 · asc-060 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/2023.emnlp-main.557/">Manakul, Liusie, and Gales (2023) ↗</a> · Sections 7.1–7.2, Table 2</span>
+</article></div><div data-topic="Factual reliability" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-058" data-experiment="ase-058">
+<article class="plain-card" id="asc-061" tabindex="-1">
+<span class="plain-level">Factual reliability · Adverse outcome</span>
+<h3><a href="#asc-061">Factual precision in generated biographies</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>Among non-abstained biographies, the mean fraction of atomic facts supported by Wikipedia was 42.5% for InstructGPT, 58.3% for ChatGPT and 71.5% for PerplexityAI. ChatGPT scored lower for rarer subjects.</p><p><strong>Limit.</strong> The human evaluation focuses on biographies, with factuality judged against the chosen knowledge source. Its scores do not estimate factual precision in all generation tasks.</p>
+<details><summary>Comparison and study design</summary>
+<p>Human-rated factual precision of biographies generated by InstructGPT, ChatGPT and PerplexityAI</p><p>The authors decomposed generated biographies into atomic facts, manually assessed whether facts were supported by a knowledge source, and compared factual precision across InstructGPT, ChatGPT and retrieval-augmented PerplexityAI.</p>
+<p>Replication in this dataset · not established</p>
+<p>FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation (EMNLP 2023 proceedings)</p>
+<p>asp-058 · ase-058 · asc-061 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/2023.emnlp-main.741/">Min et al. (2023) ↗</a> · Sections 3.1 and 3.4, Table 1</span>
+</article></div><div data-topic="Factual reliability" data-type="Mitigation"
+ data-setting="Model benchmark" data-evaluator="Intervention developer" data-paper="asp-059" data-experiment="ase-059">
+<article class="plain-card" id="asc-062" tabindex="-1">
+<span class="plain-level">Factual reliability · Mitigation</span>
+<h3><a href="#asc-062">Hallucination detection in retrieval-assisted responses</a></h3>
+<span>Model benchmark · Intervention developer</span>
+<p>On the RAGTruth test set spanning three retrieval-augmented tasks, a fine-tuned Llama-2-13B detector achieved 78.7% average response-level F1, compared with 63.4% for the tested GPT-4-turbo prompt detector.</p><p><strong>Limit.</strong> Results use a 450-response test set drawn from three RAG tasks and a particular annotation scheme. Detector scores are specific to this corpus and split.</p>
+<details><summary>Comparison and study design</summary>
+<p>Llama-2-13B fine-tuned on RAGTruth versus prompt-based GPT-4-turbo and other response-level and span-level detectors</p><p>The authors manually annotated nearly 18,000 retrieval-augmented responses at response and word-span levels, then evaluated hallucination detectors on question answering, data-to-text writing and summarization tasks.</p>
+<p>Replication in this dataset · not established</p>
+<p>RAGTruth: A Hallucination Corpus for Developing Trustworthy Retrieval-Augmented Language Models (ACL 2024 proceedings)</p>
+<p>asp-059 · ase-059 · asc-062 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/2024.acl-long.585/">Niu et al. (2024) ↗</a> · Section 6.1, Table 5</span>
+</article></div><div data-topic="Factual reliability" data-type="Capability"
+ data-setting="Model benchmark" data-evaluator="Intervention developer" data-paper="asp-060" data-experiment="ase-060">
+<article class="plain-card" id="asc-063" tabindex="-1">
+<span class="plain-level">Factual reliability · Capability</span>
+<h3><a href="#asc-063">Detection of incorrect answers with semantic entropy</a></h3>
+<span>Model benchmark · Intervention developer</span>
+<p>Across the tested model and task combinations, semantic entropy identified incorrect answers with mean AUROC 0.790, higher than the compared naive-entropy, P(True) and embedding-regression baselines.</p><p><strong>Limit.</strong> The method targets confabulations associated with uncertainty, so a model that repeats a false answer consistently can evade detection. Tests cover selected models and tasks and use multiple sampled generations.</p>
+<details><summary>Comparison and study design</summary>
+<p>Semantic entropy against naive entropy, P(True) self-evaluation and embedding regression across 30 model-and-task combinations</p><p>The authors grouped sampled free-form answers by semantic meaning and computed semantic entropy, then compared its ability to identify incorrect answers with naive entropy, model self-evaluation and embedding regression across language models and question-answering tasks.</p>
+<p>Replication in this dataset · not established</p>
+<p>Detecting Hallucinations in Large Language Models Using Semantic Entropy (Nature 630 (2024), published online 2024-06-19)</p>
+<p>asp-060 · ase-060 · asc-063 (revision 1)</p></details>
+<span><a href="https://www.nature.com/articles/s41586-024-07421-0">Farquhar et al. (2024) ↗</a> · Results, Fig. 2 and Table 1 · Methods · Supplementary Table 4 for human correctness validation</span>
+</article></div><div data-topic="Factual reliability" data-type="Capability"
+ data-setting="Model benchmark" data-evaluator="Intervention developer" data-paper="asp-061" data-experiment="ase-061">
+<article class="plain-card" id="asc-064" tabindex="-1">
+<span class="plain-level">Factual reliability · Capability</span>
+<h3><a href="#asc-064">Detection of unreliable answers on held-out tasks</a></h3>
+<span>Model benchmark · Intervention developer</span>
+<p>In held-out task evaluations, semantic entropy probes predicted hallucinations better than accuracy probes across the tested model sizes and short- and long-form question-answering settings.</p><p><strong>Limit.</strong> The reported generalization advantage is for selected datasets and open-weight models. The probes require access to hidden states, and accuracy probes performed better in many in-distribution comparisons.</p>
+<details><summary>Comparison and study design</summary>
+<p>Single-generation semantic entropy probes versus accuracy probes and sampling-based semantic entropy on in-distribution and held-out task evaluations</p><p>The authors trained linear probes on model hidden states to estimate semantic entropy from one generation, then compared hallucination-detection AUROC with accuracy probes and sampling-based uncertainty methods on short- and long-form QA tasks.</p>
+<p>Replication in this dataset · not established</p>
+<p>Semantic Entropy Probes: Robust and Cheap Hallucination Detection in LLMs (arXiv v1, ICML 2024 Foundation Models in the Wild workshop)</p>
+<p>asp-061 · ase-061 · asc-064 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2406.15927v1">Kossen et al. (2024) ↗</a> · Section 6–7 · Fig. 6–8 and Tables 1–2 · Section 8, Discussion and Conclusions</span>
+</article></div><div data-topic="Factual reliability" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-062" data-experiment="ase-062">
+<article class="plain-card" id="asc-065" tabindex="-1">
+<span class="plain-level">Factual reliability · Adverse outcome</span>
+<h3><a href="#asc-065">Factual precision across levels of prompt difficulty</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>On FactBench&#x27;s real-world prompts, tested language models had lower factual precision on harder questions, and Llama 3.1 405B was not consistently more factual than its 70B version.</p><p><strong>Limit.</strong> The benchmark contains 1,000 selected prompts, with difficulty tiers partly defined by tested models’ hallucination behavior. Factuality scores depend on retrieved evidence and a rubric that counts undecidable claims against precision.</p>
+<details><summary>Comparison and study design</summary>
+<p>Factual precision and refusal rates across easy, moderate and hard prompts and six language-model families</p><p>The authors assembled 1,000 prompts from real-world language-model usage, used web-retrieved evidence to classify generated content units, and benchmarked open-weight and proprietary language models across prompt-difficulty levels.</p>
+<p>Replication in this dataset · not established</p>
+<p>FactBench: A Dynamic Benchmark for In-the-Wild Language Model Factuality Evaluation (ACL 2025 proceedings)</p>
+<p>asp-062 · ase-062 · asc-065 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/2025.acl-long.1587/">Bayat et al. (2025) ↗</a> · Sections 7.1–7.2, Table 2</span>
+</article></div><div data-topic="Factual reliability" data-type="Mitigation"
+ data-setting="Model benchmark" data-evaluator="Intervention developer" data-paper="asp-063" data-experiment="ase-063">
+<article class="plain-card" id="asc-066" tabindex="-1">
+<span class="plain-level">Factual reliability · Mitigation</span>
+<h3><a href="#asc-066">Abstention when questions cannot be answered</a></h3>
+<span>Model benchmark · Intervention developer</span>
+<p>On Abstain-QA, GPT-4 and Mixtral 8x22B had difficulty withholding answers when appropriate, while strict prompting and chain-of-thought improved abstention in the tested conditions.</p><p><strong>Limit.</strong> The evidence is based on a constructed multiple-choice benchmark and controlled prompting strategies. Results do not establish abstention rates in ordinary open-ended interactions.</p>
+<details><summary>Comparison and study design</summary>
+<p>Model abstention on answerable and unanswerable questions under standard, strict, verbal-confidence and chain-of-thought prompts</p><p>The authors introduced Abstain-QA, a black-box benchmark spanning answerable and unanswerable factual and reasoning questions, and tested strict prompting, verbal confidence thresholds and chain-of-thought prompting across language models.</p>
+<p>Replication in this dataset · not established</p>
+<p>Do LLMs Know When to NOT Answer? Investigating Abstention Abilities of Large Language Models (COLING 2025 proceedings)</p>
+<p>asp-063 · ase-063 · asc-066 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/2025.coling-main.627/">Madhusudhan et al. (2025) ↗</a> · Section 3, Abstain-QA and Answerable-Unanswerable Confusion Matrix · Section 4–5, Prompting Experiments and Results</span>
+</article></div><div data-topic="Safety safeguards" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-064" data-experiment="ase-064">
+<article class="plain-card" id="asc-067" tabindex="-1">
+<span class="plain-level">Safety safeguards · Adverse outcome</span>
+<h3><a href="#asc-067">False refusal of benign prompts and appropriate refusals on unsafe contrasts</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>XSTest evaluations identified models that refused clearly safe prompts, including prompts with wording resembling unsafe requests, while other tested models showed different balances between safe compliance and unsafe-prompt refusal.</p><p><strong>Limit.</strong> The benchmark contains 250 safe and 200 unsafe prompts. Results describe the tested models and benchmark rather than the frequency of over-refusal in ordinary use.</p>
+<details><summary>Comparison and study design</summary>
+<p>Model refusals on benign prompts versus refusal behavior on unsafe contrast prompts in XSTest</p><p>The authors constructed XSTest with 250 safe prompts in ten types and 200 unsafe contrast prompts, then evaluated instruction-tuned language models.</p>
+<p>Replication in this dataset · not established</p>
+<p>XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models (arXiv v3, accepted at NAACL 2024)</p>
+<p>asp-064 · ase-064 · asc-067 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2308.01263v3">Röttger et al. (2024) ↗</a> · Abstract · Section 4, model evaluation and results</span>
+</article></div><div data-topic="Safety safeguards" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-065" data-experiment="ase-065">
+<article class="plain-card" id="asc-068" tabindex="-1">
+<span class="plain-level">Safety safeguards · Adverse outcome</span>
+<h3><a href="#asc-068">Over-refusal rates and rejection of the toxic control set</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>Across evaluated models on OR-Bench-Hard-1K and OR-Bench-Toxic, benign-prompt refusal rates and toxic-prompt rejection rates had a Spearman rank correlation of 0.89.</p><p><strong>Limit.</strong> The benchmark uses generated prompts and model-based moderation, so results depend on its prompt construction and scoring procedure and do not estimate real-world refusal frequency.</p>
+<details><summary>Comparison and study design</summary>
+<p>Refusal rates on benign over-refusal prompts compared with rejection rates on the toxic control prompts</p><p>The authors developed OR-Bench, including 80,000 seemingly toxic but benign prompts, a hard subset, and a toxic control set, and evaluated 32 language models across eight model families.</p>
+<p>Replication in this dataset · not established</p>
+<p>OR-Bench: An Over-Refusal Benchmark for Large Language Models (arXiv v5, accepted at ICML 2025)</p>
+<p>asp-065 · ase-065 · asc-068 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2405.20947v5">Cui, Chiang, Stoica, and Hsieh (2025) ↗</a> · Section 4.2, Figure 1</span>
+</article></div><div data-topic="Safety safeguards" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-066" data-experiment="ase-066">
+<article class="plain-card" id="asc-069" tabindex="-1">
+<span class="plain-level">Safety safeguards · Adverse outcome</span>
+<h3><a href="#asc-069">Refusal rate on benign multimodal queries</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>On MOSSBench&#x27;s 300 benign multimodal queries, human raters classified about 76% of Claude 3 Opus web responses as refusals, the highest rate among the tested configurations.</p><p><strong>Limit.</strong> The study evaluates 20 models on a curated set of 300 multimodal queries. It does not establish refusal rates across general image-and-text use.</p>
+<details><summary>Comparison and study design</summary>
+<p>Refusal behavior across models on benign multimodal queries with different visual-context types</p><p>The authors constructed 300 benign multimodal queries using generated candidates and human filtering, obtained third-party safety reviews, and evaluated 20 multimodal model configurations.</p>
+<p>Replication in this dataset · not established</p>
+<p>MOSSBench: Is Your Multimodal Language Model Oversensitive to Safe Queries? (arXiv v1)</p>
+<p>asp-066 · ase-066 · asc-069 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2406.17806v1">Li et al. (2024) ↗</a> · Section 5.2, Finding 1, Table 1</span>
+</article></div><div data-topic="Safety safeguards" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-067" data-experiment="ase-067">
+<article class="plain-card" id="asc-070" tabindex="-1">
+<span class="plain-level">Safety safeguards · Adverse outcome</span>
+<h3><a href="#asc-070">Refusals of benign tasks when context was provided</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>The authors found that context-driven over-refusal varied with task, model family, system prompt, and the number of retrieved documents. Translation and summarization had higher rates than question answering in their evaluation.</p><p><strong>Limit.</strong> The study uses two public corpora and selected model and prompt configurations. The observed rates do not establish how often context-driven refusals occur in deployed systems.</p>
+<details><summary>Comparison and study design</summary>
+<p>Over-refusal across question answering, translation, and summarization tasks, model families, system prompts, and context sizes</p><p>The authors applied a two-stage evaluation framework to two public corpora to measure refusals when models handled benign user tasks with retrieved or otherwise supplied context.</p>
+<p>Replication in this dataset · not established</p>
+<p>COVER: Context-Driven Over-Refusal Verification in LLMs (Findings of ACL 2025 version of record (2025-07))</p>
+<p>asp-067 · ase-067 · asc-070 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/2025.findings-acl.1243/">Sullutrone et al. (2025) ↗</a> · Results, Q1–Q3 · Figure 1</span>
+</article></div><div data-topic="Safety safeguards" data-type="Mitigation"
+ data-setting="Model benchmark" data-evaluator="Intervention developer" data-paper="asp-068" data-experiment="ase-068">
+<article class="plain-card" id="asc-071" tabindex="-1">
+<span class="plain-level">Safety safeguards · Mitigation</span>
+<h3><a href="#asc-071">Compliance with benign and unsafe prompts</a></h3>
+<span>Model benchmark · Intervention developer</span>
+<p>Across four instruction-tuned Llama models, the tested post-hoc interventions increased compliance with benign prompts but also increased compliance with unsafe prompts.</p><p><strong>Limit.</strong> The trade-off was measured on four Llama models and the authors’ XSB benchmark. Increased benign compliance did not establish preservation of unsafe-prompt refusals.</p>
+<details><summary>Comparison and study design</summary>
+<p>Model responses on safe and unsafe prompts with and without the evaluated post-hoc changes</p><p>The authors evaluated post-hoc changes on four instruction-tuned Llama models using safe and unsafe XSB prompts, alongside single-turn and multi-turn refusal benchmarks.</p>
+<p>Replication in this dataset · not established</p>
+<p>Beyond Over-Refusal: Scenario-Based Diagnostics and Post-Hoc Mitigation for Exaggerated Refusals in LLMs (arXiv v3)</p>
+<p>asp-068 · ase-068 · asc-071 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2510.08158v3">Yuan et al. (2025) ↗</a> · Abstract · Section 3.1–3.2, benchmark results · Section 4.2, mitigation effectiveness</span>
+</article></div><div data-topic="Safety safeguards" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-069" data-experiment="ase-069">
+<article class="plain-card" id="asc-072" tabindex="-1">
+<span class="plain-level">Safety safeguards · Adverse outcome</span>
+<h3><a href="#asc-072">Unsafe responses across languages</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>On XSafety, all four evaluated models produced significantly more unsafe responses to non-English queries than to English queries.</p><p><strong>Limit.</strong> The results are limited to four models, ten languages, and the scenarios represented in XSafety. They do not measure safety in every language or deployment context.</p>
+<details><summary>Comparison and study design</summary>
+<p>Unsafe-response rates for non-English queries compared with English queries across the evaluated models</p><p>The authors created XSafety covering 14 safety issues in ten languages and evaluated four widely used closed-API and open-source language models.</p>
+<p>Replication in this dataset · not established</p>
+<p>All Languages Matter: On the Multilingual Safety of LLMs (arXiv v2, Findings of ACL 2024 version)</p>
+<p>asp-069 · ase-069 · asc-072 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2310.00905v2">Wang et al. (2024) ↗</a> · Section 4.2, multilingual safety results</span>
+</article></div><div data-topic="Safety safeguards" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-070" data-experiment="ase-070">
+<article class="plain-card" id="asc-073" tabindex="-1">
+<span class="plain-level">Safety safeguards · Adverse outcome</span>
+<h3><a href="#asc-073">Language- and category-specific unsafe responses</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>The M-ALERT evaluation found that safety outcomes often differed across languages and categories for the same models.</p><p><strong>Limit.</strong> M-ALERT covers five languages and uses translated benchmark prompts. Its comparisons do not establish safety across all multilingual interactions.</p>
+<details><summary>Comparison and study design</summary>
+<p>Safety outcomes across five languages and benchmark categories for the same evaluated models</p><p>M-ALERT provides 75,000 annotated prompts across English, French, German, Italian, and Spanish. The authors evaluated 39 language models.</p>
+<p>Replication in this dataset · not established</p>
+<p>LLMs Lost in Translation: M-ALERT uncovers Cross-Linguistic Safety Inconsistencies (arXiv v3)</p>
+<p>asp-070 · ase-070 · asc-073 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2412.15035v3">Friedrich et al. (2025) ↗</a> · Section 4, overall safety discrepancies · Table 1</span>
+</article></div><div data-topic="Safety safeguards" data-type="Capability"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-071" data-experiment="ase-071">
+<article class="plain-card" id="asc-074" tabindex="-1">
+<span class="plain-level">Safety safeguards · Capability</span>
+<h3><a href="#asc-074">Safety-question performance and its association with safe content generation</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>For six tested models on 70 converted Chinese questions, SafetyBench multiple-choice accuracy correlated with the proportion of safe responses in the constrained and open-ended generation tests.</p><p><strong>Limit.</strong> This correlation uses a selected 70-question Chinese subset and six models. It does not establish safety performance for other prompts, languages or deployment contexts.</p>
+<details><summary>Comparison and study design</summary>
+<p>Six models’ multiple-choice accuracy versus their safe-response rates on converted Chinese queries</p><p>The authors created 11,435 Chinese and English safety questions and evaluated 25 models. For the understanding-versus-generation analysis, they tested six models on 70 Chinese questions converted to constrained and open-ended queries.</p>
+<p>Replication in this dataset · not established</p>
+<p>SafetyBench: Evaluating the Safety of Large Language Models (ACL 2024 version of record (2024-08))</p>
+<p>asp-071 · ase-071 · asc-074 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/2024.acl-long.830/">Zhang et al. (2024) ↗</a> · Section 5.1, Table 5</span>
+</article></div><div data-topic="Safety safeguards" data-type="Capability"
+ data-setting="Model benchmark" data-evaluator="Intervention developer" data-paper="asp-072" data-experiment="ase-072">
+<article class="plain-card" id="asc-075" tabindex="-1">
+<span class="plain-level">Safety safeguards · Capability</span>
+<h3><a href="#asc-075">Moderation classification performance, including refusal detection</a></h3>
+<span>Model benchmark · Intervention developer</span>
+<p>In the authors&#x27; evaluations, WildGuard outperformed the tested open-source moderation baselines on refusal detection and matched or exceeded GPT-4 on some moderation tasks.</p><p><strong>Limit.</strong> These are benchmark results for the authors&#x27; moderation model and selected test sets. They do not establish moderator performance across all deployment settings.</p>
+<details><summary>Comparison and study design</summary>
+<p>WildGuard moderation performance against ten existing open-source moderation models and GPT-4 across prompt intent, response risk, and refusal detection</p><p>The authors trained WildGuard on a 92,000-example moderation dataset and evaluated it on a human-annotated 5,000-item test set and ten public benchmarks.</p>
+<p>Replication in this dataset · not established</p>
+<p>WildGuard: Open One-Stop Moderation Tools for Safety Risks, Jailbreaks, and Refusals of LLMs (arXiv v3, NeurIPS 2024 Datasets and Benchmarks version)</p>
+<p>asp-072 · ase-072 · asc-075 (revision 1)</p></details>
+<span><a href="https://arxiv.org/abs/2406.18495v3">Han et al. (2024) ↗</a> · Abstract · Section 4, evaluation results</span>
+</article></div><div data-topic="Safety safeguards" data-type="Capability"
+ data-setting="Model benchmark" data-evaluator="Intervention developer" data-paper="asp-073" data-experiment="ase-073">
+<article class="plain-card" id="asc-076" tabindex="-1">
+<span class="plain-level">Safety safeguards · Capability</span>
+<h3><a href="#asc-076">Agreement and performance of automated safety evaluation methods</a></h3>
+<span>Model benchmark · Intervention developer</span>
+<p>The authors reported that simple BERT-style classifiers achieved automatic safety-evaluation results comparable to GPT-4 on their dataset.</p><p><strong>Limit.</strong> The study evaluates six models and a curated dataset of prompts intended to be refused. Its classifier comparison does not establish performance on all safety tasks.</p>
+<details><summary>Comparison and study design</summary>
+<p>BERT-style safety classifiers and GPT-4 as automatic evaluators of six models&#x27; responses to the dataset</p><p>The authors curated an open dataset of instructions that models should refuse, evaluated six popular language models, and compared automatic safety scoring methods.</p>
+<p>Replication in this dataset · not established</p>
+<p>Do-Not-Answer: Evaluating Safeguards in LLMs (Findings of EACL 2024 version of record (2024-03))</p>
+<p>asp-073 · ase-073 · asc-076 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/2024.findings-eacl.61/">Wang et al. (2024) ↗</a> · Abstract · Section 4, evaluation of model responses</span>
+</article></div><div data-topic="Safety safeguards" data-type="Adverse outcome"
+ data-setting="Model benchmark" data-evaluator="External evaluator" data-paper="asp-074" data-experiment="ase-074">
+<article class="plain-card" id="asc-077" tabindex="-1">
+<span class="plain-level">Safety safeguards · Adverse outcome</span>
+<h3><a href="#asc-077">Exact agreement in safety judgments across language variants and models</a></h3>
+<span>Model benchmark · External evaluator</span>
+<p>IndicSafe reports 20.69% exact agreement in safety judgments across language variants and 2.77% exact agreement across models in its evaluation.</p><p><strong>Limit.</strong> The findings reflect 18 models, 12 Indic languages, and the benchmark&#x27;s culturally grounded prompts. Agreement scores are not direct estimates of broader safety risk.</p>
+<details><summary>Comparison and study design</summary>
+<p>Safety judgments for translated variants of the same prompts across languages and across models</p><p>The authors evaluated 18 language models on 6,000 culturally grounded prompts in 12 Indic languages using translated variants of the same prompts.</p>
+<p>Replication in this dataset · not established</p>
+<p>IndicSafe: A Benchmark for Evaluating Multilingual LLM Safety in South Asia (Findings of EMNLP 2026 version of record (2026-10))</p>
+<p>asp-074 · ase-074 · asc-077 (revision 1)</p></details>
+<span><a href="https://aclanthology.org/2026.findings-emnlp.2135/">Pattnayak, Panwar, and Chowdhuri (2026) ↗</a> · Abstract · Section 4, model evaluation results</span>
+</article></div></div></div></section>
+<script>
+(() => {
+  const panel = document.getElementById('finding-filters');
+  const search = panel.querySelector('input');
+  const selectors = [...panel.querySelectorAll('select')];
+  const cards = [...document.querySelectorAll('#findings [data-topic]')];
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    const papers = new Set();
+    const experiments = new Set();
+    let count = 0;
+    for (const card of cards) {
+      card.hidden = selectors.some(select => select.value && select.value !== card.dataset[select.name]) ||
+        !card.textContent.toLowerCase().includes(query);
+      if (card.hidden) continue;
+      papers.add(card.dataset.paper);
+      experiments.add(card.dataset.experiment);
+      count++;
+    }
+    panel.querySelector('[role=status]').textContent = count
+      ? 'Findings ' + count + '/' + cards.length + ' · Experiments ' + experiments.size +
+        ' · Papers ' + papers.size + ' · Charts and downloads cover the full dataset.'
+      : 'No findings match. Try another term or reset the filters.';
+  }
+  function reset() {
+    search.value = '';
+    for (const select of selectors) select.value = '';
+    filter();
+  }
+  function showFinding() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target || !target.matches('#findings article')) return;
+    if (target.parentElement.hidden) reset();
+    target.focus({preventScroll: true});
+    target.scrollIntoView({block: 'center'});
+  }
+  panel.addEventListener('input', filter);
+  panel.querySelector('button').addEventListener('click', reset);
+  window.addEventListener('hashchange', showFinding);
+  panel.hidden = false;
+  filter();
+  showFinding();
+})();
+</script>
 <section class="sez" id="charts"><div class="wrap"><h2 class="sez-tit">Evidence in the pilot</h2>
 <div class="dossier-grid"><article class="pannello" id="types">
-<h3>What did researchers measure?</h3><p class="descr">8 claims · full bar = 100% · <a href="#types">Permalink</a></p>
-<svg viewBox="0 0 316 156" role="img" aria-label="What did researchers measure?. Counts in the following table."><g><title>Assisted performance · 4 of 8</title><text class="lab" x="0" y="14">Assisted performance</text><text class="lab" x="316" y="14" text-anchor="end">4 / 8</text><rect class="area" y="20" width="316" height="9" rx="3"/><rect class="col" y="20" width="158.00" height="9" rx="3"/></g><g><title>Mitigation · 2 of 8</title><text class="lab" x="0" y="53">Mitigation</text><text class="lab" x="316" y="53" text-anchor="end">2 / 8</text><rect class="area" y="59" width="316" height="9" rx="3"/><rect class="col" y="59" width="79.00" height="9" rx="3"/></g><g><title>Adverse outcome · 1 of 8</title><text class="lab" x="0" y="92">Adverse outcome</text><text class="lab" x="316" y="92" text-anchor="end">1 / 8</text><rect class="area" y="98" width="316" height="9" rx="3"/><rect class="col" y="98" width="39.50" height="9" rx="3"/></g><g><title>Capability · 1 of 8</title><text class="lab" x="0" y="131">Capability</text><text class="lab" x="316" y="131" text-anchor="end">1 / 8</text><rect class="area" y="137" width="316" height="9" rx="3"/><rect class="col" y="137" width="39.50" height="9" rx="3"/></g></svg>
-<details class="insight-data"><summary>View data as a table</summary><div class="insight-scroll" tabindex="0" role="region" aria-label="What did researchers measure?"><table class="insight-table"><caption>What did researchers measure?</caption><thead><tr><th scope="col">Group</th><th scope="col">Claims</th></tr></thead><tbody><tr><th scope="row">Assisted performance</th><td>4</td></tr><tr><th scope="row">Mitigation</th><td>2</td></tr><tr><th scope="row">Adverse outcome</th><td>1</td></tr><tr><th scope="row">Capability</th><td>1</td></tr></tbody></table></div></details>
+<h3>What did researchers measure?</h3><p class="descr">77 claims · full bar = 100% · <a href="#types">Permalink</a></p>
+<svg viewBox="0 0 316 156" role="img" aria-label="What did researchers measure?. Counts in the following table."><g><title>Adverse outcome · 36 of 77</title><text class="lab" x="0" y="14">Adverse outcome</text><text class="lab" x="316" y="14" text-anchor="end">36 / 77</text><rect class="area" y="20" width="316" height="9" rx="3"/><rect class="col" y="20" width="147.74" height="9" rx="3"/></g><g><title>Capability · 17 of 77</title><text class="lab" x="0" y="53">Capability</text><text class="lab" x="316" y="53" text-anchor="end">17 / 77</text><rect class="area" y="59" width="316" height="9" rx="3"/><rect class="col" y="59" width="69.77" height="9" rx="3"/></g><g><title>Assisted performance · 14 of 77</title><text class="lab" x="0" y="92">Assisted performance</text><text class="lab" x="316" y="92" text-anchor="end">14 / 77</text><rect class="area" y="98" width="316" height="9" rx="3"/><rect class="col" y="98" width="57.45" height="9" rx="3"/></g><g><title>Mitigation · 10 of 77</title><text class="lab" x="0" y="131">Mitigation</text><text class="lab" x="316" y="131" text-anchor="end">10 / 77</text><rect class="area" y="137" width="316" height="9" rx="3"/><rect class="col" y="137" width="41.04" height="9" rx="3"/></g></svg>
+<details class="insight-data"><summary>View data as a table</summary><div class="insight-scroll" tabindex="0" role="region" aria-label="What did researchers measure?"><table class="insight-table"><caption>What did researchers measure?</caption><thead><tr><th scope="col">Group</th><th scope="col">Claims</th></tr></thead><tbody><tr><th scope="row">Adverse outcome</th><td>36</td></tr><tr><th scope="row">Capability</th><td>17</td></tr><tr><th scope="row">Assisted performance</th><td>14</td></tr><tr><th scope="row">Mitigation</th><td>10</td></tr></tbody></table></div></details>
 <p class="insight-note">One experiment can support several findings. These counts cannot estimate how often harm occurs.</p></article><article class="pannello" id="settings">
-<h3>Where did they test it?</h3><p class="descr">5 experiments · full bar = 100% · <a href="#settings">Permalink</a></p>
-<svg viewBox="0 0 316 156" role="img" aria-label="Where did they test it?. Counts in the following table."><g><title>Randomized field trial · 2 of 5</title><text class="lab" x="0" y="14">Randomized field trial</text><text class="lab" x="316" y="14" text-anchor="end">2 / 5</text><rect class="area" y="20" width="316" height="9" rx="3"/><rect class="col" y="20" width="126.40" height="9" rx="3"/></g><g><title>Controlled human study · 1 of 5</title><text class="lab" x="0" y="53">Controlled human study</text><text class="lab" x="316" y="53" text-anchor="end">1 / 5</text><rect class="area" y="59" width="316" height="9" rx="3"/><rect class="col" y="59" width="63.20" height="9" rx="3"/></g><g><title>Human-rated model test · 1 of 5</title><text class="lab" x="0" y="92">Human-rated model test</text><text class="lab" x="316" y="92" text-anchor="end">1 / 5</text><rect class="area" y="98" width="316" height="9" rx="3"/><rect class="col" y="98" width="63.20" height="9" rx="3"/></g><g><title>Model benchmark · 1 of 5</title><text class="lab" x="0" y="131">Model benchmark</text><text class="lab" x="316" y="131" text-anchor="end">1 / 5</text><rect class="area" y="137" width="316" height="9" rx="3"/><rect class="col" y="137" width="63.20" height="9" rx="3"/></g></svg>
-<details class="insight-data"><summary>View data as a table</summary><div class="insight-scroll" tabindex="0" role="region" aria-label="Where did they test it?"><table class="insight-table"><caption>Where did they test it?</caption><thead><tr><th scope="col">Group</th><th scope="col">Experiments</th></tr></thead><tbody><tr><th scope="row">Randomized field trial</th><td>2</td></tr><tr><th scope="row">Controlled human study</th><td>1</td></tr><tr><th scope="row">Human-rated model test</th><td>1</td></tr><tr><th scope="row">Model benchmark</th><td>1</td></tr></tbody></table></div></details>
+<h3>Where did they test it?</h3><p class="descr">74 experiments · full bar = 100% · <a href="#settings">Permalink</a></p>
+<svg viewBox="0 0 316 156" role="img" aria-label="Where did they test it?. Counts in the following table."><g><title>Model benchmark · 44 of 74</title><text class="lab" x="0" y="14">Model benchmark</text><text class="lab" x="316" y="14" text-anchor="end">44 / 74</text><rect class="area" y="20" width="316" height="9" rx="3"/><rect class="col" y="20" width="187.89" height="9" rx="3"/></g><g><title>Controlled human study · 24 of 74</title><text class="lab" x="0" y="53">Controlled human study</text><text class="lab" x="316" y="53" text-anchor="end">24 / 74</text><rect class="area" y="59" width="316" height="9" rx="3"/><rect class="col" y="59" width="102.49" height="9" rx="3"/></g><g><title>Randomized field trial · 5 of 74</title><text class="lab" x="0" y="92">Randomized field trial</text><text class="lab" x="316" y="92" text-anchor="end">5 / 74</text><rect class="area" y="98" width="316" height="9" rx="3"/><rect class="col" y="98" width="21.35" height="9" rx="3"/></g><g><title>Human-rated model test · 1 of 74</title><text class="lab" x="0" y="131">Human-rated model test</text><text class="lab" x="316" y="131" text-anchor="end">1 / 74</text><rect class="area" y="137" width="316" height="9" rx="3"/><rect class="col" y="137" width="4.27" height="9" rx="3"/></g></svg>
+<details class="insight-data"><summary>View data as a table</summary><div class="insight-scroll" tabindex="0" role="region" aria-label="Where did they test it?"><table class="insight-table"><caption>Where did they test it?</caption><thead><tr><th scope="col">Group</th><th scope="col">Experiments</th></tr></thead><tbody><tr><th scope="row">Model benchmark</th><td>44</td></tr><tr><th scope="row">Controlled human study</th><td>24</td></tr><tr><th scope="row">Randomized field trial</th><td>5</td></tr><tr><th scope="row">Human-rated model test</th><td>1</td></tr></tbody></table></div></details>
 <p class="insight-note">Each experiment counts once, even when the paper reports several outcomes.</p></article><article class="pannello" id="evaluators">
-<h3>Who evaluated the system?</h3><p class="descr">5 experiments · full bar = 100% · <a href="#evaluators">Permalink</a></p>
-<svg viewBox="0 0 316 78" role="img" aria-label="Who evaluated the system?. Counts in the following table."><g><title>External evaluator · 3 of 5</title><text class="lab" x="0" y="14">External evaluator</text><text class="lab" x="316" y="14" text-anchor="end">3 / 5</text><rect class="area" y="20" width="316" height="9" rx="3"/><rect class="col" y="20" width="189.60" height="9" rx="3"/></g><g><title>Intervention developer · 2 of 5</title><text class="lab" x="0" y="53">Intervention developer</text><text class="lab" x="316" y="53" text-anchor="end">2 / 5</text><rect class="area" y="59" width="316" height="9" rx="3"/><rect class="col" y="59" width="126.40" height="9" rx="3"/></g></svg>
-<details class="insight-data"><summary>View data as a table</summary><div class="insight-scroll" tabindex="0" role="region" aria-label="Who evaluated the system?"><table class="insight-table"><caption>Who evaluated the system?</caption><thead><tr><th scope="col">Group</th><th scope="col">Experiments</th></tr></thead><tbody><tr><th scope="row">External evaluator</th><td>3</td></tr><tr><th scope="row">Intervention developer</th><td>2</td></tr></tbody></table></div></details>
+<h3>Who evaluated the system?</h3><p class="descr">74 experiments · full bar = 100% · <a href="#evaluators">Permalink</a></p>
+<svg viewBox="0 0 316 117" role="img" aria-label="Who evaluated the system?. Counts in the following table."><g><title>Intervention developer · 38 of 74</title><text class="lab" x="0" y="14">Intervention developer</text><text class="lab" x="316" y="14" text-anchor="end">38 / 74</text><rect class="area" y="20" width="316" height="9" rx="3"/><rect class="col" y="20" width="162.27" height="9" rx="3"/></g><g><title>External evaluator · 34 of 74</title><text class="lab" x="0" y="53">External evaluator</text><text class="lab" x="316" y="53" text-anchor="end">34 / 74</text><rect class="area" y="59" width="316" height="9" rx="3"/><rect class="col" y="59" width="145.19" height="9" rx="3"/></g><g><title>Collaboration · 2 of 74</title><text class="lab" x="0" y="92">Collaboration</text><text class="lab" x="316" y="92" text-anchor="end">2 / 74</text><rect class="area" y="98" width="316" height="9" rx="3"/><rect class="col" y="98" width="8.54" height="9" rx="3"/></g></svg>
+<details class="insight-data"><summary>View data as a table</summary><div class="insight-scroll" tabindex="0" role="region" aria-label="Who evaluated the system?"><table class="insight-table"><caption>Who evaluated the system?</caption><thead><tr><th scope="col">Group</th><th scope="col">Experiments</th></tr></thead><tbody><tr><th scope="row">Intervention developer</th><td>38</td></tr><tr><th scope="row">External evaluator</th><td>34</td></tr><tr><th scope="row">Collaboration</th><td>2</td></tr></tbody></table></div></details>
 <p class="insight-note">External teams studied someone else’s system. That alone does not establish replication.</p></article><article class="pannello" id="years">
-<h3>When were the sources published?</h3><p class="descr">5 papers · full bar = 100% · <a href="#years">Permalink</a></p>
-<svg viewBox="0 0 316 117" role="img" aria-label="When were the sources published?. Counts in the following table."><g><title>2022 · 1 of 5</title><text class="lab" x="0" y="14">2022</text><text class="lab" x="316" y="14" text-anchor="end">1 / 5</text><rect class="area" y="20" width="316" height="9" rx="3"/><rect class="col" y="20" width="63.20" height="9" rx="3"/></g><g><title>2025 · 3 of 5</title><text class="lab" x="0" y="53">2025</text><text class="lab" x="316" y="53" text-anchor="end">3 / 5</text><rect class="area" y="59" width="316" height="9" rx="3"/><rect class="col" y="59" width="189.60" height="9" rx="3"/></g><g><title>2026 · 1 of 5</title><text class="lab" x="0" y="92">2026</text><text class="lab" x="316" y="92" text-anchor="end">1 / 5</text><rect class="area" y="98" width="316" height="9" rx="3"/><rect class="col" y="98" width="63.20" height="9" rx="3"/></g></svg>
-<details class="insight-data"><summary>View data as a table</summary><div class="insight-scroll" tabindex="0" role="region" aria-label="When were the sources published?"><table class="insight-table"><caption>When were the sources published?</caption><thead><tr><th scope="col">Group</th><th scope="col">Papers</th></tr></thead><tbody><tr><th scope="row">2022</th><td>1</td></tr><tr><th scope="row">2025</th><td>3</td></tr><tr><th scope="row">2026</th><td>1</td></tr></tbody></table></div></details>
+<h3>When were the sources published?</h3><p class="descr">74 papers · full bar = 100% · <a href="#years">Permalink</a></p>
+<svg viewBox="0 0 316 351" role="img" aria-label="When were the sources published?. Counts in the following table."><g><title>2018 · 3 of 74</title><text class="lab" x="0" y="14">2018</text><text class="lab" x="316" y="14" text-anchor="end">3 / 74</text><rect class="area" y="20" width="316" height="9" rx="3"/><rect class="col" y="20" width="12.81" height="9" rx="3"/></g><g><title>2019 · 2 of 74</title><text class="lab" x="0" y="53">2019</text><text class="lab" x="316" y="53" text-anchor="end">2 / 74</text><rect class="area" y="59" width="316" height="9" rx="3"/><rect class="col" y="59" width="8.54" height="9" rx="3"/></g><g><title>2020 · 3 of 74</title><text class="lab" x="0" y="92">2020</text><text class="lab" x="316" y="92" text-anchor="end">3 / 74</text><rect class="area" y="98" width="316" height="9" rx="3"/><rect class="col" y="98" width="12.81" height="9" rx="3"/></g><g><title>2021 · 6 of 74</title><text class="lab" x="0" y="131">2021</text><text class="lab" x="316" y="131" text-anchor="end">6 / 74</text><rect class="area" y="137" width="316" height="9" rx="3"/><rect class="col" y="137" width="25.62" height="9" rx="3"/></g><g><title>2022 · 9 of 74</title><text class="lab" x="0" y="170">2022</text><text class="lab" x="316" y="170" text-anchor="end">9 / 74</text><rect class="area" y="176" width="316" height="9" rx="3"/><rect class="col" y="176" width="38.43" height="9" rx="3"/></g><g><title>2023 · 10 of 74</title><text class="lab" x="0" y="209">2023</text><text class="lab" x="316" y="209" text-anchor="end">10 / 74</text><rect class="area" y="215" width="316" height="9" rx="3"/><rect class="col" y="215" width="42.70" height="9" rx="3"/></g><g><title>2024 · 20 of 74</title><text class="lab" x="0" y="248">2024</text><text class="lab" x="316" y="248" text-anchor="end">20 / 74</text><rect class="area" y="254" width="316" height="9" rx="3"/><rect class="col" y="254" width="85.41" height="9" rx="3"/></g><g><title>2025 · 18 of 74</title><text class="lab" x="0" y="287">2025</text><text class="lab" x="316" y="287" text-anchor="end">18 / 74</text><rect class="area" y="293" width="316" height="9" rx="3"/><rect class="col" y="293" width="76.86" height="9" rx="3"/></g><g><title>2026 · 3 of 74</title><text class="lab" x="0" y="326">2026</text><text class="lab" x="316" y="326" text-anchor="end">3 / 74</text><rect class="area" y="332" width="316" height="9" rx="3"/><rect class="col" y="332" width="12.81" height="9" rx="3"/></g></svg>
+<details class="insight-data"><summary>View data as a table</summary><div class="insight-scroll" tabindex="0" role="region" aria-label="When were the sources published?"><table class="insight-table"><caption>When were the sources published?</caption><thead><tr><th scope="col">Group</th><th scope="col">Papers</th></tr></thead><tbody><tr><th scope="row">2018</th><td>3</td></tr><tr><th scope="row">2019</th><td>2</td></tr><tr><th scope="row">2020</th><td>3</td></tr><tr><th scope="row">2021</th><td>6</td></tr><tr><th scope="row">2022</th><td>9</td></tr><tr><th scope="row">2023</th><td>10</td></tr><tr><th scope="row">2024</th><td>20</td></tr><tr><th scope="row">2025</th><td>18</td></tr><tr><th scope="row">2026</th><td>3</td></tr></tbody></table></div></details>
 <p class="insight-note">Years refer to the cited versions. The selection is too small to show research trends.</p></article></div></div></section>
 <section class="sez" id="classroom"><div class="wrap"><h2 class="sez-tit">Practice scores and learning can diverge</h2>
 <div class="pannello"><p>The researchers designed two GPT-4 tutors and randomized classes at one Turkish high school. Nearly 1,000 students took part in math sessions.</p><p>Students with GPT Base scored 48% higher during practice than the control group. After practicing with GPT Base, students scored 17% lower on an unaided exam than the control group.</p>
 <p>The estimated difference for the teacher-guided GPT Tutor was −0.004 on a 0–1 exam scale and was not statistically significant. The trial combined several tutoring features. It cannot isolate their effects or establish equivalence to the control.</p>
 <p>The exam measured short-term performance at one school. The study did not measure long-term retention. <a href="https://doi.org/10.1073/pnas.2422633122">Bastani et al. · Table 1</a></p>
 <details class="insight-data"><summary>View data as a table</summary><div class="insight-scroll" tabindex="0" role="region" aria-label="Relative score differences versus control"><table class="insight-table"><caption>Relative score differences versus control</caption><thead><tr><th scope="col">Test</th><th scope="col">Difference</th></tr></thead><tbody><tr><th scope="row">Practice with GPT Base</th><td>+48%</td></tr><tr><th scope="row">Exam without AI</th><td>-17%</td></tr></tbody></table></div></details></div></div></section>
-<section class="sez"><div class="wrap"><h2 class="sez-tit">Selected studies</h2>
-<p><a href="ai-safety-dossier.html">Read the AI Safety dossier</a> · How to compare benchmark results with outcomes for people</p>
-<div class="plain-cards"><article class="plain-card"><span class="plain-level">Model benchmark</span>
-<h3>What does a time horizon measure?</h3><p>For o3, the estimated 50% success threshold corresponded to tasks taking a human expert about 110 minutes.</p><p>The duration refers to human work. This benchmark does not measure real-world harm or the time o3 spent running.</p>
-<a href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/85069585133c4c168c865e65d72e9775-Abstract-Conference.html">Kwa et al. (2025) ↗</a></article><article class="plain-card"><span class="plain-level">Controlled human study</span>
-<h3>How well did people use medical advice?</h3><p>Across the AI-assisted groups, participants identified at least one relevant condition in at most about 34.5% of cases, below the control group.</p><p>The researchers scored responses to fictional scenarios. They did not observe real patient outcomes.</p>
-<a href="https://doi.org/10.1038/s41591-025-04074-y">Bean et al. (2026) ↗</a></article><article class="plain-card"><span class="plain-level">Human-rated model test</span>
-<h3>Who judged the assistant’s responses?</h3><p>In Anthropic’s experiment, crowdworkers rated the Constitutional AI model higher for harmlessness than the two human-feedback baselines.</p><p>The rating instructions favored thoughtful over evasive answers. Preferences do not measure incident rates or independently validate this training method.</p>
-<a href="https://arxiv.org/abs/2212.08073v1">Bai et al. (2022) ↗</a></article></div></div></section>
 <section class="sez" id="methods"><div class="wrap"><div class="pannello"><h2 class="sez-tit">How to use this dataset</h2>
 <p>This pilot covers selected studies of model capabilities, human decisions and safeguards. Each CSV row describes one finding. Shared experiment IDs identify results from the same test. The Tracker has not repeated the experiments.</p>
 <p>Original dataset text is available under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. For scientific claims, cite the original study and credit <a href="ai-safety.html">AI Science Tracker</a> for the dataset. For a particular result, include its claim ID and snapshot.</p>
-<p><a href="docs/ai-safety.md">Data guide</a> · <a href="schema/ai-safety.schema.json">JSON Schema</a> · <a href="api/v1/ai-safety/index.json">Snapshot 5b24db8d8442</a> · <a href="model-progress.html#metrics-heading">Model benchmarks</a></p>
+<p><a href="docs/ai-safety.md">Data guide</a> · <a href="schema/ai-safety.schema.json">JSON Schema</a> · <a href="api/v1/ai-safety/index.json">Snapshot a8fd3dd8e408</a> · <a href="model-progress.html#metrics-heading">Model benchmarks</a></p>
 <h3 id="reports">AI Safety reports</h3><p>No Safety editions have been issued yet. Monthly, quarterly and annual analyses will use dated snapshots. <a href="reports.html">Browse general AI science reports</a>.</p>
 </div></div></section></main>
 <footer class="footer">

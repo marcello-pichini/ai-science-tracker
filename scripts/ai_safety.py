@@ -90,6 +90,18 @@ def unique(records, field):
     return result
 
 
+# Separate the qualifiers in the original units without changing the source snapshot.
+MEASURES = {
+    'relative percent': ('estimate', 'relative_percent'),
+    'adjusted percentage point difference': ('estimate', 'adjusted_percentage_point_difference'),
+    'normalized score difference': ('estimate', 'normalized_score_difference'),
+    'human minutes': ('estimate', 'human_minutes'),
+    'percent of cases, approximate upper bound': ('approximate_upper_bound', 'percent_of_cases'),
+    'percent of cases, exclusive upper bound': ('exclusive_upper_bound', 'percent_of_cases'),
+    None: ('narrative', None),
+}
+
+
 def flatten(data):
     check(data, MODEL)
     papers = unique(data['papers'], 'paper_id')
@@ -118,8 +130,12 @@ def flatten(data):
             if signature in seen:
                 raise ValueError(key + ' duplicate result')
             seen.add(signature)
+        if claim['unit'] not in MEASURES:
+            raise ValueError(key + ' unclassified measure')
+        kind, unit_code = MEASURES[claim['unit']]
         records.append(dict(schema_version=data['schema_version'], snapshot_date=data['snapshot_date'],
-                            **{**paper, **trial, **claim}))
+                            **{**paper, **trial, **claim}, value_kind=kind, unit_code=unit_code,
+                            finding_url=f'https://aisciencetracker.org/{PATH}#{key}' if claim['status'] == 'active' else None))
     if not seen:
         raise ValueError('Empty pilot')
     return records
@@ -230,6 +246,91 @@ def frame(title, description, path, meta):
     return head, header, footer
 
 
+def findings(active):
+    def options(field):
+        return ''.join(f'<option>{escape(v)}</option>' for v in sorted({r[field] for r in active.values()}))
+
+    cards = []
+    for key, row in active.items():
+        r = {k: escape(v) if isinstance(v, str) else v for k, v in row.items()}
+        related = f' · <a href="{r["related_url"]}">Correction or follow-up</a>' if r['related_url'] else ''
+        cards.append(f"""<div data-topic="{r['topic']}" data-type="{r['type']}"
+ data-setting="{r['setting']}" data-evaluator="{r['evaluator']}" data-paper="{r['paper_id']}" data-experiment="{r['experiment_id']}">
+<article class="plain-card" id="{key}" tabindex="-1">
+<span class="plain-level">{r['topic']} · {r['type']}</span>
+<h3><a href="#{key}">{r['outcome']}</a></h3>
+<span>{r['setting']} · {r['evaluator']}</span>
+<p>{r['statement']}</p><p><strong>Limit.</strong> {r['limitation']}</p>
+<details><summary>Comparison and study design</summary>
+<p>{r['comparison']}</p><p>{r['design']}</p>
+<p>Replication in this dataset · {r['replication'].replace('_', ' ')}</p>
+<p>{r['title']} ({r['version']}){related}</p>
+<p>{r['paper_id']} · {r['experiment_id']} · {key} (revision {r['revision']})</p></details>
+<span><a href="{r['url']}">{r['author']} ({r['publication_date'][:4]}) ↗</a> · {r['source_locator']}</span>
+</article></div>""")
+    return f"""<section class="sez" id="findings"><div class="wrap">
+<h2 class="sez-tit">Explore the findings</h2>
+<p>Filter by study setting to separate tests of models from studies involving people. Several findings can come from one experiment. <a href="{DOSSIER}">Read the AI Safety dossier</a> to compare model tests with outcomes for people.</p>
+<div class="filtri" id="finding-filters" hidden><div class="campi">
+<input type="search" aria-label="Search findings" placeholder="Search by model, author or ID">
+<select name="topic" aria-label="Topic"><option value="">All topics</option>{options('topic')}</select>
+<select name="type" aria-label="Finding type"><option value="">All finding types</option>{options('type')}</select>
+<button type="button">Reset</button></div>
+<div class="campi">
+<select name="setting" aria-label="Study setting"><option value="">All study settings</option>{options('setting')}</select>
+<select name="evaluator" aria-label="Evaluator"><option value="">All evaluators</option>{options('evaluator')}</select>
+</div>
+<div class="riepilogo" role="status"></div></div>
+<div class="plain-cards">{''.join(cards)}</div></div></section>""" + FILTERS
+
+
+FILTERS = """
+<script>
+(() => {
+  const panel = document.getElementById('finding-filters');
+  const search = panel.querySelector('input');
+  const selectors = [...panel.querySelectorAll('select')];
+  const cards = [...document.querySelectorAll('#findings [data-topic]')];
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    const papers = new Set();
+    const experiments = new Set();
+    let count = 0;
+    for (const card of cards) {
+      card.hidden = selectors.some(select => select.value && select.value !== card.dataset[select.name]) ||
+        !card.textContent.toLowerCase().includes(query);
+      if (card.hidden) continue;
+      papers.add(card.dataset.paper);
+      experiments.add(card.dataset.experiment);
+      count++;
+    }
+    panel.querySelector('[role=status]').textContent = count
+      ? 'Findings ' + count + '/' + cards.length + ' · Experiments ' + experiments.size +
+        ' · Papers ' + papers.size + ' · Charts and downloads cover the full dataset.'
+      : 'No findings match. Try another term or reset the filters.';
+  }
+  function reset() {
+    search.value = '';
+    for (const select of selectors) select.value = '';
+    filter();
+  }
+  function showFinding() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target || !target.matches('#findings article')) return;
+    if (target.parentElement.hidden) reset();
+    target.focus({preventScroll: true});
+    target.scrollIntoView({block: 'center'});
+  }
+  panel.addEventListener('input', filter);
+  panel.querySelector('button').addEventListener('click', reset);
+  window.addEventListener('hashchange', showFinding);
+  panel.hidden = false;
+  filter();
+  showFinding();
+})();
+</script>"""
+
+
 def render(data, records, summary, digest):
     import generate_share as gs
     head, header, footer = frame(TITLE, DESCRIPTION, PATH, {'@context': 'https://schema.org', '@type': 'Dataset', 'name': TITLE,
@@ -249,19 +350,6 @@ def render(data, records, summary, digest):
               'External teams studied someone else’s system. That alone does not establish replication.'),
         chart('years', 'When were the sources published?', summary['years'], 'papers',
               'Years refer to the cited versions. The selection is too small to show research trends.')])
-    cards = []
-    for key, title in [('asc-005', 'What does a time horizon measure?'),
-                       ('asc-006', 'How well did people use medical advice?'),
-                       ('asc-008', 'Who judged the assistant’s responses?')]:
-        if key not in active:
-            continue
-        r = active[key]
-        cards.append(f"""<article class="plain-card"><span class="plain-level">{escape(r['setting'])}</span>
-<h3>{title}</h3><p>{escape(r['statement'])}</p><p>{escape(r['limitation'])}</p>
-<a href="{escape(r['url'])}">{escape(r['author'])} ({r['publication_date'][:4]}) ↗</a></article>""")
-    selected = f"""<section class="sez"><div class="wrap"><h2 class="sez-tit">Selected studies</h2>
-<p><a href="{DOSSIER}">Read the AI Safety dossier</a> · How to compare benchmark results with outcomes for people</p>
-<div class="plain-cards">{''.join(cards)}</div></div></section>""" if cards else ''
     return f"""{head}<body class="static-page">
 {header}
 <main id="content" tabindex="-1">
@@ -270,15 +358,15 @@ def render(data, records, summary, digest):
 <p class="insight-snapshot">Research dataset · Pilot · {gs.nice_date(data['snapshot_date'])}</p>
 <h1 id="safety-title">AI Safety</h1>
 <p class="lead">What can AI systems do, what changes for people who use them, and which safeguards have researchers tested?</p>
-<p class="security-tasks insight-hero-links"><a download href="{CSV}">Download CSV</a><a download href="{SOURCE}">JSON</a><a href="{API}index.json">API</a><a href="#methods">Methods</a></p>
+<p class="security-tasks insight-hero-links"><a href="#findings">Explore findings</a><a href="#charts">Charts</a><a download href="{CSV}">Download CSV</a><a download href="{SOURCE}">JSON</a><a href="{API}index.json">API</a><a href="#methods">Methods</a></p>
 </div>{graphic}</div>
 <dl class="collection-facts"><div><dt>Research papers</dt><dd>{summary['papers']}</dd></div>
 <div><dt>Experiments</dt><dd>{summary['experiments']}</dd></div><div><dt>Reported findings</dt><dd>{summary['claims']}</dd></div>
 <div><dt>Externally evaluated experiments</dt><dd>{summary['evaluators']['External evaluator']} / {summary['experiments']}</dd></div></dl></div></section>
+{findings(active)}
 <section class="sez" id="charts"><div class="wrap"><h2 class="sez-tit">Evidence in the pilot</h2>
 <div class="dossier-grid">{charts}</div></div></section>
 {classroom}
-{selected}
 <section class="sez" id="methods"><div class="wrap"><div class="pannello"><h2 class="sez-tit">How to use this dataset</h2>
 <p>This pilot covers selected studies of model capabilities, human decisions and safeguards. Each CSV row describes one finding. Shared experiment IDs identify results from the same test. The Tracker has not repeated the experiments.</p>
 <p>Original dataset text is available under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. For scientific claims, cite the original study and credit <a href="ai-safety.html">AI Science Tracker</a> for the dataset. For a particular result, include its claim ID and snapshot.</p>
@@ -301,8 +389,14 @@ def dossier(data, records, digest):
         'url': gs.BASE + DOSSIER, 'datePublished': '2026-12-19', 'publisher': gs.PUBLISHER,
         'author': gs.CREATOR, 'citation': [paper['url'] for paper in data['papers']]})
     active = {r['claim_id']: r for r in records if r['status'] == 'active'}
-    if digest != '5b24db8d8442ac28f862bdd6c169cc6d166482743f9e3aa74bb08a420d426ff6':
+    if digest != 'a8fd3dd8e4088ba4f8c60d14dbcfded635243629f8860b27f6a5ad1c0255edbd':
         raise ValueError('Review the dated Safety dossier against the new snapshot before release')
+
+    papers = {r['paper_id']: r for r in active.values()}
+    bibliography = ''.join(
+        f'<li><a href="{escape(r["url"])}">{escape(r["title"])}</a> · {escape(r["author"])} '
+        f'({r["publication_date"][:4]}) · <a href="{PATH}#{r["claim_id"]}">Finding</a></li>'
+        for r in sorted(papers.values(), key=lambda row: row['author'].casefold()))
 
     def cite(key):
         row = active['asc-' + key]
@@ -335,8 +429,9 @@ def dossier(data, records, digest):
 <ol><li>Who performed the task, and what help did the comparison group receive?</li>
 <li>Did the test measure a rating, a decision or a consequence over time?</li>
 <li>Did an external group repeat the same comparison with the same outcome?</li></ol>
-<p>This selection covers five papers. It cannot estimate the prevalence of AI harms. The <a href="ai-safety.html">AI Safety dataset</a> separates eight claims and documents the source versions. Cite the original papers for their findings and AI Science Tracker for this comparison.</p>
-<p>Source snapshot · 18 Dec 2026 · <a href="api/v1/ai-safety/index.json">{digest[:12]}</a></p>
+<p>This comparison draws on five papers. The wider <a href="ai-safety.html">AI Safety dataset</a> contains {len(active)} findings from {len(papers)} papers. The selection cannot estimate the prevalence of AI harms. Cite the original papers for their findings and AI Science Tracker for this comparison.</p>
+<details><summary>All sources in the dataset ({len(papers)})</summary><ol>{bibliography}</ol></details>
+<p>Source snapshot · {gs.nice_date(data['snapshot_date'])} · <a href="api/v1/ai-safety/index.json">{digest[:12]}</a></p>
 </article></div></main>{footer}</body></html>"""
 
 
@@ -347,7 +442,7 @@ def outputs(root=ROOT):
     digest = hashlib.sha256(raw).hexdigest()
     summary = report(records)
     files = {SOURCE: raw, CSV: csv_bytes(records), SCHEMA: encode(MODEL), API + 'claims.json': encode(records)}
-    index = {'schema_version': data['schema_version'], 'snapshot_date': data['snapshot_date'],
+    index = {'export_version': '1.1.0', 'schema_version': data['schema_version'], 'snapshot_date': data['snapshot_date'],
              'snapshot_sha256': digest, 'active': summary,
              'files': [{'path': '/' + path, 'bytes': len(blob), 'sha256': hashlib.sha256(blob).hexdigest()}
                        for path, blob in files.items()]}
