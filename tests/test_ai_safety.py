@@ -41,6 +41,34 @@ class SafetyTests(unittest.TestCase):
         self.assertEqual(manifest['active'], safety.report(api))
         self.assertTrue(json.loads((ROOT / 'api/v1/index.json').read_bytes())['endpoints']['ai_safety'].endswith('/ai-safety/index.json'))
 
+    def test_single_claim_access(self):
+        endpoints = json.loads((ROOT / 'api/v1/index.json').read_bytes())['endpoints']
+        template = endpoints['ai_safety_claim']
+        spec = json.loads((ROOT / 'api/v1/openapi.json').read_bytes())
+        path = template.removeprefix(spec['servers'][0]['url'])
+        op = spec['paths'][path]['get']
+        files = ROOT / safety.API / 'claims'
+        self.assertEqual({p.stem for p in files.glob('*.json')}, {r['claim_id'] for r in self.rows})
+        for expected in self.rows:
+            self.assertRegex(expected['claim_id'], op['parameters'][0]['schema']['pattern'])
+            row = json.loads((ROOT / path.lstrip('/').format(id=expected['claim_id'])).read_bytes())
+            self.assertEqual(row, expected)
+            for field in ('statement', 'limitation', 'url', 'source_locator'):
+                self.assertTrue(row[field])
+        example = template.format(id='asc-001')
+        self.assertIn(example, (ROOT / 'site/llms.txt').read_text())
+        html = safety_navigation((ROOT / 'site/dataset.html').read_text())
+        self.assertEqual(html, safety_navigation(html))
+        section = html.split('id="safety-dataset"', 1)[1].split('id="scientific-dataset"', 1)[0]
+        section += html.split('id="safety-archives"', 1)[1].split('</tr>', 1)[0]
+        for url in ('data/ai-safety.csv', 'data/ai-safety.json', safety.API + 'index.json',
+                    safety.API + 'claims/asc-001.json', 'https://doi.org/10.5281/zenodo.25410933',
+                    'https://doi.org/10.5281/zenodo.25428396',
+                    'https://huggingface.co/datasets/marcello-pichini/ai-safety-research',
+                    'https://www.kaggle.com/datasets/marcellopichini/ai-safety-research',
+                    'https://www.kaggle.com/datasets/marcellopichini/ai-safety-research/versions/2'):
+            self.assertEqual(section.count(f'href="{url}"'), 1, url)
+
     def test_finding_links_and_value_semantics(self):
         page = (ROOT / 'site' / safety.PATH).read_text()
         rows = {r['claim_id']: r for r in self.rows}

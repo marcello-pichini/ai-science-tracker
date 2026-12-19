@@ -448,6 +448,9 @@ def outputs(root=ROOT):
                        for path, blob in files.items()]}
     del files[SOURCE]
     files[API + 'index.json'] = encode(index)
+    # Per-ID views reuse the exported rows without changing the archived manifest.
+    for row in records:
+        files[API + 'claims/' + row['claim_id'] + '.json'] = encode(row)
     files['site/' + PATH] = (render(data, records, summary, digest) + '\n').encode()
     files['site/' + DOSSIER] = (dossier(data, records, digest) + '\n').encode()
     return files

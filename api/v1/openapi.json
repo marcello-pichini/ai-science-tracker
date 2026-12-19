@@ -36,6 +36,85 @@
         }
       }
     },
+    "/api/v1/ai-safety/index.json": {
+      "get": {
+        "summary": "AI Safety snapshot, active claim IDs and file hashes",
+        "responses": {
+          "200": {
+            "description": "JSON document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai-safety/claims/{id}.json": {
+      "get": {
+        "summary": "One AI Safety finding with its limitation and original source",
+        "responses": {
+          "200": {
+            "description": "JSON document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "claim_id",
+                    "status",
+                    "statement",
+                    "limitation",
+                    "url",
+                    "source_locator"
+                  ],
+                  "properties": {
+                    "claim_id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "statement": {
+                      "type": "string"
+                    },
+                    "limitation": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Original study"
+                    },
+                    "source_locator": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No record with this ID"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Claim ID from active.claim_ids in the AI Safety index, such as asc-001",
+            "schema": {
+              "type": "string",
+              "pattern": "^asc-[0-9]{3,}$"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/latest.json": {
       "get": {
         "summary": "The 100 most recently added discoveries, compact rows",

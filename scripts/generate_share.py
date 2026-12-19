@@ -1545,6 +1545,7 @@ The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); s
 - [llms-full.txt]({BASE}llms-full.txt): every entry as plain text (ID, title, dates, field, organization, evidence type, summary, source), several megabytes
 
 ## For agents
+- [One AI Safety claim]({BASE}api/v1/ai-safety/claims/asc-001.json) returns the result (`statement`), limit (`limitation`) and original study (`url`, `source_locator`) in one GET. Replace `asc-001` with a claim ID from the [Safety index]({BASE}api/v1/ai-safety/index.json). Check `status` and cite the study.
 - MCP server (Streamable HTTP, read-only, no token): https://mcp.aisciencetracker.org/mcp with tools search_discoveries, get_discovery, list_fields, search_vulnerabilities, get_vulnerability, get_math_attack_summary, search_math_attack_results, get_open_problems_summary and search_open_problems; Server Card at https://mcp.aisciencetracker.org/mcp/server-card, AI Catalog at {BASE}.well-known/ai-catalog.json
 - [OpenAPI description]({BASE}api/v1/openapi.json) of the static JSON API
 
@@ -1778,7 +1779,8 @@ def write_api(items, preview, overview, models=None, archived=(), manifest=None)
             'vulnerabilities_overview': BASE + 'data/vulnerabilities-overview.json',
             'research_questions_by_field': BASE + 'data/research-problems/index.json',
             'math_attempts': BASE + 'data/open-problems.json',
-            **({'ai_safety': api + 'ai-safety/index.json'} if (ROOT / 'data/ai-safety.json').is_file() else {}),
+            **({'ai_safety': api + 'ai-safety/index.json',
+                'ai_safety_claim': api + 'ai-safety/claims/{id}.json'} if (ROOT / 'data/ai-safety.json').is_file() else {}),
             'models_list': BASE + 'data/models.json', 'model_progress': BASE + 'data/model-progress.json',
             'latest_discoveries': api + 'latest.json', 'doi_index': api + 'doi-index.json',
             'discoveries_by_field': api + 'fields/{field}.json', 'discoveries_by_year': api + 'years/{year}.json'},
@@ -1912,6 +1914,15 @@ def write_openapi(discoveries, preview, dataset):
         'externalDocs': {'url': BASE + 'dataset.html'},
         'paths': {
             '/api/v1/index.json': get('API index with counts, endpoints and checksums', {'type': 'object'}),
+            '/api/v1/ai-safety/index.json': get('AI Safety snapshot, active claim IDs and file hashes', {'type': 'object'}),
+            '/api/v1/ai-safety/claims/{id}.json': get(
+                'One AI Safety finding with its limitation and original source',
+                {'type': 'object', 'required': ['claim_id', 'status', 'statement', 'limitation', 'url', 'source_locator'],
+                 'properties': {'claim_id': {'type': 'string'}, 'status': {'type': 'string'},
+                                'statement': {'type': 'string'}, 'limitation': {'type': 'string'},
+                                'url': {'type': 'string', 'format': 'uri', 'description': 'Original study'},
+                                'source_locator': {'type': 'string'}}},
+                'id', 'Claim ID from active.claim_ids in the AI Safety index, such as asc-001', '^asc-[0-9]{3,}$'),
             '/api/v1/latest.json': get('The 100 most recently added discoveries, compact rows', {'type': 'object'}),
             '/api/v1/doi-index.json': get('Lower-case DOI to discovery ID', {'type': 'object'}),
             '/api/v1/fields/{field}.json': get('Compact rows for one field; names are listed under slices in the API index',
