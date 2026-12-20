@@ -167,6 +167,101 @@ def report(records, period=None):
             'years': Counter(p['publication_date'][:4] for p in papers.values())}
 
 
+# The two releases share a date. Identify the earlier public edition by commit, not intake day.
+PRIOR_COMMIT = '5232f306ef1c8ee23b164a388642200b68be93d8'
+PRIOR_DATA = f'https://github.com/marcello-pichini/ai-science-tracker/blob/{PRIOR_COMMIT}/{SOURCE}'
+PRIOR_REVISIONS = {f'asc-{n:03d}': 1 for n in range(1, 463)}
+PRIOR_REVISIONS.update({f'asc-{n:03d}': 2 for n in (93, 94, 95, 96, 97, 99, 100, 105, 106, 109, 111, 120)})
+
+
+def changes(rows):
+    added = sum(row['claim_id'] not in PRIOR_REVISIONS for row in rows)
+    revised = sum(row['claim_id'] in PRIOR_REVISIONS and row['revision'] > PRIOR_REVISIONS[row['claim_id']]
+                  for row in rows)
+    return added, revised
+
+
+def period_report(records, period, snapshot):
+    """Publication cohorts in this snapshot. Earlier editions retain their own membership."""
+    from calendar import monthrange
+    result = report(records, period)
+    if not period:
+        raise ValueError('Specify a publication period')
+    year, _, part = period.partition('-')
+    month = 12 if not part else int(part[1]) * 3 if part.startswith('Q') else int(part)
+    first = 1 if not part else month - 2 if part.startswith('Q') else month
+    end = date(int(year), month, monthrange(int(year), month)[1]).isoformat()
+    start = date(int(year), first, 1).isoformat()
+    if start > snapshot:
+        raise ValueError('Period begins after this snapshot')
+    keys = set(result['claim_ids'])
+    rows = [r for r in records if r['claim_id'] in keys]
+    added, revised = changes(rows)
+    result.update(snapshot_date=snapshot, start=start, through=min(snapshot, end), complete_period=end <= snapshot,
+                  year_only_papers=len({r['paper_id'] for r in rows if len(r['publication_date']) == 4}),
+                  compared_with=PRIOR_COMMIT, new_claim_ids_count=added, revised_existing_count=revised)
+    return result
+
+
+def reporting(records, snapshot):
+    from generate_share import nice_date
+    cutoff = date.fromisoformat(snapshot)
+    year, month = cutoff.year, cutoff.month
+    quarter = (month - 1) // 3 + 1
+    periods = [snapshot[:7], f'{year}-{month-1:02d}' if month > 1 else f'{year-1}-12',
+               f'{year}-Q{quarter}', f'{year}-Q{quarter-1}' if quarter > 1 else f'{year-1}-Q4',
+               str(year), str(year-1)]
+    reports = [period_report(records, period, snapshot) for period in periods]
+    cards = []
+    for i, label in enumerate(('Month', 'Quarter', 'Year')):
+        pair = reports[2*i:2*i+2]
+        columns = ''.join(f'<th scope="col">{item["period"]}</th>' for item in pair)
+        dates = ''.join(f'<td>{nice_date(item["through"])}</td>' for item in pair)
+        rows = ''.join(f'<tr><th scope="row">{name}</th><td>{pair[0][field]:,}</td><td>{pair[1][field]:,}</td></tr>'
+                       for name, field in [('Papers', 'papers'), ('Experiments', 'experiments'), ('Findings', 'claims')])
+        status = 'Current period closed' if pair[0]['complete_period'] else f'{pair[0]["period"]} is partial'
+        cards.append(f'<article class="pannello"><h3>{label}</h3><div class="security-table">'
+                     f'<table aria-label="{label} comparison"><caption>{status}</caption><thead><tr>'
+                     f'<th scope="col">Period</th>{columns}</tr></thead><tbody>'
+                     f'<tr><th scope="row">Through</th>{dates}</tr>{rows}</tbody></table></div></article>')
+    active = [r for r in records if r['status'] == 'active']
+    added, revised = changes(active)
+    intake = sum(r['added_date'] == snapshot for r in active)
+    abstract = sum(r['source_locator'] == 'Abstract' for r in active)
+    return f"""<section class="sez" id="reports"><div class="wrap">
+<h2 class="sez-tit">AI Safety reports</h2>
+<p class="sez-sub">Publication dates of the cited versions in the <a href="{API}index.json">{nice_date(snapshot)} snapshot</a>.
+Each column counts distinct papers, experiments and findings within its period.</p>
+<div class="dossier-grid report-cards">{''.join(cards)}</div>
+<p class="insight-note">The periods overlap. Annual totals include papers dated only by year
+({reports[4]['year_only_papers']} in {year} and {reports[5]['year_only_papers']} in {year-1}).
+Monthly and quarterly rows require a full date. Earlier rows reflect current coverage, which can change as papers are added.</p>
+<div class="pannello"><h3>What changed in the collection?</h3>
+<p>Compared with the <a href="{PRIOR_DATA}">earlier {len(PRIOR_REVISIONS):,}-finding release</a>,
+this snapshot adds {added:,} finding IDs and revises {revised:,} existing ones.
+The intake date {nice_date(snapshot)} appears on {intake:,} active findings across releases.
+These counts track catalog changes. They do not measure scientific discoveries or incidents.</p>
+<p>{abstract:,} findings rely on abstracts alone. Consult the source location and limitation before comparing results.
+<a href="reports.html">General science reports</a></p></div></div></section>"""
+
+
+def dossier_scope(path, active, snapshot):
+    from generate_share import nice_date
+    rows = [active[key] for key in dossier_keys(path)]
+    papers = len({r['paper_id'] for r in rows})
+    trials = len({r['experiment_id'] for r in rows})
+    added, revised = changes(rows)
+    abstract = sum(r['source_locator'] == 'Abstract' for r in rows)
+    limits = (f'{abstract} findings rely on abstracts alone.' if abstract else 'No findings in this selection rely on abstracts alone.')
+    return f"""<aside class="pannello" aria-label="Dossier coverage">
+<h3>Evidence as of {nice_date(snapshot)}</h3>
+<p>{papers} papers · {trials} experiments · {len(rows)} findings</p>
+<p class="descr">Of these findings, {added} are new to the dataset and {revised} have revised entries since the
+<a href="{PRIOR_DATA}">earlier {len(PRIOR_REVISIONS)}-finding release</a>. {limits}</p>
+<p><a href="{dossier_link(path)}">Explore the {len(rows)} findings in this dossier</a> ·
+<a href="{PATH}#reports">Compare publication periods</a></p></aside>"""
+
+
 def encode(data):
     return (json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + '\n').encode()
 
@@ -292,7 +387,7 @@ def frame(title, description, path, meta):
 def dossier_keys(path):
     case = CASES[path]
     if path == DOSSIER:
-        cited = ['asc-' + n for n in '078 080 083 084 086 087 088 089 090 005 004 001 002 003 006 008'.split()]
+        cited = ['asc-' + n for n in '078 079 080 082 083 084 086 087 088 089 090 005 004 001 002 003 006 007 008'.split()]
     else:
         cited = [key for _, _, keys in COMPARISONS[path][1] for key in keys]
     return [case[1], *cited, *case[9]]
@@ -543,7 +638,7 @@ def render(data, records, summary, digest):
 <p class="insight-snapshot">Research dataset · Pilot · {gs.nice_date(data['snapshot_date'])}</p>
 <h1 id="safety-title">AI Safety</h1>
 <p class="lead">What can AI systems do, what changes for people who use them, and which safeguards have researchers tested?</p>
-<p class="security-tasks insight-hero-links"><a href="#findings">Explore findings</a><a href="#safety-dossiers">Dossiers</a><a href="#charts">Charts</a><a download href="{CSV}">Download CSV</a><a download href="{SOURCE}">JSON</a><a href="{API}index.json">API</a><a href="#methods">Methods</a></p>
+<p class="security-tasks insight-hero-links"><a href="#findings">Explore findings</a><a href="#safety-dossiers">Dossiers</a><a href="#charts">Charts</a><a href="#reports">Safety reports</a><a download href="{CSV}">Download CSV</a><a download href="{SOURCE}">JSON</a><a href="{API}index.json">API</a><a href="#methods">Methods</a></p>
 </div>{graphic}</div>
 <dl class="collection-facts"><div><dt>Research papers</dt><dd>{summary['papers']}</dd></div>
 <div><dt>Experiments</dt><dd>{summary['experiments']}</dd></div><div><dt>Reported findings</dt><dd>{summary['claims']}</dd></div>
@@ -556,11 +651,11 @@ def render(data, records, summary, digest):
 </div></section>
 {findings(active, digest)}
 {classroom}
+{reporting(records, data["snapshot_date"])}
 <section class="sez" id="methods"><div class="wrap"><div class="pannello"><h2 class="sez-tit">How to use this dataset</h2>
 <p>This pilot covers selected studies of model capabilities, human decisions and safeguards. Each CSV row describes one finding. Shared experiment IDs identify results from the same test. The Tracker has not repeated the experiments.</p>
 <p>Original dataset text is available under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. For scientific claims, cite the original study and credit <a href="ai-safety.html">AI Science Tracker</a> for the dataset. For a particular result, include its claim ID and snapshot.</p>
 <p><a href="docs/ai-safety.md">Data guide</a> · <a href="{SCHEMA}">JSON Schema</a> · <a href="{API}index.json">Snapshot {digest[:12]}</a> · <a href="model-progress.html#metrics-heading">Model benchmarks</a></p>
-<h3 id="reports">AI Safety reports</h3><p>No Safety editions have been issued yet. Monthly, quarterly and annual analyses will use dated snapshots. <a href="reports.html">Browse general AI science reports</a>.</p>
 </div></div></section></main>
 {footer}
 </body></html>"""
@@ -814,9 +909,9 @@ CASES = {
     'ai-oversight-dossier.html': (
         'What does a quieter alarm miss?', 'asc-2345',
         'Recall of the hallucination detector', '%', 100,
-        [('Original threshold', 82.9), ('At 1% false positives', 35.4)],
+        [('Greedy · 17.3% false positives', 82.9), ('At 1% false positives', 35.4)],
         'Changing a detector’s threshold can reduce false alarms. In this test, '
-        'the stricter setting also missed most of the examples it should have caught. Recall describes '
+        'the stricter setting also missed most of the examples it should have caught. These are averages across six datasets. Recall describes '
         'the detector. It says nothing about how often the underlying model generated an error.',
         'Who checks the explanation?',
         'In a study with 800 participants, people spotted missing reasoning steps in 31% of cases '
@@ -934,7 +1029,7 @@ def research_dossier(path, data, records):
 </div></section>
 <div class="wrap"><article class="prosa">
 <p>{escape(introduction)}</p>
-<p><a href="{dossier_link(path)}">Explore the {len(studies)} findings in this dossier</a> · <a href="#next-test">Study proposal</a></p>
+{dossier_scope(path, active, data['snapshot_date'])}
 {case_panel(path, active)}
 <h2 id="evidence">Evidence by question</h2>
 <nav aria-label="Research questions"><ol>{jumps}</ol></nav>
@@ -982,19 +1077,19 @@ def dossier(data, records, digest):
 {header}
 <main id="content" tabindex="-1">
 <section class="banda banda-bassa"><div class="wrap">
-<p class="insight-snapshot security-tasks"><a href="dossiers.html#safety-dossiers">Evidence dossiers</a> · 19 Dec 2026</p>
+<p class="insight-snapshot security-tasks"><a href="dossiers.html#safety-dossiers">Evidence dossiers</a> · First published 19 Dec 2026</p>
 <h1>AI Safety: From Tests to Outcomes</h1>
 <p class="lead">A model can finish a task, help a person finish it or change what that person can do later. Each claim needs a different test.</p>
 <p class="security-tasks"><a href="#comparison">Advice quality</a> · <a href="#synthetic-media">Synthetic media</a> · <a href="#work">Software</a> · <a href="#learning">Learning</a> · <a href="#decisions">Decisions</a> · <a href="#oversight">Safeguards</a></p>
 </div></section>
 <div class="wrap"><article class="prosa">
-<p><a href="{dossier_link(DOSSIER)}">Explore the {len(dossier_keys(DOSSIER))} findings in this dossier</a></p>
+{dossier_scope(DOSSIER, active, data['snapshot_date'])}
 {case_panel(DOSSIER, active)}
 <h2 id="advice">{cross_heading}</h2><p>{discussion}</p><p>{cross_links}</p>
 <h2 id="synthetic-media">Can people spot AI-generated media?</h2>
-<p>A face can look trustworthy even when the person pictured never existed. In one experiment, viewers correctly classified 48.2% of portraits as real or synthetic. A second group that received training and feedback averaged 59%. A third group rated the synthetic faces as more trustworthy. Each group answered a different question or received different help. {cite('078')} · <a href="{PATH}#asc-080">See the trust ratings</a>.</p>
+<p>A face can look trustworthy even when the person pictured never existed. In one experiment, viewers correctly classified 48.2% of portraits as real or synthetic. A second group that received training and feedback <a href="{PATH}#asc-079">averaged 59%</a>. A third group rated the synthetic faces as more trustworthy. Each group answered a different question or received different help. {cite('078')} · <a href="{PATH}#asc-080">See the trust ratings</a>.</p>
 <h3>What changes when people have a reference?</h3>
-<p>In a celebrity photo study, viewers who had two genuine reference photos were better at spotting synthetic images than an earlier group without references. They also made more mistakes on real photos. When researchers removed the authenticity labels and changed the task to a four-way choice, guessing alone would produce 25% accuracy. The two-choice test had a 50% baseline. {cite('083')} · <a href="{PATH}#asc-084">Compare the four-way task</a>.</p>
+<p>In a celebrity photo study, viewers who had two genuine reference photos were better at spotting synthetic images than an earlier group without references. Overall accuracy was <a href="{PATH}#asc-082">52% without reference photos</a> and an estimated 59% with them. Different groups took the two tests. They also made more mistakes on real photos. When researchers removed the authenticity labels and changed the task to a four-way choice, guessing alone would produce 25% accuracy. The two-choice test had a 50% baseline. {cite('083')} · <a href="{PATH}#asc-084">Compare the four-way task</a>.</p>
 <h3>Can a detector help?</h3>
 <p>Recruited viewers classified videos correctly in 66% of attempts before seeing a model prediction and 73% afterward. On the ten videos where the model was wrong or uncertain, viewers became less accurate on average. A useful evaluation reports both the overall change and what happens when the tool fails. {cite('086')} · <a href="{PATH}#asc-087">Read the subgroup finding</a>.</p>
 <h3>What about voices and text?</h3>
@@ -1008,7 +1103,7 @@ def dossier(data, records, digest):
 <p>A classroom trial offers a cleaner comparison across time. Students at one Turkish high school practiced mathematics with different resources. The GPT Base group scored 48% above the control group in practice and 17% below it in a later unaided exam. These percentages use different control scores. Subtracting them would give a misleading measure of learning loss. {cite('002')}.</p>
 <p>The teacher-guided tutor group had an estimated exam difference of −0.004 on a scale from zero to one. The study could not distinguish that difference from zero statistically. Showing equivalence would require specifying how large a difference matters. The experiment also leaves long-term retention open. {cite('003')}.</p>
 <h2 id="decisions">Whose answer counts?</h2>
-<p>A UK study recruited 1,298 adults to work through fictional medical scenarios. With each assistant, participants identified at least one relevant condition in at most about 34.5% of cases. Participants free to choose their information source did better. On a separate question about what action to take, none of the assisted groups outperformed the control. {cite('006')}.</p>
+<p>A UK study recruited 1,298 adults to work through fictional medical scenarios. With each assistant, participants identified at least one relevant condition in at most about 34.5% of cases. Participants free to choose their information source did better. On a separate question about what action to take, <a href="{PATH}#asc-007">none of the assisted groups outperformed the control</a>. {cite('006')}.</p>
 <p>The distinction matters for evaluation. A person may choose an appropriate next step without naming a condition. Each measure needs its own comparison. These scenarios tell us about responses to test cases, while effects on actual patient care remain unknown.</p>
 <h2 id="oversight">What evidence would establish a safeguard?</h2>
 <p>Read the dossiers on <a href="ai-alignment-dossier.html">alignment</a> and <a href="ai-safeguards-dossier.html">safeguards</a> for comparisons across evaluations.</p>
@@ -1062,7 +1157,8 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.period:
         raw = (ROOT / SOURCE).read_bytes()
-        result = report(flatten(json.loads(raw)), args.period)
+        data = json.loads(raw)
+        result = period_report(flatten(data), args.period, data['snapshot_date'])
         result['snapshot_sha256'] = hashlib.sha256(raw).hexdigest()
         print(json.dumps(result, indent=2))
     else:

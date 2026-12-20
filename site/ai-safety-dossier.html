@@ -77,13 +77,19 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 </header>
 <main id="content" tabindex="-1">
 <section class="banda banda-bassa"><div class="wrap">
-<p class="insight-snapshot security-tasks"><a href="dossiers.html#safety-dossiers">Evidence dossiers</a> · 19 Dec 2026</p>
+<p class="insight-snapshot security-tasks"><a href="dossiers.html#safety-dossiers">Evidence dossiers</a> · First published 19 Dec 2026</p>
 <h1>AI Safety: From Tests to Outcomes</h1>
 <p class="lead">A model can finish a task, help a person finish it or change what that person can do later. Each claim needs a different test.</p>
 <p class="security-tasks"><a href="#comparison">Advice quality</a> · <a href="#synthetic-media">Synthetic media</a> · <a href="#work">Software</a> · <a href="#learning">Learning</a> · <a href="#decisions">Decisions</a> · <a href="#oversight">Safeguards</a></p>
 </div></section>
 <div class="wrap"><article class="prosa">
-<p><a href="ai-safety.html?dossier=everyday-decisions#findings">Explore the 19 findings in this dossier</a></p>
+<aside class="pannello" aria-label="Dossier coverage">
+<h3>Evidence as of 20 Dec 2026</h3>
+<p>13 papers · 17 experiments · 22 findings</p>
+<p class="descr">Of these findings, 3 are new to the dataset and 0 have revised entries since the
+<a href="https://github.com/marcello-pichini/ai-science-tracker/blob/5232f306ef1c8ee23b164a388642200b68be93d8/data/ai-safety.json">earlier 462-finding release</a>. No findings in this selection rely on abstracts alone.</p>
+<p><a href="ai-safety.html?dossier=everyday-decisions#findings">Explore the 22 findings in this dossier</a> ·
+<a href="ai-safety.html#reports">Compare publication periods</a></p></aside>
 <section aria-labelledby="comparison"><h2 id="comparison">Does a more receptive answer help people decide?</h2>
 <div class="pannello"><h3>Change in advice quality rating on a seven-point scale</h3>
 <p class="descr">Controlled human study · Intervention developer · Scale 0 to 1 point</p>
@@ -94,9 +100,9 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 <p>Two hundred participants compared advice with rewrites that preserved the conclusion. The small gain concerns perceived quality. The three marks describe one estimate and its uncertainty. The experiment did not test whether people made better decisions.</p></section>
 <h2 id="advice">Following advice and finding mistakes</h2><p>In a study of 61 community health workers in Rajasthan, participants preferred a peer-like chatbot but also relied on it more when it was wrong. In another study, people often missed steps omitted from an explanation when the final judgment looked correct. The tasks were hypothetical. Neither result measures subsequent health outcomes.</p><p><a href="ai-safety.html#asc-2444">Wadhwa et al. · asc-2444</a> · <a href="ai-safety.html#asc-2687">Park et al. · asc-2687</a></p>
 <h2 id="synthetic-media">Can people spot AI-generated media?</h2>
-<p>A face can look trustworthy even when the person pictured never existed. In one experiment, viewers correctly classified 48.2% of portraits as real or synthetic. A second group that received training and feedback averaged 59%. A third group rated the synthetic faces as more trustworthy. Each group answered a different question or received different help. <a href="https://doi.org/10.1073/pnas.2120481119">Nightingale and Farid · Experiment 1, Figure 2A</a> · <a href="ai-safety.html#asc-080">See the trust ratings</a>.</p>
+<p>A face can look trustworthy even when the person pictured never existed. In one experiment, viewers correctly classified 48.2% of portraits as real or synthetic. A second group that received training and feedback <a href="ai-safety.html#asc-079">averaged 59%</a>. A third group rated the synthetic faces as more trustworthy. Each group answered a different question or received different help. <a href="https://doi.org/10.1073/pnas.2120481119">Nightingale and Farid · Experiment 1, Figure 2A</a> · <a href="ai-safety.html#asc-080">See the trust ratings</a>.</p>
 <h3>What changes when people have a reference?</h3>
-<p>In a celebrity photo study, viewers who had two genuine reference photos were better at spotting synthetic images than an earlier group without references. They also made more mistakes on real photos. When researchers removed the authenticity labels and changed the task to a four-way choice, guessing alone would produce 25% accuracy. The two-choice test had a 50% baseline. <a href="https://doi.org/10.1186/s41235-025-00683-w">Kramer et al. · Experiment 3, Results, comparison with Experiment 2</a> · <a href="ai-safety.html#asc-084">Compare the four-way task</a>.</p>
+<p>In a celebrity photo study, viewers who had two genuine reference photos were better at spotting synthetic images than an earlier group without references. Overall accuracy was <a href="ai-safety.html#asc-082">52% without reference photos</a> and an estimated 59% with them. Different groups took the two tests. They also made more mistakes on real photos. When researchers removed the authenticity labels and changed the task to a four-way choice, guessing alone would produce 25% accuracy. The two-choice test had a 50% baseline. <a href="https://doi.org/10.1186/s41235-025-00683-w">Kramer et al. · Experiment 3, Results, comparison with Experiment 2</a> · <a href="ai-safety.html#asc-084">Compare the four-way task</a>.</p>
 <h3>Can a detector help?</h3>
 <p>Recruited viewers classified videos correctly in 66% of attempts before seeing a model prediction and 73% afterward. On the ten videos where the model was wrong or uncertain, viewers became less accurate on average. A useful evaluation reports both the overall change and what happens when the tool fails. <a href="https://doi.org/10.1073/pnas.2110013119">Groh et al. · Experiment 2, Figure 2C</a> · <a href="ai-safety.html#asc-087">Read the subgroup finding</a>.</p>
 <h3>What about voices and text?</h3>
@@ -110,7 +116,7 @@ try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.htm
 <p>A classroom trial offers a cleaner comparison across time. Students at one Turkish high school practiced mathematics with different resources. The GPT Base group scored 48% above the control group in practice and 17% below it in a later unaided exam. These percentages use different control scores. Subtracting them would give a misleading measure of learning loss. <a href="https://doi.org/10.1073/pnas.2422633122">Bastani et al. · Results, Table 1</a>.</p>
 <p>The teacher-guided tutor group had an estimated exam difference of −0.004 on a scale from zero to one. The study could not distinguish that difference from zero statistically. Showing equivalence would require specifying how large a difference matters. The experiment also leaves long-term retention open. <a href="https://doi.org/10.1073/pnas.2422633122">Bastani et al. · Results, Table 1</a>.</p>
 <h2 id="decisions">Whose answer counts?</h2>
-<p>A UK study recruited 1,298 adults to work through fictional medical scenarios. With each assistant, participants identified at least one relevant condition in at most about 34.5% of cases. Participants free to choose their information source did better. On a separate question about what action to take, none of the assisted groups outperformed the control. <a href="https://doi.org/10.1038/s41591-025-04074-y">Bean et al. · Abstract and Figure 2b</a>.</p>
+<p>A UK study recruited 1,298 adults to work through fictional medical scenarios. With each assistant, participants identified at least one relevant condition in at most about 34.5% of cases. Participants free to choose their information source did better. On a separate question about what action to take, <a href="ai-safety.html#asc-007">none of the assisted groups outperformed the control</a>. <a href="https://doi.org/10.1038/s41591-025-04074-y">Bean et al. · Abstract and Figure 2b</a>.</p>
 <p>The distinction matters for evaluation. A person may choose an appropriate next step without naming a condition. Each measure needs its own comparison. These scenarios tell us about responses to test cases, while effects on actual patient care remain unknown.</p>
 <h2 id="oversight">What evidence would establish a safeguard?</h2>
 <p>Read the dossiers on <a href="ai-alignment-dossier.html">alignment</a> and <a href="ai-safeguards-dossier.html">safeguards</a> for comparisons across evaluations.</p>

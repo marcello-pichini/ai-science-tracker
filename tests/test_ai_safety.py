@@ -173,6 +173,36 @@ class SafetyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             safety.flatten(self.data)
 
+    def test_calendar_cutoffs_and_same_day_releases(self):
+        day = self.data['snapshot_date']
+        annual = safety.period_report(self.rows, '2026', day)
+        self.assertEqual(annual['through'], day)
+        self.assertFalse(annual['complete_period'])
+        year_only = {r['paper_id'] for r in self.rows if r['publication_date'] == '2026'}
+        self.assertEqual(annual['year_only_papers'], len(year_only))
+        for period, start, end in [('2026-12', '2026-12-01', day), ('2026-Q4', '2026-10-01', day),
+                                   ('2026-Q3', '2026-07-01', '2026-09-30'),
+                                   ('2024-02', '2024-02-01', '2024-02-29')]:
+            result = safety.period_report(self.rows, period, day)
+            self.assertEqual((result['start'], result['through']), (start, end))
+            self.assertEqual(result['complete_period'], end != day)
+            self.assertEqual(result['claim_ids'], [r['claim_id'] for r in self.rows
+                             if r['status'] == 'active' and start <= r['publication_date'] <= end])
+        with self.assertRaises(ValueError):
+            safety.period_report(self.rows, '2027-Q1', day)
+        self.assertEqual(safety.changes([dict(claim_id='asc-093', revision=2),
+                                         dict(claim_id='asc-098', revision=2),
+                                         dict(claim_id='asc-463', revision=2)]), (1, 1))
+
+    def test_dossier_scope_and_quoted_outcomes(self):
+        active = {r['claim_id']: r for r in self.rows if r['status'] == 'active'}
+        for path in safety.CASES:
+            html = (ROOT / 'site' / path).read_text()
+            self.assertIn(safety.dossier_scope(path, active, self.data['snapshot_date']), html)
+        self.assertTrue({'asc-079', 'asc-082', 'asc-007'} <= set(safety.dossier_keys(safety.DOSSIER)))
+        page = (ROOT / 'site' / safety.PATH).read_text()
+        self.assertIn(safety.reporting(self.rows, self.data['snapshot_date']), page)
+
     def test_reports_share_one_population(self):
         classroom = [r for r in self.rows if r['paper_id'] == 'asp-001']
         june = safety.report(classroom, '2025-06')
