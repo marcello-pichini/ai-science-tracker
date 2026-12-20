@@ -130,6 +130,28 @@ class IndexNowTest(unittest.TestCase):
                                            {'same':1,'changed':1}, {'same':1,'changed':2})
         self.assertEqual(result, sorted([old,new,changed]))
 
+    def test_live_sitemap_canonical_and_indexing_directives(self):
+        from email.message import Message
+        from io import BytesIO
+
+        pages = {'': page(''), 'a': page('a', noindex=True), 'b': page('b'),
+                 'c': page('c', redirect='a'), 'd': page('a'), 'e': page('e', noindex=True).replace('robots', 'googlebot')}
+
+        def fetch(url, timeout):
+            key = url[len(ORIGIN):]
+            text = sitemap(*pages) if key == 'sitemap.xml' else pages[key]
+            response = BytesIO(text.encode())
+            response.status = 200
+            response.geturl = lambda: url
+            response.headers = Message()
+            if key == 'b':
+                response.headers['X-Robots-Tag'] = 'follow'
+                response.headers['X-Robots-Tag'] = 'bingbot: NOINDEX'
+            return response
+
+        urls = [ORIGIN + path for path in pages] + [ORIGIN, ORIGIN + 'retired']
+        self.assertEqual(indexnow.eligible_urls(urls, fetch), [ORIGIN])
+
     def test_every_batch_is_submitted_and_failures_propagate(self):
         urls = [ORIGIN + str(i) for i in range(10001)]
         with patch.object(indexnow, 'release_urls', return_value=urls), patch('urllib.request.urlopen') as send:

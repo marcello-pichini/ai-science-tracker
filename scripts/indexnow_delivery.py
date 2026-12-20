@@ -60,6 +60,17 @@ def choose_base(receipt, recovery, head, first_deployment):
     return base
 
 
+def reconciled_base(repository, base, head, reviewed):
+    """Only accept a manual reconciliation for an unchanged public snapshot."""
+    if not re.fullmatch('[0-9a-f]{40}', reviewed):
+        raise ValueError('Expected a full reconciliation SHA')
+    for start, end in ((base, reviewed), (reviewed, head)):
+        subprocess.run(['git', 'merge-base', '--is-ancestor', start, end], check=True)
+    subprocess.run(['git', 'diff', '--quiet', reviewed, head, '--', 'site', 'data', 'api'], check=True)
+    verify_recovery_deployment(repository, reviewed)
+    return reviewed
+
+
 def main():
     repository = os.environ['GITHUB_REPOSITORY']
     deployed = select(repository, require_check=True)
@@ -82,8 +93,15 @@ def main():
         print(f'IndexNow already delivered {head}.')
         return
     print(f'IndexNow range {base}..{head}, Pages deployment {deployed["deployment_id"]}', flush=True)
+    reviewed = os.getenv('RECONCILED_SHA')
+    if reviewed:
+        if os.getenv('GITHUB_EVENT_NAME') != 'workflow_dispatch' or recovery or not previous:
+            raise ValueError('Reconciliation requires a manual run and an existing receipt')
+        base = reconciled_base(repository, base, head, reviewed)
     subprocess.run(['python3', 'scripts/indexnow.py', base, head], check=True)
     receipt = {'base': base, 'head': head, 'deployment_id': deployed['deployment_id']}
+    if reviewed:
+        receipt.update(previous=previous, reconciled=reviewed)
     (Path(os.environ['RUNNER_TEMP']) / 'receipt.json').write_text(json.dumps(receipt) + '\n')
     with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
         print(f'delivered={head}', file=output)

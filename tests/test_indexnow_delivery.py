@@ -51,6 +51,18 @@ class DeliveryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             delivery.verify_recovery_deployment(REPO, BASE, Mock(side_effect=[deployments, [{'state': 'failure'}]]))
 
+    def test_manual_reconciliation_requires_an_unchanged_deployed_snapshot(self):
+        reviewed = 'b' * 40
+        with patch.object(delivery, 'verify_recovery_deployment') as verify, patch.object(subprocess, 'run') as git:
+            with self.assertRaises(ValueError):
+                delivery.reconciled_base(REPO, BASE, HEAD, 'main')
+            self.assertEqual(delivery.reconciled_base(REPO, BASE, HEAD, reviewed), reviewed)
+            verify.assert_called_once_with(REPO, reviewed)
+            git.assert_called_with(['git', 'diff', '--quiet', reviewed, HEAD, '--', 'site', 'data', 'api'], check=True)
+            git.side_effect = [None, None, subprocess.CalledProcessError(1, 'git')]
+            with self.assertRaises(subprocess.CalledProcessError):
+                delivery.reconciled_base(REPO, BASE, HEAD, reviewed)
+
     def test_read_errors_propagate(self):
         with self.assertRaises(OSError):
             delivery.last_delivery(REPO, Mock(side_effect=OSError('GitHub unavailable')))

@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import urllib.request
+from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
@@ -92,7 +93,7 @@ class PageHead(HTMLParser):
             if (attrs.get('http-equiv') or '').lower() == 'refresh':
                 target = re.search(r';\s*url\s*=\s*(.*)', content, re.I)
                 self.refresh = urljoin(self.address, target[1].strip(' \'"')) if target else self.address
-            if (attrs.get('name') or '').lower() in ('robots', 'bingbot'):
+            if (attrs.get('name') or '').lower() in ('robots', 'bingbot', 'googlebot', 'yepbot'):
                 self.noindex |= bool({'none', 'noindex'}.intersection(re.split(r'[,\s]+', content.lower())))
 
 
@@ -181,12 +182,46 @@ def release_urls(base, head):
     return selected
 
 
+class DirectOnly(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def eligible_urls(urls, fetch=None):
+    """Use the deployed English sitemap and verify the actual response before notifying."""
+    if not urls:
+        return []
+    if fetch is None:
+        fetch = urllib.request.build_opener(DirectOnly()).open
+    with fetch(ORIGIN + 'sitemap.xml', timeout=20) as response:
+        sitemap = ET.fromstring(response.read())
+    listed = {row.findtext('{*}loc') for row in sitemap.findall('{*}url')}
+    if ORIGIN not in listed:
+        raise ValueError('Unexpected public sitemap')
+    eligible = []
+    for url in sorted(set(urls) & listed):
+        parsed = urlsplit(url)
+        if not url.startswith(ORIGIN) or parsed.fragment or parsed.query:
+            continue
+        with fetch(url, timeout=20) as response:
+            if response.status != 200 or response.geturl() != url:
+                raise ValueError('Unexpected page response')
+            directives = ','.join(response.headers.get_all('X-Robots-Tag', []))
+            if re.search(r'\b(noindex|none)\b', directives, re.I):
+                continue
+            page = PageHead(response.read().decode('utf-8'), url)
+            if page.canonical == url and not page.noindex and page.refresh is None:
+                eligible.append(url)
+    return eligible
+
+
 def main(base, head):
     urls = release_urls(base, head)
     if len(urls) > 100:
         raise ValueError(f'Automatic notification limit exceeded ({len(urls)} URLs). No request sent.')
+    urls = eligible_urls(urls)
     if not urls:
-        print('No changed pages.')
+        print('No eligible changed pages.')
         return
     send_batches(urls)
 

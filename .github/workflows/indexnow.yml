@@ -6,6 +6,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      reconciled_sha:
+        description: Previously deployed commit through which notifications were manually reconciled
+        required: false
+        type: string
       last_notified_sha:
         description: Last confirmed delivered SHA (only for recovery of a missing receipt)
         required: false
@@ -36,6 +40,7 @@ jobs:
         id: notify
         env:
           GH_TOKEN: ${{ github.token }}
+          RECONCILED_SHA: ${{ inputs.reconciled_sha }}
           RECOVERY_BASE: ${{ inputs.last_notified_sha }}
         run: python3 scripts/indexnow_delivery.py
       - name: Record delivered Pages snapshot
