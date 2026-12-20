@@ -79,6 +79,13 @@ NEW_DOSSIER_PAGES = (
 STANDALONE_PAGES = ('featured.html', 'manifesto.html')
 OWN_ROUTE_PAGES = NEW_DOSSIER_PAGES + STANDALONE_PAGES
 PAGES = SHARED_PAGES + OWN_ROUTE_PAGES
+# The public English package redirects these retired localized dossier editions.
+# Keep their last translated files intact while the English editions evolve.
+FROZEN_DOSSIER_TRANSLATIONS = frozenset({
+    'ai-medical-imaging-dossier.html', 'ai-nuclear-fusion-dossier.html',
+    'model-releases-dossier.html', 'open-problems-dossier.html', 'vulnerabilities-dossier.html',
+})
+TRANSLATED_SOURCE_PAGES = tuple(page for page in PAGES if page not in FROZEN_DOSSIER_TRANSLATIONS)
 SITEMAP_PAGES = tuple(page for page in PAGES if page != '404.html')
 EDITORIAL_PAGES = (
     'privacy.html', 'terms.html',
@@ -1163,7 +1170,7 @@ def required_keys(root: Path | None = None) -> tuple[set[str], list[str]]:
     dossier_keys = load_json(DOSSIER_MESSAGES)
     missing_preview = []
     empty = {}
-    for page in PAGES:
+    for page in TRANSLATED_SOURCE_PAGES:
         path = site_root(root) / page
         if not path.exists():
             continue
@@ -1203,7 +1210,7 @@ def locked_link_errors(root: Path | None = None) -> list[str]:
             titles.update(row.get('title', '') for row in json.loads(path.read_text(encoding='utf-8')))
     kept = keep_english()
     errors = []
-    for page in PAGES:
+    for page in TRANSLATED_SOURCE_PAGES:
         path = site_root(root) / page
         if not path.exists():
             continue
@@ -1280,7 +1287,7 @@ def write_locale_pages(root: Path | None = None, strict: bool = True) -> None:
         (out_dir / RUNTIME_FILE).write_text(runtime_body, encoding='utf-8')
         discoveries_body = discoveries_script(current_translations(discoveries, root))
         (out_dir / DISCOVERIES_FILE).write_text(discoveries_body, encoding='utf-8')
-        for page in PAGES:
+        for page in TRANSLATED_SOURCE_PAGES:
             source = site_root(root) / page
             if not source.exists():
                 continue
