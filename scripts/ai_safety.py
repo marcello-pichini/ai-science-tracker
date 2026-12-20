@@ -11,7 +11,7 @@ from datetime import date
 from html import escape
 from pathlib import Path
 
-from safety_navigation import CORE_DOSSIERS, safety_dossiers, safety_navigation
+from safety_navigation import CORE_DOSSIERS, COVER_ALT, cover_path, dossier_image, safety_dossiers, safety_navigation
 
 ROOT = Path(__file__).resolve().parents[1]
 PATH = 'ai-safety.html'
@@ -375,9 +375,15 @@ def frame(title, description, path, meta):
                     '<nav id="lang-switch" hidden></nav>', header, flags=re.S)
     if path != PATH:
         header = header.replace('href="ai-safety.html" aria-current="page"', 'href="ai-safety.html"')
+    if path in COVER_ALT:
+        image = gs.BASE.rstrip('/') + cover_path(path) + '.webp'
+        meta = dict(meta, image=image)
     meta = gs.jsonld(meta)
     head = gs.PAGE.split('<body', 1)[0].format(title=title, site=gs.SITE, desc=description, base=gs.BASE,
-                                              path=path, img='default', imgalt=gs.DEFAULT_ALT, jsonld=meta)
+                                              path=path, img='default', imgalt=COVER_ALT.get(path, gs.DEFAULT_ALT), jsonld=meta)
+    if path in COVER_ALT:
+        head = head.replace(gs.BASE + 'og/default.png', image).replace(
+            '<meta name="twitter:card"', f'<meta name="twitter:image" content="{image}">\n<meta name="twitter:card"')
     for token, asset in [('styles.css', 'styles.css'), ('__I18N_CSS__', 'assets/i18n.css')]:
         version = hashlib.sha256((site / asset).read_bytes()).hexdigest()[:12]
         head = head.replace(f'href="{token}"', f'href="{asset}?v={version}"')
@@ -1029,6 +1035,7 @@ def research_dossier(path, data, records):
 </div></section>
 <div class="wrap"><article class="prosa">
 <p>{escape(introduction)}</p>
+<figure class="figura">{dossier_image(path)}<figcaption class="nota">AI-generated editorial illustration</figcaption></figure>
 {dossier_scope(path, active, data['snapshot_date'])}
 {case_panel(path, active)}
 <h2 id="evidence">Evidence by question</h2>
@@ -1083,6 +1090,7 @@ def dossier(data, records, digest):
 <p class="security-tasks"><a href="#comparison">Advice quality</a> · <a href="#synthetic-media">Synthetic media</a> · <a href="#work">Software</a> · <a href="#learning">Learning</a> · <a href="#decisions">Decisions</a> · <a href="#oversight">Safeguards</a></p>
 </div></section>
 <div class="wrap"><article class="prosa">
+<figure class="figura">{dossier_image(DOSSIER)}<figcaption class="nota">AI-generated editorial illustration</figcaption></figure>
 {dossier_scope(DOSSIER, active, data['snapshot_date'])}
 {case_panel(DOSSIER, active)}
 <h2 id="advice">{cross_heading}</h2><p>{discussion}</p><p>{cross_links}</p>

@@ -22,13 +22,38 @@ CORE_DOSSIERS = {
 }
 
 
+COVER_ALT = {
+    'ai-alignment-dossier.html': 'A surveying instrument aimed at a target on a distant hill.',
+    'ai-deception-dossier.html': 'A clockwork chameleon among oak leaves.',
+    'ai-safeguards-dossier.html': 'A stack of fine sieves separating stones by size.',
+    'ai-oversight-dossier.html': 'A magnifying glass over the gears of a pocket watch.',
+    'ai-control-dossier.html': 'A lever above the toothed wheel of a mechanical brake.',
+    'ai-safety-dossier.html': 'A balance weighing a microchip against an open book.',
+}
+
+
+def cover_path(path):
+    return '/assets/dossiers/' + path.removesuffix('-dossier.html')
+
+
+def dossier_image(path, *, thumbnail=False):
+    base = cover_path(path)
+    alt = '' if thumbnail else COVER_ALT[path]
+    classes = 'dossier-thumb' if thumbnail else 'dossier-cover dossier-thumb'
+    sizes = ('(max-width:600px) calc(100vw - 4rem), (max-width:1100px) 45vw, 530px'
+             if thumbnail else '(max-width:760px) calc(100vw - 2rem), 720px')
+    return (f'<img class="{classes}" src="{base}.webp" srcset="{base}-600.webp 600w, {base}.webp 1200w" '
+            f'sizes="{sizes}" alt="{alt}" width="1200" height="630" loading="lazy" decoding="async">')
+
+
 def safety_dossiers():
-    core = ''.join(f'<article class="pannello"><h3><a href="{path}">{label}</a></h3>'
+    core = ''.join(f'<article class="pannello">{dossier_image(path, thumbnail=True)}<h3><a href="{path}">{label}</a></h3>'
                    f'<p>{question}</p></article>' for path, (label, question, _) in CORE_DOSSIERS.items())
     return ('<section class="sez" aria-labelledby="safety-dossiers"><div class="wrap">'
             '<h2 id="safety-dossiers">AI Safety dossiers</h2>'
             f'<div class="dossier-grid">{core}'
-            '<article class="pannello"><h3>AI in everyday decisions</h3>'
+            '<article class="pannello"><a href="ai-safety-dossier.html" aria-label="AI in everyday decisions">'
+            + dossier_image('ai-safety-dossier.html', thumbnail=True) + '</a><h3>AI in everyday decisions</h3>'
             '<p><a href="ai-safety-dossier.html">Overview</a> · <a href="ai-safety-dossier.html#synthetic-media">Synthetic media</a> · '
             '<a href="ai-safety-dossier.html#decisions">Health</a> · '
             '<a href="ai-safety-dossier.html#work">Work</a> · '
