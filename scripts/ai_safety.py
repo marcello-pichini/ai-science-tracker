@@ -248,35 +248,19 @@ def frame(title, description, path, meta):
     return head, header, footer
 
 
-def findings(active):
+def findings(active, digest):
     def options(field):
         return ''.join(f'<option>{escape(v)}</option>' for v in sorted({r[field] for r in active.values()}))
 
     entries = []
     for key, row in sorted(active.items(), key=lambda pair: pair[1]['added_date'], reverse=True):
         r = {k: escape(v) if isinstance(v, str) else v for k, v in row.items()}
-        related = f' · <a href="{r["related_url"]}">Correction or follow-up</a>' if r['related_url'] else ''
-        entries.append(f"""<article class="voce" id="{key}" tabindex="-1"
- data-topic="{r['topic']}" data-type="{r['type']}" data-setting="{r['setting']}"
- data-evaluator="{r['evaluator']}" data-paper="{r['paper_id']}" data-experiment="{r['experiment_id']}">
-<div class="voce-meta"><span class="etich ok">{r['topic']}</span><span>{r['setting']}</span><span>{r['publication_date'][:4]}</span></div>
-<h3><a href="#{key}">{r['outcome']}</a></h3>
-<p class="sommario">{r['statement']}</p>
-<p class="tech"><strong>Limit.</strong> {r['limitation']}</p>
-<div class="voce-footer"><a href="{r['url']}">{r['author']} ↗</a><a href="#{key}">{key}</a>
-<a href="{API}claims/{key}.json" aria-label="JSON for {key}">JSON</a></div>
-<details><summary>Study design and evidence</summary>
-<p class="sommario">{r['design']}</p>
-<p class="tech"><strong>Comparison</strong> · {r['comparison']}</p>
-<p class="tech"><strong>Evaluation</strong> · {r['evaluator']} · {r['type']}</p>
-<p class="tech"><strong>Source</strong> · {r['title']} ({r['version']}) · {r['source_locator']}{related}</p>
-<p class="tech">Replication in this dataset · {r['replication'].replace('_', ' ')}</p>
-<p class="tech">{r['paper_id']} · {r['experiment_id']} · Revision {r['revision']}</p></details>
-</article>""")
+        entries.append(f"""<article id="{key}" class="voce" tabindex="-1">
+<h3><a href="#{key}">{r['outcome']}</a></h3><p>{r['statement']}</p><p>Limit. {r['limitation']}</p><a href="{r['url']}">{r['author']} ↗</a></article>""")
     return f"""<section class="sez" id="findings"><div class="wrap">
 <h2 class="sez-tit" tabindex="-1">Explore the findings</h2>
 <p class="sez-sub">Several findings can come from one experiment. The most recent additions appear first.</p>
-<div class="filtri" id="finding-filters" hidden><div class="campi">
+<div class="filtri" id="finding-filters" data-snapshot="{digest}" hidden><div class="campi">
 <input type="search" aria-label="Search findings" placeholder="Search by model, author or ID">
 <select name="topic" aria-label="Topic"><option value="">All topics</option>{options('topic')}</select>
 <select name="setting" aria-label="Study setting"><option value="">All study settings</option>{options('setting')}</select>
@@ -294,7 +278,7 @@ def findings(active):
 
 FILTERS = """
 <script>
-(() => {
+(async () => {
   const panel = document.getElementById('finding-filters');
   const search = panel.querySelector('input');
   const selectors = [...panel.querySelectorAll('select')];
@@ -302,6 +286,63 @@ FILTERS = """
   const pager = document.getElementById('finding-pages');
   const [previous, next] = pager.querySelectorAll('button');
   const size = 8;
+  // Keep the cited finding and its limit available even if the data request fails.
+  const records = new Map();
+  try {
+    const response = await fetch('api/v1/ai-safety/claims.json?v=' + panel.dataset.snapshot);
+    if (!response.ok) throw new Error();
+    for (const row of await response.json()) {
+      if (row.status === 'active') records.set(row.claim_id, row);
+    }
+    if (records.size !== cards.length || cards.some(card =>
+      records.get(card.id)?.outcome !== card.firstElementChild.textContent ||
+      records.get(card.id)?.statement !== card.children[1].textContent ||
+      records.get(card.id)?.limitation !== card.children[2].textContent.slice(7))) {
+      throw new Error();
+    }
+  } catch {
+    panel.previousElementSibling.textContent = 'Filters and study details are unavailable. All findings and source links appear below.';
+    return;
+  }
+  const texts = new Map(cards.map(card => [card, Object.values(records.get(card.id)).join(' ').toLowerCase()]));
+  function enhance(card) {
+    if (card.querySelector('details')) return;
+    const r = records.get(card.id);
+    function element(tag, text, cls) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (cls) node.className = cls;
+      return node;
+    }
+    const meta = element('div', '', 'voce-meta');
+    meta.append(element('span', r.topic, 'etich ok'), element('span', r.setting), element('span', r.publication_date.slice(0, 4)));
+    const [, result, limit, source] = card.children;
+    result.className = 'sommario';
+    limit.className = 'tech';
+    const footer = element('div', '', 'voce-footer');
+    const id = element('a', card.id);
+    id.href = '#' + card.id;
+    const json = element('a', 'JSON');
+    json.href = 'api/v1/ai-safety/claims/' + card.id + '.json';
+    json.setAttribute('aria-label', 'JSON for ' + card.id);
+    footer.append(source, id, json);
+    card.append(footer);
+    card.prepend(meta);
+    const details = document.createElement('details');
+    details.append(element('summary', 'Study design and evidence'), element('p', r.design, 'sommario'));
+    for (const text of [
+      'Comparison · ' + r.comparison, 'Evaluation · ' + r.evaluator + ' · ' + r.type,
+      'Source · ' + r.title + ' (' + r.version + ') · ' + r.source_locator,
+      'Replication in this dataset · ' + r.replication.replaceAll('_', ' '),
+      r.paper_id + ' · ' + r.experiment_id + ' · Revision ' + r.revision
+    ]) details.append(element('p', text, 'tech'));
+    if (r.related_url && r.related_url.startsWith('https://')) {
+      const link = element('a', 'Correction or follow-up');
+      link.href = r.related_url;
+      details.append(link);
+    }
+    card.append(details);
+  }
   let page = 0;
   let matches = cards;
 
@@ -309,9 +350,10 @@ FILTERS = """
     page = index;
     const start = page * size;
     const visible = new Set(matches.slice(start, start + size));
+    for (const card of visible) enhance(card);
     for (const card of cards) card.hidden = !visible.has(card);
-    const papers = new Set(matches.map(card => card.dataset.paper));
-    const experiments = new Set(matches.map(card => card.dataset.experiment));
+    const papers = new Set(matches.map(card => records.get(card.id).paper_id));
+    const experiments = new Set(matches.map(card => records.get(card.id).experiment_id));
     panel.querySelector('[role=status]').textContent = matches.length
       ? 'Showing ' + (start + 1) + '–' + (start + visible.size) + ' of ' + matches.length +
         ' findings · Experiments ' + experiments.size + ' · Papers ' + papers.size
@@ -325,8 +367,8 @@ FILTERS = """
   function filter() {
     const query = search.value.trim().toLowerCase();
     matches = cards.filter(card => selectors.every(select =>
-      !select.value || select.value === card.dataset[select.name]) &&
-      card.textContent.toLowerCase().includes(query));
+      !select.value || select.value === records.get(card.id)[select.name]) &&
+      texts.get(card).includes(query));
     display(0);
   }
 
@@ -399,7 +441,7 @@ def render(data, records, summary, digest):
 <div><dt>Experiments</dt><dd>{summary['experiments']}</dd></div><div><dt>Reported findings</dt><dd>{summary['claims']}</dd></div>
 <div><dt>Externally evaluated experiments</dt><dd>{summary['evaluators']['External evaluator']} / {summary['experiments']}</dd></div></dl></div></section>
 {safety_dossiers()}
-{findings(active)}
+{findings(active, digest)}
 <section class="sez" id="charts"><div class="wrap"><h2 class="sez-tit">Evidence in the pilot</h2>
 <div class="dossier-grid">{charts}</div></div></section>
 {classroom}
@@ -672,7 +714,7 @@ def dossier(data, records, digest):
         'url': gs.BASE + DOSSIER, 'datePublished': '2026-12-19', 'publisher': gs.PUBLISHER,
         'author': gs.CREATOR, 'citation': [paper['url'] for paper in data['papers']]})
     active = {r['claim_id']: r for r in records if r['status'] == 'active'}
-    if digest != '6b7fc863666ce861e38151594b256724e85325e29bb5ccace43be669f81142da':
+    if digest != 'aab9cdba5d92848462a1d120ef90557c7083af2bed08f8c252f470c727531fb1':
         raise ValueError('Review the dated Safety dossier against the new snapshot before release')
 
     papers = {r['paper_id']: r for r in active.values()}

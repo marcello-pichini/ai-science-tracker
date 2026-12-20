@@ -31,6 +31,19 @@ class SafetyTests(unittest.TestCase):
             if row['status'] == 'active':
                 self.assertEqual(dashboard.count(f'id="{row["claim_id"]}"'), 1)
 
+    def test_static_finding_links_include_evidence_before_filtering(self):
+        from html import escape
+        page = (ROOT / 'site' / safety.PATH).read_text()
+        cards = {block.split('"', 1)[0]: block.split('</article>', 1)[0]
+                 for block in page.split('<article id="')[1:]}
+        for row in self.rows:
+            if row['status'] != 'active':
+                continue
+            card = cards[row['claim_id']]
+            self.assertIn(f'href="#{row["claim_id"]}"', card)
+            for field in ('outcome', 'statement', 'limitation', 'url'):
+                self.assertIn(escape(row[field]), card)
+
     def test_core_dossiers_cite_active_findings(self):
         hub = safety_navigation((ROOT / 'site/dossiers.html').read_text())
         dashboard = (ROOT / 'site' / safety.PATH).read_text()
@@ -118,14 +131,16 @@ class SafetyTests(unittest.TestCase):
         self.assertIsNone(safety.flatten(self.data)[0]['finding_url'])
 
     def test_invalid_claims(self):
+        last_number = max(int(row['claim_id'].split('-')[1]) for row in self.rows)
+        unused_id = f'asc-{last_number + 1:03d}'
         for change in (dict(experiment_id='ase-002'), dict(claim_id='asc-002'), dict(revision=True),
                        dict(unit=None), dict(unit="unknown"), dict(type='Unknown'), dict(added_date='2026-09-31'),
-                       dict(related_claim_ids=['asc-999']), dict(replication='independent'),
+                       dict(related_claim_ids=[unused_id]), dict(replication='independent'),
                        dict(statement='=1+1'), dict(value=float('nan')), dict(extra='unplanned')):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 claims = [dict(self.data['claims'][0], **change)] + self.data['claims'][1:]
                 safety.flatten(dict(self.data, claims=claims))
-        self.data['claims'].append(dict(self.data['claims'][0], claim_id='asc-999'))
+        self.data['claims'].append(dict(self.data['claims'][0], claim_id=unused_id))
         with self.assertRaises(ValueError):
             safety.flatten(self.data)
 

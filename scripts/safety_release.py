@@ -13,9 +13,10 @@ from zenodo_upload import API, call
 NAME = 'AI Safety Research Dataset'
 SLUG = 'ai-safety-research'
 HOME = 'https://aisciencetracker.org/ai-safety.html'
-VERSION = '2026-12-20'
-DIGEST = '6b7fc863666ce861e38151594b256724e85325e29bb5ccace43be669f81142da'
-DESCRIPTION = ('A curated pilot from AI Science Tracker with 462 findings from 445 studies of AI capabilities, '
+SNAPSHOT_DATE = '2026-12-20'
+VERSION = SNAPSHOT_DATE + '.2'
+DIGEST = 'aab9cdba5d92848462a1d120ef90557c7083af2bed08f8c252f470c727531fb1'
+DESCRIPTION = ('A curated pilot from AI Science Tracker with 3,077 findings from 3,060 studies of AI capabilities, '
                'assisted performance, adverse outcomes and safeguards. The unit is a finding. Several findings can '
                'share an experiment. Counts describe this selection and cannot estimate how often AI causes harm. '
                'Each row includes a comparison, a limitation and a primary source. Original catalog text is CC BY 4.0. '
@@ -26,7 +27,7 @@ def prepare(folder, live=False):
     folder.mkdir(exist_ok=False)
     root = safety.ROOT
     index = json.loads((root / safety.API / 'index.json').read_bytes())
-    if index['snapshot_sha256'] != DIGEST or index['snapshot_date'] != VERSION:
+    if index['snapshot_sha256'] != DIGEST or index['snapshot_date'] != SNAPSHOT_DATE:
         raise ValueError('Unrecognized release')
     if live:
         with urlopen('https://aisciencetracker.org/' + safety.API + 'index.json', timeout=45) as response:
