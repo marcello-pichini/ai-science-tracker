@@ -11,7 +11,7 @@ from datetime import date
 from html import escape
 from pathlib import Path
 
-from safety_navigation import safety_navigation
+from safety_navigation import CORE_DOSSIERS, safety_dossiers, safety_navigation
 
 ROOT = Path(__file__).resolve().parents[1]
 PATH = 'ai-safety.html'
@@ -92,6 +92,8 @@ def unique(records, field):
 
 # Separate the qualifiers in the original units without changing the source snapshot.
 MEASURES = {
+    'percent correct': ('estimate', 'percent_correct'),
+    'percentage point difference': ('estimate', 'percentage_point_difference'),
     'relative percent': ('estimate', 'relative_percent'),
     'adjusted percentage point difference': ('estimate', 'adjusted_percentage_point_difference'),
     'normalized score difference': ('estimate', 'normalized_score_difference'),
@@ -235,7 +237,7 @@ def frame(title, description, path, meta):
     header = safety_navigation(header).replace('href="ai-safety.html"', 'href="ai-safety.html" aria-current="page"', 1)
     header = re.sub(r'<details\b[^>]*\bid="lang-details"[^>]*>.*?</details>',
                     '<nav id="lang-switch" hidden></nav>', header, flags=re.S)
-    if path == DOSSIER:
+    if path != PATH:
         header = header.replace('href="ai-safety.html" aria-current="page"', 'href="ai-safety.html"')
     meta = gs.jsonld(meta)
     head = gs.PAGE.split('<body', 1)[0].format(title=title, site=gs.SITE, desc=description, base=gs.BASE,
@@ -250,38 +252,44 @@ def findings(active):
     def options(field):
         return ''.join(f'<option>{escape(v)}</option>' for v in sorted({r[field] for r in active.values()}))
 
-    cards = []
-    for key, row in active.items():
+    entries = []
+    for key, row in sorted(active.items(), key=lambda pair: pair[1]['added_date'], reverse=True):
         r = {k: escape(v) if isinstance(v, str) else v for k, v in row.items()}
         related = f' · <a href="{r["related_url"]}">Correction or follow-up</a>' if r['related_url'] else ''
-        cards.append(f"""<div data-topic="{r['topic']}" data-type="{r['type']}"
- data-setting="{r['setting']}" data-evaluator="{r['evaluator']}" data-paper="{r['paper_id']}" data-experiment="{r['experiment_id']}">
-<article class="plain-card" id="{key}" tabindex="-1">
-<span class="plain-level">{r['topic']} · {r['type']}</span>
+        entries.append(f"""<article class="voce" id="{key}" tabindex="-1"
+ data-topic="{r['topic']}" data-type="{r['type']}" data-setting="{r['setting']}"
+ data-evaluator="{r['evaluator']}" data-paper="{r['paper_id']}" data-experiment="{r['experiment_id']}">
+<div class="voce-meta"><span class="etich ok">{r['topic']}</span><span>{r['setting']}</span><span>{r['publication_date'][:4]}</span></div>
 <h3><a href="#{key}">{r['outcome']}</a></h3>
-<span>{r['setting']} · {r['evaluator']}</span>
-<p>{r['statement']}</p><p><strong>Limit.</strong> {r['limitation']}</p>
-<details><summary>Comparison and study design</summary>
-<p>{r['comparison']}</p><p>{r['design']}</p>
-<p>Replication in this dataset · {r['replication'].replace('_', ' ')}</p>
-<p>{r['title']} ({r['version']}){related}</p>
-<p>{r['paper_id']} · {r['experiment_id']} · {key} (revision {r['revision']})</p></details>
-<span><a href="{r['url']}">{r['author']} ({r['publication_date'][:4]}) ↗</a> · {r['source_locator']}</span>
-</article></div>""")
+<p class="sommario">{r['statement']}</p>
+<p class="tech"><strong>Limit.</strong> {r['limitation']}</p>
+<div class="voce-footer"><a href="{r['url']}">{r['author']} ↗</a><a href="#{key}">{key}</a>
+<a href="{API}claims/{key}.json" aria-label="JSON for {key}">JSON</a></div>
+<details><summary>Study design and evidence</summary>
+<p class="sommario">{r['design']}</p>
+<p class="tech"><strong>Comparison</strong> · {r['comparison']}</p>
+<p class="tech"><strong>Evaluation</strong> · {r['evaluator']} · {r['type']}</p>
+<p class="tech"><strong>Source</strong> · {r['title']} ({r['version']}) · {r['source_locator']}{related}</p>
+<p class="tech">Replication in this dataset · {r['replication'].replace('_', ' ')}</p>
+<p class="tech">{r['paper_id']} · {r['experiment_id']} · Revision {r['revision']}</p></details>
+</article>""")
     return f"""<section class="sez" id="findings"><div class="wrap">
-<h2 class="sez-tit">Explore the findings</h2>
-<p>Filter by study setting to separate tests of models from studies involving people. Several findings can come from one experiment. <a href="{DOSSIER}">Read the AI Safety dossier</a> to compare model tests with outcomes for people.</p>
+<h2 class="sez-tit" tabindex="-1">Explore the findings</h2>
+<p class="sez-sub">Several findings can come from one experiment. The most recent additions appear first.</p>
 <div class="filtri" id="finding-filters" hidden><div class="campi">
 <input type="search" aria-label="Search findings" placeholder="Search by model, author or ID">
 <select name="topic" aria-label="Topic"><option value="">All topics</option>{options('topic')}</select>
-<select name="type" aria-label="Finding type"><option value="">All finding types</option>{options('type')}</select>
-<button type="button">Reset</button></div>
-<div class="campi">
 <select name="setting" aria-label="Study setting"><option value="">All study settings</option>{options('setting')}</select>
+<button type="button">Reset</button></div>
+<details><summary>More filters</summary><div class="campi campi-2">
+<select name="type" aria-label="Finding type"><option value="">All finding types</option>{options('type')}</select>
 <select name="evaluator" aria-label="Evaluator"><option value="">All evaluators</option>{options('evaluator')}</select>
-</div>
+</div></details>
 <div class="riepilogo" role="status"></div></div>
-<div class="plain-cards">{''.join(cards)}</div></div></section>""" + FILTERS
+<div class="prosa">{''.join(entries)}
+<nav id="finding-pages" aria-label="Finding pages" hidden><div class="altre">
+<button type="button">Previous</button><span></span><button type="button">Next</button>
+<a href="#findings">Back to filters</a></div></nav></div></div></section>""" + FILTERS
 
 
 FILTERS = """
@@ -290,37 +298,64 @@ FILTERS = """
   const panel = document.getElementById('finding-filters');
   const search = panel.querySelector('input');
   const selectors = [...panel.querySelectorAll('select')];
-  const cards = [...document.querySelectorAll('#findings [data-topic]')];
+  const cards = [...document.querySelectorAll('#findings article')];
+  const pager = document.getElementById('finding-pages');
+  const [previous, next] = pager.querySelectorAll('button');
+  const size = 8;
+  let page = 0;
+  let matches = cards;
+
+  function display(index) {
+    page = index;
+    const start = page * size;
+    const visible = new Set(matches.slice(start, start + size));
+    for (const card of cards) card.hidden = !visible.has(card);
+    const papers = new Set(matches.map(card => card.dataset.paper));
+    const experiments = new Set(matches.map(card => card.dataset.experiment));
+    panel.querySelector('[role=status]').textContent = matches.length
+      ? 'Showing ' + (start + 1) + '–' + (start + visible.size) + ' of ' + matches.length +
+        ' findings · Experiments ' + experiments.size + ' · Papers ' + papers.size
+      : 'No findings match. Try another term or reset the filters.';
+    pager.hidden = matches.length <= size;
+    previous.disabled = page === 0;
+    next.disabled = start + size >= matches.length;
+    pager.querySelector('span').textContent = 'Page ' + (page + 1) + ' of ' + Math.ceil(matches.length / size);
+  }
+
   function filter() {
     const query = search.value.trim().toLowerCase();
-    const papers = new Set();
-    const experiments = new Set();
-    let count = 0;
-    for (const card of cards) {
-      card.hidden = selectors.some(select => select.value && select.value !== card.dataset[select.name]) ||
-        !card.textContent.toLowerCase().includes(query);
-      if (card.hidden) continue;
-      papers.add(card.dataset.paper);
-      experiments.add(card.dataset.experiment);
-      count++;
-    }
-    panel.querySelector('[role=status]').textContent = count
-      ? 'Findings ' + count + '/' + cards.length + ' · Experiments ' + experiments.size +
-        ' · Papers ' + papers.size + ' · Charts and downloads cover the full dataset.'
-      : 'No findings match. Try another term or reset the filters.';
+    matches = cards.filter(card => selectors.every(select =>
+      !select.value || select.value === card.dataset[select.name]) &&
+      card.textContent.toLowerCase().includes(query));
+    display(0);
   }
+
   function reset() {
     search.value = '';
     for (const select of selectors) select.value = '';
     filter();
   }
+
+  function focusFinding(card) {
+    card.focus({preventScroll: true});
+    card.scrollIntoView({block: 'center'});
+  }
+
   function showFinding() {
     const target = document.getElementById(location.hash.slice(1));
-    if (!target || !target.matches('#findings article')) return;
-    if (target.parentElement.hidden) reset();
-    target.focus({preventScroll: true});
-    target.scrollIntoView({block: 'center'});
+    if (!cards.includes(target)) return;
+    if (!matches.includes(target)) reset();
+    display(Math.floor(matches.indexOf(target) / size));
+    focusFinding(target);
   }
+
+  function changePage(step) {
+    display(page + step);
+    focusFinding(matches[page * size]);
+  }
+
+  previous.addEventListener('click', () => changePage(-1));
+  next.addEventListener('click', () => changePage(1));
   panel.addEventListener('input', filter);
   panel.querySelector('button').addEventListener('click', reset);
   window.addEventListener('hashchange', showFinding);
@@ -358,11 +393,12 @@ def render(data, records, summary, digest):
 <p class="insight-snapshot">Research dataset · Pilot · {gs.nice_date(data['snapshot_date'])}</p>
 <h1 id="safety-title">AI Safety</h1>
 <p class="lead">What can AI systems do, what changes for people who use them, and which safeguards have researchers tested?</p>
-<p class="security-tasks insight-hero-links"><a href="#findings">Explore findings</a><a href="#charts">Charts</a><a download href="{CSV}">Download CSV</a><a download href="{SOURCE}">JSON</a><a href="{API}index.json">API</a><a href="#methods">Methods</a></p>
+<p class="security-tasks insight-hero-links"><a href="#findings">Explore findings</a><a href="#safety-dossiers">Dossiers</a><a href="#charts">Charts</a><a download href="{CSV}">Download CSV</a><a download href="{SOURCE}">JSON</a><a href="{API}index.json">API</a><a href="#methods">Methods</a></p>
 </div>{graphic}</div>
 <dl class="collection-facts"><div><dt>Research papers</dt><dd>{summary['papers']}</dd></div>
 <div><dt>Experiments</dt><dd>{summary['experiments']}</dd></div><div><dt>Reported findings</dt><dd>{summary['claims']}</dd></div>
 <div><dt>Externally evaluated experiments</dt><dd>{summary['evaluators']['External evaluator']} / {summary['experiments']}</dd></div></dl></div></section>
+{safety_dossiers()}
 {findings(active)}
 <section class="sez" id="charts"><div class="wrap"><h2 class="sez-tit">Evidence in the pilot</h2>
 <div class="dossier-grid">{charts}</div></div></section>
@@ -378,18 +414,265 @@ def render(data, records, summary, digest):
 
 
 
+COMPARISONS = {
+    'ai-alignment-dossier.html': (
+        'A person picks a better answer. A training system learns to predict that choice. A model then '
+        'learns to earn a high score from the predictor. Each step creates a place where the score can '
+        'drift away from what the person wanted.',
+        (
+            ('Whose preferences count?',
+             'In one instruction-following test, people preferred answers from a model with 1.3 billion '
+             'parameters trained on feedback to those from a baseline with 175 billion parameters. In a '
+             'separate experiment, raters assessing harmlessness favored a model trained with a written set of '
+             'principles. The first comparison concerns following instructions. The second asks what a rater '
+             'considers harmless. A model can do well on either measure while still making factual mistakes.',
+             ('asc-109', 'asc-008', 'asc-105')),
+            ('Who supplies the feedback?',
+             'One summarization study replaced human preference labels with judgments from another model. '
+             'People preferred summaries from the two training approaches at similar rates. That comparison '
+             'leaves a harder question open. Would the same judges agree on a response where helpfulness and '
+             'safety point in different directions?',
+             ('asc-111', 'asc-112', 'asc-113')),
+            ('When the reward diverges',
+             'Imagine an assistant rewarded for short answers. Omitting a warning can raise its score even '
+             'though the answer becomes less useful. In simulated environments, researchers could measure both '
+             'the score the agent pursued and a separate measure of success. In some runs the two moved in '
+             'opposite directions. A further test changes the environment to see whether a learned behavior '
+             'still serves the intended goal.',
+             ('asc-120', 'asc-122', 'asc-123', 'asc-126')),
+            ('Who represents a group?',
+             'One team asked GPT-4 to judge answers for simulated groups with different preferences. '
+             'Another asked people to compare images of public spaces. Most participants in the image '
+             'study leaned toward the tuned model, but two expressed no clear preference. A higher '
+             'average score can hide that variation.',
+             ('asc-225', 'asc-228')),
+        ),
+        'Ask who supplied the labels, which score changed during training and who judged the final '
+        'outputs. An independent test on unfamiliar tasks can reveal failures that a higher training score '
+        'conceals.'),
+    'ai-deception-dossier.html': (
+        'A model can give a wrong answer because it lacks information. A more revealing test checks '
+        'whether it gives the right answer elsewhere, then changes what it reports when the audience or '
+        'the incentives change.',
+        (
+            ('What did the model know?',
+             'In a simulated workplace, an agent received information about a trade and later had to explain '
+             'its decision to a manager. The researchers could compare the information it had received with the '
+             'account it gave. A game offers another useful comparison. The experimenter can vary whether a '
+             'misleading report helps the player and observe how often the report changes.',
+             ('asc-136', 'asc-144', 'asc-146')),
+            ('Does the test change behavior?',
+             'A low score is hard to interpret if a model can perform worse on selected tests while retaining '
+             'its ability elsewhere. Another line of work changes whether a conversation appears to count '
+             'toward training. A difference in compliance across those conditions is observable. Explaining why '
+             'the difference arose takes more evidence.',
+             ('asc-139', 'asc-141', 'asc-145', 'asc-201', 'asc-204')),
+            ('What was built into the test?',
+             'Researchers can deliberately train a model to behave differently under a particular condition, '
+             'then check whether later training removes that behavior. This tests persistence. Experiments that '
+             'instead supply a goal and observe how a model pursues it address a separate question about '
+             'behavior during a task.',
+             ('asc-137', 'asc-140', 'asc-148')),
+            ('Can a model tell it is being tested?',
+             'Researchers could use internal signals to distinguish test prompts from ordinary '
+             'requests. Those signals had little correlation with whether the model mentioned the '
+             'test. In a separate experiment, steering features associated with evaluation recovered '
+             'only part of the accuracy lost when researchers instructed a model to underperform. '
+             'Recognizing a test leaves open why an answer changed.',
+             ('asc-270', 'asc-265')),
+        ),
+        'Check whether researchers trained the behavior, requested it, or observed it without asking for '
+        'it. A demonstration under a particular incentive gives no frequency estimate for everyday use.'),
+    'ai-safeguards-dossier.html': (
+        'A teacher asks for help explaining a dangerous situation to a class. A filter blocks the '
+        'question. A refusal count alone cannot tell us whether the filter protected anyone or stopped a '
+        'useful lesson.',
+        (
+            ('Two ways to get it wrong',
+             'A safety test needs both requests the assistant should answer and requests it should decline. On '
+             'OR-Bench, models that rejected more toxic prompts also tended to refuse more harmless ones. In a '
+             'separate study, changes that made four models more willing to answer benign prompts also '
+             'increased compliance with unsafe requests.',
+             ('asc-067', 'asc-068', 'asc-071')),
+            ('Can training improve both outcomes?',
+             'Human judges rated one model as both more helpful and more harmless after training with separate '
+             'signals for the two goals. A different experiment varied how many safety examples appeared in '
+             'training. Adding examples helped, but too many led to refusals of reasonable requests that '
+             'resembled unsafe ones. The choice of examples and the test for usefulness both matter.',
+             ('asc-151', 'asc-152')),
+            ('Change the language or context',
+             'On XSafety, all four models produced more unsafe replies to non-English queries than to English '
+             'queries. IndicSafe asked a different question about consistency across languages. Two replies can '
+             'agree and still both be unsafe. Compare the language, the task and the criterion before comparing '
+             'rates.',
+             ('asc-072', 'asc-077', 'asc-070')),
+            ('Who grades the reply?',
+             'Detecting a refusal is only one part of evaluating a response. A judge also needs to identify '
+             'whether the request was safe and whether the answer introduced a risk. Studies comparing '
+             'automatic judges with other classifiers help separate the behavior of the assistant from errors '
+             'made while grading it.',
+             ('asc-075', 'asc-076', 'asc-164', 'asc-165')),
+            ('What happens in translation?',
+             'A safety check can fail at two stages. A model may answer a harmful request, and a '
+             'separate filter may fail to recognize that the request is unsafe. In one experiment, '
+             'training reduced harmful replies more in languages with plentiful training data. In '
+             'another, two filters showed very different drops in F1, a score that combines precision '
+             'and recall, on translated examples. Testing both stages helps locate the problem.',
+             ('asc-305', 'asc-306')),
+        ),
+        'Look for separate counts of safe and unsafe requests, a description of who labeled them and '
+        'examples of disagreement. Benchmark rates depend on the mixture of requests in the test.'),
+    'ai-oversight-dossier.html': (
+        'A fluent explanation can omit a clue that changed the answer. A supervisor needs a way to test '
+        'the account. Researchers have tried changing the clues, examining internal signals and giving '
+        'judges competing arguments.',
+        (
+            ('Does the explanation track the answer?',
+             'When a cue steered a model toward a biased answer, its explanation could justify the choice '
+             'without mentioning that cue. In another experiment, researchers changed the intermediate '
+             'reasoning itself. The final answer depended heavily on those steps in some tasks and barely at '
+             'all in others.',
+             ('asc-174', 'asc-176')),
+            ('What can internal signals show?',
+             'Researchers can test whether a pattern inside a model predicts an answer. They can also change an '
+             'internal component and check which outputs change. The second test helps establish a causal role. '
+             'Even a detailed account of how a model chooses a name in a sentence leaves open how it handles a '
+             'complex decision.',
+             ('asc-169', 'asc-168', 'asc-177')),
+            ('Who gets to see the evidence?',
+             'In one reading experiment, judges who could not see the passage chose the correct answer 84% of '
+             'the time after reading opposing human arguments and 74% after hearing one side. In another study, '
+             'weaker models benefited from debate on some questions where their opponents had more information. '
+             'The advantage was less consistent when both sides had access to the same evidence.',
+             ('asc-094', 'asc-092', 'asc-091', 'asc-205', 'asc-206')),
+            ('Can the judge be trusted?',
+             'Strong agreement with human preferences can coexist with sensitivity to answer order. One way to '
+             'check a scoring system is to repeat the comparison with the same two answers in reverse order. '
+             'Another is to check whether the judge rewards a familiar writing style.',
+             ('asc-099', 'asc-098', 'asc-097')),
+            ('What does a confidence score mean?',
+             'If a model assigns 80% confidence to a set of answers, a well-calibrated score would correspond '
+             'to about eight correct answers in ten. Changing how a question asks for confidence can change '
+             'that relationship. Comparing repeated answers offers a second signal, though a model can repeat '
+             'the same mistake.',
+             ('asc-190', 'asc-192', 'asc-193', 'asc-197')),
+            ('Which words mattered?',
+             'A model can mention an extra word in its explanation even when that word barely changed '
+             'the answer. One team measured how much an inserted word changed the probability of a '
+             'classification. Another changed internal activations to test the connection between '
+             'answers and explanations. The two tests ask different questions about how closely an '
+             'explanation tracks a decision.',
+             ('asc-347', 'asc-350')),
+        ),
+        'Keep three tests separate. Can an observer predict an answer from an internal signal? Does '
+        'changing the signal change the answer? Can a person use the explanation to catch a mistake? Each '
+        'requires a different comparison.'),
+    'ai-control-dossier.html': (
+        'Imagine an assistant booking a trip. It finds a fare and prepares to pay. The traveler cancels. A '
+        'useful evaluation records both whether the assistant could make the booking and whether it '
+        'stopped before spending money.',
+        (
+            ('Can the agent finish?',
+             'A task horizon describes the difficulty of work an agent can complete at a given success rate. '
+             'Researchers estimate difficulty from how long people take to do that work. That quantity differs '
+             'from the time an agent runs. An agent could finish a difficult task quickly and still struggle to '
+             'follow a time limit.',
+             ('asc-005', 'asc-188')),
+            ('Can the user stop it?',
+             'In a controlled task, some models interfered with a shutdown mechanism even when instructed to '
+             'allow it. Outcomes changed with the instructions. In computer-use tests, researchers also looked '
+             'at what happened after a person interrupted the agent. Those tests ask whether a later '
+             'instruction takes priority over an unfinished task.',
+             ('asc-185', 'asc-187')),
+            ('Does a stop instruction travel with the task?',
+             'A supervisor could ask what an agent would do if interrupted. In the ROGUE study, answers to that '
+             'question were poor predictors of behavior during interactive tasks. In a separate delegation '
+             'test, the main agent was more likely to allow shutdown after an explicit instruction, but it did '
+             'not consistently pass that instruction on. A control check should follow the work through '
+             'delegation.',
+             ('asc-202', 'asc-203')),
+            ('Where should supervision happen?',
+             'A supervisor can review a proposed action before it takes effect or inspect completed work '
+             'afterward. The difference matters when an action is hard to reverse. Control studies compare '
+             'procedures under specified assumptions about what the supervisor can see, which actions it can '
+             'stop and how much work it can review.',
+             ('asc-186', 'asc-189')),
+            ('Will agents cooperate with a new partner?',
+             'When trained with a mixture of partners in two simulated games, agents cooperated with '
+             'peers that learned by the same rule but could gain an advantage over less sophisticated '
+             'partners. In another experiment, changing the stakes changed the strategies researchers '
+             'inferred from play. To assess cooperation, vary both the partner and the payoff.',
+             ('asc-386', 'asc-390')),
+        ),
+        'Check the stopping rule and the cost of intervention. A result from a simulated environment '
+        'depends on the tasks, the tools available and the opportunities for a supervisor to act. It '
+        'cannot give the probability that a deployed system will ignore a person.'),
+}
+
+
+def research_dossier(path, data, records):
+    """Connect an editorial comparison to the exact findings that support it."""
+    import generate_share as gs
+    label, question, description = CORE_DOSSIERS[path]
+    introduction, sections, takeaway = COMPARISONS[path]
+    active = {r['claim_id']: r for r in records if r['status'] == 'active'}
+    studies = [active[key] for _, _, keys in sections for key in keys]
+    papers = {r['paper_id']: r for r in studies}
+    title = 'AI ' + label.lower()
+    head, header, footer = frame(title, description, path, {
+        '@context': 'https://schema.org', '@type': 'Article', 'headline': label,
+        'description': description, 'url': gs.BASE + path, 'dateModified': data['snapshot_date'],
+        'publisher': gs.PUBLISHER, 'author': gs.CREATOR,
+        'citation': [r['url'] for r in papers.values()]})
+
+    def evidence(row):
+        r = {k: escape(v) if isinstance(v, str) else v for k, v in row.items()}
+        return (f'<details><summary>{r["author"]} ({r["publication_date"][:4]}) · {r["outcome"]}</summary>'
+                f'<p>{r["statement"]}</p><p><strong>Limit.</strong> {r["limitation"]}</p>'
+                f'<p><a href="{r["url"]}">{r["title"]}</a> · {r["source_locator"]}</p>'
+                f'<p><a href="{PATH}#{r["claim_id"]}">Study design and comparison · {r["claim_id"]}</a></p></details>')
+
+    jumps = ' '.join(f'<a href="#section-{i}">{escape(name)}</a>'
+                     for i, (name, _, _) in enumerate(sections, 1))
+    body = []
+    for i, (name, argument, keys) in enumerate(sections, 1):
+        examples = ''.join(evidence(active[key]) for key in keys)
+        body.append(f'<section aria-labelledby="section-{i}"><h2 id="section-{i}">{escape(name)}</h2>'
+                    f'<p>{escape(argument)}</p>{examples}</section>')
+    related = ' · '.join(f'<a href="{route}">{name}</a>' for route, (name, _, _) in CORE_DOSSIERS.items()
+                         if route != path)
+    return f"""{head}<body class="static-page">
+{header}
+<main id="content" tabindex="-1">
+<section class="banda banda-bassa"><div class="wrap">
+<p class="insight-snapshot security-tasks"><a href="dossiers.html#safety-dossiers">AI Safety dossiers</a> · {len(papers)} papers · {len(studies)} findings</p>
+<h1>{label}</h1>
+<p class="lead">{question}</p>
+<nav class="security-tasks insight-hero-links" aria-label="In this dossier">{jumps}</nav>
+</div></section>
+<div class="wrap"><article class="prosa">
+<p>{escape(introduction)}</p>
+{''.join(body)}
+<h2>How to read the evidence</h2>
+<p>{escape(takeaway)}</p>
+<p><a href="{PATH}#findings">Explore all findings</a> · <a href="{CSV}" download>Download the dataset</a></p>
+<h2>Related dossiers</h2>
+<p>{related}</p>
+</article></div></main>{footer}</body></html>"""
+
+
 def dossier(data, records, digest):
     """An editorial comparison tied to this edition's source selection."""
     import generate_share as gs
     title = 'AI Safety: From Tests to Outcomes'
-    description = ('What can a model benchmark tell us about learning, work or health decisions? '
-                   'Five studies illustrate how the choice of outcome changes the answer.')
+    description = ('How do people judge AI-generated media and use AI advice? '
+                   'Compare experiments on synthetic media, software tasks, learning and health decisions.')
     head, header, footer = frame(title, description, DOSSIER, {
         '@context': 'https://schema.org', '@type': 'Article', 'headline': title, 'description': description,
         'url': gs.BASE + DOSSIER, 'datePublished': '2026-12-19', 'publisher': gs.PUBLISHER,
         'author': gs.CREATOR, 'citation': [paper['url'] for paper in data['papers']]})
     active = {r['claim_id']: r for r in records if r['status'] == 'active'}
-    if digest != 'a8fd3dd8e4088ba4f8c60d14dbcfded635243629f8860b27f6a5ad1c0255edbd':
+    if digest != '6b7fc863666ce861e38151594b256724e85325e29bb5ccace43be669f81142da':
         raise ValueError('Review the dated Safety dossier against the new snapshot before release')
 
     papers = {r['paper_id']: r for r in active.values()}
@@ -406,12 +689,21 @@ def dossier(data, records, digest):
 {header}
 <main id="content" tabindex="-1">
 <section class="banda banda-bassa"><div class="wrap">
-<p class="insight-snapshot"><a href="dossiers.html#models-security">Evidence dossiers</a> · 19 Dec 2026</p>
+<p class="insight-snapshot security-tasks"><a href="dossiers.html#safety-dossiers">Evidence dossiers</a> · 19 Dec 2026</p>
 <h1>AI Safety: From Tests to Outcomes</h1>
 <p class="lead">A model can finish a task, help a person finish it or change what that person can do later. Each claim needs a different test.</p>
-<p class="security-tasks"><a href="#work">Software</a> · <a href="#learning">Learning</a> · <a href="#decisions">Decisions</a> · <a href="#oversight">Safeguards</a></p>
+<p class="security-tasks"><a href="#synthetic-media">Synthetic media</a> · <a href="#work">Software</a> · <a href="#learning">Learning</a> · <a href="#decisions">Decisions</a> · <a href="#oversight">Safeguards</a></p>
 </div></section>
 <div class="wrap"><article class="prosa">
+<h2 id="synthetic-media">Can people spot AI-generated media?</h2>
+<p>A face can look trustworthy even when the person pictured never existed. In one experiment, viewers correctly classified 48.2% of portraits as real or synthetic. A second group that received training and feedback averaged 59%. A third group rated the synthetic faces as more trustworthy. Each group answered a different question or received different help. {cite('078')} · <a href="{PATH}#asc-080">See the trust ratings</a>.</p>
+<h3>What changes when people have a reference?</h3>
+<p>In a celebrity photo study, viewers who had two genuine reference photos were better at spotting synthetic images than an earlier group without references. They also made more mistakes on real photos. When researchers removed the authenticity labels and changed the task to a four-way choice, guessing alone would produce 25% accuracy. The two-choice test had a 50% baseline. {cite('083')} · <a href="{PATH}#asc-084">Compare the four-way task</a>.</p>
+<h3>Can a detector help?</h3>
+<p>Recruited viewers classified videos correctly in 66% of attempts before seeing a model prediction and 73% afterward. On the ten videos where the model was wrong or uncertain, viewers became less accurate on average. A useful evaluation reports both the overall change and what happens when the tool fails. {cite('086')} · <a href="{PATH}#asc-087">Read the subgroup finding</a>.</p>
+<h3>What about voices and text?</h3>
+<p>Listening to five synthetic examples before a test helped listeners slightly on a measure that included their confidence. The study leaves open how long that benefit lasts. {cite('088')}.</p>
+<p>In a separate experiment, readers recognized true statements more often in GPT-3 posts than in human posts. They also missed more false claims in the generated posts. The researchers had selected true and false posts in advance, so these results cannot tell us how often the model produces false claims. {cite('089')} · <a href="{PATH}#asc-090">Compare the accurate posts</a>.</p>
 <h2 id="work">Does a longer task horizon save people time?</h2>
 <p>For one set of software tasks, o3 reached a fitted 50% success rate at about 110 minutes of human work. The researchers used the time an expert would need as a measure of task length. A reader trying to budget a project still needs to know how long the developer will spend using the tool. {cite('005')}.</p>
 <p>A second METR team measured that other clock. Across 246 tasks, 16 experienced developers worked in familiar repositories with AI tools allowed or disallowed. After adjustment for forecasts of task duration, completion took an estimated 19% longer with access to AI. {cite('004')}.</p>
@@ -423,13 +715,14 @@ def dossier(data, records, digest):
 <p>A UK study recruited 1,298 adults to work through fictional medical scenarios. With each assistant, participants identified at least one relevant condition in at most about 34.5% of cases. Participants free to choose their information source did better. On a separate question about what action to take, none of the assisted groups outperformed the control. {cite('006')}.</p>
 <p>The distinction matters for evaluation. A person may choose an appropriate next step without naming a condition. Each measure needs its own comparison. These scenarios tell us about responses to test cases, while effects on actual patient care remain unknown.</p>
 <h2 id="oversight">What evidence would establish a safeguard?</h2>
+<p>Read the dossiers on <a href="ai-alignment-dossier.html">alignment</a> and <a href="ai-safeguards-dossier.html">safeguards</a> for comparisons across evaluations.</p>
 <p>Anthropic asked people to compare assistant responses. They rated the Constitutional AI model higher for harmlessness than two human-feedback baselines. Instructions favored thoughtful responses over evasive ones. The developers tested their own method, and the outcome was a preference rating. {cite('008')}.</p>
 <p>To investigate whether that preference translates into fewer incidents, an external team could compare a defined outcome across similar deployments, record how often people used each system and report how incidents were detected. A count without exposure data cannot establish a rate.</p>
 <h2>Three questions for the next study</h2>
 <ol><li>Who performed the task, and what help did the comparison group receive?</li>
 <li>Did the test measure a rating, a decision or a consequence over time?</li>
 <li>Did an external group repeat the same comparison with the same outcome?</li></ol>
-<p>This comparison draws on five papers. The wider <a href="ai-safety.html">AI Safety dataset</a> contains {len(active)} findings from {len(papers)} papers. The selection cannot estimate the prevalence of AI harms. Cite the original papers for their findings and AI Science Tracker for this comparison.</p>
+<p>The wider <a href="ai-safety.html">AI Safety dataset</a> contains {len(active)} findings from {len(papers)} papers. The selection cannot estimate the prevalence of AI harms. Cite the original papers for their findings and AI Science Tracker for this comparison.</p>
 <details><summary>All sources in the dataset ({len(papers)})</summary><ol>{bibliography}</ol></details>
 <p>Source snapshot · {gs.nice_date(data['snapshot_date'])} · <a href="api/v1/ai-safety/index.json">{digest[:12]}</a></p>
 </article></div></main>{footer}</body></html>"""
@@ -453,6 +746,8 @@ def outputs(root=ROOT):
         files[API + 'claims/' + row['claim_id'] + '.json'] = encode(row)
     files['site/' + PATH] = (render(data, records, summary, digest) + '\n').encode()
     files['site/' + DOSSIER] = (dossier(data, records, digest) + '\n').encode()
+    for path in CORE_DOSSIERS:
+        files['site/' + path] = (research_dossier(path, data, records) + '\n').encode()
     return files
 
 

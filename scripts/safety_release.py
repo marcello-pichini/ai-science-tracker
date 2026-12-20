@@ -13,9 +13,9 @@ from zenodo_upload import API, call
 NAME = 'AI Safety Research Dataset'
 SLUG = 'ai-safety-research'
 HOME = 'https://aisciencetracker.org/ai-safety.html'
-VERSION = '2026-12-19'
-DIGEST = 'a8fd3dd8e4088ba4f8c60d14dbcfded635243629f8860b27f6a5ad1c0255edbd'
-DESCRIPTION = ('A curated pilot from AI Science Tracker with 77 findings from 74 studies of AI capabilities, '
+VERSION = '2026-12-20'
+DIGEST = '6b7fc863666ce861e38151594b256724e85325e29bb5ccace43be669f81142da'
+DESCRIPTION = ('A curated pilot from AI Science Tracker with 462 findings from 445 studies of AI capabilities, '
                'assisted performance, adverse outcomes and safeguards. The unit is a finding. Several findings can '
                'share an experiment. Counts describe this selection and cannot estimate how often AI causes harm. '
                'Each row includes a comparison, a limitation and a primary source. Original catalog text is CC BY 4.0. '
@@ -70,13 +70,13 @@ The CSV contains all claims in a single partition. The partition name does not i
 
 def zenodo(folder):
     concept = '25410932'
-    record = call('GET', f'{API}/records/25410933/versions/latest')
+    record = call('GET', f'{API}/records/25428396/versions/latest')
     if str(record['conceptrecid']) != concept or record['metadata']['title'] != NAME:
         raise ValueError('Unexpected Zenodo dataset')
     if record['metadata']['version'] == VERSION:
         print('Already published', record['id'])
         return
-    if str(record['id']) != '25410933':
+    if str(record['id']) != '25428396':
         raise ValueError('Unexpected predecessor')
     metadata = {'title': NAME, 'upload_type': 'dataset', 'version': VERSION, 'access_right': 'open',
                 'license': 'cc-by-4.0', 'creators': [{'name': 'Pichini, Marcello', 'orcid': '0009-0007-4958-371X'}],

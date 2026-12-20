@@ -17,6 +17,37 @@ class SafetyTests(unittest.TestCase):
         self.data = json.loads((ROOT / safety.SOURCE).read_bytes())
         self.rows = safety.flatten(self.data)
 
+    def test_dossier_sections_and_finding_links(self):
+        hub = safety_navigation((ROOT / 'site/dossiers.html').read_text())
+        self.assertEqual(safety_navigation(hub), hub)
+        dashboard = (ROOT / 'site/ai-safety.html').read_text()
+        dossier = (ROOT / 'site/ai-safety-dossier.html').read_text()
+        for page in (dashboard, hub):
+            self.assertEqual(page.count('id="safety-dossiers"'), 1)
+            for anchor in ('synthetic-media', 'decisions', 'work', 'learning'):
+                self.assertIn(f'href="ai-safety-dossier.html#{anchor}"', page)
+                self.assertEqual(dossier.count(f'id="{anchor}"'), 1)
+        for row in self.rows:
+            if row['status'] == 'active':
+                self.assertEqual(dashboard.count(f'id="{row["claim_id"]}"'), 1)
+
+    def test_core_dossiers_cite_active_findings(self):
+        hub = safety_navigation((ROOT / 'site/dossiers.html').read_text())
+        dashboard = (ROOT / 'site' / safety.PATH).read_text()
+        active = {r['claim_id']: r for r in self.rows if r['status'] == 'active'}
+        self.assertEqual(len(safety.CORE_DOSSIERS), 5)
+        self.assertEqual(set(safety.CORE_DOSSIERS), set(safety.COMPARISONS))
+        for route, (_, sections, _) in safety.COMPARISONS.items():
+            body = (ROOT / 'site' / route).read_text()
+            for page in (hub, dashboard):
+                self.assertEqual(page.count(f'href="{route}"'), 1)
+            ids = [key for _, _, keys in sections for key in keys]
+            self.assertEqual(len(ids), len(set(ids)))
+            self.assertGreaterEqual(len({active[key]['paper_id'] for key in ids}), 3)
+            for key in ids:
+                self.assertIn(f'href="ai-safety.html#{key}"', body)
+                self.assertIn(active[key]['url'], body)
+
     def test_schema_and_all_generated_files(self):
         from test_schema import errors
         schema = json.loads((ROOT / safety.SCHEMA).read_bytes())
@@ -131,7 +162,7 @@ class SafetyTests(unittest.TestCase):
         page = (ROOT / 'site' / safety.PATH).read_text()
         self.assertEqual(page.count('View data as a table'), 5)
         sitemap = (ROOT / 'site/sitemap.xml').read_text()
-        for route in (safety.PATH, safety.DOSSIER):
+        for route in (safety.PATH, safety.DOSSIER, *safety.CORE_DOSSIERS):
             body = (ROOT / 'site' / route).read_text()
             canonical = 'https://aisciencetracker.org/' + route
             self.assertNotIn('noindex', body.split('</head>')[0])

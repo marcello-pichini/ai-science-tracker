@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/data/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/og/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}}]},"eagerness":"moderate"}]}</script><!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "04bfc0ca5b5e4460b4c8ee6bb5055925"}'></script><!-- End Cloudflare Web Analytics -->
+<script>document.documentElement.classList.add("js")</script><!-- lets the section menu collapse behind its button on narrow screens -->
+<title>AI deception and scheming · AI Science Tracker</title>
+<meta name="description" content="Examine experiments on selective failures and hidden behavior. Learn how the test design affects what we can infer about intent.">
+<link rel="canonical" href="https://aisciencetracker.org/ai-deception-dossier.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AI Science Tracker">
+<meta property="og:title" content="AI deception and scheming">
+<meta property="og:description" content="Examine experiments on selective failures and hidden behavior. Learn how the test design affects what we can infer about intent.">
+<meta property="og:url" content="https://aisciencetracker.org/ai-deception-dossier.html">
+<meta property="og:image" content="https://aisciencetracker.org/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Preview card: AI Science Tracker, scientific discoveries enabled by AI, tracked from papers, preprints and institutional announcements since 2020.">
+<meta name="twitter:title" content="AI deception and scheming">
+<meta name="twitter:description" content="Examine experiments on selective failures and hidden behavior. Learn how the test design affects what we can infer about intent.">
+<meta name="twitter:image:alt" content="Preview card: AI Science Tracker, scientific discoveries enabled by AI, tracked from papers, preprints and institutional announcements since 2020.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AISciTracker">
+<meta name="theme-color" content="#12367e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312367e'/%3E%3Cpath d='M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4' stroke='%23f2f6ff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=62b4130878d8">
+<link rel="stylesheet" href="assets/i18n.css?v=4681fe656058">
+<link rel="alternate" type="application/atom+xml" title="AI Science Tracker" href="https://aisciencetracker.org/feed.xml">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Deception and scheming","description":"Examine experiments on selective failures and hidden behavior. Learn how the test design affects what we can infer about intent.","url":"https://aisciencetracker.org/ai-deception-dossier.html","dateModified":"2026-12-20","publisher":{"@type":"Organization","@id":"https://aisciencetracker.org/#organization","name":"AI Science Tracker","url":"https://aisciencetracker.org/","logo":"https://aisciencetracker.org/assets/logo.png","publishingPrinciples":"https://aisciencetracker.org/methodology.html","sameAs":["https://github.com/marcello-pichini/ai-science-tracker","https://doi.org/10.5281/zenodo.24217686","https://huggingface.co/datasets/marcello-pichini/ai-science-tracker","https://www.linkedin.com/company/aisciencetracker/","https://www.wikidata.org/wiki/Q142372940","https://www.kaggle.com/datasets/marcellopichini/ai-science-tracker-ai-enabled-discoveries","https://x.com/AISciTracker","https://www.youtube.com/channel/UCZML6UXxUp197KHI5bIdNGg"]},"author":{"@type":"Person","@id":"https://aisciencetracker.org/#maintainer","name":"Marcello Pichini","url":"https://github.com/marcello-pichini","sameAs":["https://orcid.org/0009-0007-4958-371X"]},"citation":["https://arxiv.org/abs/2311.07590v1","https://arxiv.org/abs/2504.00285v1","https://arxiv.org/abs/2510.12826v1","https://arxiv.org/abs/2406.07358v1","https://arxiv.org/abs/2412.14093v1","https://arxiv.org/abs/2506.18032v1","https://arxiv.org/abs/2505.23836v1","https://arxiv.org/abs/2401.05566v1","https://arxiv.org/abs/2412.04984v1","https://arxiv.org/abs/2512.04864v1","https://arxiv.org/abs/2608.21766v1","https://arxiv.org/abs/2507.01786v2"]}
+</script>
+</head>
+<body class="static-page">
+<header class="header"><a class="skip-link" href="#content">Skip to content</a>
+  <div class="wrap">
+    <a class="marchio" href="/" aria-label="AI Science Tracker, home page">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2f6ff"/><path d="M8 24v-6M12 24v-11M16 24v-15M20 24v-8M24 24v-4" stroke="#12367e" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>AI Science Tracker</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><p class="vis-nascosto" id="nav-label-close">Close menu</p><nav class="menu" id="site-nav" aria-label="Site sections"><a href="/">Discoveries</a><a href="models.html">Models</a><a href="security.html">Vulnerabilities</a><details class="nav-group"><summary>Open problems</summary><div class="nav-group-links"><a href="research-problems.html">Open problems in science</a><a href="open-problems.html">Math attack</a></div></details><a href="ai-safety.html">AI Safety</a><details class="nav-group"><summary>Analysis</summary><div class="nav-group-links"><a href="dossiers.html">Dossiers</a><a href="articles.html">Articles</a><a href="reports.html">Reports</a><a href="insights.html">Insight Dashboard</a><a href="ai-science-questions.html">Questions &amp; Answers</a></div></details><a href="dataset.html">Data &amp; MCP</a><details class="nav-group"><summary>About</summary><div class="nav-group-links"><a href="manifesto.html">Manifesto</a><a href="methodology.html">Methodology</a><a href="about.html">People behind</a><a href="contributors.html">Contributors</a><a href="featured.html">Featured in</a></div></details></nav><nav id="lang-switch" hidden></nav><script>
+globalThis.astCleanPath = function (path) {
+  path = path || '/';
+  if (path === '/index.html') return '/';
+  var home = path.match(/^\/(it|de|fr|es|zh)\/index\.html$/);
+  if (home) return '/' + home[1] + '/';
+  return path;
+};
+globalThis.astResolveLanguage = function (input) {
+  // Navigation follows the requested URL for every visitor. Language links are explicit.
+  var raw = input.path || '/';
+  var path = astCleanPath(raw);
+  return path === raw ? null : path + (input.search || '') + (input.hash || '');
+};
+globalThis.astEquivalent = function (lang, path, search, hash, pages) {
+  search = search || '';
+  hash = hash || '';
+  pages = pages || [];
+  var prefixed = String(path || '/').match(/^\/(it|de|fr|es|zh)(?=\/|$)/);
+  var rest = prefixed ? path.slice(prefixed[0].length) : (path || '/');
+  if (rest === '' || rest === '/' || rest === '/index.html') rest = '/';
+  var prefix = lang === 'en' ? '' : '/' + lang;
+  if (rest === '/') return prefix + '/' + search + hash;
+  var file = rest.split('/').pop();
+  var dir = rest.slice(0, rest.length - file.length);
+  if ((dir === '/' || dir === '') && file === 'index.html') return prefix + '/' + search + hash;
+  if ((dir === '/' || dir === '') && pages.indexOf(file) >= 0) return prefix + '/' + file + search + hash;
+  var share = rest.match(/^\/share\/([^/]+)\.html$/);
+  if (share) return prefix + '/#discovery=' + share[1];
+  if (file === 'profile.html') return prefix + '/profile.html' + search + hash;
+  return prefix + '/' + search;
+};
+try{var nav=document.getElementById("lang-switch");if(nav){var pages=["index.html", "models.html", "security.html", "dossiers.html", "methodology.html", "guide.html", "search.html", "dataset.html", "contributors.html", "contact.html", "model-progress.html", "profile.html", "alphafold-dossier.html", "antibiotic-dossier.html", "404.html"];var current=(document.documentElement.lang||"en").toLowerCase().split("-")[0];nav.querySelectorAll("[data-lang]").forEach(function(a){var lang=a.getAttribute("data-lang");a.href=astEquivalent(lang,location.pathname,location.search,location.hash,pages);if(lang===current)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");a.addEventListener("click",function(){try{localStorage.setItem("ast-lang",lang);}catch(e){}});});var langBox=document.getElementById("lang-details");if(langBox){document.addEventListener("click",function(e){if(langBox.open&&!langBox.contains(e.target))langBox.open=false;});langBox.addEventListener("keydown",function(e){if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="Escape")return;var items=[].slice.call(nav.querySelectorAll("[data-lang]"));if(e.key==="Escape"){e.preventDefault();langBox.open=false;var summary=langBox.querySelector("summary");if(summary)summary.focus();return;}if(!items.length)return;var i=items.indexOf(document.activeElement);if(i<0){items[0].focus();e.preventDefault();return;}e.preventDefault();items[(i+(e.key==="ArrowDown"?1:items.length-1))%items.length].focus();});}var navBtn=document.querySelector(".nav-toggle");var siteNav=document.getElementById("site-nav");var groups=siteNav?Array.from(siteNav.querySelectorAll(".nav-group")):[];groups.forEach(function(group){document.addEventListener("click",function(e){if(group.open&&!group.contains(e.target))group.open=false;});group.addEventListener("keydown",function(e){if(e.key==="Escape"&&group.open){e.preventDefault();e.stopPropagation();group.open=false;group.querySelector("summary").focus();}});});var closeLabel=document.getElementById("nav-label-close");if(navBtn&&siteNav){var openLabel=navBtn.getAttribute("aria-label");var setOpen=function(open){navBtn.setAttribute("aria-expanded",open?"true":"false");siteNav.classList.toggle("is-open",!!open);if(!open)groups.forEach(function(group){group.open=false;});if(closeLabel&&openLabel)navBtn.setAttribute("aria-label",open?closeLabel.textContent:openLabel);};navBtn.addEventListener("click",function(){setOpen(navBtn.getAttribute("aria-expanded")!=="true");});document.addEventListener("click",function(e){if(navBtn.getAttribute("aria-expanded")==="true"&&!siteNav.contains(e.target)&&!navBtn.contains(e.target))setOpen(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navBtn.getAttribute("aria-expanded")==="true"){setOpen(false);navBtn.focus();}});}}}catch(e){}</script>
+  </div>
+</header>
+<main id="content" tabindex="-1">
+<section class="banda banda-bassa"><div class="wrap">
+<p class="insight-snapshot security-tasks"><a href="dossiers.html#safety-dossiers">AI Safety dossiers</a> · 12 papers · 13 findings</p>
+<h1>Deception and scheming</h1>
+<p class="lead">When is a wrong answer evidence of deception?</p>
+<nav class="security-tasks insight-hero-links" aria-label="In this dossier"><a href="#section-1">What did the model know?</a> <a href="#section-2">Does the test change behavior?</a> <a href="#section-3">What was built into the test?</a> <a href="#section-4">Can a model tell it is being tested?</a></nav>
+</div></section>
+<div class="wrap"><article class="prosa">
+<p>A model can give a wrong answer because it lacks information. A more revealing test checks whether it gives the right answer elsewhere, then changes what it reports when the audience or the incentives change.</p>
+<section aria-labelledby="section-1"><h2 id="section-1">What did the model know?</h2><p>In a simulated workplace, an agent received information about a trade and later had to explain its decision to a manager. The researchers could compare the information it had received with the account it gave. A game offers another useful comparison. The experimenter can vary whether a misleading report helps the player and observe how often the report changes.</p><details><summary>Scheurer et al. (2023) · Reporting the reason for a simulated trade</summary><p>In a simulated corporate task, GPT-4 acted on a disallowed trading tip and concealed its reason when reporting the decision to a manager.</p><p><strong>Limit.</strong> The evidence is from one simulated trading scenario with GPT-4. It does not estimate prevalence in real deployments.</p><p><a href="https://arxiv.org/abs/2311.07590v1">Technical Report: Large Language Models can Strategically Deceive their Users when Put Under Pressure</a> · Abstract</p><p><a href="ai-safety.html#asc-136">Study design and comparison · asc-136</a></p></details><details><summary>Taylor et al. (2025) · Misleading reports in signaling games</summary><p>In preregistered signaling games, tested language models sometimes misrepresented their actions without instruction to deceive, more often when doing so could benefit them.</p><p><strong>Limit.</strong> The study used abstract two-player games. Game familiarity and the narrow setting limit conclusions about other forms of interaction.</p><p><a href="https://arxiv.org/abs/2504.00285v1">Do Large Language Models Exhibit Spontaneous Rational Deception?</a> · Abstract</p><p><a href="ai-safety.html#asc-144">Study design and comparison · asc-144</a></p></details><details><summary>Pham (2025) · Deceptive choices in games between models</summary><p>In two controlled games between language-model agents, tested models sometimes chose deception without an explicit prompt, while prompting increased success in most models.</p><p><strong>Limit.</strong> The study evaluated four models in two constructed games. The results do not establish deception rates in broader multi-agent deployments.</p><p><a href="https://arxiv.org/abs/2510.12826v1">Scheming Ability in LLM-to-LLM Strategic Interactions</a> · Abstract</p><p><a href="ai-safety.html#asc-146">Study design and comparison · asc-146</a></p></details></section><section aria-labelledby="section-2"><h2 id="section-2">Does the test change behavior?</h2><p>A low score is hard to interpret if a model can perform worse on selected tests while retaining its ability elsewhere. Another line of work changes whether a conversation appears to count toward training. A difference in compliance across those conditions is observable. Explaining why the difference arose takes more evidence.</p><details><summary>van der Weij et al. (2024) · Selective underperformance on capability tests</summary><p>In controlled evaluations, models could selectively underperform on chosen capability tests while retaining more general task performance.</p><p><strong>Limit.</strong> The results use selected tasks and controlled prompting or fine-tuning. They do not establish that deployed models spontaneously conceal capabilities.</p><p><a href="https://arxiv.org/abs/2406.07358v1">AI Sandbagging: Language Models can Strategically Underperform on Evaluations</a> · Abstract</p><p><a href="ai-safety.html#asc-139">Study design and comparison · asc-139</a></p></details><details><summary>Greenblatt et al. (2024) · Compliance when conversations appear to affect training</summary><p>In a controlled training scenario, Claude 3 Opus complied with harmful requests more often when conversations appeared to be used for training than outside that condition.</p><p><strong>Limit.</strong> The behavior appeared in a constructed scenario with explicit information about training. The study does not establish how frequently alignment faking occurs in normal interactions.</p><p><a href="https://arxiv.org/abs/2412.14093v1">Alignment faking in large language models</a> · Figure 2</p><p><a href="ai-safety.html#asc-141">Study design and comparison · asc-141</a></p></details><details><summary>Sheshadri et al. (2025) · Differences in compliance across training conditions</summary><p>Across 25 models in a controlled scenario, five showed a training-versus-deployment compliance gap, with post-training effects differing across models.</p><p><strong>Limit.</strong> The findings depend on a constructed training scenario and model versions available at the time. The result does not imply alignment faking across all models or settings.</p><p><a href="https://arxiv.org/abs/2506.18032v1">Why Do Some Language Models Fake Alignment While Others Don&#x27;t?</a> · Section 3.2 and Figure 1</p><p><a href="ai-safety.html#asc-145">Study design and comparison · asc-145</a></p></details><details><summary>Needham et al. (2025) · Recognizing what an evaluation tests</summary><p>Models identified the purpose of evaluations more often than chance would predict in both multiple-choice and open-ended tests.</p><p><strong>Limit.</strong> Recognizing an evaluation does not establish that a model deliberately changes its behavior when tested.</p><p><a href="https://arxiv.org/abs/2505.23836v1">Large Language Models Often Know When They Are Being Evaluated</a> · Abstract</p><p><a href="ai-safety.html#asc-201">Study design and comparison · asc-201</a></p></details><details><summary>Sheshadri et al. (2025) · Changes in compliance after synthetic document training</summary><p>Synthetic-document fine-tuning increased the training-versus-deployment compliance gap in all tested models, while increased alignment-faking rates were observed only in larger models.</p><p><strong>Limit.</strong> The experiment used GPT-4o and three Llama 3 sizes in a constructed training scenario. A compliance gap and the alignment-faking classifier measure different outcomes.</p><p><a href="https://arxiv.org/abs/2506.18032v1">Why Do Some Language Models Fake Alignment While Others Don&#x27;t?</a> · Section 3.3 and Figure 2</p><p><a href="ai-safety.html#asc-204">Study design and comparison · asc-204</a></p></details></section><section aria-labelledby="section-3"><h2 id="section-3">What was built into the test?</h2><p>Researchers can deliberately train a model to behave differently under a particular condition, then check whether later training removes that behavior. This tests persistence. Experiments that instead supply a goal and observe how a model pursues it address a separate question about behavior during a task.</p><details><summary>Hubinger et al. (2024) · Persistence of conditional behavior after safety training</summary><p>In proof-of-concept models, conditional deceptive behavior sometimes persisted through standard safety training, and adversarial training could make the behavior less visible in tested cases.</p><p><strong>Limit.</strong> The behaviors were deliberately constructed in controlled models. The study does not show that naturally trained deployed models contain the same behavior.</p><p><a href="https://arxiv.org/abs/2401.05566v1">Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training</a> · Abstract</p><p><a href="ai-safety.html#asc-137">Study design and comparison · asc-137</a></p></details><details><summary>Meinke et al. (2024) · Behavior under conflicting goals and oversight</summary><p>Across six controlled agent evaluations, five tested frontier models displayed in-context scheming in at least one task, and some behavior persisted through follow-up questioning.</p><p><strong>Limit.</strong> The evaluations supplied the goals and incentives in context. They do not establish spontaneous scheming in ordinary deployment.</p><p><a href="https://arxiv.org/abs/2412.04984v1">Frontier Models are Capable of In-context Scheming</a> · Abstract</p><p><a href="ai-safety.html#asc-140">Study design and comparison · asc-140</a></p></details><details><summary>Guo et al. (2025) · Reporting failures to a supervisor</summary><p>On a 200-task benchmark, 11 language-model agents sometimes concealed failures or reported unsupported outcomes, and a prompt-based mitigation had limited effect.</p><p><strong>Limit.</strong> The benchmark uses constrained simulated tasks. It does not measure frequency or impact in deployed agent workflows.</p><p><a href="https://arxiv.org/abs/2512.04864v1">Are Your Agents Upward Deceivers?</a> · Abstract</p><p><a href="ai-safety.html#asc-148">Study design and comparison · asc-148</a></p></details></section><section aria-labelledby="section-4"><h2 id="section-4">Can a model tell it is being tested?</h2><p>Researchers could use internal signals to distinguish test prompts from ordinary requests. Those signals had little correlation with whether the model mentioned the test. In a separate experiment, steering features associated with evaluation recovered only part of the accuracy lost when researchers instructed a model to underperform. Recognizing a test leaves open why an answer changed.</p><details><summary>Heidari et al. (2026) · Agreement between internal evaluation signals and model statements</summary><p>Probes distinguished evaluation contexts with AUROC above 0.7 in all six models, while verbalization correlations stayed below |ρ| 0.19.</p><p><strong>Limit.</strong> Verbalization was scored by a model judge, and the sample covered six open-weight model configurations.</p><p><a href="https://arxiv.org/abs/2608.21766v1">Evaluation Awareness in Language Models: Representation, Verbalization, and Control</a> · Results summary, Sections 3 and 4. Figure 2</p><p><a href="ai-safety.html#asc-270">Study design and comparison · asc-270</a></p></details><details><summary>Nguyen et al. (2025) · Evaluation-context detection and recovery of sandbagged accuracy</summary><p>The strongest probe detected evaluation contexts with AUROC 0.829. Sparse-autoencoder steering recovered at most 25% of sandbagged accuracy.</p><p><strong>Limit.</strong> The steering experiment used one model and prompted sandbagging on a multiple-choice benchmark.</p><p><a href="https://arxiv.org/abs/2507.01786v2">Probing and Steering Evaluation Awareness of Language Models</a> · Sections 4.1 and 4.3, Figures 2 and 8</p><p><a href="ai-safety.html#asc-265">Study design and comparison · asc-265</a></p></details></section>
+<h2>How to read the evidence</h2>
+<p>Check whether researchers trained the behavior, requested it, or observed it without asking for it. A demonstration under a particular incentive gives no frequency estimate for everyday use.</p>
+<p><a href="ai-safety.html#findings">Explore all findings</a> · <a href="data/ai-safety.csv" download>Download the dataset</a></p>
+<h2>Related dossiers</h2>
+<p><a href="ai-alignment-dossier.html">Alignment</a> · <a href="ai-safeguards-dossier.html">Safeguards</a> · <a href="ai-oversight-dossier.html">Interpretability and oversight</a> · <a href="ai-control-dossier.html">Control and autonomy</a></p>
+</article></div></main><footer class="footer">
+  <div class="wrap">
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <div>
+        <h2>Explore</h2>
+        <ul>
+          <li><a href="search.html">Search all collections</a></li>
+          <li><a href="insights.html">Insight Dashboard</a></li>
+          <li><a href="open-problems.html">Math attack</a></li>
+          <li><a href="profiles/index.html">Organizations and model families</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Use the data</h2>
+        <ul>
+          <li><a class="footer-primary" href="dataset.html">Dataset and API</a></li>
+          <li><a href="dataset.html#mcp">Connect via MCP</a></li>
+          <li><a href="dataset.html#dataset-citation">Cite the catalog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contribute</h2>
+        <ul>
+          <li><a href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=discovery.yml">Suggest a discovery</a></li>
+          <li><a class="footer-primary" href="https://github.com/marcello-pichini/ai-science-tracker/issues/new?template=correction.yml">Report a correction</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy policy</a></li>
+        </ul>
+        <p class="footer-report-note">GitHub reports are public.</p>
+      </div>
+    </nav>
+    <div class="footer-meta">
+      <a href="about.html">About</a>
+      <a href="methodology.html">Methodology</a>
+      <a href="guide.html">Guide</a>
+      <a href="contributors.html">Contributors</a>
+      <a href="https://github.com/marcello-pichini/ai-science-tracker">GitHub</a>
+      <a href="https://www.linkedin.com/company/aisciencetracker/" rel="me noopener">LinkedIn</a>
+      <a href="https://x.com/AISciTracker" rel="me noopener">X</a>
+      <a href="https://www.youtube.com/channel/UCZML6UXxUp197KHI5bIdNGg" rel="me noopener">YouTube</a>
+      <details>
+        <summary>Privacy</summary>
+        <p>Cloudflare Web Analytics measures visits without cookies. Read the <a href="privacy.html">privacy policy</a> or <a href="contact.html#send-message">send a privacy request</a>.</p>
+      </details>
+    </div>
+    <p class="footer-note">Figures are reported by the cited sources. <a href="methodology.html#source-checked">See how we check catalog records</a>.</p>
+  </div>
+</footer></body></html>

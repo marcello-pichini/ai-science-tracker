@@ -1599,7 +1599,8 @@ def write_sitemap(items, models, archived=(), vuln_pages=(), *, eligible=None, p
     urls.extend(page for page in EDITORIAL_PAGES if (site_root(ROOT) / page).is_file())
     if (site_root(ROOT) / 'insights.html').is_file():
         urls.append('insights.html')
-    for page in ('ai-safety.html', 'ai-safety-dossier.html'):
+    from safety_navigation import CORE_DOSSIERS
+    for page in ('ai-safety.html', 'ai-safety-dossier.html', *CORE_DOSSIERS):
         if (site_root(ROOT) / page).is_file():
             urls.append(page)
     urls += ['profiles/index.html']

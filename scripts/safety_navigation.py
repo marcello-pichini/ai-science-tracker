@@ -3,6 +3,38 @@
 import re
 
 
+CORE_DOSSIERS = {
+    'ai-alignment-dossier.html': (
+        'Alignment', 'What does a higher reward teach a model?',
+        'Compare preference ratings, reward scores and performance on new tasks. See what each test can tell us about AI alignment.'),
+    'ai-deception-dossier.html': (
+        'Deception and scheming', 'When is a wrong answer evidence of deception?',
+        'Examine experiments on selective failures and hidden behavior. Learn how the test design affects what we can infer about intent.'),
+    'ai-safeguards-dossier.html': (
+        'Safeguards', 'What do safety filters miss or block by mistake?',
+        'Compare refusals of harmless requests with failures to stop unsafe replies. Explore how the results vary across languages and judges.'),
+    'ai-oversight-dossier.html': (
+        'Interpretability and oversight', 'Can a supervisor catch a mistake?',
+        'Compare evidence from model internals, critiques and debate. See how access to evidence changes the accuracy of human and model judges.'),
+    'ai-control-dossier.html': (
+        'Control and autonomy', 'When can people interrupt an autonomous system?',
+        'Explore tests of AI agents, monitoring and intervention. See which assumptions limit what simulated tasks can tell us about control.'),
+}
+
+
+def safety_dossiers():
+    core = ''.join(f'<article class="pannello"><h3><a href="{path}">{label}</a></h3>'
+                   f'<p>{question}</p></article>' for path, (label, question, _) in CORE_DOSSIERS.items())
+    return ('<section class="sez" aria-labelledby="safety-dossiers"><div class="wrap">'
+            '<h2 id="safety-dossiers">AI Safety dossiers</h2>'
+            f'<div class="dossier-grid">{core}'
+            '<article class="pannello"><h3>AI in everyday decisions</h3>'
+            '<p><a href="ai-safety-dossier.html">Overview</a> · <a href="ai-safety-dossier.html#synthetic-media">Synthetic media</a> · '
+            '<a href="ai-safety-dossier.html#decisions">Health</a> · '
+            '<a href="ai-safety-dossier.html#work">Work</a> · '
+            '<a href="ai-safety-dossier.html#learning">Learning</a></p></article></div></div></section>')
+
+
 def safety_navigation(text, prefix=''):
     def add(match):
         menu = match.group()
@@ -12,10 +44,11 @@ def safety_navigation(text, prefix=''):
         return menu.replace(marker, f'<a href="{prefix}ai-safety.html">AI Safety</a>' + marker, 1)
 
     # Only the English artifact has these collection links.
-    if 'id="models-security"' in text and 'href="ai-safety-dossier.html"' not in text:
-        marker = '<h2 id="models-security">Models and software security</h2>'
-        text = text.replace(marker, marker + '<p><a href="ai-safety-dossier.html">AI Safety dossier</a> · '
-                            'When do model tests predict outcomes for people?</p>', 1)
+    if 'id="models-security"' in text and 'id="safety-dossiers"' not in text:
+        marker = '<section class="sez" aria-labelledby="models-security">'
+        text = text.replace(marker, safety_dossiers() + marker, 1)
+        marker = '<a href="#models-security">'
+        text = text.replace(marker, '<a href="#safety-dossiers">AI Safety</a> ' + marker, 1)
     if 'id="scientific-dataset"' in text and 'id="safety-dataset"' not in text:
         marker = '<h2 id="scientific-dataset">'
         section = """<h2 id="safety-dataset">AI Safety dataset</h2>
