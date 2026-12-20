@@ -1,0 +1,35 @@
+{
+  "added_date": "2026-12-19",
+  "ai_technology": "Sparse autoencoders, Ouro-1.4B, recAMPLIFY-1m and non-looped comparators",
+  "evidence": {
+    "ai_role": "Sparse autoencoders learned a common feature representation across repeated layers. Interventions in that space traced how later computations restored a suppressed feature.",
+    "evidence_urls": [
+      "https://arxiv.org/abs/2612.21288v1",
+      "https://arxiv.org/html/2612.21288v1"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "retrospective or benchmark",
+    "tested": "The researchers compared activation removals at one or all loop iterations and ran activation-patching controls with the same learned feature dictionary.",
+    "unknown": "The result concerns the tested models and measured features. It does not show that every repeated architecture or internal feature behaves the same way."
+  },
+  "field": "computer science",
+  "id": "2026-12-looped-transformers-repair-hidden-features",
+  "organization": "Rice University",
+  "paper_url": "",
+  "publication_date": "2026-12-14",
+  "relevance": {
+    "impact": 2,
+    "novelty": 3,
+    "validation": 2
+  },
+  "search_title": "Looped transformers restore suppressed features",
+  "source_review": {
+    "date": "2026-12-19",
+    "scope": "primary preprint v1 full text and submission history"
+  },
+  "source_type": "paper",
+  "source_url": "https://arxiv.org/abs/2612.21288v1",
+  "summary": "In experiments on the looped text model Ouro-1.4B, 23% of an initial concept removal remained missing after the next iteration, compared with 83% in a non-looped text model. The same pattern occurred in a separate protein-model comparison. When the researchers held the looped block’s feed-forward outputs at their original values, most of the removal persisted. This implicated those feed-forward networks in reconstructing the removed signal.",
+  "title": "Looped transformers can restore a feature after its activation is removed",
+  "verification_status": "verified"
+}

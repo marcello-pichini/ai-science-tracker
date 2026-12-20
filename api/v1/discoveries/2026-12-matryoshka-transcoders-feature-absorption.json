@@ -1,0 +1,35 @@
+{
+  "added_date": "2026-12-19",
+  "ai_technology": "Matryoshka and BatchTopK transcoders, sparse autoencoders, Gemma 2, and Llama 3.1",
+  "evidence": {
+    "ai_role": "The learned dictionaries expose whether first-letter information is concentrated in one broad feature or distributed among narrower features. Matched reconstruction objectives and bridge controls isolate a role for the target activation space.",
+    "evidence_urls": [
+      "https://arxiv.org/abs/2612.21282v1",
+      "https://arxiv.org/html/2612.21282v1"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "retrospective or benchmark",
+    "tested": "The study compared five transcoder variants across five Gemma-2-2B MLP layers, then varied width, seeds and schedules, and checked a Llama-3.1-8B setting.",
+    "unknown": "The evaluation focuses on first-letter probes. Rankings can change at different widths or layers, and transfer to other semantic features remains uncertain."
+  },
+  "field": "computer science",
+  "id": "2026-12-matryoshka-transcoders-feature-absorption",
+  "organization": "Adelaide University",
+  "paper_url": "",
+  "publication_date": "2026-12-14",
+  "relevance": {
+    "impact": 2,
+    "novelty": 3,
+    "validation": 2
+  },
+  "search_title": "Nested transcoders can lose broad first-letter features",
+  "source_review": {
+    "date": "2026-12-19",
+    "scope": "primary preprint v1 full text and submission history"
+  },
+  "source_type": "paper",
+  "source_url": "https://arxiv.org/abs/2612.21282v1",
+  "summary": "At a width of 16,384 features, Matryoshka transcoders formed nested dictionaries on Gemma 2 but did not reliably reduce first-letter feature absorption relative to flat BatchTopK transcoders. The nested method regained the expected advantage in controls that reconstructed one activation space. Adding an input-space reconstruction term cut full absorption eightfold to fifteenfold in Matryoshka and fivefold to seventeenfold in BatchTopK at tested layers where input and output letter representations differed.",
+  "title": "Nested dictionaries lose their first-letter feature advantage when predicting transformer layer outputs",
+  "verification_status": "verified"
+}

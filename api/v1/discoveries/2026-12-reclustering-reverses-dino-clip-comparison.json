@@ -1,0 +1,35 @@
+{
+  "added_date": "2026-12-19",
+  "ai_technology": "DINO and CLIP image encoders with separately fitted k-means evaluation",
+  "evidence": {
+    "ai_role": "Frozen DINO and CLIP encoders represented the same full images and crops. Controlled changes in their learned clustering rules exposed how the evaluator itself changes model rankings.",
+    "evidence_urls": [
+      "https://arxiv.org/abs/2612.24202v1",
+      "https://arxiv.org/html/2612.24202v1"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "retrospective or benchmark",
+    "tested": "The PASCAL VOC comparison kept the frozen encoders, image crops, labels, score and clustering method fixed. It changed only the image view used for fitting cluster assignments.",
+    "unknown": "The direction and magnitude depended on dataset, score and representation. These results do not establish which fitted view produces the most meaningful categories in other settings."
+  },
+  "field": "computer science",
+  "id": "2026-12-reclustering-reverses-dino-clip-comparison",
+  "organization": "Shenzhen Institutes of Advanced Technology, Chinese Academy of Sciences; Shenzhen University of Advanced Technology; Tsinghua University; University of Arizona; Purple Mountain Laboratories",
+  "paper_url": "",
+  "publication_date": "2026-12-15",
+  "relevance": {
+    "impact": 2,
+    "novelty": 3,
+    "validation": 2
+  },
+  "search_title": "Clustering inputs reversed a DINO versus CLIP ranking",
+  "source_review": {
+    "date": "2026-12-19",
+    "scope": "primary preprint v1 full text and submission history"
+  },
+  "source_type": "paper",
+  "source_url": "https://arxiv.org/abs/2612.24202v1",
+  "summary": "On the same object crops from PASCAL VOC, CLIP led DINO by 2.54 adjusted Rand index points when the clustering rules were fitted to full images. Fitting the rules to crops instead gave DINO a 3.35-point lead. In a fine-grained aircraft benchmark, the direction of the refitting effect also depended on whether the features being scored came from full images or crops.",
+  "title": "Changing clustering inputs reversed a DINO versus CLIP benchmark ranking",
+  "verification_status": "verified"
+}
