@@ -71,13 +71,14 @@ The CSV contains all claims in a single partition. The partition name does not i
 
 def zenodo(folder):
     concept = '25410932'
-    record = call('GET', f'{API}/records/25428396/versions/latest')
+    predecessor = '25444785'
+    record = call('GET', f'{API}/records/{predecessor}/versions/latest')
     if str(record['conceptrecid']) != concept or record['metadata']['title'] != NAME:
         raise ValueError('Unexpected Zenodo dataset')
     if record['metadata']['version'] == VERSION:
         print('Already published', record['id'])
         return
-    if str(record['id']) != '25428396':
+    if str(record['id']) != predecessor:
         raise ValueError('Unexpected predecessor')
     metadata = {'title': NAME, 'upload_type': 'dataset', 'version': VERSION, 'access_right': 'open',
                 'license': 'cc-by-4.0', 'creators': [{'name': 'Pichini, Marcello', 'orcid': '0009-0007-4958-371X'}],
