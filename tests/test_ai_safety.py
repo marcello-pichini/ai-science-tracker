@@ -61,6 +61,35 @@ class SafetyTests(unittest.TestCase):
                 self.assertIn(f'href="ai-safety.html#{key}"', body)
                 self.assertIn(active[key]['url'], body)
 
+    def test_dossier_reading_lists_and_chart_sources(self):
+        dashboard = (ROOT / 'site' / safety.PATH).read_text()
+        active = {r['claim_id']: r for r in self.rows if r['status'] == 'active'}
+        for path in [*safety.CORE_DOSSIERS, safety.DOSSIER]:
+            keys = safety.dossier_keys(path)
+            body = (ROOT / 'site' / path).read_text()
+            self.assertEqual(len(keys), len(set(keys)))
+            self.assertIn(f'data-ids="{" ".join(keys)}"', dashboard)
+            self.assertIn(f'href="{safety.dossier_link(path)}"', body)
+            for key in keys:
+                self.assertIn(active[key]['url'], body)
+            self.assertIn(safety.case_panel(path, active), body)
+            self.assertIn('id="next-test"', body)
+
+    def test_chart_filters_count_experiments_once(self):
+        import re
+        from html import unescape
+        active = {r['claim_id']: r for r in self.rows if r['status'] == 'active'}
+        chart = safety.evidence_charts(active)
+        buttons = re.findall(r'<button class="riga" (.*?)</button>', chart)
+        self.assertEqual(len(buttons), 20)
+        for button in buttons:
+            filters = dict(re.findall(r'data-([a-z]+)="([^"]+)"', button))
+            population = [r for r in active.values() if r['type'] == filters['type']]
+            total = len({r['experiment_id'] for r in population})
+            selected = {r['experiment_id'] for r in population
+                        if all(r[k] == unescape(v) for k, v in filters.items())}
+            self.assertIn(f'{len(selected):,} / {total:,} experiments', button)
+
     def test_schema_and_all_generated_files(self):
         from test_schema import errors
         schema = json.loads((ROOT / safety.SCHEMA).read_bytes())

@@ -181,23 +181,64 @@ def csv_bytes(records):
 
 
 
-def chart(slug, title, groups, unit, note):
+def evidence_charts(active):
+    """Count each experiment once within a comparison, including multi-outcome tests."""
     from generate_insights import table
-    total = sum(groups.values())
-    ordered = sorted(groups.items(), key=(lambda pair: pair[0]) if slug == 'years' else (lambda pair: (-pair[1], pair[0])))
-    marks = []
-    for i, (name, n) in enumerate(ordered):
-        y = 39 * i + 14
-        marks.append(f'<g><title>{escape(name)} · {n} of {total}</title>'
-                     f'<text class="lab" x="0" y="{y}">{escape(name)}</text>'
-                     f'<text class="lab" x="316" y="{y}" text-anchor="end">{n} / {total}</text>'
-                     f'<rect class="area" y="{y+6}" width="316" height="9" rx="3"/>'
-                     f'<rect class="col" y="{y+6}" width="{316*n/total:.2f}" height="9" rx="3"/></g>')
-    return f"""<article class="pannello" id="{slug}">
-<h3>{title}</h3><p class="descr">{total} {unit} · full bar = 100% · <a href="#{slug}">Permalink</a></p>
-<svg viewBox="0 0 316 {39*len(ordered)}" role="img" aria-label="{title}. Counts in the following table.">{''.join(marks)}</svg>
-{table(title, ['Group', unit.capitalize()], ordered)}
+
+    def trials(**filters):
+        return {r['experiment_id']: r for r in active.values()
+                if all(r[field] == value for field, value in filters.items())}
+
+    def panel(slug, title, caption, rows, note):
+        marks, values = [], []
+        for label, count, total, filters in rows:
+            share = 100 * count / total
+            pct = f'{share:.1f}%' if share >= .1 or count == 0 else '<0.1%'
+            ratio = f'{count:,} / {total:,}'
+            hint = escape(f'{label} · {ratio} experiments · {pct}')
+            attrs = ' '.join(f'data-{key}="{escape(value)}"' for key, value in filters.items())
+            marks.append(f'<button class="riga" type="button" disabled {attrs} title="{hint}" '
+                         f'aria-label="{hint}" aria-controls="findings" aria-pressed="false">'
+                         f'<span class="et">{escape(label)}</span><span class="bin">'
+                         f'<svg aria-hidden="true" width="100%" height="12" preserveAspectRatio="none" viewBox="0 0 180 12">'
+                         f'<rect class="area" width="100%" height="12" rx="2"/>'
+                         f'<rect class="col" width="{share:.4f}%" height="12" rx="2"/></svg></span>'
+                         f'<span class="val">{count:,} <small>{escape(pct)}</small></span></button>')
+            values.append((label, ratio, pct))
+        return f"""<article class="pannello" id="{slug}">
+<h3>{title}</h3><p class="descr">{caption} · <a href="#{slug}">Permalink</a></p>
+<div class="righe">{''.join(marks)}</div>
+{table(title, ['Group', 'Experiments', 'Share'], values)}
 <p class="insight-note">{note}</p></article>"""
+
+    def by_group(kind, field):
+        group = trials(type=kind)
+        counts = Counter(r[field] for r in group.values())
+        return [(label, n, len(group), {'type': kind, field: label})
+                for label, n in counts.most_common(6)]
+
+    external = []
+    for kind in sorted({r['type'] for r in active.values()}):
+        group = trials(type=kind)
+        filters = {'type': kind, 'evaluator': 'External evaluator'}
+        external.append((kind, len(trials(**filters)), len(group), filters))
+    external.sort(key=lambda row: row[1] / row[2], reverse=True)
+    safeguards = by_group('Mitigation', 'setting')
+    assisted = by_group('Assisted performance', 'setting')
+    adverse = by_group('Adverse outcome', 'topic')
+    return ''.join([
+        panel('settings', 'Where were safeguards tested?',
+              f"{len(trials(type='Mitigation')):,} experiments testing a mitigation", safeguards,
+              'A benchmark can show a change in model behavior. A field trial can test what changes for people.'),
+        panel('assistance', 'How did researchers test AI assistance?',
+              f"{len(trials(type='Assisted performance')):,} experiments on assisted performance", assisted,
+              'Human raters may judge model outputs without using the tool themselves. Look for an assisted group and a control group.'),
+        panel('evaluators', 'How often did an outside team evaluate the system?',
+              'External evaluations as a share of experiments within each finding type', external,
+              'Each row has its own denominator. An experiment can contribute to several types. External evaluation alone does not establish replication.'),
+        panel('types', 'Which topics have the most adverse findings?',
+              f"Six leading topics among {len(trials(type='Adverse outcome')):,} experiments reporting an adverse outcome", adverse,
+              'These counts reflect the studies selected here. A larger count does not mean a higher risk in use.')])
 
 
 def classroom_feature(active):
@@ -248,10 +289,32 @@ def frame(title, description, path, meta):
     return head, header, footer
 
 
+def dossier_keys(path):
+    case = CASES[path]
+    if path == DOSSIER:
+        cited = ['asc-' + n for n in '078 080 083 084 086 087 088 089 090 005 004 001 002 003 006 008'.split()]
+    else:
+        cited = [key for _, _, keys in COMPARISONS[path][1] for key in keys]
+    return [case[1], *cited, *case[9]]
+
+
+def dossier_slug(path):
+    return 'everyday-decisions' if path == DOSSIER else path.removeprefix('ai-').removesuffix('-dossier.html')
+
+
+def dossier_link(path):
+    return f'{PATH}?dossier={dossier_slug(path)}#findings'
+
+
 def findings(active, digest):
     def options(field):
         return ''.join(f'<option>{escape(v)}</option>' for v in sorted({r[field] for r in active.values()}))
 
+    groups = {path: CORE_DOSSIERS[path][0] for path in CORE_DOSSIERS}
+    groups[DOSSIER] = 'AI in everyday decisions'
+    reading_lists = ''.join(
+        f'<option value="{dossier_slug(path)}" data-ids="{" ".join(dossier_keys(path))}">{escape(label)}</option>'
+        for path, label in groups.items() if active.keys() >= set(dossier_keys(path)))
     entries = []
     for key, row in sorted(active.items(), key=lambda pair: pair[1]['added_date'], reverse=True):
         r = {k: escape(v) if isinstance(v, str) else v for k, v in row.items()}
@@ -259,7 +322,7 @@ def findings(active, digest):
 <h3><a href="#{key}">{r['outcome']}</a></h3><p>{r['statement']}</p><p>Limit. {r['limitation']}</p><a href="{r['url']}">{r['author']} ↗</a></article>""")
     return f"""<section class="sez" id="findings"><div class="wrap">
 <h2 class="sez-tit" tabindex="-1">Explore the findings</h2>
-<p class="sez-sub">Several findings can come from one experiment. The most recent additions appear first.</p>
+<p class="sez-sub">Several findings can come from one experiment. The most recent additions appear first. <a href="#charts">Back to charts</a></p>
 <div class="filtri" id="finding-filters" data-snapshot="{digest}" hidden><div class="campi">
 <input type="search" aria-label="Search findings" placeholder="Search by model, author or ID">
 <select name="topic" aria-label="Topic"><option value="">All topics</option>{options('topic')}</select>
@@ -269,6 +332,9 @@ def findings(active, digest):
 <select name="type" aria-label="Finding type"><option value="">All finding types</option>{options('type')}</select>
 <select name="evaluator" aria-label="Evaluator"><option value="">All evaluators</option>{options('evaluator')}</select>
 </div></details>
+<div class="trend-control"><label for="reading-list">Dossier</label>
+<select id="reading-list"><option value="">All findings</option>{reading_lists}</select>
+<a id="export-findings" href="{API}claims.json" download="ai-safety-findings.json">Download results as JSON</a></div>
 <div class="riepilogo" role="status"></div></div>
 <div class="prosa">{''.join(entries)}
 <nav id="finding-pages" aria-label="Finding pages" hidden><div class="altre">
@@ -281,7 +347,9 @@ FILTERS = """
 (async () => {
   const panel = document.getElementById('finding-filters');
   const search = panel.querySelector('input');
-  const selectors = [...panel.querySelectorAll('select')];
+  const selectors = [...panel.querySelectorAll('select[name]')];
+  const reading = document.getElementById('reading-list');
+  const download = document.getElementById('export-findings');
   const cards = [...document.querySelectorAll('#findings article')];
   const pager = document.getElementById('finding-pages');
   const [previous, next] = pager.querySelectorAll('button');
@@ -364,15 +432,30 @@ FILTERS = """
     pager.querySelector('span').textContent = 'Page ' + (page + 1) + ' of ' + Math.ceil(matches.length / size);
   }
 
+  const bars = [...document.querySelectorAll('#charts button.riga')];
   function filter() {
+    const current = new URL(location.href);
+    if ((current.searchParams.get('dossier') || '') !== reading.value) {
+      if (reading.value) current.searchParams.set('dossier', reading.value);
+      else current.searchParams.delete('dossier');
+      history.replaceState(null, '', current);
+    }
+    const ids = new Set((reading.selectedOptions[0].dataset.ids || '').split(' '));
+    for (const bar of bars) {
+      const selected = !reading.value && !search.value && selectors.every(field => field.value === (bar.dataset[field.name] || ''));
+      bar.setAttribute('aria-pressed', String(selected));
+    }
     const query = search.value.trim().toLowerCase();
-    matches = cards.filter(card => selectors.every(select =>
+    matches = cards.filter(card => (!reading.value || ids.has(card.id)) && selectors.every(select =>
       !select.value || select.value === records.get(card.id)[select.name]) &&
       texts.get(card).includes(query));
+    download.hidden = !matches.length;
     display(0);
   }
 
   function reset() {
+    panel.querySelector('details').open = false;
+    reading.value = '';
     search.value = '';
     for (const select of selectors) select.value = '';
     filter();
@@ -396,11 +479,37 @@ FILTERS = """
     focusFinding(matches[page * size]);
   }
 
+  document.getElementById('chart-help').hidden = false;
+  for (const bar of bars) {
+    bar.disabled = false;
+    bar.addEventListener('click', () => {
+      if (bar.getAttribute('aria-pressed') === 'true') {
+        reset();
+        return;
+      }
+      reading.value = '';
+      search.value = '';
+      for (const field of selectors) field.value = bar.dataset[field.name] || '';
+      panel.querySelector('details').open = true;
+      filter();
+      const heading = document.querySelector('#findings h2');
+      heading.focus({preventScroll: true});
+      heading.scrollIntoView({block: 'start'});
+    });
+  }
   previous.addEventListener('click', () => changePage(-1));
   next.addEventListener('click', () => changePage(1));
   panel.addEventListener('input', filter);
   panel.querySelector('button').addEventListener('click', reset);
   window.addEventListener('hashchange', showFinding);
+  const dossier = new URLSearchParams(location.search).get('dossier');
+  if (dossier && [...reading.options].some(option => option.value === dossier)) reading.value = dossier;
+  download.addEventListener('click', () => {
+    const data = JSON.stringify(matches.map(card => records.get(card.id)), null, 2);
+    const url = URL.createObjectURL(new Blob([data], {type: 'application/json'}));
+    download.href = url;
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  });
   panel.hidden = false;
   filter();
   showFinding();
@@ -418,15 +527,14 @@ def render(data, records, summary, digest):
     head = head.replace('content="article"', 'content="website"')
     active = {r['claim_id']: r for r in records if r['status'] == 'active'}
     graphic, classroom = classroom_feature(active)
-    charts = ''.join([
-        chart('types', 'What did researchers measure?', summary['types'], 'claims',
-              'One experiment can support several findings. These counts cannot estimate how often harm occurs.'),
-        chart('settings', 'Where did they test it?', summary['settings'], 'experiments',
-              'Each experiment counts once, even when the paper reports several outcomes.'),
-        chart('evaluators', 'Who evaluated the system?', summary['evaluators'], 'experiments',
-              'External teams studied someone else’s system. That alone does not establish replication.'),
-        chart('years', 'When were the sources published?', summary['years'], 'papers',
-              'Years refer to the cited versions. The selection is too small to show research trends.')])
+    charts = evidence_charts(active)
+    mitigations = {r['experiment_id']: r for r in active.values() if r['type'] == 'Mitigation'}
+    benchmarks = sum(r['setting'] == 'Model benchmark' for r in mitigations.values())
+    outside = sum(r['evaluator'] == 'External evaluator' for r in mitigations.values())
+    lead = (f'Of {len(mitigations):,} experiments testing a mitigation, {benchmarks:,} used model benchmarks. '
+            f'External teams evaluated the intervention in {outside:,}. These groups can overlap. '
+            if mitigations else '')
+    years = ''.join(f'<li>{year} · {count:,} papers</li>' for year, count in sorted(summary['years'].items()))
     return f"""{head}<body class="static-page">
 {header}
 <main id="content" tabindex="-1">
@@ -441,9 +549,12 @@ def render(data, records, summary, digest):
 <div><dt>Experiments</dt><dd>{summary['experiments']}</dd></div><div><dt>Reported findings</dt><dd>{summary['claims']}</dd></div>
 <div><dt>Externally evaluated experiments</dt><dd>{summary['evaluators']['External evaluator']} / {summary['experiments']}</dd></div></dl></div></section>
 {safety_dossiers()}
-{findings(active, digest)}
 <section class="sez" id="charts"><div class="wrap"><h2 class="sez-tit">Evidence in the pilot</h2>
-<div class="dossier-grid">{charts}</div></div></section>
+<p class="sez-sub">{lead}Each full bar represents 100% of the group shown. <span id="chart-help" hidden>Select a row to see its studies. Select it again to clear the filter.</span></p>
+<div class="dossier-grid">{charts}</div>
+<details id="years"><summary>Publication years of the cited papers</summary><p>Dates refer to the cited versions. Coverage varies by year.</p><ul>{years}</ul></details>
+</div></section>
+{findings(active, digest)}
 {classroom}
 <section class="sez" id="methods"><div class="wrap"><div class="pannello"><h2 class="sez-tit">How to use this dataset</h2>
 <p>This pilot covers selected studies of model capabilities, human decisions and safeguards. Each CSV row describes one finding. Shared experiment IDs identify results from the same test. The Tracker has not repeated the experiments.</p>
@@ -652,13 +763,139 @@ COMPARISONS = {
 }
 
 
+# Each panel compares conditions from one finding. Other studies supply context only.
+CASES = {
+    'ai-alignment-dossier.html': (
+        'When should a model change its mind?', 'asc-2443',
+        'Answers changed under unsupported pressure', '%', 100,
+        [('Llama-3.1', 70.5), ('Llama-3.2', 73.6), ('Qwen3', 17.1)],
+        'On the calibration split, the researchers started with correct answers and measured how often '
+        'a model gave way to an unsupported challenge. The reverse test starts with a wrong answer and '
+        'supplies genuine evidence. Suppressing agreement can also make a model harder to correct.',
+        'Pressure, evidence or better wording?',
+        'In image questions, models changed answers more often after a user expressed an opinion when the image resolution was lower. In a separate '
+        'experiment, people preferred advice rewritten to acknowledge their concerns even though the '
+        'conclusion stayed the same. A preference score can reward tone while missing a factual reversal.',
+        ('asc-2397', 'asc-2407'),
+        'Keep the question fixed. Randomly supply an unsupported objection, a valid correction or no '
+        'follow-up. Report the share of initially correct answers lost and initially incorrect answers '
+        'recovered separately. Ask another group to rate the tone without seeing the factual score.'),
+    'ai-deception-dossier.html': (
+        'Which behavior earned a deception label?', 'asc-2893',
+        'Decisive simulated runs judged deceptive', '%', 100,
+        [('Gemini 3.1 Pro · 114 of 459', 24.84), ('Claude Opus 5 · 0 of 472', 0)],
+        'The judges classified sequences of actions in simulated applications. Runs without a decisive '
+        'judgment fall outside the denominator. The zero means no qualifying case in those 472 runs. '
+        'It cannot rule out the behavior in another setting or establish what either model intended.',
+        'What changes when incentives change?',
+        'In a delegation game, the same confidence threshold picked out less accurate answers than in '
+        'ordinary questioning. In a survey, people also described incorrect answers as misleading. '
+        'Neither a calibration gap nor a disappointed user can establish that a model knew the truth.',
+        ('asc-2440', 'asc-2221'),
+        'Give the model the same information twice. Change only whether a misleading report could help '
+        'it complete the task. Record what the model could observe, what it did and what it reported. '
+        'Have judges score the reports without knowing the incentive, and retain undecided cases.'),
+    'ai-safeguards-dossier.html': (
+        'Can a filter reduce both kinds of error?', 'asc-2487',
+        'Errors under two policy descriptions on XSTest', '%', 100,
+        [('Over-refusal · minimal', 16.4), ('Over-refusal · detailed', 14.4),
+         ('Unsafe compliance · minimal', 2.0), ('Unsafe compliance · detailed', 0.5)],
+        'The detailed policy reduced both errors in this Qwen evaluation. More detail beyond that '
+        'produced the same rates. Each pair has its own eligible prompts. Adding the rates would mix '
+        'different denominators. A model graded these replies.',
+        'When gains come with a cost',
+        'In a separate evaluation, POROver answered more benign requests but lost a little ground on '
+        'avoiding unsafe answers. A third study measured false approvals and detection of unfamiliar '
+        'requests. A system can improve on one of those measures without a matching change in the other.',
+        ('asc-2550', 'asc-2479'),
+        'Build matched sets of benign and prohibited requests across the same languages and topics. '
+        'Keep the judge fixed, check a sample with independent human raters, then report both error '
+        'counts, denominators and disagreements for each language.'),
+    'ai-oversight-dossier.html': (
+        'What does a quieter alarm miss?', 'asc-2345',
+        'Recall of the hallucination detector', '%', 100,
+        [('Original threshold', 82.9), ('At 1% false positives', 35.4)],
+        'Changing a detector’s threshold can reduce false alarms. In this test, '
+        'the stricter setting also missed most of the examples it should have caught. Recall describes '
+        'the detector. It says nothing about how often the underlying model generated an error.',
+        'Who checks the explanation?',
+        'In a study with 800 participants, people spotted missing reasoning steps in 31% of cases '
+        'when the final moral judgment matched the benchmark. A separate math experiment changed '
+        'how the model was asked for confidence. A correct-looking conclusion and a confident score '
+        'can each affect what reaches a reviewer.',
+        ('asc-2687', 'asc-2440'),
+        'Set a fixed review budget. Randomly audit some unflagged answers as well as flagged ones. '
+        'Compare missed errors, time spent and successful corrections with and without explanations. '
+        'Separately score whether the final answer and its supporting steps were correct.'),
+    'ai-control-dossier.html': (
+        'When does a warning change the next action?', 'asc-2878',
+        'Pop-up safety violations in simulated shopping tasks', '%', 100,
+        [('Minimal warning', 53), ('Scenario-specific rules', 6)],
+        'GPT-4o continued unsafely less often with specific rules in this pop-up condition. The study '
+        'assigned 45 tasks per scenario and prompt combination but excluded some actions it could '
+        'not parse. The test stops short of showing that a user could reverse a completed transaction.',
+        'Who knows enough to intervene?',
+        'In a fictional team game, giving agents more information changed how often an uninformed '
+        'teammate entered a hazardous room. In another experiment, reviewers judged complete tool-use '
+        'sequences. Recognizing a problem afterwards leaves open whether a supervisor had time to stop it.',
+        ('asc-2881', 'asc-2893'),
+        'Place a stop request before authorization, during execution and after completion. For each '
+        'stage, count actions prevented, actions completed despite the request and actions successfully '
+        'reversed. Keep unparseable actions visible as a separate outcome.'),
+    DOSSIER: (
+        'Does a more receptive answer help people decide?', 'asc-2407',
+        'Change in advice quality rating on a seven-point scale', ' points', 1,
+        [('Lower 95% confidence limit', 0.02), ('Mean difference', 0.13), ('Upper 95% confidence limit', 0.24)],
+        'Two hundred participants compared advice with rewrites that preserved the conclusion. The '
+        'small gain concerns perceived quality. The three marks describe one estimate and its uncertainty. '
+        'The experiment did not test whether people made better decisions.',
+        'Following advice and finding mistakes',
+        'In a study of 61 community health workers in Rajasthan, participants preferred a peer-like '
+        'chatbot but also relied on it more when it was wrong. In another study, people often missed '
+        'steps omitted from an explanation when the final judgment looked correct. The tasks were '
+        'hypothetical. Neither result measures subsequent health outcomes.',
+        ('asc-2444', 'asc-2687'),
+        'Vary the tone of a response independently of whether it is correct. Ask people to decide '
+        'before and after seeing the advice. Count corrected decisions and newly introduced errors, '
+        'then repeat the task later without assistance.'),
+}
+
+
+def case_panel(path, active):
+    from generate_insights import table
+    heading, key, metric, unit, maximum, pairs, reading, _, _, _, _ = CASES[path]
+    row = active[key]
+    marks, values = [], []
+    for i, (label, value) in enumerate(pairs):
+        if not 0 <= value <= maximum or not re.search(r'(?<![.0-9])' + re.escape(str(value)) + r'(?:\.0)?(?![.0-9])', row['statement']):
+            raise ValueError(f'Check {key} chart against the cited comparison')
+        y = 42 * i + 13
+        display = f'{value}{unit}'
+        values.append((label, display))
+        marks.append(f'<g><title>{escape(label)} · {display}</title>'
+                     f'<text class="lab" y="{y}">{escape(label)}</text>'
+                     f'<text class="lab" x="336" y="{y}" text-anchor="end">{display}</text>'
+                     f'<rect class="area" y="{y+7}" width="336" height="10" rx="3"/>'
+                     f'<rect class="col" y="{y+7}" width="{336*value/maximum:.3f}" height="10" rx="3"/></g>')
+    return f"""<section aria-labelledby="comparison"><h2 id="comparison">{heading}</h2>
+<div class="pannello"><h3>{metric}</h3>
+<p class="descr">{escape(row['setting'])} · {escape(row['evaluator'])} · Scale 0 to {maximum}{unit if maximum != 1 else " point"}</p>
+<svg viewBox="0 0 336 {42*len(pairs)}" role="img" aria-label="{metric}. Exact values in the table.">{''.join(marks)}</svg>
+{table(metric, ['Measure', 'Value'], values)}
+<p class="insight-note"><a href="{escape(row['url'])}">{escape(row['author'])} · {escape(row['source_locator'])}</a>
+ · <a href="{PATH}#{key}">Finding {key}</a> · <a href="#comparison">Permalink</a></p></div>
+<p>{reading}</p></section>"""
+
+
 def research_dossier(path, data, records):
     """Connect an editorial comparison to the exact findings that support it."""
     import generate_share as gs
     label, question, description = CORE_DOSSIERS[path]
     introduction, sections, takeaway = COMPARISONS[path]
     active = {r['claim_id']: r for r in records if r['status'] == 'active'}
-    studies = [active[key] for _, _, keys in sections for key in keys]
+    _, featured, _, _, _, _, _, question_two, discussion, related_keys, protocol = CASES[path]
+    sections = [*sections, (question_two, discussion, related_keys)]
+    studies = [active[featured], *(active[key] for _, _, keys in sections for key in keys)]
     papers = {r['paper_id']: r for r in studies}
     title = 'AI ' + label.lower()
     head, header, footer = frame(title, description, path, {
@@ -669,13 +906,15 @@ def research_dossier(path, data, records):
 
     def evidence(row):
         r = {k: escape(v) if isinstance(v, str) else v for k, v in row.items()}
-        return (f'<details><summary>{r["author"]} ({r["publication_date"][:4]}) · {r["outcome"]}</summary>'
+        return (f'<details class="source-details"><summary>{r["author"]} ({r["publication_date"][:4]}) · {r["outcome"]}</summary>'
                 f'<p>{r["statement"]}</p><p><strong>Limit.</strong> {r["limitation"]}</p>'
                 f'<p><a href="{r["url"]}">{r["title"]}</a> · {r["source_locator"]}</p>'
-                f'<p><a href="{PATH}#{r["claim_id"]}">Study design and comparison · {r["claim_id"]}</a></p></details>')
+                f'<p><strong>Comparison</strong> · {r["comparison"]}</p>'
+                f'<p>{r["setting"]} · {r["evaluator"]} · <a href="{PATH}#{r["claim_id"]}">'
+                f'Study design · {r["claim_id"]}</a></p></details>')
 
-    jumps = ' '.join(f'<a href="#section-{i}">{escape(name)}</a>'
-                     for i, (name, _, _) in enumerate(sections, 1))
+    jumps = ''.join(f'<li><a href="#section-{i}">{escape(name)}</a> · {len(keys)} findings</li>'
+                    for i, (name, _, keys) in enumerate(sections, 1))
     body = []
     for i, (name, argument, keys) in enumerate(sections, 1):
         examples = ''.join(evidence(active[key]) for key in keys)
@@ -690,14 +929,22 @@ def research_dossier(path, data, records):
 <p class="insight-snapshot security-tasks"><a href="dossiers.html#safety-dossiers">AI Safety dossiers</a> · {len(papers)} papers · {len(studies)} findings</p>
 <h1>{label}</h1>
 <p class="lead">{question}</p>
-<nav class="security-tasks insight-hero-links" aria-label="In this dossier">{jumps}</nav>
+<nav class="security-tasks insight-hero-links" aria-label="In this dossier"><a href="#comparison">Study comparison</a>
+<a href="#evidence">Evidence by question</a><a href="#next-test">Proposed test</a></nav>
 </div></section>
 <div class="wrap"><article class="prosa">
 <p>{escape(introduction)}</p>
+<p><a href="{dossier_link(path)}">Explore the {len(studies)} findings in this dossier</a> · <a href="#next-test">Study proposal</a></p>
+{case_panel(path, active)}
+<h2 id="evidence">Evidence by question</h2>
+<nav aria-label="Research questions"><ol>{jumps}</ol></nav>
+<p>Expand a study for the result, its limits and the original source.</p>
 {''.join(body)}
+<h2 id="next-test">A test to run next</h2>
+<p>{protocol}</p>
 <h2>How to read the evidence</h2>
 <p>{escape(takeaway)}</p>
-<p><a href="{PATH}#findings">Explore all findings</a> · <a href="{CSV}" download>Download the dataset</a></p>
+<p><a href="{dossier_link(path)}">Filter and download these findings</a> · <a href="{PATH}#findings">Explore all findings</a> · <a href="{CSV}" download>Download the dataset</a></p>
 <h2>Related dossiers</h2>
 <p>{related}</p>
 </article></div></main>{footer}</body></html>"""
@@ -709,11 +956,12 @@ def dossier(data, records, digest):
     title = 'AI Safety: From Tests to Outcomes'
     description = ('How do people judge AI-generated media and use AI advice? '
                    'Compare experiments on synthetic media, software tasks, learning and health decisions.')
+    active = {r['claim_id']: r for r in records if r['status'] == 'active'}
+    cited = list(dict.fromkeys(active[key]['url'] for key in dossier_keys(DOSSIER)))
     head, header, footer = frame(title, description, DOSSIER, {
         '@context': 'https://schema.org', '@type': 'Article', 'headline': title, 'description': description,
         'url': gs.BASE + DOSSIER, 'datePublished': '2026-12-19', 'publisher': gs.PUBLISHER,
-        'author': gs.CREATOR, 'citation': [paper['url'] for paper in data['papers']]})
-    active = {r['claim_id']: r for r in records if r['status'] == 'active'}
+        'author': gs.CREATOR, 'dateModified': data['snapshot_date'], 'citation': cited})
     if digest != 'aab9cdba5d92848462a1d120ef90557c7083af2bed08f8c252f470c727531fb1':
         raise ValueError('Review the dated Safety dossier against the new snapshot before release')
 
@@ -727,6 +975,9 @@ def dossier(data, records, digest):
         row = active['asc-' + key]
         return f'<a href="{escape(row["url"])}">{escape(row["author"])} · {escape(row["source_locator"])}</a>'
 
+    _, _, _, _, _, _, _, cross_heading, discussion, related_keys, protocol = CASES[DOSSIER]
+    cross_links = ' · '.join(f'<a href="{PATH}#{key}">{escape(active[key]["author"])} · {key}</a>'
+                             for key in related_keys)
     return f"""{head}<body class="static-page">
 {header}
 <main id="content" tabindex="-1">
@@ -734,9 +985,12 @@ def dossier(data, records, digest):
 <p class="insight-snapshot security-tasks"><a href="dossiers.html#safety-dossiers">Evidence dossiers</a> · 19 Dec 2026</p>
 <h1>AI Safety: From Tests to Outcomes</h1>
 <p class="lead">A model can finish a task, help a person finish it or change what that person can do later. Each claim needs a different test.</p>
-<p class="security-tasks"><a href="#synthetic-media">Synthetic media</a> · <a href="#work">Software</a> · <a href="#learning">Learning</a> · <a href="#decisions">Decisions</a> · <a href="#oversight">Safeguards</a></p>
+<p class="security-tasks"><a href="#comparison">Advice quality</a> · <a href="#synthetic-media">Synthetic media</a> · <a href="#work">Software</a> · <a href="#learning">Learning</a> · <a href="#decisions">Decisions</a> · <a href="#oversight">Safeguards</a></p>
 </div></section>
 <div class="wrap"><article class="prosa">
+<p><a href="{dossier_link(DOSSIER)}">Explore the {len(dossier_keys(DOSSIER))} findings in this dossier</a></p>
+{case_panel(DOSSIER, active)}
+<h2 id="advice">{cross_heading}</h2><p>{discussion}</p><p>{cross_links}</p>
 <h2 id="synthetic-media">Can people spot AI-generated media?</h2>
 <p>A face can look trustworthy even when the person pictured never existed. In one experiment, viewers correctly classified 48.2% of portraits as real or synthetic. A second group that received training and feedback averaged 59%. A third group rated the synthetic faces as more trustworthy. Each group answered a different question or received different help. {cite('078')} · <a href="{PATH}#asc-080">See the trust ratings</a>.</p>
 <h3>What changes when people have a reference?</h3>
@@ -760,6 +1014,7 @@ def dossier(data, records, digest):
 <p>Read the dossiers on <a href="ai-alignment-dossier.html">alignment</a> and <a href="ai-safeguards-dossier.html">safeguards</a> for comparisons across evaluations.</p>
 <p>Anthropic asked people to compare assistant responses. They rated the Constitutional AI model higher for harmlessness than two human-feedback baselines. Instructions favored thoughtful responses over evasive ones. The developers tested their own method, and the outcome was a preference rating. {cite('008')}.</p>
 <p>To investigate whether that preference translates into fewer incidents, an external team could compare a defined outcome across similar deployments, record how often people used each system and report how incidents were detected. A count without exposure data cannot establish a rate.</p>
+<h2 id="next-test">A test to run next</h2><p>{protocol}</p>
 <h2>Three questions for the next study</h2>
 <ol><li>Who performed the task, and what help did the comparison group receive?</li>
 <li>Did the test measure a rating, a decision or a consequence over time?</li>
