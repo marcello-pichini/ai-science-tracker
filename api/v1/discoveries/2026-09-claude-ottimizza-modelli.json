@@ -1,7 +1,7 @@
 {
   "id": "2026-09-claude-ottimizza-modelli",
   "title": "Claude optimizes more than 30 open models for biology",
-  "summary": "In just under four weeks, Claude optimized over 30 models for structure, protein design, and genomics. They were on average four times faster with a small accuracy loss, and nearly twice as fast with identical outputs. It also created a low-memory mode for systems over 10,000 tokens on a single GPU node. Design results are in silico only, and comparisons are internal to Anthropic.",
+  "summary": "In just under four weeks, Claude optimized over 30 models for structure, protein design, and genomics. They were on average four times faster with a small accuracy loss, and nearly twice as fast with identical outputs. It also created a low-memory mode for systems over 10,000 tokens on a single GPU node. Design results are in silico only, and comparisons are internal to Anthropic. A bioRxiv preprint followed on December 1. Its second version, dated December 21, reports a further optimization round with average speed-ups of 15.6 to 19.9 times for structure prediction in reduced-precision modes. The code for that round was not released.",
   "field": "computer science",
   "ai_technology": "Claude (in Claude Science)",
   "organization": "Anthropic",
@@ -10,20 +10,25 @@
   "publication_date": "2026-09-17",
   "added_date": "2026-11-11",
   "verification_status": "verified",
-  "paper_url": "",
+  "paper_url": "https://doi.org/10.64898/2026.11.29.770035",
   "relevance": {
     "impact": 3,
     "validation": 2,
     "novelty": 3
   },
   "evidence": {
-    "publication_status": "Announcement only",
+    "publication_status": "Preprint",
     "tested": "Accelerated models were checked against their downstream tasks (for example structure prediction) and FlashPairformer kernels were compared with cuEquivariance (2.7-2.9x faster on triangle attention); design results are in silico with internal comparisons.",
-    "unknown": "Design results have no wet-lab validation, large viral capsid predictions were incorrect, ColabFold kernels were not benchmarked, and the model is not reproducible.",
+    "unknown": "The design results lack experimental validation. The initial report described failed capsid predictions, while the revised preprint reports recovered shells. First-round code is available, but the second-round code was not released. The original comparison did not benchmark ColabFold kernels.",
     "ai_role": "Claude wrote custom FlashPairformer kernels, optimized more than 30 models, built a low-memory Big mode, and ran autonomous protein binder design.",
     "evidence_urls": [
-      "https://www.anthropic.com/research/claude-uplifts-biomolecular-modeling"
+      "https://www.anthropic.com/research/claude-uplifts-biomolecular-modeling",
+      "https://www.biorxiv.org/content/10.64898/2026.11.29.770035v2"
     ],
     "test_type": "retrospective or benchmark"
+  },
+  "source_review": {
+    "date": "2026-12-22",
+    "scope": "bioRxiv abstract and version dates for the December 2026 preprint (version 2). The original announcement was not reviewed again on this date. Full preprint not read."
   }
 }
