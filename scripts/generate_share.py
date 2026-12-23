@@ -2018,6 +2018,23 @@ PULSE_START, PULSE_END = '<!-- pulse:start -->', '<!-- pulse:end -->'
 PLAIN_START, PLAIN_END = '<!-- plain:start -->', '<!-- plain:end -->'
 
 
+def recent_evidence_summary(items):
+    """Count additions in the seven days ending on the last recorded addition."""
+    dated = [d for d in items if d.get('added_date')]
+    if not dated:
+        return ''
+    end = datetime.date.fromisoformat(snapshot_date(dated))
+    start = (end - datetime.timedelta(days=6)).isoformat()
+    recent = [d for d in dated if d['added_date'] >= start]
+    levels = Counter(evidence_levels.level(d)[0] for d in recent)
+    return (
+        f'<p class="hero-kicker">In the seven days through <time datetime="{end}">{end}</time>, '
+        f'catalog additions totaled {len(recent):,}, including {levels[1]:,} with checks on existing data '
+        f'and {levels[2]:,} with direct tests. '
+        '<a href="methodology.html#relevance-score">How tests are classified</a></p>'
+    )
+
+
 def hero_pulse_html(items):
     """Static homepage panel: publication-year counts and the latest catalog additions.
 
@@ -2080,7 +2097,7 @@ def hero_pulse_html(items):
         f'{PULSE_START}\n'
         '<aside class="hero-live" aria-labelledby="hero-live-title">'
         '<h2 id="hero-live-title">Recently added</h2>'
-        '<p class="hero-kicker">Four entries most recently added to this catalog, and how many entries each publication year holds.</p>'
+        f'{recent_evidence_summary(items)}'
         '<div class="hero-latest">'
         f'<ol class="hero-latest" data-i18n-skip>{entries}</ol>'
         '<a href="feed.xml" type="application/atom+xml">Follow via Atom</a></div>'

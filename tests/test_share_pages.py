@@ -235,6 +235,20 @@ class SharePageTests(unittest.TestCase):
         self.assertEqual(g.clip_title('Study on the detection of water status of tomato (Solanum lycopersicum L.) by deep learning', 60),
                          'Study on the detection of water status of tomato…')
 
+    def test_home_evidence_window_uses_additions_and_preserves_other_test_types(self):
+        summary = self.generator.recent_evidence_summary
+        rows = [
+            {'added_date': day, 'publication_date': '2025-12-01', 'evidence': {'test_type': test}}
+            for day, test in [('2025-12-27', 'direct test'), ('2025-12-28', 'direct test'),
+                              ('2026-01-03', 'retrospective or benchmark'), ('2026-01-03', 'not reported')]
+        ]
+        rows.append({'publication_date': '2026-01-04'})
+        text = summary(rows)
+        self.assertIn('>2026-01-03</time>', text)
+        self.assertIn('additions totaled 3', text)
+        self.assertIn('1 with checks on existing data and 1 with direct tests', text)
+        self.assertEqual(summary([rows[-1]]), '')
+
     def test_models_lead_groups_the_catalog_total(self):
         g = self.generator
         (g.ROOT / 'models.html').write_text('<p class="lead" id="lead">old</p><tbody id="lista"></tbody>')

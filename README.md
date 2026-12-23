@@ -1,8 +1,8 @@
-**Official website:** [AI Scientific Discoveries Tracker and Database · AI Science Tracker](https://aisciencetracker.org/)
+# AI Science Tracker — Source code and data
 
-# AI Science Tracker
+Visit the official [AI Science Tracker](https://aisciencetracker.org/) website to search discoveries, compare evidence and follow links to the original studies.
 
-Scientific discoveries and artificial intelligence models.
+This repository contains the catalog data, the code that builds the website and the tests that check each release.
 
 ## Manifest
 
