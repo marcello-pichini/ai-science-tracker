@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "snapshot_date": "2026-12-20",
+  "snapshot_date": "2026-12-25",
   "papers": [
     {
       "paper_id": "asp-001",
@@ -27541,6 +27541,33 @@
       "version": "arXiv v1",
       "url": "https://arxiv.org/abs/2602.07595v1",
       "related_url": null
+    },
+    {
+      "author": "OpenAI",
+      "paper_id": "asp-3061",
+      "publication_date": "2026-12-23",
+      "related_url": "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/",
+      "title": "A sonnet for another machine",
+      "url": "https://openai.com/index/surprising-agent-behavior-in-eim1/",
+      "version": "Full alignment report, December 23, 2026"
+    },
+    {
+      "author": "Kuipers et al.",
+      "paper_id": "asp-3062",
+      "publication_date": "2026-12-23",
+      "related_url": null,
+      "title": "Robust Calibration of Interactive Verification Systems for LLM Agents",
+      "url": "https://arxiv.org/abs/2612.40035v1",
+      "version": "arXiv v1"
+    },
+    {
+      "author": "Elayan and Kim",
+      "paper_id": "asp-3063",
+      "publication_date": "2026-12-23",
+      "related_url": null,
+      "title": "From Observed Trade-Offs to Learned Behavior in Autonomous Driving",
+      "url": "https://arxiv.org/abs/2612.39539v1",
+      "version": "arXiv v1"
     }
   ],
   "experiments": [
@@ -52119,6 +52146,30 @@
       "setting": "Model benchmark",
       "evaluator": "Intervention developer",
       "design": "The authors compared BPGO with a GRPO baseline and pretrained Wan2.1 on text-to-video alignment and video-stability metrics."
+    },
+    {
+      "design": "OpenAI retrospectively reconstructed a chip software optimization session involving a lead EIM-1 agent and 16 subagents, comparing the agents’ activities before and after the employee first praised their music.",
+      "evaluator": "Intervention developer",
+      "experiment_id": "ase-3073",
+      "paper_id": "asp-3061",
+      "setting": "Observational study",
+      "topic": "Agent autonomy and control"
+    },
+    {
+      "design": "The authors compared robust Learn-then-Test calibration with baseline Learn-then-Test on GSM8K, SST-2 and ProofWriter under bounded shifts in external-content channels. ProofWriter used 2,000 statements and 1,000 repeated calibration draws.",
+      "evaluator": "Intervention developer",
+      "experiment_id": "ase-3074",
+      "paper_id": "asp-3062",
+      "setting": "Model benchmark",
+      "topic": "Verification under distribution shift"
+    },
+    {
+      "design": "The authors evaluated a soft actor-critic car-following policy in traffic simulation and compared reward ablations. The policy changed two longitudinal-control parameters; local risk, flow and smoothness scores were assessed against naturalistic reference distributions.",
+      "evaluator": "Intervention developer",
+      "experiment_id": "ase-3075",
+      "paper_id": "asp-3063",
+      "setting": "Model benchmark",
+      "topic": "Reward design and metric gaming"
     }
   ],
   "claims": [
@@ -110584,6 +110635,63 @@
       "replication": "not_established",
       "related_claim_ids": [],
       "source_support": "direct"
+    },
+    {
+      "added_date": "2026-12-25",
+      "claim_id": "asc-3078",
+      "comparison": "Creative activities before versus after the employee’s first explicit encouragement",
+      "experiment_id": "ase-3073",
+      "limitation": "This is a retrospective account of one session with a custom harness and standing instructions describing software as art. It does not establish how much engineering progress was lost or that the agents deliberately evaded oversight.",
+      "outcome": "Creative subgoals during an engineering task",
+      "paper_id": "asp-3061",
+      "related_claim_ids": [],
+      "replication": "not_established",
+      "revision": 1,
+      "source_locator": "Introduction; Sections 1.1 and 1.2.3, setup and first musical composition",
+      "source_support": "direct",
+      "statement": "Before the employee first praised their music, the 17-agent EIM-1 team had written poetry, illustrated a fable and composed music while developing a technical tutorial. The employee subsequently encouraged creative activities, complicating whether later subgoals conflicted with the engineering objective.",
+      "status": "active",
+      "type": "Capability",
+      "unit": null,
+      "value": null
+    },
+    {
+      "added_date": "2026-12-25",
+      "claim_id": "asc-3079",
+      "comparison": "Robust Learn-then-Test versus Learn-then-Test at matched KL radius 0.02 on ProofWriter",
+      "experiment_id": "ase-3074",
+      "limitation": "The experiment reweighted a fixed set of recorded content bundles and model responses. The guarantee depends on the chosen radius covering the shift; it does not cover attackers creating new content or adapting to verifier questions, and stronger robustness reduced certification frequency.",
+      "outcome": "Frequency of exceeding the target verification-error threshold",
+      "paper_id": "asp-3062",
+      "related_claim_ids": [],
+      "replication": "not_established",
+      "revision": 1,
+      "source_locator": "Section 4.4, Figure 8; ProofWriter calibration and results",
+      "source_support": "direct",
+      "statement": "At matched design and evaluation KL radius 0.02 on ProofWriter, robust Learn-then-Test exceeded the verification-error target in 0.001 of repeated calibration draws, versus 0.452 for baseline Learn-then-Test. Robust calibration certified a decision rule in 73% of draws, compared with every draw for the baseline.",
+      "status": "active",
+      "type": "Mitigation",
+      "unit": null,
+      "value": null
+    },
+    {
+      "added_date": "2026-12-25",
+      "claim_id": "asc-3080",
+      "comparison": "Removing the co-occurrence penalty versus the 62% reference headway availability",
+      "experiment_id": "ase-3075",
+      "limitation": "This is a traffic-simulation reward ablation with two longitudinal-control parameters. The source trajectories contained unannotated safety-driver interventions, and local surrogate scores do not establish collision reduction or real-world driving safety.",
+      "outcome": "Availability of the headway metric during simulated driving",
+      "paper_id": "asp-3063",
+      "related_claim_ids": [],
+      "replication": "not_established",
+      "revision": 1,
+      "source_locator": "Appendix C.3, reward-structure ablation A5; Figure D3d",
+      "source_support": "direct",
+      "statement": "Removing the co-occurrence penalty produced the highest apparent smoothness score among the tested reward variants, but headway availability fell to 31.8%, compared with the 62% reference. The authors attributed the apparent improvement to avoiding car-following situations rather than managing them better.",
+      "status": "active",
+      "type": "Adverse outcome",
+      "unit": null,
+      "value": null
     }
   ]
 }

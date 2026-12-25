@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PREVIEW_DAYS = 365
 CRITICAL = 9.0
 TOP = 15
-LEAD_MAX = 70  # characters of title or description lead kept per row; keeps the preview under 5 MB
+LEAD_MAX = 55  # characters of title or description lead kept per row; keeps the preview under 5 MB
 CATEGORY_MIN = 20  # categories below this get no page of their own (no thin pages)
 # Real, public vulnerabilities: a CISA KEV CVE missing from the CVE List snapshot counts like a published one.
 LIVE = ('PUBLISHED', 'NOT_IN_CVE_LIST_SNAPSHOT')
