@@ -1064,7 +1064,7 @@ def dossier(data, records, digest):
         '@context': 'https://schema.org', '@type': 'Article', 'headline': title, 'description': description,
         'url': gs.BASE + DOSSIER, 'datePublished': '2026-12-19', 'publisher': gs.PUBLISHER,
         'author': gs.CREATOR, 'dateModified': data['snapshot_date'], 'citation': cited})
-    if digest != '7cecda91342f6a310df19eac1068e600ce7d0901093dc1d2b70ddbba84ca99ff':
+    if digest != '28bd3a4683ff8e4ebbc02050235361072b91741d7ee1698f00eba8fde9dc7e5b':
         raise ValueError('Review the dated Safety dossier against the new snapshot before release')
 
     papers = {r['paper_id']: r for r in active.values()}

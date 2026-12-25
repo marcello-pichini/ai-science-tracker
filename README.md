@@ -21,7 +21,7 @@ The project is an open, source-linked record of AI-enabled science, open researc
 <!-- key-numbers:start -->
 **Key numbers as of 2026-12-25** (updated with every catalog release):
 
-- 6,055 catalog entries about scientific results enabled by AI, in 12 fields, from 2,673 organizations
+- 6,066 catalog entries about scientific results enabled by AI, in 12 fields, from 2,678 organizations
 - 492,120 records in the global vulnerability dataset, joined from 21 public sources
 - 455 notable AI models from Epoch AI (CC BY 4.0), grouped into 59 model families
 <!-- key-numbers:end -->
