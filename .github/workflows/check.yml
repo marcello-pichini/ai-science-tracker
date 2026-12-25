@@ -77,10 +77,11 @@ jobs:
       - name: Package tracked public snapshot
         run: |
           mkdir -p "$RUNNER_TEMP/site"
-          # The AI catalog is the only hidden file intended for the public site.
+          # Publish only the two discovery catalogs from hidden directories.
           git archive HEAD | tar -x -C "$RUNNER_TEMP/site" --exclude='.*' --exclude='*/.*'
           mkdir -p "$RUNNER_TEMP/site/.well-known"
           git show HEAD:site/.well-known/ai-catalog.json > "$RUNNER_TEMP/site/.well-known/ai-catalog.json"
+          git show HEAD:site/.well-known/api-catalog > "$RUNNER_TEMP/site/.well-known/api-catalog"
           rm -rf "$RUNNER_TEMP/site/tests" "$RUNNER_TEMP/site/scripts"
           # The frontend directory is the public URL root. Keep shared datasets at their existing URLs.
           find "$RUNNER_TEMP/site/site" -mindepth 1 -maxdepth 1 -exec mv -n {} "$RUNNER_TEMP/site/" \;

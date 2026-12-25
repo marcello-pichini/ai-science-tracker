@@ -118,7 +118,8 @@ class PipelineTests(unittest.TestCase):
             root = Path(directory)
             subprocess.run(['git', 'init', '-q', str(root)], check=True)
             for path in ('.private', 'site/assets/.private', 'site/.well-known/unlisted.json',
-                         'site/index.html', 'site/.well-known/ai-catalog.json', 'data/discoveries.json', 'api/v1/manifest.json', 'docs/public-benchmarks.md', 'docs/benchmark-licenses/license.txt', '.github/workflows/check.yml', 'scripts/private.py', 'tests/test_x.py'):
+                         'site/index.html', 'site/.well-known/ai-catalog.json', 'site/.well-known/api-catalog',
+                         'data/discoveries.json', 'api/v1/manifest.json', 'docs/public-benchmarks.md', 'docs/benchmark-licenses/license.txt', '.github/workflows/check.yml', 'scripts/private.py', 'tests/test_x.py'):
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text('public fixture')
@@ -129,7 +130,8 @@ class PipelineTests(unittest.TestCase):
             self.assertTrue((root / 'runner/site/docs/public-benchmarks.md').is_file())
             self.assertTrue((root / 'runner/site/docs/benchmark-licenses/license.txt').is_file())
             published = root / 'runner/site'
-            for path in ('index.html', '.well-known/ai-catalog.json', 'data/discoveries.json', 'api/v1/manifest.json'):
+            for path in ('index.html', '.well-known/ai-catalog.json', '.well-known/api-catalog',
+                         'data/discoveries.json', 'api/v1/manifest.json'):
                 self.assertTrue((published / path).is_file(), path)
             self.assertFalse((published / 'site').exists())
             self.assertFalse((published / '.github').exists())

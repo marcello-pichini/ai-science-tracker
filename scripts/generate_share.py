@@ -1558,6 +1558,15 @@ The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); s
 ''')
     # AI Catalog (MCP Server Cards, SEP-2127) for domain-level discovery of the MCP server.
     (site_root(ROOT) / '.well-known').mkdir(exist_ok=True)
+    api = BASE + 'api/v1/index.json'
+    linkset = [
+        {'anchor': BASE + '.well-known/api-catalog',
+         'item': [{'href': api, 'type': 'application/json'}]},
+        {'anchor': api,
+         'service-desc': [{'href': BASE + 'api/v1/openapi.json', 'type': 'application/json'}],
+         'service-doc': [{'href': BASE + 'dataset.html', 'type': 'text/html'}]},
+    ]
+    (site_root(ROOT) / '.well-known/api-catalog').write_text(json.dumps({'linkset': linkset}, indent=2) + '\n')
     (site_root(ROOT) / '.well-known/ai-catalog.json').write_text(json.dumps({'specVersion': '1.0', 'entries': [{
         'identifier': 'urn:air:aisciencetracker.org:mcp:ai-science-tracker', 'type': 'application/mcp-server-card+json',
         'url': 'https://mcp.aisciencetracker.org/mcp/server-card'}, {
@@ -1682,7 +1691,7 @@ def write_sitemap(items, models, archived=(), vuln_pages=(), *, eligible=None, p
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
         + ''.join(rows) + '</urlset>\n')
-    (site_root(ROOT) / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n')
+    (site_root(ROOT) / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nContent-Signal: search=yes, ai-input=yes\n\nSitemap: {BASE}sitemap.xml\n')
 
 
 def write_feed(items, limit=40):

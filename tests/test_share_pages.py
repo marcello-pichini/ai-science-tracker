@@ -431,6 +431,9 @@ class SharePageTests(unittest.TestCase):
     def test_sitemap_includes_static_discoveries_and_security_without_false_dates(self):
         g = self.generator
         g.write_sitemap([self.record], {'families': []})
+        self.assertEqual((g.ROOT / 'robots.txt').read_text(),
+                         'User-agent: *\nAllow: /\nContent-Signal: search=yes, ai-input=yes\n\n'
+                         f'Sitemap: {g.BASE}sitemap.xml\n')
         root = ET.fromstring((g.ROOT / 'sitemap.xml').read_text())
         ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
         urls = [node.text for node in root.findall('s:url/s:loc', ns)]
@@ -792,6 +795,18 @@ class SharePageTests(unittest.TestCase):
         self.assertIn(self.record['source_url'], full)
         catalog = json.loads((g.ROOT / '.well-known/ai-catalog.json').read_text())
         self.assertEqual(catalog['entries'][0]['type'], 'application/mcp-server-card+json')
+
+    def test_api_catalog_links_the_static_api_to_its_specification_and_docs(self):
+        g = self.generator
+        g.write_llms_txt([self.record], {'families': []}, OVERVIEW)
+        catalog = json.loads((g.ROOT / '.well-known/api-catalog').read_text())
+        listing, api = catalog['linkset']
+        self.assertEqual(listing['anchor'], g.BASE + '.well-known/api-catalog')
+        self.assertEqual(listing['item'], [{'href': api['anchor'], 'type': 'application/json'}])
+        self.assertEqual(api['anchor'], g.BASE + 'api/v1/index.json')
+        self.assertEqual(api['service-desc'], [{'href': g.BASE + 'api/v1/openapi.json', 'type': 'application/json'}])
+        self.assertEqual(api['service-doc'], [{'href': g.BASE + 'dataset.html', 'type': 'text/html'}])
+        self.assertIn('/api/v1/index.json', json.loads((ROOT / 'api/v1/openapi.json').read_text())['paths'])
 
     def test_generated_metadata_uses_canonical_dataset_and_breadcrumb_urls(self):
         g = self.generator
