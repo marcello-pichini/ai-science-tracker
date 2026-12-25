@@ -32,8 +32,27 @@ Pull requests are welcome. Before opening one:
 - Edit `data/discoveries.json` or the page sources in `site/`. Files in `site/share/`, `site/profiles/`, `site/og/`, `api/` and the exports are generated: run `python3 scripts/generate_share.py` instead of editing them.
 - Run `python3 -m unittest discover -s tests`. All tests must pass.
 - Write catalog data and code in English and keep source caveats.
-- To change interface or editorial wording, edit the English page and add the new string to `i18n/messages/en.json`, then translate it in `it.json`, `de.json`, `fr.json` and `es.json`. Keep `{n}` and `⟦…⟧` placeholders in the same order. Run `python3 scripts/i18n_site.py --check`.
+- To change interface or editorial wording, edit the English page and add the new string to `i18n/messages/en.json`, then translate it in `it.json`, `de.json`, `fr.json`, `es.json` and `zh.json`. Keep `{n}` and `⟦…⟧` placeholders in the same order. Run `python3 scripts/i18n_site.py --check`.
 - Discovery summaries may be translated in `i18n/discoveries/<lang>.json` under the entry id (`{"summary": "…"}`). Leave the title, quotes and source links in the original language. A missing summary stays in English.
+
+### Updating Featured in
+
+Edit `site/featured.html` and add the five translations for new prose to `i18n/dossiers.json`. Use `⟦*⟧` for a linked catalog title so the original wording stays intact. The catalog check alone cannot detect stale generated files.
+
+```sh
+python3 scripts/i18n_site.py --check
+python3 scripts/generate_share.py
+python3 -m unittest discover -s tests -p test_i18n.py
+```
+
+Include the changed locale pages, `data/page-lastmod.json` and `site/sitemap.xml` with the source edit. Before pushing, run the following in a clean checkout of the commit. This repeats the generated-file check used for deployment.
+
+```sh
+set -e
+python3 scripts/generate_share.py
+git diff --exit-code
+test -z "$(git status --porcelain)"
+```
 
 ## Licenses
 

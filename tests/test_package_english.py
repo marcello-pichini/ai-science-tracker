@@ -50,8 +50,16 @@ class EnglishPackageTests(unittest.TestCase):
             home = root / 'index.html'
             citations = ('<a href="share/archive.html">Correction</a>'
                          '<a href="https://example.org/share/study.html">Source</a>')
-            home.write_text(home.read_text() + '<a href="share/study.html">Study</a>' + citations)
+            study = '<a href="share/study.html">Study</a>'
+            home.write_text(home.read_text() + study + citations)
+            featured = root / 'featured.html'
+            featured.write_text(study)
+            sitemap = root / 'sitemap.xml'
+            entry = '<url><loc>https://aisciencetracker.org/featured.html</loc></url>'
+            sitemap.write_text(sitemap.read_text().replace('</urlset>', entry + '</urlset>'))
             first = pe.package(root)
+            self.assertIn(study, featured.read_text())
+            self.assertNotIn('share/study.html', sitemap.read_text())
             self.assertIn('<a href="/#discovery=study">Study</a>' + citations, home.read_text())
             self.assertEqual(first, pe.package(root))
 

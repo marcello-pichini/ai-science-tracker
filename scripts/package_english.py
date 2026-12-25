@@ -101,7 +101,9 @@ def package(root):
             text = file.read_text()
             if 'http-equiv="refresh"' in text and 'name="robots"' not in text:
                 text = text.replace('</head>', '<meta name="robots" content="noindex, follow"></head>', 1)
-            if active and len(rel.parts) == 1 and BASE + ('' if rel.name == 'index.html' else rel.name) in listed:
+            # Featured in preserves the exact study URLs cited by other publications.
+            if (active and len(rel.parts) == 1 and rel.name != 'featured.html'
+                    and BASE + ('' if rel.name == 'index.html' else rel.name) in listed):
                 text = selected_context_links(text, eligible, None, active)
             text = re.sub(r'<link\b(?=[^>]*\bhreflang\s*=)[^>]*>\s*', '', text, flags=re.I)
             text = re.sub(r'<meta\b(?=[^>]*\bproperty=[\"\']og:locale:alternate[\"\'])[^>]*>\s*', '', text, flags=re.I)

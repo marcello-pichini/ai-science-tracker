@@ -30,6 +30,42 @@ class LanguageCatalogTests(unittest.TestCase):
         errors = catalog_errors(ROOT)
         self.assertEqual(errors, [], '\n'.join(errors[:12]))
 
+    def test_featured_editions_and_sitemap_are_current(self):
+        import tempfile
+        from unittest.mock import patch
+        import generate_share
+        import i18n_site
+
+        page = 'featured.html'
+        state = Path('data/page-lastmod.json')
+        hint = 'Run python3 scripts/generate_share.py and include the generated files.'
+
+        def entries(site):
+            return {row.findtext('{*}loc'): ET.tostring(row)
+                    for row in ET.parse(site / 'sitemap.xml').getroot()}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            site = root / 'site'
+            site.mkdir()
+            (site / page).write_bytes((SITE / page).read_bytes())
+            (root / 'data').mkdir()
+            (root / state).write_bytes((ROOT / state).read_bytes())
+            i18n_site.write_locale_pages(root)
+            with patch.object(generate_share, 'ROOT', root):
+                generate_share.write_sitemap([], {'families': []})
+
+            current, expected = entries(SITE), entries(site)
+            saved, updated = load_json(ROOT / state), load_json(root / state)
+            for lang in ('en', *LOCALES):
+                path = page if lang == 'en' else f'{lang}/{page}'
+                url = i18n_site.public_url(page, lang)
+                with self.subTest(path=path):
+                    if lang != 'en':
+                        self.assertTrue((SITE / path).read_bytes() == (site / path).read_bytes(), hint)
+                    self.assertEqual(saved.get(path), updated[path], hint)
+                    self.assertEqual(current.get(url), expected[url], hint)
+
     def test_share_link_text_must_be_a_title_kept_english_or_marked(self):
         import tempfile, i18n_site
         with tempfile.TemporaryDirectory() as tmp:
