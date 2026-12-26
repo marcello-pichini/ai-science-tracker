@@ -1,5 +1,6 @@
 """Publication contracts for unchanged snapshots and existing archive identities."""
 import hashlib
+import gzip
 import io
 import json
 from pathlib import Path
@@ -8,6 +9,7 @@ import tempfile
 import types
 import unittest
 import urllib.error
+import zipfile
 from unittest.mock import patch, Mock
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -116,13 +118,14 @@ class DatasetSyncTests(unittest.TestCase):
 
             def download(identifier, path, unzip):
                 self.assertEqual(identifier, 'fixture/catalog/9')
-                for file in folder.iterdir():
-                    (Path(path) / file.name).write_bytes(file.read_bytes())
+                with zipfile.ZipFile(Path(path) / 'catalog.zip', 'w') as archive:
+                    for file in folder.iterdir():
+                        archive.write(file, file.name)
 
             client.dataset_download_files.side_effect = download
             sync.verify_kaggle(client, 'fixture/catalog', 9, folder)
             client.dataset_download_files.side_effect = lambda *a, **k: None
-            with self.assertRaisesRegex(ValueError, 'bytes differ'):
+            with self.assertRaisesRegex(ValueError, 'download is missing'):
                 sync.verify_kaggle(client, 'fixture/catalog', 9, folder)
 
     def test_new_kaggle_version_download_can_lag_ready_status(self):
@@ -139,13 +142,31 @@ class DatasetSyncTests(unittest.TestCase):
                     error = RuntimeError('Version download is not ready')
                     error.response = types.SimpleNamespace(status_code=404)
                     raise error
-                for file in folder.iterdir():
-                    (Path(path) / file.name).write_bytes(file.read_bytes())
+                with zipfile.ZipFile(Path(path) / 'catalog.zip', 'w') as archive:
+                    for file in folder.iterdir():
+                        archive.write(file, file.name)
 
             client.dataset_download_files.side_effect = download
             with patch.object(sync.time, 'sleep'):
                 sync.verify_kaggle(client, 'fixture/catalog', 15, folder)
             self.assertEqual(calls, ['fixture/catalog/15', 'fixture/catalog/15'])
+
+    def test_kaggle_gzip_expansion_is_checked_losslessly(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            (folder / 'records.json.gz').write_bytes(gzip.compress(b'[{"id":1}]\n'))
+            sync.seal(folder)
+            client = Mock()
+
+            def download(identifier, path, unzip):
+                self.assertFalse(unzip)
+                with zipfile.ZipFile(Path(path) / 'catalog.zip', 'w') as archive:
+                    archive.writestr('records.json', gzip.decompress((folder / 'records.json.gz').read_bytes()))
+                    archive.write(folder / 'content.sha256', 'content.sha256')
+
+            client.dataset_download_files.side_effect = download
+            result = sync.verify_kaggle(client, 'fixture/catalog', 12, folder)
+            self.assertEqual(result['lossless_gzip_expansions'][0]['download'], 'records.json')
 
     def test_interrupted_zenodo_upload_is_reconciled_without_uploading_twice(self):
         with tempfile.TemporaryDirectory() as name:
@@ -178,6 +199,8 @@ class DatasetSyncTests(unittest.TestCase):
 
             def call(method, url, **kwargs):
                 if '?' in url:
+                    # The default listing hides a published predecessor when its draft is newer.
+                    self.assertIn('all_versions=true', url)
                     return [previous, draft]
                 if method == 'PUT':
                     draft['metadata'] = kwargs['body']['metadata']
@@ -211,6 +234,24 @@ class DatasetSyncTests(unittest.TestCase):
         self.assertLessEqual(control, 120)
         self.assertGreater(upload, control)
         self.assertLessEqual(upload, 3600)
+
+    def test_superseded_draft_requires_exact_immutable_public_archive(self):
+        payload = b'[{"id":1}]\n'
+        state = (hashlib.sha256(payload).hexdigest() + '  records.json\n').encode()
+        version = hashlib.sha256(state).hexdigest()[:16]
+        revision = 'a' * 40
+
+        def get(url):
+            if '/commits/' in url:
+                return io.BytesIO(json.dumps([{'id': revision}]).encode())
+            self.assertIn('/resolve/' + revision + '/', url)
+            return io.BytesIO(state if url.endswith('content.sha256') else payload)
+
+        with patch.object(sync, 'get', side_effect=get):
+            result = sync.public_archive_files('math-attack', version, ['records.json'])
+        self.assertEqual(result['files']['records.json'], (hashlib.md5(payload).hexdigest(), len(payload)))
+        self.assertEqual(result['commit'], revision)
+        self.assertIsNone(sync.public_archive_files('math-attack', 'unrelated-manual-draft', []))
 
 
 if __name__ == '__main__':

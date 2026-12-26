@@ -1,5 +1,6 @@
 """Synchronize existing dataset collections from a verified site snapshot."""
 import argparse
+import gzip
 import hashlib
 import json
 import os
@@ -13,6 +14,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 
 import build_component_dataset as component
 import build_hf_dataset
@@ -158,10 +160,50 @@ def upload_zenodo_file(base, bucket, path):
             time.sleep(2 ** attempt)
 
 
+def public_archive_files(kind, version, names):
+    """Recognize a superseded draft only through an immutable public archive."""
+    if not re.fullmatch(r'[0-9a-f]{16}', version or ''):
+        return None
+    repo = 'marcello-pichini/' + COLLECTIONS[kind][0]
+    with get('https://huggingface.co/api/datasets/' + repo + '/commits/main') as response:
+        commits = json.load(response)
+    for commit in commits[:20]:
+        revision = commit['id']
+        if not re.fullmatch(r'[0-9a-f]{40}', revision):
+            raise ValueError('Invalid public archive revision')
+        base = f'https://huggingface.co/datasets/{repo}/resolve/{revision}/'
+        try:
+            with get(base + 'content.sha256') as response:
+                state = response.read()
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                continue
+            raise
+        if hashlib.sha256(state).hexdigest()[:16] != version:
+            continue
+        listed = {line.split('  ', 1)[1]: line.split('  ', 1)[0] for line in state.decode().splitlines()}
+        files = {}
+        for name in names:
+            if Path(name).name != name or name not in {*listed, 'content.sha256'}:
+                continue
+            sha, md5, size = hashlib.sha256(), hashlib.md5(), 0
+            with get(base + urllib.parse.quote(name)) as response:
+                for block in iter(lambda: response.read(1024 * 1024), b''):
+                    sha.update(block)
+                    md5.update(block)
+                    size += len(block)
+            expected = hashlib.sha256(state).hexdigest() if name == 'content.sha256' else listed[name]
+            if sha.hexdigest() != expected:
+                raise ValueError('Public archive file differs from its manifest')
+            files[name] = (md5.hexdigest(), size)
+        return {'commit': revision, 'files': files}
+    return None
+
+
 def sync_zenodo(kind, folder, version):
     payload = zenodo_metadata(kind, version)
     title = payload['metadata']['title']
-    query = urllib.parse.urlencode({'q': f'title:"{title}"', 'size': 100, 'sort': 'mostrecent'})
+    query = urllib.parse.urlencode({'q': f'title:"{title}"', 'size': 100, 'sort': 'mostrecent', 'all_versions': 'true'})
     found = zenodo_call('GET', zenodo.API + '/deposit/depositions?' + query)
     published = sorted((d for d in found if d.get('submitted') and
                         d.get('metadata', {}).get('title', d.get('title')) == title),
@@ -179,12 +221,16 @@ def sync_zenodo(kind, folder, version):
         return {'status': 'unchanged', 'record': previous['id'], 'concept': concept}
     # Resume only a draft in this exact concept, with no unexpected files.
     drafts = [d for d in found if not d.get('submitted') and str(d.get('conceptrecid')) == concept]
+    superseded = None
     if len(drafts) > 1:
         raise ValueError('Multiple Zenodo drafts require explicit recovery')
     if drafts:
         draft = drafts[0]
         if draft.get('metadata', {}).get('version') not in (version, previous.get('metadata', {}).get('version')):
-            raise ValueError('Existing Zenodo draft belongs to another snapshot')
+            superseded = public_archive_files(kind, draft.get('metadata', {}).get('version'),
+                                              [f['filename'] for f in draft.get('files', [])])
+            if superseded is None:
+                raise ValueError('Existing Zenodo draft belongs to another snapshot')
     else:
         draft = zenodo_call('POST', f'{zenodo.API}/deposit/depositions/{previous["id"]}/actions/newversion')
         draft = zenodo_call('GET', zenodo.checked_url(draft['links']['latest_draft'], '/deposit/depositions/'))
@@ -200,7 +246,9 @@ def sync_zenodo(kind, folder, version):
             raise ValueError('Unexpected files in draft; refusing to delete them')
         old = inherited.get(name, {})
         matches_expected = zenodo.file_matches(item, expected[name].stat().st_size, checksum(expected[name], 'md5'))
-        if not matches_expected and (item.get('checksum'), item.get('filesize')) != (old.get('checksum'), old.get('filesize')):
+        matches_public = superseded and superseded['files'].get(name) == (
+            item.get('checksum', '').removeprefix('md5:'), item.get('filesize'))
+        if not matches_expected and not matches_public and (item.get('checksum'), item.get('filesize')) != (old.get('checksum'), old.get('filesize')):
             raise ValueError('Draft contains unrecognized edited files; preserving them')
         if not matches_expected:
             zenodo_call('DELETE', base + '/files/' + item['id'])
@@ -216,7 +264,8 @@ def sync_zenodo(kind, folder, version):
     done = zenodo_call('POST', base + '/actions/publish')
     if not done.get('submitted') or str(done['conceptrecid']) != concept:
         raise ValueError('Zenodo publication not confirmed')
-    return {'status': 'published', 'record': done['id'], 'concept': concept, 'doi': done.get('doi')}
+    return {'status': 'published', 'record': done['id'], 'concept': concept, 'doi': done.get('doi'),
+            'superseded_public_archive': superseded['commit'] if superseded else None}
 
 
 def sync_huggingface(kind, folder):
@@ -249,22 +298,43 @@ def sync_huggingface(kind, folder):
 
 
 def verify_kaggle(client, identifier, number, folder):
+    expanded = []
     with tempfile.TemporaryDirectory() as temporary:
         # A new version can report ready before its exact download becomes available.
         for attempt in range(8):
             try:
-                client.dataset_download_files(identifier + '/' + str(number), path=temporary, unzip=True)
+                client.dataset_download_files(identifier + '/' + str(number), path=temporary, unzip=False)
                 break
             except Exception as error:
                 code = getattr(getattr(error, 'response', None), 'status_code', None)
                 if attempt == 7 or code not in (404, 429, 502, 503, 504):
                     raise
                 time.sleep(10)
+        download = Path(temporary) / (identifier.split('/')[1] + '.zip')
+        if not download.is_file():
+            raise ValueError('Kaggle version download is missing')
         expected = {**manifest(folder), 'content.sha256': checksum(folder / 'content.sha256')}
-        for name, digest in expected.items():
-            remote = Path(temporary) / name
-            if not remote.is_file() or checksum(remote) != digest:
-                raise ValueError('Kaggle version bytes differ: ' + name)
+        with zipfile.ZipFile(download) as archive:
+            for name, digest in expected.items():
+                remote = name
+                if remote not in archive.namelist() and name.endswith('.gz') and name[:-3] in archive.namelist():
+                    # Kaggle expands gzip inputs. Compare the exact decompressed source bytes.
+                    remote = name[:-3]
+                    source_hash = hashlib.sha256()
+                    with gzip.open(folder / name, 'rb') as source:
+                        for block in iter(lambda: source.read(1024 * 1024), b''):
+                            source_hash.update(block)
+                    digest = source_hash.hexdigest()
+                    expanded.append({'source': name, 'download': remote, 'sha256': digest})
+                if remote not in archive.namelist():
+                    raise ValueError('Kaggle version file is missing: ' + name)
+                actual = hashlib.sha256()
+                with archive.open(remote) as data:
+                    for block in iter(lambda: data.read(1024 * 1024), b''):
+                        actual.update(block)
+                if actual.hexdigest() != digest:
+                    raise ValueError('Kaggle version bytes differ: ' + name)
+    return {'lossless_gzip_expansions': expanded}
 
 
 def sync_kaggle(kind, folder, version):
@@ -284,8 +354,9 @@ def sync_kaggle(kind, folder, version):
                                  '-f', 'content.sha256', '-p', temporary, '--unzip'], capture_output=True, text=True)
         state = Path(temporary) / 'content.sha256'
         if result.returncode == 0 and state.is_file() and state.read_bytes() == (folder / 'content.sha256').read_bytes():
-            verify_kaggle(client, identifier, previous_version, folder)
-            return {'status': 'unchanged', 'dataset': identifier, 'version_number': previous_version}
+            verification = verify_kaggle(client, identifier, previous_version, folder)
+            return {'status': 'unchanged', 'dataset': identifier, 'version_number': previous_version,
+                    'verification': verification}
     metadata = zenodo_metadata(kind, version)['metadata']
     license_name = 'CC-BY-4.0' if kind not in ('vulnerabilities', 'math-attack') else 'other'
     (folder / 'dataset-metadata.json').write_text(json.dumps({
@@ -302,8 +373,9 @@ def sync_kaggle(kind, folder, version):
         current = json.loads(client.dataset_status(identifier, format='json'))
         number = int(current['current_version_number'])
         if current['status'] == 'ready' and number > previous_version:
-            verify_kaggle(client, identifier, number, folder)
+            verification = verify_kaggle(client, identifier, number, folder)
             return {'status': 'verified', 'dataset': identifier, 'version_number': number,
+                    'verification': verification,
                     'url': 'https://www.kaggle.com/datasets/' + identifier + '/versions/' + str(number)}
         time.sleep(15)
     raise TimeoutError('Kaggle version uploaded but not yet verified ready; do not upload again')
