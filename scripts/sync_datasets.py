@@ -29,6 +29,11 @@ COLLECTIONS = {
     'ai-safety': ('ai-safety-research', 'ai-safety-research'),
     'vulnerabilities': ('global-vulnerability-dataset', 'global-vulnerability-dataset'),
 }
+ZENODO_CONCEPTS = {
+    'discoveries': '24837495', 'ai-models': '24837499', 'math-attack': '24837497',
+    'open-problems': '24694390', 'ai-safety': '25410932',
+    'vulnerabilities': zenodo.VULNERABILITY_CONCEPT,
+}
 USER_AGENT = 'AI-Science-Tracker-dataset-sync/1.0 (+https://aisciencetracker.org/)'
 
 
@@ -210,11 +215,15 @@ def sync_zenodo(kind, folder, version):
                        key=lambda d: int(d['id']), reverse=True)
     if not published:
         raise ValueError('Existing Zenodo collection not found; refusing to create a different collection')
+    expected_concept = ZENODO_CONCEPTS.get(kind)
+    if expected_concept:
+        published = [d for d in published if str(d['conceptrecid']) == expected_concept]
+    if not published:
+        raise ValueError('Canonical Zenodo collection not found')
     previous = published[0]
     concept = str(previous['conceptrecid'])
     if len({str(record['conceptrecid']) for record in published}) != 1:
         raise ValueError('Ambiguous Zenodo collections with the same title')
-    expected_concept = {'ai-safety': '25410932', 'vulnerabilities': zenodo.VULNERABILITY_CONCEPT}.get(kind)
     if expected_concept and concept != expected_concept:
         raise ValueError('Unexpected Zenodo concept')
     if zenodo_matches(previous.get('files', []), folder):
@@ -225,12 +234,15 @@ def sync_zenodo(kind, folder, version):
     if len(drafts) > 1:
         raise ValueError('Multiple Zenodo drafts require explicit recovery')
     if drafts:
-        draft = drafts[0]
-        if draft.get('metadata', {}).get('version') not in (version, previous.get('metadata', {}).get('version')):
+        draft = zenodo_call('GET', f'{zenodo.API}/deposit/depositions/{int(drafts[0]["id"])}')
+        known_versions = (version, previous.get('metadata', {}).get('version'))
+        if kind == 'vulnerabilities':
+            known_versions += (json.loads((ROOT / 'data/vulnerabilities-overview.json').read_bytes())['built'][:10],)
+        if draft.get('metadata', {}).get('version') not in known_versions:
             superseded = public_archive_files(kind, draft.get('metadata', {}).get('version'),
                                               [f['filename'] for f in draft.get('files', [])])
             if superseded is None:
-                raise ValueError('Existing Zenodo draft belongs to another snapshot')
+                raise ValueError('Existing Zenodo draft belongs to another snapshot: ' + str(draft.get('metadata', {}).get('version')))
     else:
         draft = zenodo_call('POST', f'{zenodo.API}/deposit/depositions/{previous["id"]}/actions/newversion')
         draft = zenodo_call('GET', zenodo.checked_url(draft['links']['latest_draft'], '/deposit/depositions/'))

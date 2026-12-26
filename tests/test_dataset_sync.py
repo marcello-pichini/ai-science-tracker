@@ -18,6 +18,26 @@ import sync_datasets as sync
 
 
 class DatasetSyncTests(unittest.TestCase):
+    def setUp(self):
+        identity = patch.object(sync, 'ZENODO_CONCEPTS', {})
+        identity.start()
+        self.addCleanup(identity.stop)
+
+    def test_zenodo_selects_canonical_series_among_legacy_titles(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            (folder / 'records.json').write_bytes(b'[]\n')
+            record = {'id': 42, 'conceptrecid': 21, 'submitted': True,
+                      'metadata': {'title': 'Fixture'},
+                      'files': [{'filename': 'records.json', 'filesize': 3,
+                                 'checksum': hashlib.md5(b'[]\n').hexdigest()}]}
+            legacy = dict(record, id=44, conceptrecid=22)
+            with patch.object(sync, 'ZENODO_CONCEPTS', {'discoveries': '21'}), \
+                    patch.object(sync, 'zenodo_metadata', return_value={'metadata': {'title': 'Fixture'}}), \
+                    patch.object(sync.zenodo, 'call', return_value=[legacy, record]):
+                result = sync.sync_zenodo('discoveries', folder, 'current')
+            self.assertEqual(result['record'], 42)
+
     def test_digest_ignores_destination_metadata_and_changes_with_payload(self):
         with tempfile.TemporaryDirectory() as name:
             folder = Path(name)
@@ -54,10 +74,10 @@ class DatasetSyncTests(unittest.TestCase):
                        {'id': 43, 'conceptrecid': 21, 'submitted': False,
                         'metadata': {'title': 'Fixture', 'version': 'unrelated'}}]
             with patch.object(sync, 'zenodo_metadata', return_value={'metadata': {'title': 'Fixture'}}), \
-                    patch.object(sync.zenodo, 'call', return_value=records) as call:
+                    patch.object(sync.zenodo, 'call', side_effect=[records, records[1]]) as call:
                 with self.assertRaisesRegex(ValueError, 'another snapshot'):
                     sync.sync_zenodo('discoveries', folder, 'current')
-                self.assertEqual(call.call_count, 1)
+                self.assertEqual(call.call_count, 2)
 
     def test_hub_missing_file_cannot_count_as_success(self):
         client = Mock()
