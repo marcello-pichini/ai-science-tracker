@@ -119,6 +119,7 @@ class PipelineTests(unittest.TestCase):
             subprocess.run(['git', 'init', '-q', str(root)], check=True)
             for path in ('.private', 'site/assets/.private', 'site/.well-known/unlisted.json',
                          'site/index.html', 'site/.well-known/ai-catalog.json', 'site/.well-known/api-catalog',
+                         'site/.well-known/mcp/server-card.json',
                          'data/discoveries.json', 'api/v1/manifest.json', 'docs/public-benchmarks.md', 'docs/benchmark-licenses/license.txt', '.github/workflows/check.yml', 'scripts/private.py', 'tests/test_x.py'):
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -131,6 +132,7 @@ class PipelineTests(unittest.TestCase):
             self.assertTrue((root / 'runner/site/docs/benchmark-licenses/license.txt').is_file())
             published = root / 'runner/site'
             for path in ('index.html', '.well-known/ai-catalog.json', '.well-known/api-catalog',
+                         '.well-known/mcp/server-card.json',
                          'data/discoveries.json', 'api/v1/manifest.json'):
                 self.assertTrue((published / path).is_file(), path)
             self.assertFalse((published / 'site').exists())

@@ -47,6 +47,8 @@ class SharePageTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.generator.ROOT = Path(self.temp.name)
+        (self.generator.ROOT / 'mcp').mkdir()
+        shutil.copyfile(ROOT / 'mcp/server.json', self.generator.ROOT / 'mcp/server.json')
         (self.generator.ROOT / 'assets').mkdir()
         shutil.copyfile(SITE / 'styles.css', self.generator.ROOT / 'styles.css')
         shutil.copyfile(SITE / 'assets/catalog-ui.js', self.generator.ROOT / 'assets/catalog-ui.js')
@@ -809,6 +811,22 @@ class SharePageTests(unittest.TestCase):
         self.assertEqual(page['citation'], {'@type': 'ScholarlyArticle', 'identifier': doi, 'url': doi})
         self.assertEqual(page['creator']['@id'], 'https://aisciencetracker.org/#maintainer')
         self.assertIn('https://www.wikidata.org/wiki/Q142372940', page['publisher']['sameAs'])
+
+    def test_server_card_uses_registry_identity_without_registry_only_fields(self):
+        g = self.generator
+        registry = json.loads((ROOT / 'mcp/server.json').read_text())
+        registry['packages'] = [{'identifier': 'fixture-only'}]
+        (g.ROOT / 'mcp/server.json').write_text(json.dumps(registry))
+        g.write_mcp_server_card()
+        path = g.ROOT / '.well-known/mcp/server-card.json'
+        card = json.loads(path.read_text())
+        self.assertEqual(card['$schema'], 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json')
+        self.assertEqual(set(card), {'$schema', 'name', 'title', 'description', 'version', 'remotes'})
+        for key in ('name', 'title', 'description', 'version', 'remotes'):
+            self.assertEqual(card[key], registry[key])
+        first = path.read_bytes()
+        g.write_mcp_server_card()
+        self.assertEqual(path.read_bytes(), first)
 
     def test_llms_txt_counts_come_from_the_data(self):
         g = self.generator

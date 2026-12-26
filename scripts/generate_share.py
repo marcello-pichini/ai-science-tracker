@@ -1595,6 +1595,15 @@ def search_organizations(items, eligible, protected_orgs):
     return {o for o, n in counts.items() if org_indexable(o, n)} | set(protected_orgs)
 
 
+
+def write_mcp_server_card():
+    registry = json.loads((ROOT / 'mcp/server.json').read_text())
+    card = {'$schema': 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
+            **{key: registry[key] for key in ('name', 'title', 'description', 'version', 'remotes')}}
+    path = site_root(ROOT) / '.well-known/mcp/server-card.json'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(card, indent=2) + '\n')
+
 def write_sitemap(items, models, archived=(), vuln_pages=(), *, eligible=None, protected_orgs=()):
     orgs = sorted(search_organizations(items, eligible, protected_orgs))
     fams = sorted(f['id'] for f in models['families'] if f['discoveries'])
@@ -2530,6 +2539,7 @@ def main():
     write_catalog_evidence(items)
     vuln_pages = write_vulnerability_pages(overview, preview, static_redirects=route_map is None)
     write_llms_txt(items, models, overview)
+    write_mcp_server_card()
     write_feed(items)
     write_exports(items)
     stamp_dataset_jsonld(items)
