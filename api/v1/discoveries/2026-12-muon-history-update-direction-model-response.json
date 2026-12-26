@@ -1,0 +1,34 @@
+{
+  "added_date": "2026-12-26",
+  "ai_technology": "SwiGLU language models trained with Muon and paired optimizer-state interventions",
+  "evidence": {
+    "ai_role": "Trained language models supplied conditional token predictions for matched branches starting from the same checkpoint and function. Controlled parameter rescaling and optimizer-history handling exposed how learned network sensitivity translates update changes into prediction changes.",
+    "evidence_urls": [
+      "https://arxiv.org/abs/2612.40446",
+      "https://arxiv.org/pdf/2612.40446v1"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "direct test",
+    "tested": "Paired 106.57-million-parameter decoder experiments shared data order, random stream and schedule. Controlled update decompositions were compared with measured next-token distribution changes. A prespecified confirmation protocol used three held-out training runs to test uncalibrated one- and four-step predictions, and matched comparisons assessed direction-aware versus magnitude-only response estimates.",
+    "unknown": "Evidence is local and short-horizon, primarily from one small architecture, a fixed 128-million-token FineWeb-Edu shard and one optimizer implementation. Diagnostics used high-precision arithmetic with separate precision controls. Some absolute-error comparisons were mixed; longer training, other architectures and large-model consequences remain unestablished."
+  },
+  "field": "computer science",
+  "id": "2026-12-muon-history-update-direction-model-response",
+  "organization": "Nexus Lab; Xi’an Jiaotong University; Zhejiang University; Peking University; Nanyang Technological University; University of the Chinese Academy of Sciences; Georgia Institute of Technology; University of Tübingen; Fullive Innovation (Beijing) AI Technology Co., Ltd.; Wuhan University",
+  "paper_url": "https://arxiv.org/pdf/2612.40446v1",
+  "publication_date": "2026-12-24",
+  "relevance": {
+    "impact": 2,
+    "novelty": 2,
+    "validation": 3
+  },
+  "source_review": {
+    "date": "2026-12-26",
+    "scope": "Version-specific empirical protocol, matched learned-model interventions, measured prediction responses, confirmation cohorts, limits and affiliations."
+  },
+  "source_type": "paper",
+  "source_url": "https://arxiv.org/abs/2612.40446",
+  "summary": "Controlled tests in 106.57-million-parameter language models found that function-preserving parameter changes can alter subsequent predictions through optimizer history and update direction. Large differences in optimizer matrices did not necessarily produce large prediction changes. The findings concern local one- and four-step responses, rather than general training improvements.",
+  "title": "Optimizer history and update direction shape short-term language-model responses",
+  "verification_status": "verified"
+}

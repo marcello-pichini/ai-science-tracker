@@ -1,0 +1,33 @@
+{
+  "added_date": "2026-12-26",
+  "ai_technology": "Surrogate-gradient and backpropagation-trained LIF spiking neural networks",
+  "evidence": {
+    "ai_role": "Feedforward and recurrent spiking networks learned classification from spike trains. Holding their learned weights fixed while varying simulation resolution exposed dependence on the training grid; fixed-input controls separated network changes from changes in stimulus encoding.",
+    "evidence_urls": [
+      "https://www.biorxiv.org/content/10.64898/2026.12.22.775987v1.full.pdf"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "direct test",
+    "tested": "Experiments used rate-coded MNIST, Randman and Spiking Heidelberg Digits, with one hidden layer of 100 or 256 neurons and five random seeds per condition. A padded-input control preserved spike times and counts while refining the grid. Comparisons separated subthreshold integration effects from spike/reset and recurrent-delay effects that remained tied to discrete time.",
+    "unknown": "Only current-based leaky integrate-and-fire neurons trained with surrogate gradients and backpropagation through time were studied. Other neuron models, learning rules and larger architectures remain unestablished. Hardware quantization and clock constraints were not experimentally tested, and reported performance can depend on surrogate and readout choices."
+  },
+  "field": "computer science",
+  "id": "2026-12-trained-spiking-network-time-grid-dependence",
+  "organization": "University of Cambridge; University of Oxford",
+  "paper_url": "https://www.biorxiv.org/content/10.64898/2026.12.22.775987v1.full.pdf",
+  "publication_date": "2026-12-23",
+  "relevance": {
+    "impact": 2,
+    "novelty": 2,
+    "validation": 3
+  },
+  "source_review": {
+    "date": "2026-12-26",
+    "scope": "First-version empirical training/evaluation protocol, fixed-input and frozen-weight controls, specific learned-dynamics interpretation, limitations, affiliations and posting date."
+  },
+  "source_type": "paper",
+  "source_url": "https://doi.org/10.64898/2026.12.22.775987",
+  "summary": "Spiking networks trained at one simulation time step could lose accuracy when evaluated on a finer grid, even with trained weights and input spike times unchanged. Controlled experiments linked this failure to grid-dependent learned dynamics, especially in recurrent networks. The evidence concerns small simulated networks rather than biological circuits or deployed neuromorphic hardware.",
+  "title": "Controlled spiking-network tests reveal time-grid-specific learned behavior",
+  "verification_status": "verified"
+}

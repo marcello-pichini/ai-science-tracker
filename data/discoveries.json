@@ -202460,5 +202460,404 @@
     "summary": "Recurrent networks trained to reproduce aperiodic symbol sequences developed oscillatory memory dynamics without an imposed oscillatory target. Controlled changes in symbol duration and category revealed a local phase code that preserved their distinctions through retention. The learned networks generalized beyond the sequence lengths and symbol durations used in training.",
     "title": "Trained memory networks develop an oscillatory phase code",
     "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Surrogate-gradient and backpropagation-trained LIF spiking neural networks",
+    "evidence": {
+      "ai_role": "Feedforward and recurrent spiking networks learned classification from spike trains. Holding their learned weights fixed while varying simulation resolution exposed dependence on the training grid; fixed-input controls separated network changes from changes in stimulus encoding.",
+      "evidence_urls": [
+        "https://www.biorxiv.org/content/10.64898/2026.12.22.775987v1.full.pdf"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "direct test",
+      "tested": "Experiments used rate-coded MNIST, Randman and Spiking Heidelberg Digits, with one hidden layer of 100 or 256 neurons and five random seeds per condition. A padded-input control preserved spike times and counts while refining the grid. Comparisons separated subthreshold integration effects from spike/reset and recurrent-delay effects that remained tied to discrete time.",
+      "unknown": "Only current-based leaky integrate-and-fire neurons trained with surrogate gradients and backpropagation through time were studied. Other neuron models, learning rules and larger architectures remain unestablished. Hardware quantization and clock constraints were not experimentally tested, and reported performance can depend on surrogate and readout choices."
+    },
+    "field": "computer science",
+    "id": "2026-12-trained-spiking-network-time-grid-dependence",
+    "organization": "University of Cambridge; University of Oxford",
+    "paper_url": "https://www.biorxiv.org/content/10.64898/2026.12.22.775987v1.full.pdf",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "First-version empirical training/evaluation protocol, fixed-input and frozen-weight controls, specific learned-dynamics interpretation, limitations, affiliations and posting date."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.64898/2026.12.22.775987",
+    "summary": "Spiking networks trained at one simulation time step could lose accuracy when evaluated on a finer grid, even with trained weights and input spike times unchanged. Controlled experiments linked this failure to grid-dependent learned dynamics, especially in recurrent networks. The evidence concerns small simulated networks rather than biological circuits or deployed neuromorphic hardware.",
+    "title": "Controlled spiking-network tests reveal time-grid-specific learned behavior",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "U-Sleep neural-network sleep staging adapted to subcutaneous EEG",
+    "evidence": {
+      "ai_role": "U-Sleep assigned sleep stages to 30-second EEG epochs. Stage labels defined non-REM intervals and sleep architecture for repeated patient/control and seizure-timing comparisons; clinicians separately verified algorithm-detected seizures.",
+      "evidence_urls": [
+        "https://doi.org/10.64898/2026.12.23.26371302"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "Existing home recordings covered 12 patients and 20 controls. Slow-wave analyses included 688 interictal patient-nights and 6,825 control-nights. The mean overnight downscaling index was −19.9% versus −33.1%, a 13.2-percentage-point smaller decline in patients; the difference persisted in age-matched and participant-level sensitivity analyses.",
+      "unknown": "The groups differed in age, recording span, lead placement and daily coverage. Medication, epileptiform activity and missed seizures may confound comparisons. A single regional montage cannot establish brain-wide effects. Seizure-subgroup findings are exploratory, and mechanisms or cognitive consequences were not established."
+    },
+    "field": "medicine",
+    "id": "2026-12-u-sleep-focal-epilepsy-overnight-downscaling",
+    "organization": "Duke University; Danish Epilepsy Center; University of Copenhagen; UNEEG Medical",
+    "paper_url": "",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "First-version manuscript sleep-staging operation, recording cohorts, stage-specific measurements, sensitivity analyses, interpretation limits and affiliations."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.64898/2026.12.23.26371302",
+    "summary": "Long-term home EEG analysis found a smaller overnight decline in slow-wave slope in 12 adults with focal epilepsy than in 20 healthy controls, including nights remote from detected seizures. U-Sleep staging enabled comparisons across thousands of nights, but repeated nights do not replace independent participants and the observational design cannot establish the cause.",
+    "title": "AI-staged home EEG reveals reduced overnight slow-wave decline in focal epilepsy",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Unsupervised multiblock sparse partial least squares",
+    "evidence": {
+      "ai_role": "The model learned sparse feature weights across imaging, genetic and clinical domains, tuning sparsity by nested cross-validation to maximize cross-domain coupling. Stable weights and discovery preprocessing were applied without refitting to a separate cohort, testing the inferred signature beyond descriptive visualization.",
+      "evidence_urls": [
+        "https://doi.org/10.64898/2026.12.23.26371251"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "The discovery sample comprised 94 people with schizophrenia-spectrum disorders and 128 healthy controls. Nested 5×5-fold evaluation and 500 bootstrap refits assessed model selection and feature stability. Applying the stable signature to 42 separate schizophrenia patients produced cross-domain coupling of 0.185 with permutation p = 0.026.",
+      "unknown": "The validation cohort contained only schizophrenia patients and was not a separate replication study. Structural-equation paths derived from the same optimized signature are not independent association tests or causal evidence. Treatment resistance was proxied by lifetime clozapine use, which may confound imaging associations. Generalization to early psychosis, schizoaffective disorder and non-European ancestries remains unestablished."
+    },
+    "field": "medicine",
+    "id": "2026-12-learned-cerebroventricular-schizophrenia-signature",
+    "organization": "LMU Munich; Max Planck Institute of Psychiatry; Munich Center for Machine Learning; Helmholtz Association; University of Melbourne; University of Augsburg; University Medical Center Göttingen; Université Côte d’Azur; CNRS; Massachusetts General Hospital; Harvard Medical School; University of Siena; Beth Israel Deaconess Medical Center; University of Bonn; German Center for Mental Health; University of São Paulo; King’s College London",
+    "paper_url": "",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "First-version manuscript multiblock learning, nested selection, frozen-weight cohort validation, imaging measures, association limits and affiliations."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.64898/2026.12.23.26371251",
+    "summary": "Sparse multiblock learning linked ventricular and choroid-plexus enlargement with cerebral alterations and greater clinical severity in schizophrenia-spectrum disorders. The signature generalized from 222 participants to a separate 42-patient cohort. Cross-sectional associations and models fitted within the discovery sample do not establish causal pathways.",
+    "title": "Learned multimodal signature links cerebroventricular enlargement to schizophrenia severity",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Regularized logistic-regression and tree-based clinical-genomic classifiers",
+    "evidence": {
+      "ai_role": "Trained classifiers compared clinical-only, mutation-only and combined information across four histopathological groups. Repeated out-of-fold predictions, train-fold tuning and label permutations tested whether mutation features added discrimination beyond clinical variables.",
+      "evidence_urls": [
+        "https://doi.org/10.64898/2026.12.22.26371260"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "The 34 samples comprised 12 low-grade and 7 high-grade intraductal papillary mucinous neoplasms, 7 associated pancreatic cancers and 8 other pancreatic cancers. Matched stratified four-fold cross-validation over 50 repetitions compared mutation flags with clinical variables. In 31 samples, five-fold evaluation over 20 repetitions gave macro AUC 0.719 for late fusion, 0.667 for mutation-only and 0.646 for clinical-only classification.",
+      "unknown": "Small groups and internal resampling limit precision and transferability; no external validation or clinical benefit was established. Fusion macro AUC fell to 0.663 and 0.559 under progressively stricter germline/variant filtering. The unfiltered predictive signal cannot be attributed specifically to somatic tumor biology, and signature assignments may include technical variation."
+    },
+    "field": "medicine",
+    "id": "2026-12-pancreatic-lesion-mutation-flag-classifier-null",
+    "organization": "Moffitt Cancer Center and Research Institute; University of South Florida",
+    "paper_url": "",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "First-version manuscript classifier specification, fold-specific processing, matched clinical-genomic comparisons, permutation tests, variant-filter sensitivity and affiliations."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.64898/2026.12.22.26371260",
+    "summary": "In 34 pancreatic-lesion samples, adding four gene-level mutation flags to nine clinical variables changed cross-validated macro AUC from 0.663 to 0.668. Exploratory fusion of clinical and broader mutation features improved discrimination in a 31-sample subset, but the mutation signal weakened after germline and low-frequency variants were removed. The study does not establish a clinically usable diagnostic test.",
+    "title": "Mutation flags add little to pancreatic-lesion classifiers in a small cohort",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Learned feed-forward routing and fixed token-to-group tables in GPT-2-style language models",
+    "evidence": {
+      "ai_role": "A context-aware router learned which feed-forward groups process each token. Its assignments were distilled into a fixed token table; all model weights were discarded and a new model was trained, testing what learned structure transfers without contextual routing.",
+      "evidence_urls": [
+        "https://arxiv.org/abs/2612.39962",
+        "https://arxiv.org/pdf/2612.39962v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "direct test",
+      "tested": "On OpenWebText, the 124-million-parameter table model recovered 85.2% of the router’s validation-loss reduction over the dense GPT-2-style baseline. Exchanging rows among equal-width, similar-frequency tokens reduced recovery to about 60%; loss increased in all eight default-rate paired comparisons at 51 million and 124 million parameters. Separate 51-million-parameter tests examined transfer across seeds and corpora.",
+      "unknown": "Checkpoint selection and scoring used the same validation split, and small compute differences affected the claimed closeness to the router. No assignment penalty was detected in two higher-rate pairs with other setup differences. Sharing within layers cannot be separated from alignment across layers. Results do not establish large sparse-model, multilingual, long-context or wall-clock benefits."
+    },
+    "field": "computer science",
+    "id": "2026-12-static-token-router-table-transfer",
+    "organization": "University of Waterloo; Beijing Institute of Technology",
+    "paper_url": "https://arxiv.org/pdf/2612.39962v1",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Version-specific router/table construction, fresh-model and matched-shuffle experiments, compute/seed controls, learning-rate sensitivity, limitations and affiliations."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.39962",
+    "summary": "A fixed token-to-group table extracted from a learned language-model router retained about 85% of its validation-loss improvement in a 124-million-parameter experiment. Matched reassignment of table rows weakened the benefit, supporting a reusable parameter-sharing pattern under the tested training conditions. The mechanism and advantage remained sensitive to training choices.",
+    "title": "Static token tables retain much of a learned router’s loss advantage",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "SwiGLU language models trained with Muon and paired optimizer-state interventions",
+    "evidence": {
+      "ai_role": "Trained language models supplied conditional token predictions for matched branches starting from the same checkpoint and function. Controlled parameter rescaling and optimizer-history handling exposed how learned network sensitivity translates update changes into prediction changes.",
+      "evidence_urls": [
+        "https://arxiv.org/abs/2612.40446",
+        "https://arxiv.org/pdf/2612.40446v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "direct test",
+      "tested": "Paired 106.57-million-parameter decoder experiments shared data order, random stream and schedule. Controlled update decompositions were compared with measured next-token distribution changes. A prespecified confirmation protocol used three held-out training runs to test uncalibrated one- and four-step predictions, and matched comparisons assessed direction-aware versus magnitude-only response estimates.",
+      "unknown": "Evidence is local and short-horizon, primarily from one small architecture, a fixed 128-million-token FineWeb-Edu shard and one optimizer implementation. Diagnostics used high-precision arithmetic with separate precision controls. Some absolute-error comparisons were mixed; longer training, other architectures and large-model consequences remain unestablished."
+    },
+    "field": "computer science",
+    "id": "2026-12-muon-history-update-direction-model-response",
+    "organization": "Nexus Lab; Xi’an Jiaotong University; Zhejiang University; Peking University; Nanyang Technological University; University of the Chinese Academy of Sciences; Georgia Institute of Technology; University of Tübingen; Fullive Innovation (Beijing) AI Technology Co., Ltd.; Wuhan University",
+    "paper_url": "https://arxiv.org/pdf/2612.40446v1",
+    "publication_date": "2026-12-24",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Version-specific empirical protocol, matched learned-model interventions, measured prediction responses, confirmation cohorts, limits and affiliations."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.40446",
+    "summary": "Controlled tests in 106.57-million-parameter language models found that function-preserving parameter changes can alter subsequent predictions through optimizer history and update direction. Large differences in optimizer matrices did not necessarily produce large prediction changes. The findings concern local one- and four-step responses, rather than general training improvements.",
+    "title": "Optimizer history and update direction shape short-term language-model responses",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "RDDx cross-modal distillation with a DINOv3 ViT-B/16 backbone",
+    "evidence": {
+      "ai_role": "A teacher learned tubule states from paired molecular-proteomic and routine histology images. A distilled student inferred healthy, stressed and atrophic states from H&E images and tubule masks alone, enabling quantitative tissue metrics to be compared with clinical kidney-disease status.",
+      "evidence_urls": [
+        "https://doi.org/10.64898/2026.01.14.699505"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "The H&E classifier was assessed on a held-out, class-balanced set of 450 patches from six biopsies. In the 194-person lupus-nephritis cohort, 59 had recorded end-stage kidney disease. Their median healthy-tubule area was 30.1%, versus 48.7% in those without that status. Associations and apparent discrimination were compared with pathologist activity/chronicity scores.",
+      "unknown": "Only 10 of the 59 kidney-failure cases had documented progression timing; five were present at baseline and timing was unrecorded for 44. Risk models and subgroup AUCs were fitted and evaluated within the same cohort, so they do not establish prospective prognosis. Staining quality, merged injury-state classes and restricted disease coverage limit transferability. Clinical benefit was not established."
+    },
+    "field": "medicine",
+    "id": "2026-12-rddx-lupus-tubule-health-kidney-failure-status",
+    "organization": "University of Chicago; Kanazawa University Hospital",
+    "paper_url": "",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "December version cross-modal model, held-out histology assessment, retrospective clinical cohort and outcome timing, compared directly with the January manuscript result sections; affiliations and version dates."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.64898/2026.01.14.699505",
+    "summary": "A cross-modal vision model quantified tubule states in routine kidney histology from 194 people with lupus nephritis. Lower healthy-tubule area was associated with end-stage kidney disease status. The analysis adds molecularly informed measurements to conventional scoring, but incomplete outcome timing and in-sample evaluation prevent a claim of validated future risk prediction.",
+    "title": "AI-mapped tubule health tracks kidney-failure status in lupus nephritis",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "π-MNovo non-autoregressive Transformer",
+    "evidence": {
+      "ai_role": "The fine-tuned Transformer predicted peptide sequences from mass spectra. Predictions selected entries for a reduced protein database, enabling subsequent spectrum searches to recover sequence-specific evidence missed by the full-database search.",
+      "evidence_urls": [
+        "https://doi.org/10.64898/2026.09.22.753549"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "In a separate four-strain microbial-community dataset, database reduction yielded 1,457 additional peptide backbones. Of these, 471 mapped to a single candidate microprotein and supported 465 candidates, including 439 previously supported only by shared peptides. Further fragment-evidence assessment retained 27 community-associated candidates in at least two biological replicates.",
+      "unknown": "These are analyses of existing spectral measurements, without independent confirmation of translation or biological function. Database reduction can exclude genuine sequences, and full-database searching also recovered peptides absent from the reduced search. Some newly generated model-development and benchmark data were scheduled for release upon peer-reviewed publication."
+    },
+    "field": "biology",
+    "id": "2026-12-transformer-microbial-microprotein-peptide-evidence",
+    "organization": "Dalian Minzu University; National Center for Protein Sciences (Beijing); Peng Cheng Laboratory; Tsinghua University; International Academy of Phronesis Medicine (Guangdong); Beihang University; Fudan University; Hebei University; Beijing Institute of Technology",
+    "paper_url": "",
+    "publication_date": "2026-12-24",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Version-specific manuscript model specification, microprotein application, spectral validation, data provenance, affiliations and comparison with the earlier manuscript."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.64898/2026.09.22.753549",
+    "summary": "A Transformer-guided reanalysis of microbial mass spectra added sequence-specific peptide support for 465 candidate microproteins. The findings expand proteomic evidence rather than establish independent translation or biological function of these candidates.",
+    "title": "Transformer-guided searches add peptide evidence for candidate microbial microproteins",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "CellBender learned ambient-RNA background correction",
+    "evidence": {
+      "ai_role": "CellBender estimated background RNA from unfiltered droplet-expression matrices. Comparing identical cell-type/sample units before and after this learned correction connected ambient contamination estimates to changes in aging-associated expression signatures.",
+      "evidence_urls": [
+        "https://doi.org/10.64898/2026.12.16.774425"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "The mouse atlas contained 1.26 million cells. CellBender correction covered 239 droplet samples from 33 studies. Of 18,121 age-associated gene–cell-type pairs before correction, 3,206 were no longer detected and 1,062 new pairs emerged. Related contamination patterns recurred in a separately assembled human atlas of 2.61 million nuclei.",
+      "unknown": "Ambient contamination was inferred rather than directly measured. Changed statistical significance does not independently establish a false or true aging mechanism. Cross-study consistency did not eliminate contamination effects, and human pattern recurrence did not validate every mouse association. Single-cell versus single-nucleus sampling and study differences constrain comparisons."
+    },
+    "field": "biology",
+    "id": "2026-12-learned-rna-correction-brain-aging-associations",
+    "organization": "Kyoto University; Teikyo University",
+    "paper_url": "",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "First-version manuscript background-model application, matched before/after analyses, cross-study and cross-species comparisons, interpretation limits and affiliations."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.64898/2026.12.16.774425",
+    "summary": "Learned removal of ambient RNA changed age-associated expression signatures in a cross-study mouse brain atlas. After correction, 3,206 previously detected gene–cell-type associations disappeared and 1,062 emerged. These changes reveal sensitivity to inferred contamination, without proving that every removed association was false.",
+    "title": "Learned background correction changes brain-cell aging associations",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-25",
+    "ai_technology": "Contrastively trained ModernBERT-large text encoders, with and without a frozen semantic content expert",
+    "evidence": {
+      "ai_role": "Training the encoders on authorship labels produced the evolving representations under investigation. Controlled training arms, checkpoint trajectories and style-sensitive comparisons connected the learned authorship objective to a specific observed representation trade-off beyond aggregate model ranking.",
+      "evidence_urls": [
+        "https://arxiv.org/abs/2612.38836v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "Three full-size training arms compared no content expert, a fixed content expert and a gated expert. Authorship evaluation held out 2,800 authors from 14 corpora. Style tracking used controlled LLM rewrites of presidential-speech passages, with additional style-benchmark components. From the gated model’s selected peak at step 800 to step 1,200, style win rate declined from 0.109 to 0.085 while pair AUC rose from 0.943 to 0.946 and content-conflict AUC from 0.863 to 0.881.",
+      "unknown": "Each full-size arm used one training seed, and passage-level error estimates do not measure training-run variability. The selected style peak and its tracking use one synthetic style-control dataset, and some external benchmark data overlap training. Results do not establish universal style loss across encoders or natural writing. The linear amplification probe used peak checkpoints and does not show that information lost after the peak can be recovered."
+    },
+    "field": "computer science",
+    "id": "2026-12-authorship-training-style-sensitivity-tradeoff",
+    "organization": "Universidad Politécnica de Madrid",
+    "paper_url": "",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Study-specific trained-encoder operation, checkpoint comparison, synthetic style measure and limitations."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.38836v1",
+    "summary": "Across three contrastively trained text-encoder runs, style-sensitive scores declined after their selected peaks while held-out author-identification metrics continued to improve. In the gated content-expert model, the style win-rate measure fell from 0.109 to 0.085 as authorship pair AUC rose from 0.943 to 0.946. The experiment identifies a task-specific representation trade-off rather than a universal loss of stylistic information.",
+    "title": "Authorship training can reduce measured style sensitivity",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-25",
+    "ai_technology": "Random forest and support-vector-machine recursive feature elimination",
+    "evidence": {
+      "ai_role": "A 500-tree random forest ranked disease-associated gene features, while cross-validated support-vector recursive feature elimination selected a second set. Their intersection prioritized BMP2 with six other genes, connecting learned feature selection to the subsequent cell-localization analyses and functional endothelial experiments.",
+      "evidence_urls": [
+        "https://www.researchsquare.com/article/rs-11995134/v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "direct test",
+      "tested": "Random forest and cross-validated support-vector feature elimination selected seven genes from 29 immune-related candidates in public alopecia areata expression data. BMP2 localization was examined in a 55,026-cell atlas and spatial data. In commercial human umbilical-vein endothelial cells, BMP2 supplementation partly restored viability, proliferation, tube formation and BMP/SMAD1 signaling and reduced apoptosis after inflammatory stimulation. A BMP receptor inhibitor attenuated these responses.",
+      "unknown": "The cell model does not establish benefit in people with alopecia areata or direct effects on hair follicles. Endothelial-to-follicle signaling remains inferred from expression, spatial association and computational perturbation. Independent biological replicate counts for the functional assays are not clearly specified. The gene-panel AUC of 0.939 came from the present dataset, without an external diagnostic validation cohort."
+    },
+    "field": "biology",
+    "id": "2026-12-bmp2-inflammatory-endothelial-function",
+    "organization": "First People’s Hospital of Foshan; Southern University of Science and Technology; Second Affiliated Hospital of Qiqihar Medical University; South China University of Technology; Guangdong Medical University",
+    "paper_url": "",
+    "publication_date": "2026-12-24",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Study-specific learned feature selection, cell-assay result and stated limitations."
+    },
+    "source_type": "paper",
+    "source_url": "https://www.researchsquare.com/article/rs-11995134/v1",
+    "summary": "Random-forest and support-vector feature selection prioritized BMP2 among seven genes associated with alopecia areata expression profiles. Single-cell and spatial analyses linked BMP2 to vascular endothelial cells and follicle regions. In cultured human endothelial cells exposed to an inflammatory signal, added BMP2 partly restored cell-function measures; blocking BMP receptors attenuated the response.",
+    "title": "Gene-selection models identify BMP2 for endothelial-cell tests",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-25",
+    "ai_technology": "PANLEO unsupervised density-based hierarchical clustering",
+    "evidence": {
+      "ai_role": "PANLEO constructs a density hierarchy from stellar measurements and learns group membership without predefined cluster labels. Its statistically selected branches and projected-parallax scaling enabled the candidate search; literature crossmatching identified which inferred groups lacked known counterparts.",
+      "evidence_urls": [
+        "https://arxiv.org/abs/2612.39517v1",
+        "https://zenodo.org/records/25562149"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "The clustering pipeline analyzed 932,754,206 quality-filtered Gaia DR4 stars and produced 12,495 catalogue entries. Mock-data tests and known-cluster recovery examined noise rejection. Membership-based and positional literature crossmatches distinguished existing objects from candidates. The paper reports 3,705 candidate new open clusters, of which 1,060 passed its high-quality significance threshold.",
+      "unknown": "Candidate status does not demonstrate that every group is a real or gravitationally bound open cluster. The low-significance catalogue includes modeled contamination, and classifications remain preliminary. Skewed parallax distributions can bias distances, especially for small distant groups, and sparse nearby associations are incomplete. The linked catalogue has 3,704 unmatched Milky Way open-cluster entries under its type and naming flags, one fewer than the paper’s headline count."
+    },
+    "field": "astronomy",
+    "id": "2026-12-panleo-gaia-open-cluster-candidates",
+    "organization": "University of Vienna; Center for Astrophysics | Harvard & Smithsonian; Webster Vienna Private University; Xinjiang Astronomical Observatory; University of Chinese Academy of Sciences",
+    "paper_url": "",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 3,
+      "novelty": 3,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Study-specific unsupervised operation, candidate counts, catalogue crossmatches and limitations."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.39517v1",
+    "summary": "An unsupervised density-clustering search of Gaia DR4 stellar positions and motions identified about 3,700 candidate new open clusters, including 1,060 in the authors’ high-quality subset. The method inferred stellar memberships while rejecting locally estimated background noise. Crossmatching separated candidate new groups from previously catalogued objects; the candidates are not all independently confirmed clusters.",
+    "title": "Density clustering identifies about 3,700 open-cluster candidates",
+    "verification_status": "verified"
   }
 ]

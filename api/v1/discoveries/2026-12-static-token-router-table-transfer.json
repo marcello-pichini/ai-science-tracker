@@ -1,0 +1,34 @@
+{
+  "added_date": "2026-12-26",
+  "ai_technology": "Learned feed-forward routing and fixed token-to-group tables in GPT-2-style language models",
+  "evidence": {
+    "ai_role": "A context-aware router learned which feed-forward groups process each token. Its assignments were distilled into a fixed token table; all model weights were discarded and a new model was trained, testing what learned structure transfers without contextual routing.",
+    "evidence_urls": [
+      "https://arxiv.org/abs/2612.39962",
+      "https://arxiv.org/pdf/2612.39962v1"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "direct test",
+    "tested": "On OpenWebText, the 124-million-parameter table model recovered 85.2% of the router’s validation-loss reduction over the dense GPT-2-style baseline. Exchanging rows among equal-width, similar-frequency tokens reduced recovery to about 60%; loss increased in all eight default-rate paired comparisons at 51 million and 124 million parameters. Separate 51-million-parameter tests examined transfer across seeds and corpora.",
+    "unknown": "Checkpoint selection and scoring used the same validation split, and small compute differences affected the claimed closeness to the router. No assignment penalty was detected in two higher-rate pairs with other setup differences. Sharing within layers cannot be separated from alignment across layers. Results do not establish large sparse-model, multilingual, long-context or wall-clock benefits."
+  },
+  "field": "computer science",
+  "id": "2026-12-static-token-router-table-transfer",
+  "organization": "University of Waterloo; Beijing Institute of Technology",
+  "paper_url": "https://arxiv.org/pdf/2612.39962v1",
+  "publication_date": "2026-12-23",
+  "relevance": {
+    "impact": 2,
+    "novelty": 2,
+    "validation": 3
+  },
+  "source_review": {
+    "date": "2026-12-26",
+    "scope": "Version-specific router/table construction, fresh-model and matched-shuffle experiments, compute/seed controls, learning-rate sensitivity, limitations and affiliations."
+  },
+  "source_type": "paper",
+  "source_url": "https://arxiv.org/abs/2612.39962",
+  "summary": "A fixed token-to-group table extracted from a learned language-model router retained about 85% of its validation-loss improvement in a 124-million-parameter experiment. Matched reassignment of table rows weakened the benefit, supporting a reusable parameter-sharing pattern under the tested training conditions. The mechanism and advantage remained sensitive to training choices.",
+  "title": "Static token tables retain much of a learned router’s loss advantage",
+  "verification_status": "verified"
+}

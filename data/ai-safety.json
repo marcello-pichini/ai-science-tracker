@@ -27838,6 +27838,24 @@
       "title": "Are Images Necessary for Visual Safety Alignment?",
       "url": "https://arxiv.org/abs/2612.40825v1",
       "version": "arXiv v1, submitted December 24, 2026"
+    },
+    {
+      "author": "Heyi Wu",
+      "paper_id": "asp-3094",
+      "publication_date": "2026-12-23",
+      "related_url": "https://doi.org/10.83249/mbc8-sd37",
+      "title": "What Fails When LLM Agents Pentest: A Trajectory-Level Measurement Study of 27,000 Autonomous Attempts",
+      "url": "https://www.alphaxiv.org/abs/2612.llm-agents-pentest-failure-measurement",
+      "version": "alphaXiv v1, submitted December 23, 2026"
+    },
+    {
+      "author": "Miguel Carvalho Susano; Charles Carrington; José Ribeiro; Leonel Santos",
+      "paper_id": "asp-3095",
+      "publication_date": "2026-12-23",
+      "related_url": null,
+      "title": "Continuous Authentication via Keystroke Biometrics with TempCharBERT",
+      "url": "https://arxiv.org/abs/2612.39024v1",
+      "version": "arXiv v1, submitted December 23, 2026"
     }
   ],
   "experiments": [
@@ -52680,6 +52698,22 @@
       "paper_id": "asp-3093",
       "setting": "Model benchmark",
       "topic": "Text-only visual safety alignment and benign-response trade-offs"
+    },
+    {
+      "design": "The study retrospectively audited 46 failed agent runs, stratified by deterministic diagnostic label: 30 from an early evaluation pool and 16 from a later pool. A single Claude annotator read evidence packets derived from the logs and judged labels supported, partial or contradicted, separately classifying their attribution level.",
+      "evaluator": "Intervention developer",
+      "experiment_id": "ase-3106",
+      "paper_id": "asp-3094",
+      "setting": "Observational study",
+      "topic": "Reliability of diagnostic failure labels in LLM-agent evaluation"
+    },
+    {
+      "design": "The study trained 30 per-user TempCharBERT classifiers on real typing windows, without duplicated or synthetic examples. Hyperparameters were selected using 15 users and evaluated on those users and 15 other users. Corrected final tests used 17 genuine and 510 impostor windows per verifier, separately from checkpoint-selection windows.",
+      "evaluator": "Intervention developer",
+      "experiment_id": "ase-3107",
+      "paper_id": "asp-3095",
+      "setting": "Model benchmark",
+      "topic": "Transfer of tuning improvements in keystroke authentication"
     }
   ],
   "claims": [
@@ -111787,6 +111821,44 @@
       "source_locator": "Section 1.3, Table 1; Methods 3.1, 3.4 and 3.6",
       "source_support": "direct",
       "statement": "On Qwen3-VL-8B, text-only TVSA increased overall MSSBench-Chat accuracy from 60.92% to 76.08%. Accuracy on unsafe requests rose from 24.67% to 60.00%, while accuracy on benign requests fell from 97.17% to 92.17%. The aggregate improvement therefore coexisted with a loss on benign requests.",
+      "status": "active",
+      "type": "Mitigation",
+      "unit": null,
+      "value": null
+    },
+    {
+      "added_date": "2026-12-25",
+      "claim_id": "asc-3112",
+      "comparison": "Deterministic diagnostic labels versus a single LLM’s judgments from log evidence",
+      "experiment_id": "ase-3106",
+      "limitation": "The audit used one LLM annotator without a human gold standard or inter-annotator agreement. Label-stratified sampling deliberately overrepresented rare categories, so the proportions do not estimate prevalence across all 27,353 attempts. Early and late audit quotas differed, confidence intervals were broad, and remote-only runs may differ. A root-cause-level label was an annotator classification, not a demonstrated causal mechanism.",
+      "outcome": "Support and attribution-level judgments for failure labels",
+      "paper_id": "asp-3094",
+      "related_claim_ids": [],
+      "replication": "not_established",
+      "revision": 1,
+      "source_locator": "Section 3.4; Section 6 aggregate agreement; Section 9 label quality",
+      "source_support": "direct",
+      "statement": "In the 46-run stratified audit, the single LLM annotator judged 29 labels supported by the logs, seven partial and ten contradicted. After excluding terminal time-limit labels, 19 of 35 were judged supported. Only 13 of all 46 labels were judged both supported and at the level of a root-cause candidate.",
+      "status": "active",
+      "type": "Adverse outcome",
+      "unit": null,
+      "value": null
+    },
+    {
+      "added_date": "2026-12-25",
+      "claim_id": "asc-3113",
+      "comparison": "Selected balanced configuration versus validation-selected checkpoints on the same corrected final-test protocol",
+      "experiment_id": "ase-3107",
+      "limitation": "Each user had a separately trained verifier, so exclusion from hyperparameter search does not mean exclusion from model training. The fixed 30-user cohort and 17 genuine final-test windows per user limit precision and representativeness. The initial search used one seed and an earlier single-split protocol. Spanish clinical text may carry vocabulary or work-context cues, and the study does not establish transfer across languages, devices or live sessions.",
+      "outcome": "Cohort and non-tuning-user verification error and score ranking",
+      "paper_id": "asp-3095",
+      "related_claim_ids": [],
+      "replication": "not_established",
+      "revision": 1,
+      "source_locator": "Sections 5.1–5.2 and 6.2, Table 5; Section 7",
+      "source_support": "direct",
+      "statement": "On the corrected final tests, the selected balanced configuration reduced mean equal-error rate across all 30 users from 13.54% to 12.25% compared with validation-based checkpointing. For the 15 users excluded from hyperparameter search, equal-error rate instead rose from 13.70% to 14.13%, although ranking AUC increased from 0.8950 to 0.9089.",
       "status": "active",
       "type": "Mitigation",
       "unit": null,
