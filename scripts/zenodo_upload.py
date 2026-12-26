@@ -30,7 +30,8 @@ def call(method, url, body=None, data=None, size=None):
         data, headers['Content-Type'] = json.dumps(body).encode(), 'application/json'
     if size is not None:
         headers['Content-Type'], headers['Content-Length'] = 'application/octet-stream', str(size)
-    with urllib.request.build_opener(ZenodoRedirectHandler()).open(urllib.request.Request(url, data=data, method=method, headers=headers), timeout=3600) as r:
+    timeout = 120 if size is None else min(3600, 120 + size // (1024 * 1024))
+    with urllib.request.build_opener(ZenodoRedirectHandler()).open(urllib.request.Request(url, data=data, method=method, headers=headers), timeout=timeout) as r:
         text = r.read()
     return json.loads(text) if text else {}
 

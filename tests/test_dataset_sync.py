@@ -125,6 +125,93 @@ class DatasetSyncTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'bytes differ'):
                 sync.verify_kaggle(client, 'fixture/catalog', 9, folder)
 
+    def test_new_kaggle_version_download_can_lag_ready_status(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            (folder / 'records.json').write_text('[]\n')
+            sync.seal(folder)
+            client = Mock()
+            calls = []
+
+            def download(identifier, path, unzip):
+                calls.append(identifier)
+                if len(calls) == 1:
+                    error = RuntimeError('Version download is not ready')
+                    error.response = types.SimpleNamespace(status_code=404)
+                    raise error
+                for file in folder.iterdir():
+                    (Path(path) / file.name).write_bytes(file.read_bytes())
+
+            client.dataset_download_files.side_effect = download
+            with patch.object(sync.time, 'sleep'):
+                sync.verify_kaggle(client, 'fixture/catalog', 15, folder)
+            self.assertEqual(calls, ['fixture/catalog/15', 'fixture/catalog/15'])
+
+    def test_interrupted_zenodo_upload_is_reconciled_without_uploading_twice(self):
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / 'records.json'
+            path.write_bytes(b'[]\n')
+            uploaded = []
+
+            def call(method, url, **kwargs):
+                if method == 'GET':
+                    return {'files': uploaded}
+                uploaded.append({'filename': path.name, 'filesize': path.stat().st_size,
+                                 'checksum': sync.checksum(path, 'md5')})
+                raise urllib.error.URLError(BrokenPipeError('Response lost after upload'))
+
+            with patch.object(sync, 'zenodo_call', side_effect=call) as transport:
+                sync.upload_zenodo_file('https://zenodo.org/api/deposit/depositions/43',
+                                       'https://zenodo.org/api/files/fixture', path)
+            self.assertEqual(sum(c.args[0] == 'PUT' for c in transport.call_args_list), 1)
+
+    def test_inherited_zenodo_draft_can_resume_after_metadata_timeout(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            path = folder / 'records.json'
+            path.write_bytes(b'[]\n')
+            previous = {'id': 42, 'conceptrecid': 21, 'submitted': True,
+                        'metadata': {'title': 'Fixture', 'version': 'old'}, 'files': []}
+            draft = {'id': 43, 'conceptrecid': 21, 'submitted': False,
+                     'metadata': {'title': 'Fixture', 'version': 'old'}, 'files': [],
+                     'links': {'bucket': 'https://zenodo.org/api/files/fixture'}}
+
+            def call(method, url, **kwargs):
+                if '?' in url:
+                    return [previous, draft]
+                if method == 'PUT':
+                    draft['metadata'] = kwargs['body']['metadata']
+                if method == 'POST':
+                    return {'id': 43, 'conceptrecid': 21, 'submitted': True}
+                return draft
+
+            def upload(*args):
+                draft['files'] = [{'filename': path.name, 'filesize': path.stat().st_size,
+                                   'checksum': sync.checksum(path, 'md5')}]
+
+            with patch.object(sync, 'zenodo_metadata', return_value={'metadata': {'title': 'Fixture', 'version': 'new'}}), \
+                    patch.object(sync, 'zenodo_call', side_effect=call), \
+                    patch.object(sync, 'upload_zenodo_file', side_effect=upload):
+                self.assertEqual(sync.sync_zenodo('discoveries', folder, 'new')['record'], 43)
+
+    def test_control_requests_have_a_shorter_bound_than_large_uploads(self):
+        opener = Mock()
+        response = Mock()
+        response.__enter__ = Mock(return_value=response)
+        response.__exit__ = Mock(return_value=False)
+        response.read.return_value = b'{}'
+        opener.open.return_value = response
+        with patch.dict(sync.os.environ, {'ZENODO_TOKEN': 'synthetic-fixture-token'}), \
+                patch.object(sync.zenodo.urllib.request, 'build_opener', return_value=opener):
+            sync.zenodo.call('GET', 'https://zenodo.org/api/deposit/depositions/42')
+            control = opener.open.call_args.kwargs['timeout']
+            sync.zenodo.call('PUT', 'https://zenodo.org/api/files/fixture/records.gz',
+                             data=io.BytesIO(b'fixture'), size=800 * 1024 * 1024)
+            upload = opener.open.call_args.kwargs['timeout']
+        self.assertLessEqual(control, 120)
+        self.assertGreater(upload, control)
+        self.assertLessEqual(upload, 3600)
+
 
 if __name__ == '__main__':
     unittest.main()

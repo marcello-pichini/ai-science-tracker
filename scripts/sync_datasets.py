@@ -7,12 +7,12 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import zipfile
 
 import build_component_dataset as component
 import build_hf_dataset
@@ -43,7 +43,8 @@ def zenodo_call(method, url, **kwargs):
                 stream.seek(position)
             return zenodo.call(method, url, **kwargs)
         except urllib.error.HTTPError as error:
-            if attempt == 3 or not (error.code == 429 or (method == 'GET' and error.code in (502, 503, 504))):
+            idempotent = method == 'GET' or (method == 'PUT' and kwargs.get('body') is not None)
+            if attempt == 3 or not (error.code == 429 or (idempotent and error.code in (502, 503, 504))):
                 raise
             delay = error.headers.get('Retry-After', '15')
             time.sleep(min(60, max(1, int(delay) if delay.isdigit() else 15)))
@@ -125,6 +126,38 @@ def zenodo_matches(files, folder):
     return actual == expected
 
 
+def upload_zenodo_file(base, bucket, path):
+    size, digest = path.stat().st_size, checksum(path, 'md5')
+
+    def present():
+        current = zenodo_call('GET', base)
+        remote = next((f for f in current.get('files', []) if f['filename'] == path.name), {})
+        return zenodo.file_matches(remote, size, digest)
+
+    for attempt in range(3):
+        if present():
+            return
+        try:
+            with path.open('rb') as stream:
+                zenodo_call('PUT', bucket + '/' + urllib.parse.quote(path.name), data=stream, size=size)
+        except (urllib.error.URLError, OSError, TimeoutError) as error:
+            code = getattr(error, 'code', None)
+            if code is not None and code not in (408, 429, 500, 502, 503, 504):
+                raise
+            # A lost response does not imply a failed upload. Inspect the same draft first.
+            if present():
+                return
+            if attempt == 2:
+                raise
+            time.sleep(2 ** attempt)
+        else:
+            if present():
+                return
+            if attempt == 2:
+                raise ValueError('Zenodo upload checksum not confirmed: ' + path.name)
+            time.sleep(2 ** attempt)
+
+
 def sync_zenodo(kind, folder, version):
     payload = zenodo_metadata(kind, version)
     title = payload['metadata']['title']
@@ -150,7 +183,7 @@ def sync_zenodo(kind, folder, version):
         raise ValueError('Multiple Zenodo drafts require explicit recovery')
     if drafts:
         draft = drafts[0]
-        if draft.get('metadata', {}).get('version') != version:
+        if draft.get('metadata', {}).get('version') not in (version, previous.get('metadata', {}).get('version')):
             raise ValueError('Existing Zenodo draft belongs to another snapshot')
     else:
         draft = zenodo_call('POST', f'{zenodo.API}/deposit/depositions/{previous["id"]}/actions/newversion')
@@ -160,20 +193,20 @@ def sync_zenodo(kind, folder, version):
     base = f'{zenodo.API}/deposit/depositions/{int(draft["id"])}'
     bucket = zenodo.checked_url(draft['links']['bucket'], '/files/')
     expected = {p.name: p for p in folder.iterdir() if p.is_file()}
+    inherited = {f['filename']: f for f in previous.get('files', [])}
     for item in draft.get('files', []):
         name = item['filename']
         if name not in expected:
             raise ValueError('Unexpected files in draft; refusing to delete them')
-        if not zenodo.file_matches(item, expected[name].stat().st_size, checksum(expected[name], 'md5')):
+        old = inherited.get(name, {})
+        matches_expected = zenodo.file_matches(item, expected[name].stat().st_size, checksum(expected[name], 'md5'))
+        if not matches_expected and (item.get('checksum'), item.get('filesize')) != (old.get('checksum'), old.get('filesize')):
+            raise ValueError('Draft contains unrecognized edited files; preserving them')
+        if not matches_expected:
             zenodo_call('DELETE', base + '/files/' + item['id'])
     zenodo_call('PUT', base, body=payload)
     for name, path in sorted(expected.items()):
-        current = zenodo_call('GET', base)
-        remote = next((f for f in current.get('files', []) if f['filename'] == name), {})
-        if zenodo.file_matches(remote, path.stat().st_size, checksum(path, 'md5')):
-            continue
-        with path.open('rb') as stream:
-            zenodo_call('PUT', bucket + '/' + urllib.parse.quote(name), data=stream, size=path.stat().st_size)
+        upload_zenodo_file(base, bucket, path)
     current = zenodo_call('GET', base)
     if (not zenodo_matches(current.get('files', []), folder)
             or current.get('metadata', {}).get('version') != version
@@ -217,7 +250,16 @@ def sync_huggingface(kind, folder):
 
 def verify_kaggle(client, identifier, number, folder):
     with tempfile.TemporaryDirectory() as temporary:
-        client.dataset_download_files(identifier + '/' + str(number), path=temporary, unzip=True)
+        # A new version can report ready before its exact download becomes available.
+        for attempt in range(8):
+            try:
+                client.dataset_download_files(identifier + '/' + str(number), path=temporary, unzip=True)
+                break
+            except Exception as error:
+                code = getattr(getattr(error, 'response', None), 'status_code', None)
+                if attempt == 7 or code not in (404, 429, 502, 503, 504):
+                    raise
+                time.sleep(10)
         expected = {**manifest(folder), 'content.sha256': checksum(folder / 'content.sha256')}
         for name, digest in expected.items():
             remote = Path(temporary) / name
@@ -252,6 +294,8 @@ def sync_kaggle(kind, folder, version):
     result = subprocess.run(['kaggle', 'datasets', 'version', '-p', str(folder), '-m', 'Published dataset ' + version],
                             capture_output=True, text=True)
     print(result.stdout)
+    if result.stderr:
+        print(result.stderr, file=sys.stderr)
     if result.returncode or re.search(r'(?im)^(?:.*HTTP.*(?:401|403|404)|.*error:|.*forbidden)', result.stdout + result.stderr):
         raise RuntimeError('Kaggle version upload failed')
     for attempt in range(24):
