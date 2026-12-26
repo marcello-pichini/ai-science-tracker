@@ -235,7 +235,7 @@ def sync_zenodo(kind, folder, version):
         raise ValueError('Multiple Zenodo drafts require explicit recovery')
     if drafts:
         draft = zenodo_call('GET', f'{zenodo.API}/deposit/depositions/{int(drafts[0]["id"])}')
-        known_versions = (version, previous.get('metadata', {}).get('version'))
+        known_versions = (None, version, previous.get('metadata', {}).get('version'))
         if kind == 'vulnerabilities':
             known_versions += (json.loads((ROOT / 'data/vulnerabilities-overview.json').read_bytes())['built'][:10],)
         if draft.get('metadata', {}).get('version') not in known_versions:

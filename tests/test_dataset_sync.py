@@ -207,6 +207,12 @@ class DatasetSyncTests(unittest.TestCase):
             self.assertEqual(sum(c.args[0] == 'PUT' for c in transport.call_args_list), 1)
 
     def test_inherited_zenodo_draft_can_resume_after_metadata_timeout(self):
+        self.assert_zenodo_draft_resumes('old')
+
+    def test_blank_zenodo_draft_can_resume_after_interrupted_creation(self):
+        self.assert_zenodo_draft_resumes(None)
+
+    def assert_zenodo_draft_resumes(self, draft_version):
         with tempfile.TemporaryDirectory() as name:
             folder = Path(name)
             path = folder / 'records.json'
@@ -214,7 +220,7 @@ class DatasetSyncTests(unittest.TestCase):
             previous = {'id': 42, 'conceptrecid': 21, 'submitted': True,
                         'metadata': {'title': 'Fixture', 'version': 'old'}, 'files': []}
             draft = {'id': 43, 'conceptrecid': 21, 'submitted': False,
-                     'metadata': {'title': 'Fixture', 'version': 'old'}, 'files': [],
+                     'metadata': {'title': 'Fixture', 'version': draft_version}, 'files': [],
                      'links': {'bucket': 'https://zenodo.org/api/files/fixture'}}
 
             def call(method, url, **kwargs):
