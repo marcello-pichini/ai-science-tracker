@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   update:
-    if: github.ref == 'refs/heads/main' && inputs.snapshot == 'aab9cdba5d92848462a1d120ef90557c7083af2bed08f8c252f470c727531fb1'
+    if: github.ref == 'refs/heads/main' && vars.CATALOG_PUBLICATION_PAUSED != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

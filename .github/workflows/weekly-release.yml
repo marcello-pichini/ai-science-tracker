@@ -5,6 +5,8 @@ on:
     workflows: [Check, pages-build-deployment, pages build and deployment]
     types: [completed]
     branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       expected_sha:
@@ -20,7 +22,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    if: vars.CATALOG_PUBLICATION_PAUSED != 'true' && (github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request')))
+    if: vars.CATALOG_PUBLICATION_PAUSED != 'true' && ((github.event_name == 'release' && startsWith(github.event.release.tag_name, 'vuln-dataset-')) || (github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request'))))
+    outputs:
+      sha: ${{ steps.snapshot.outputs.sha }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,22 +72,58 @@ jobs:
           fi
           tag="v$(date -u +%Y.%m.%d)"
           if gh release view "$tag" >/dev/null 2>&1; then
-            echo "$tag already exists; skipping."
-            exit 0
+            tag="$tag.$(git rev-parse --short=12 HEAD:data)"
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "$tag already exists; skipping."
+              exit 0
+            fi
           fi
           notes=()
           if [ -n "$last" ]; then notes+=(--notes-start-tag "$last"); fi
           gh release create "$tag" --target "$(git rev-parse HEAD)" --title "$tag" --generate-notes "${notes[@]}"
-      - name: Upload to Hugging Face
-        # Needs the HF_TOKEN repository secret (write token for marcello-pichini/ai-science-tracker).
-        # Retry independently even if today's release already exists.
-        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+
+  synchronize:
+    needs: release
+    if: needs.release.outputs.sha != ''
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        dataset: [discoveries, ai-models, math-attack, open-problems, ai-safety, vulnerabilities]
+        destination: [zenodo, huggingface, kaggle]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install destination client
         env:
+          DESTINATION: ${{ matrix.destination }}
+        run: |
+          if [ "$DESTINATION" = huggingface ]; then python3 -m pip install -q huggingface_hub==2.8.0; fi
+          if [ "$DESTINATION" = kaggle ]; then python3 -m pip install -q kaggle==2.2.6; fi
+      - name: Synchronize verified deployed data
+        env:
+          GH_TOKEN: ${{ github.token }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          DATASET: ${{ matrix.dataset }}
+          DESTINATION: ${{ matrix.destination }}
         run: |
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)"
-          if [ -z "$HF_TOKEN" ]; then echo "::error::HF_TOKEN is not configured."; exit 1; fi
-          pip install -q huggingface_hub
-          snapshot_date=$(git log -1 --format=%cs -- data/discoveries.csv data/discoveries.json huggingface/README.md)
-          python3 scripts/build_hf_dataset.py hf-build --snapshot-date "$snapshot_date"
-          python3 -c "from huggingface_hub import upload_folder; upload_folder(repo_id='marcello-pichini/ai-science-tracker', repo_type='dataset', folder_path='hf-build', commit_message='Catalog snapshot $(date -u +%Y-%m-%d)')"
+          python3 scripts/sync_datasets.py "$DATASET" "$DESTINATION" export
+      - name: Save verified destination receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dataset-${{ matrix.dataset }}-${{ matrix.destination }}
+          path: work/dataset-sync-receipt.json

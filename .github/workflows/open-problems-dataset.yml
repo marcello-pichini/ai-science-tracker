@@ -1,11 +1,9 @@
 name: Open problems dataset
 # The open problems dataset lives in data/research-problems/ (scripts/research_problems.py --import adds a batch).
-# Whenever it changes on main, this workflow builds the full CSV, JSON and dataset card and publishes them as their own
-# dataset entries on Hugging Face (the page's download links) and Kaggle, and on Zenodo when ZENODO_TOKEN is configured. No GitHub release is involved, so the
-# catalog's v* releases, the site monitor and the Zenodo GitHub integration are untouched.
+# Manual recovery for the existing question collections. Normal deployment synchronization
+# is coordinated by weekly-release.yml after the exact current Pages snapshot succeeds.
 on:
-  push:
-    branches: [main]
+  # Normal synchronization follows the verified site deployment in weekly-release.yml.
   workflow_dispatch:
 permissions:
   contents: read

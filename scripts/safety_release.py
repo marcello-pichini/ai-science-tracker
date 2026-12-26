@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 import ai_safety as safety
 from zenodo_upload import API, call
@@ -13,10 +13,12 @@ from zenodo_upload import API, call
 NAME = 'AI Safety Research Dataset'
 SLUG = 'ai-safety-research'
 HOME = 'https://aisciencetracker.org/ai-safety.html'
-SNAPSHOT_DATE = '2026-12-20'
-VERSION = SNAPSHOT_DATE + '.2'
-DIGEST = 'aab9cdba5d92848462a1d120ef90557c7083af2bed08f8c252f470c727531fb1'
-DESCRIPTION = ('A curated pilot from AI Science Tracker with 3,077 findings from 3,060 studies of AI capabilities, '
+INDEX = json.loads((safety.ROOT / safety.API / 'index.json').read_bytes())
+SNAPSHOT_DATE = INDEX['snapshot_date']
+DIGEST = INDEX['snapshot_sha256']
+VERSION = SNAPSHOT_DATE + '.' + DIGEST[:12]
+DESCRIPTION = (f"A curated selection from AI Science Tracker with {INDEX['active']['claims']:,} findings from "
+               f"{INDEX['active']['papers']:,} studies of AI capabilities, "
                'assisted performance, adverse outcomes and safeguards. The unit is a finding. Several findings can '
                'share an experiment. Counts describe this selection and cannot estimate how often AI causes harm. '
                'Each row includes a comparison, a limitation and a primary source. Original catalog text is CC BY 4.0. '
@@ -27,10 +29,13 @@ def prepare(folder, live=False):
     folder.mkdir(exist_ok=False)
     root = safety.ROOT
     index = json.loads((root / safety.API / 'index.json').read_bytes())
-    if index['snapshot_sha256'] != DIGEST or index['snapshot_date'] != SNAPSHOT_DATE:
+    actual = hashlib.sha256((root / 'data/ai-safety.json').read_bytes()).hexdigest()
+    if index['snapshot_sha256'] != actual or actual != DIGEST or index['snapshot_date'] != SNAPSHOT_DATE:
         raise ValueError('Unrecognized release')
     if live:
-        with urlopen('https://aisciencetracker.org/' + safety.API + 'index.json', timeout=45) as response:
+        request = Request('https://aisciencetracker.org/' + safety.API + 'index.json',
+                          headers={'User-Agent': 'AI-Science-Tracker-dataset-sync/1.0'})
+        with urlopen(request, timeout=45) as response:
             if response.read() != (root / safety.API / 'index.json').read_bytes():
                 raise ValueError('Public manifest differs')
     for item in index['files']:
@@ -39,7 +44,9 @@ def prepare(folder, live=False):
         if hashlib.sha256(raw).hexdigest() != item['sha256']:
             raise ValueError(path.name)
         if live:
-            with urlopen('https://aisciencetracker.org' + item['path'], timeout=45) as response:
+            request = Request('https://aisciencetracker.org' + item['path'],
+                              headers={'User-Agent': 'AI-Science-Tracker-dataset-sync/1.0'})
+            with urlopen(request, timeout=45) as response:
                 if response.read() != raw:
                     raise ValueError('Public bytes differ for ' + path.name)
         shutil.copyfile(path, folder / path.name)
@@ -78,8 +85,6 @@ def zenodo(folder):
     if record['metadata']['version'] == VERSION:
         print('Already published', record['id'])
         return
-    if str(record['id']) != predecessor:
-        raise ValueError('Unexpected predecessor')
     metadata = {'title': NAME, 'upload_type': 'dataset', 'version': VERSION, 'access_right': 'open',
                 'license': 'cc-by-4.0', 'creators': [{'name': 'Pichini, Marcello', 'orcid': '0009-0007-4958-371X'}],
                 'keywords': ['AI safety', 'evaluation', 'human interaction', 'research evidence'],
