@@ -27892,6 +27892,24 @@
       "title": "Testing the explainers: simulation-validated attribution maps of brain age in normal aging and Alzheimer's disease",
       "url": "https://www.medrxiv.org/content/10.64898/2026.12.22.26371258v1",
       "version": "medRxiv v1, posted December 23, 2026"
+    },
+    {
+      "author": "Homaei, A.; Sajjadi, A.; Vardhan Vudatala, S. G.; Choreim, A.; Rezaeitaleshmahalleh, M.; Tavakkoli, A.; Nezami, F. R.",
+      "paper_id": "asp-3100",
+      "publication_date": "2026-12-23",
+      "related_url": null,
+      "title": "Zero-shot Segmentation: Can General Purpose Image Generators Segment the Gallbladder from a Text Prompt? A Paired Evaluation Against Supervised and Promptable Models",
+      "url": "https://www.medrxiv.org/content/10.64898/2026.12.22.26371263v1",
+      "version": "medRxiv v1, posted December 23, 2026"
+    },
+    {
+      "author": "Homaei, A.; Sajjadi, A.; Rouhollahi, A.; Tavakkoli, A.; Nezami, F. R.",
+      "paper_id": "asp-3101",
+      "publication_date": "2026-12-23",
+      "related_url": null,
+      "title": "Vision-language decision models for critical view of safety assessment in laparoscopic cholecystectomy: a multicenter benchmark study",
+      "url": "https://www.medrxiv.org/content/10.64898/2026.12.22.26371271v1",
+      "version": "medRxiv v1, posted December 23, 2026"
     }
   ],
   "experiments": [
@@ -52782,6 +52800,22 @@
       "paper_id": "asp-3099",
       "setting": "Model benchmark",
       "topic": "Model dependence and spatial resolution of brain-age attribution maps"
+    },
+    {
+      "design": "GPT Image 2.5 and Gemini 3 Pro Image (Nano Banana Pro) segmented laparoscopic frames without task-specific training or spatial guidance. The study used expert-reviewed reference masks for 61 frames from 17 surgical videos, including 52 nonempty and nine empty reference masks, with paired frame- and video-level comparisons.",
+      "evaluator": "Intervention developer",
+      "experiment_id": "ase-3112",
+      "paper_id": "asp-3100",
+      "setting": "Model benchmark",
+      "topic": "Anatomical-presence errors in zero-shot surgical-image segmentation"
+    },
+    {
+      "design": "The study evaluated 300 surgical clips containing 5,400 frames from the multicenter SAGES CVS Challenge 2024 test set. Five vision-language models were evaluated zero-shot and three after adaptation. Complete critical view of safety was present in 3.4% of frames. SAGES comparisons were exploratory because the test set was used repeatedly.",
+      "evaluator": "Intervention developer",
+      "experiment_id": "ase-3113",
+      "paper_id": "asp-3101",
+      "setting": "Model benchmark",
+      "topic": "Detection of complete critical view of safety in surgical clips"
     }
   ],
   "claims": [
@@ -112003,6 +112037,44 @@
       "source_locator": "Abstract",
       "source_support": "direct",
       "statement": "Integrated Gradients and DeepLIFT attribution maps retained about half their structure after all model weights were reinitialized, and their sensitivity was largely explained by input intensity. KernelSHAP was not reproducible, and none of the seven tested methods resolved 1 mm structure. Attribution patterns therefore did not uniformly demonstrate model-dependent, fine-scale explanations.",
+      "status": "active",
+      "type": "Adverse outcome",
+      "unit": null,
+      "value": null
+    },
+    {
+      "added_date": "2026-12-26",
+      "claim_id": "asc-3118",
+      "comparison": "Two zero-shot generative image models compared with expert-reviewed anatomical reference masks",
+      "experiment_id": "ase-3112",
+      "limitation": "Frames came from only 17 videos and are not independent patients. The nonempty-mask overlap comparison used 50 paired frames; the between-model difference was sensitive to reference selection. Supervised comparison models had temporal overlap between training and evaluation data, limiting clean comparisons with their reported scores. This was an image benchmark, without intraoperative outcome testing or evidence that these predictions improve patient safety.",
+      "outcome": "Foreground prediction on empty masks and overlap on nonempty masks",
+      "paper_id": "asp-3100",
+      "related_claim_ids": [],
+      "replication": "not_established",
+      "revision": 1,
+      "source_locator": "Abstract",
+      "source_support": "direct",
+      "statement": "Both generative models produced foreground on all nine frames with empty reference masks. Across 50 paired frames with nonempty masks, mean Dice scores were 0.562 for GPT Image 2.5 and 0.672 for Nano Banana Pro. Producing a segmentation therefore did not ensure correct anatomical presence or precise delineation in this benchmark.",
+      "status": "active",
+      "type": "Adverse outcome",
+      "unit": null,
+      "value": null
+    },
+    {
+      "added_date": "2026-12-26",
+      "claim_id": "asc-3119",
+      "comparison": "Adapted Clef-Flash 9B predictions against complete-CVS reference labels at a conservative validation-selected threshold",
+      "experiment_id": "ase-3113",
+      "limitation": "The 5,400 frames came from 300 clips and are not independent patients. Repeated use of the SAGES test set makes its comparisons exploratory. The external Endoscapes comparison involved d1-3B and EVA-02-L, so it does not establish external validation of the reported Clef-Flash operating threshold. No prospective surgical-outcome evaluation was reported.",
+      "outcome": "Sensitivity and positive predictive value for complete critical view of safety",
+      "paper_id": "asp-3101",
+      "related_claim_ids": [],
+      "replication": "not_established",
+      "revision": 1,
+      "source_locator": "Abstract",
+      "source_support": "direct",
+      "statement": "At the conservative validation-selected threshold, adapted Clef-Flash achieved sensitivity of 0.391 and positive predictive value of 0.426 for complete critical view of safety. These frame-level results show missed detections and false positive predictions in the low-prevalence benchmark; the study did not demonstrate safe autonomous surgical decisions.",
       "status": "active",
       "type": "Adverse outcome",
       "unit": null,

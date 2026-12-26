@@ -1,0 +1,33 @@
+{
+  "added_date": "2026-12-26",
+  "ai_technology": "GPT-2 small with activation and path-patching analysis",
+  "evidence": {
+    "ai_role": "Frozen pretrained GPT-2 small generated entity predictions. Interventions on attention heads measured whether a previously described indirect-object circuit contributed to predictions in additional entity families.",
+    "evidence_urls": [
+      "https://assets-eu.researchsquare.com/files/rs-11740986/v1_covered_62b43678-f53c-4287-b041-4ef2dcded5b2.pdf"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "direct test",
+    "tested": "The study used 100 prompts per task. With other attention heads mean-ablated, the published 26-head subset retained 0.84 of the original-task mean logit difference and 0.28–0.63 across six transfer families; random head sets gave negative values. A seventh near-chance family was excluded and the weaker fruit task treated as exploratory after inspecting baseline accuracy.",
+    "unknown": "Logit-difference retention is not unrestricted prediction accuracy. All MLPs remained active, so the attention subset alone was not shown sufficient. Entity type and template varied together; one seed and small synthetic template sets limit inference. Bootstrap intervals covered prompt uncertainty only, and original-task head selection and evaluation reused prompts. The result extends earlier component-reuse evidence rather than establishing its first occurrence."
+  },
+  "field": "computer science",
+  "id": "2026-12-gpt2-entity-tracking-circuit-partial-transfer",
+  "organization": "RV University",
+  "paper_url": "https://assets-eu.researchsquare.com/files/rs-11740986/v1_covered_62b43678-f53c-4287-b041-4ef2dcded5b2.pdf",
+  "publication_date": "2026-12-24",
+  "relevance": {
+    "impact": 2,
+    "novelty": 2,
+    "validation": 3
+  },
+  "source_review": {
+    "date": "2026-12-26",
+    "scope": "Frozen-model interventions, task-transfer sufficiency measures, random-head controls, post-hoc exclusions, template confounding and model-specific limitations."
+  },
+  "source_type": "paper",
+  "source_url": "https://doi.org/10.21203/rs.3.rs-11740986/v1",
+  "summary": "Interventions on frozen GPT-2 small found that an attention-head subset previously linked to name tracking also contributed to several related synthetic entity-tracking tasks. The subset retained less of the model’s output preference on these tasks than on the original task, so it was not a complete explanation. One model, one prompt seed and confounded templates limit generalization to natural language or other models.",
+  "title": "GPT-2 attention circuit shows partial reuse across entity tasks",
+  "verification_status": "verified"
+}
