@@ -493,7 +493,10 @@ def track_record_changes(records, plain):
     for d in records:
         digest = hashlib.sha256(json.dumps([d, plain_text(plain, d['id'])], sort_keys=True).encode()).hexdigest()[:16]
         known = (state.get(d['id']) or '').split(' ')
-        changed = known[1] if known[0] == digest and len(known) == 2 else (today if known[0] else '')
+        if known[0] == digest:
+            changed = known[1] if len(known) == 2 else ''
+        else:
+            changed = today if known[0] else ''
         out[d['id']] = f'{digest} {changed}'.strip()
         if changed:
             RECORD_CHANGED[d['id']] = changed

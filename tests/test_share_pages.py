@@ -54,6 +54,33 @@ class SharePageTests(unittest.TestCase):
         (self.generator.ROOT / 'index.html').write_text('<header class="header"><nav><a href="security.html" aria-current="page">Security</a></nav></header><footer class="footer"><a href="guide.html">Guide</a></footer>')
         self.record = dict(json.loads((ROOT / 'data/discoveries.json').read_text())[0], id='test-discovery', title='A <test> & result', summary='A complete summary with <markup> escaped.')
 
+    def test_record_dates_change_only_when_content_changes(self):
+        g = self.generator
+        (g.ROOT / 'data').mkdir()
+        record = {'id': 'new-record', 'title': 'A finding', 'summary': 'Initial result',
+                  'publication_date': '2026-01-01', 'added_date': '2026-01-01'}
+        days = [g.datetime.datetime(2026, 1, day, tzinfo=g.datetime.timezone.utc)
+                for day in (2, 3, 4, 5)]
+        state = g.ROOT / 'data/record-lastmod.json'
+        with patch.object(g.datetime, 'datetime') as clock:
+            clock.now.side_effect = days
+            g.track_record_changes([record], {'records': {}})
+            initial = state.read_bytes()
+            self.assertEqual(g.record_modified(record), '2026-01-01')
+
+            g.track_record_changes([record], {'records': {}})
+            self.assertEqual(state.read_bytes(), initial)
+            self.assertEqual(g.record_modified(record), '2026-01-01')
+
+            record['summary'] = 'Revised result'
+            g.track_record_changes([record], {'records': {}})
+            revised = state.read_bytes()
+            self.assertEqual(g.record_modified(record), '2026-01-04')
+
+            g.track_record_changes([record], {'records': {}})
+            self.assertEqual(state.read_bytes(), revised)
+            self.assertEqual(g.record_modified(record), '2026-01-04')
+
     def test_static_discovery_is_readable_indexable_and_links_stay_local(self):
         g = self.generator
         g.write_discovery_pages([self.record], {'families': []}, False)

@@ -1,0 +1,33 @@
+{
+  "added_date": "2026-12-25",
+  "ai_technology": "Diffusion Transformer policy; factored contact targets",
+  "evidence": {
+    "ai_role": "A learned diffusion policy predicted motion separately from an explicit force channel, allowing the requested force to change without altering the learned movement. A deterministic feedback layer regulated the measured force during execution.",
+    "evidence_urls": [
+      "https://arxiv.org/abs/2612.40440v1"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "direct test",
+    "tested": "On a UR3e robot, three training seeds with five trials each gave 15/15 heavy-box flips with factored contact targets and the execution layer at 25 N. Under the same force-execution layer, virtual-target and DIPCOM policies achieved 7/15 and 4/15. Wiping trials tested requested force levels on an irregular sink.",
+    "unknown": "The study covered two tasks on one robot with manually chosen setpoints. The execution layer regulated sustained force but not transient peaks. Ink cleared at both tested wiping forces, so the experiment did not establish force-dependent cleaning efficacy; the results do not isolate the learned policy from the feedback controller."
+  },
+  "field": "computer science",
+  "id": "2026-12-factored-diffusion-policy-robot-force-control",
+  "organization": "OMRON SINIC X Corporation; Osaka University; National Institute of Advanced Industrial Science and Technology",
+  "paper_url": "",
+  "publication_date": "2026-12-24",
+  "relevance": {
+    "impact": 2,
+    "novelty": 2,
+    "validation": 3
+  },
+  "source_review": {
+    "date": "2026-12-25",
+    "scope": "Primary v1 methods, robot experiment counts and force scenarios, discussion and limitations; PDF version/date and author affiliations."
+  },
+  "source_type": "paper",
+  "source_url": "https://arxiv.org/abs/2612.40440v1",
+  "summary": "A diffusion policy paired with closed-loop force execution completed 15 of 15 heavy-box pivoting trials at a 25 N target, versus none without the force target. Supplying the target without the execution layer also gave no successful trials. The result is a two-task robot demonstration of the combined learned representation and feedback controller.",
+  "title": "Learned force targets support compliant robot manipulation",
+  "verification_status": "verified"
+}

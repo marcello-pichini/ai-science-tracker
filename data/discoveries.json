@@ -201766,5 +201766,71 @@
     "summary": "An attention-based image classifier estimated subtherapeutic valproate status from clinical variables in 655 records from 460 patients. Its prespecified patient-level split gave AUC 0.7569 and Brier score 0.1929, versus 0.2146 for CatBoost. Across repeated splits its discrimination matched logistic regression and a single-heatmap model; prescribing benefit was not tested.",
     "title": "Patient-level study tests valproate concentration classification",
     "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-25",
+    "ai_technology": "Convolutional beta-variational autoencoder; ordinary least-squares regression",
+    "evidence": {
+      "ai_role": "The autoencoder learned low-dimensional diffraction features without quench-rate labels, and regression mapped model-averaged latent representations to simulated potential energy, exposing a structural signal poorly resolved by conventional diffraction summaries.",
+      "evidence_urls": [
+        "https://arxiv.org/abs/2612.39916v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "The simulation dataset contained 800 glass models and 80,000 diffraction patterns across four quench rates. VAE training used models from two rates; the strict regression test on the other two rates gave R² 0.835, versus 0.940 in the less stringent cross-validation analysis. Experimental diffraction reconstruction was tested separately.",
+      "unknown": "The energy target was computed in molecular dynamics, not measured experimentally. Withheld quench-rate glasses remained structurally similar to training data. Experimental diffraction differed in composition, thickness and acquisition conditions, and energy transfer failed despite image reconstruction; experimental latent projections implied an incorrectly high energy."
+    },
+    "field": "materials",
+    "id": "2026-12-latent-diffraction-simulated-glass-energy-mapping",
+    "organization": "Johns Hopkins University; University of Wisconsin–Madison; Washington University in St. Louis",
+    "paper_url": "",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-25",
+      "scope": "Primary v1 simulation and split methods, strict quench-rate regression test, experimental-transfer results and failure analysis, conclusions; PDF version/date and affiliations."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.39916v1",
+    "summary": "A variational autoencoder extracted features from simulated Cu–Zr nanodiffraction patterns that supported prediction of model potential energy. A regression trained on two quench rates achieved R² 0.835 on two withheld rates. Experimental images could be reconstructed, but their predicted energy ordering contradicted the expected cooling-rate trend.",
+    "title": "Latent diffraction features predict simulated glass energy",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-25",
+    "ai_technology": "Diffusion Transformer policy; factored contact targets",
+    "evidence": {
+      "ai_role": "A learned diffusion policy predicted motion separately from an explicit force channel, allowing the requested force to change without altering the learned movement. A deterministic feedback layer regulated the measured force during execution.",
+      "evidence_urls": [
+        "https://arxiv.org/abs/2612.40440v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "direct test",
+      "tested": "On a UR3e robot, three training seeds with five trials each gave 15/15 heavy-box flips with factored contact targets and the execution layer at 25 N. Under the same force-execution layer, virtual-target and DIPCOM policies achieved 7/15 and 4/15. Wiping trials tested requested force levels on an irregular sink.",
+      "unknown": "The study covered two tasks on one robot with manually chosen setpoints. The execution layer regulated sustained force but not transient peaks. Ink cleared at both tested wiping forces, so the experiment did not establish force-dependent cleaning efficacy; the results do not isolate the learned policy from the feedback controller."
+    },
+    "field": "computer science",
+    "id": "2026-12-factored-diffusion-policy-robot-force-control",
+    "organization": "OMRON SINIC X Corporation; Osaka University; National Institute of Advanced Industrial Science and Technology",
+    "paper_url": "",
+    "publication_date": "2026-12-24",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-25",
+      "scope": "Primary v1 methods, robot experiment counts and force scenarios, discussion and limitations; PDF version/date and author affiliations."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.40440v1",
+    "summary": "A diffusion policy paired with closed-loop force execution completed 15 of 15 heavy-box pivoting trials at a 25 N target, versus none without the force target. Supplying the target without the execution layer also gave no successful trials. The result is a two-task robot demonstration of the combined learned representation and feedback controller.",
+    "title": "Learned force targets support compliant robot manipulation",
+    "verification_status": "verified"
   }
 ]
