@@ -203752,5 +203752,467 @@
     "summary": "A multi-frequency Gaussian-process sky model inferred a steepening spectrum and increasingly negative spectral curvature along the tail of radio galaxy ESO137-007 where the data constrained the curvature. Joint spatial and spectral modeling supported these maps from MeerKAT observations. The pattern is consistent with radiative aging, rather than a direct measurement of electron ages.",
     "title": "Gaussian-process imaging maps curvature along a galaxy tail",
     "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Neural-network radio-frequency fingerprint classifiers",
+    "evidence": {
+      "ai_role": "Fourteen neural-network classifiers learned transmitter identity from radio signals or signal representations. Comparisons with four handcrafted-feature methods and controlled feature removal tested which signal characteristic supported their decisions.",
+      "evidence_urls": [
+        "https://arxiv.org/pdf/2612.40416v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "direct test",
+      "tested": "The study reimplemented 18 published classifiers and evaluated measurements from 12 same-model transmitters with one receiver. A second evaluation used the public ORACLE dataset from 16 transmitters of a different hardware model. Comparisons included original signals, changed-offset conditions and offset removal.",
+      "unknown": "The classifiers were adapted reimplementations rather than the original deployed systems. Hardware experiments used one transmitter model and one receiver; the second dataset used software-controlled comparisons. Performance after removing this feature does not establish robustness to other signal characteristics or deployment conditions."
+    },
+    "field": "computer science",
+    "id": "2026-12-radio-fingerprint-classifier-offset-dependence",
+    "organization": "Hamad Bin Khalifa University; Eindhoven University of Technology",
+    "paper_url": "https://arxiv.org/pdf/2612.40416v1",
+    "publication_date": "2026-12-24",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Classifier selection, controlled signal-feature comparisons, public-dataset evaluation and implementation limitations."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.40416v1",
+    "summary": "Controlled radio measurements showed that a constant signal offset accounted for much of the apparent device discrimination in existing radio fingerprint classifiers. Sixteen of 18 evaluated classifiers lost reliable discrimination when that offset changed. Removing the offset reduced this dependence but often lowered identification accuracy, indicating that high classification scores can reflect a controllable signal characteristic rather than stable device-specific features.",
+    "title": "Radio fingerprint classifiers depend strongly on a removable signal offset",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Conditional denoising diffusion model and Extremely Randomized Trees",
+    "evidence": {
+      "ai_role": "A conditional diffusion model generated training examples for rare recharge conditions. Extremely Randomized Trees learned relationships between hydroclimate features and basin recharge, and SHAP attributions aggregated by subbasin produced spatial importance rankings.",
+      "evidence_urls": [
+        "https://arxiv.org/pdf/2612.40568v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "Historical monthly data from 1934–2023 covered seven basins. The reported partitions were training through 1999, validation in 2000–2004 and evaluation in 2005–2023, with 15-seed stability analyses. The later evaluation period also supplied the objective for a 50-experiment configuration search, so it was not an untouched final test.",
+      "unknown": "The rankings were not validated against independent measurements of subbasin recharge. SHAP importance does not establish causal water contributions. Configuration selection reused evaluation-period metrics; seed repetition does not remove that selection dependence. Monthly data from one aquifer system do not establish transfer to other aquifers or the benefits of conservation interventions."
+    },
+    "field": "climate",
+    "id": "2026-12-edwards-aquifer-subbasin-recharge-rankings",
+    "organization": "University of Texas at San Antonio; Edwards Aquifer Authority",
+    "paper_url": "https://arxiv.org/pdf/2612.40568v1",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Historical data partitions, diffusion augmentation, tree regression, spatial SHAP interpretation and geographic limitations."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.40568v1",
+    "summary": "Models of monthly recharge in seven Edwards Aquifer basins assigned different spatial importance to their subbasins. The strongest model attributions lay in contributing-zone subbasins for the Nueces and Frio basins, but in a recharge-zone subbasin for Bexar. These rankings describe predictive associations, rather than measured subbasin recharge or demonstrated effects of land conservation.",
+    "title": "Recharge models rank candidate source areas within Texas aquifer basins",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Llama-3, Qwen3, DeepSeek-R1-Distill and gpt-oss language models",
+    "evidence": {
+      "ai_role": "The language models generated responses under matched conditions while their inference-time attention was experimentally perturbed, enabling tests of how refusal behavior depended on ongoing model computation.",
+      "evidence_urls": [
+        "https://arxiv.org/pdf/2612.39943v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "direct test",
+      "tested": "Twelve models from four families were evaluated on three harmful-request benchmarks. Intervention and baseline attempts used matched model parameters, requests, contexts and attempt budgets. Response classification required agreement between two automated safety evaluators; comparisons included uncertainty intervals.",
+      "unknown": "The interventions require internal model access and do not apply through closed text-only interfaces. Rules were applied across layers and heads rather than identifying a unique local circuit. Automated response judges can make errors, and effects differed by model and evaluation setting."
+    },
+    "field": "computer science",
+    "id": "2026-12-attention-refusal-continuation-dynamics",
+    "organization": "Wayne State University",
+    "paper_url": "https://arxiv.org/pdf/2612.39943v1",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Fixed-weight and matched-context experimental controls, model families, refusal evaluation, continuation findings and white-box limitations."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.39943v1",
+    "summary": "Controlled tests across 12 open-weight language models found that refusal behavior remained sensitive to attention changes after a response had begun, including in models that resisted an opening-stage intervention. With prompts and trained weights held fixed, the effects varied across model families and were not consistently larger for stronger interventions. The study does not establish a universal refusal mechanism or robustness through text-only interfaces.",
+    "title": "Attention tests show refusal remains dynamic during language-model responses",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Six supervised machine-learning models for biomarker selection",
+    "evidence": {
+      "ai_role": "Six supervised models prioritized candidate proteins from fluid proteomic profiles. TCL1A was the only marker selected by all six, linking learned feature selection to subsequent cohort validation and tissue localization.",
+      "evidence_urls": [
+        "https://doi.org/10.1182/bloodadvances.2026021231"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "retrospective or benchmark",
+      "tested": "TCL1A AUC was 0.988 in discovery, 1.000 in internal validation and 0.925 and 0.938 in two external cohorts. A separate vitreoretinal-lymphoma comparison had AUC 0.944; longitudinal levels decreased during treatment (P = 0.0059). Single-nucleus expression and immunohistochemistry localized the protein predominantly to malignant B cells.",
+      "unknown": "These results are cohort-based biomarker measurements, not prospective evidence of improved patient outcomes. The abstract does not report cohort sizes or full selection and threshold details. Treatment-associated change does not establish a causal monitoring benefit, and clinical deployment remains untested."
+    },
+    "field": "medicine",
+    "id": "2026-12-tcl1a-fluid-lymphoma-biomarker-validation",
+    "organization": "Huashan Hospital; Fudan University; Eye & ENT Hospital",
+    "paper_url": "",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Original abstract: supervised biomarker selection, internal and external diagnostic comparisons, longitudinal association and tissue localization."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.1182/bloodadvances.2026021231",
+    "summary": "Six supervised models independently prioritized TCL1A from fluid proteomic measurements for primary central nervous system lymphoma. Higher TCL1A distinguished lymphoma from controls in internal and two external validation cohorts, and levels decreased during treatment. These cohort findings support further biomarker evaluation, without establishing clinical adoption or treatment benefit.",
+    "title": "AI-guided protein selection identifies a fluid lymphoma biomarker",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Sequence transformer and reinforcement-learning candidate ranking",
+    "evidence": {
+      "ai_role": "The transformer ranked mechanical response from sequence and reinforcement learning prioritized assemblies for independent molecular-dynamics evaluation, linking learned selection to subsequently simulated mechanical changes.",
+      "evidence_urls": [
+        "https://doi.org/10.1021/acs.biomac.6c01489"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "direct test",
+      "tested": "Ranking agreement held for three of four loading conditions. Independent molecular-dynamics tests examined selected assemblies after an exploratory screen of 42,008 designs. Two fully modified variants reduced both reported mechanical properties; a partly modified assembly showed a similar reduction.",
+      "unknown": "All outcomes are simulations. The exploratory design screen and condition-dependent ranking do not establish laboratory behavior, biological safety or therapeutic efficacy. Generalization to other assemblies and physical conditions remains untested."
+    },
+    "field": "biology",
+    "id": "2026-12-model-guided-amyloid-mechanics-simulations",
+    "organization": "Korea University; Changwon National University",
+    "paper_url": "",
+    "publication_date": "2026-12-24",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Original complete abstract: learned operation, simulation-supported biophysical finding and interpretation limits."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.1021/acs.biomac.6c01489",
+    "summary": "A learned sequence-ranking workflow identified amyloid assemblies whose mechanical properties were reduced in independent molecular-dynamics tests. Simulations also suggested that a partially modified assembly could show weakening comparable to a fully modified one. These are computational biophysical findings, without experimental confirmation or demonstrated therapeutic benefit.",
+    "title": "Model-guided simulations predict altered amyloid fibril mechanics",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Interpretable sequence transformer for simulated contact-network response",
+    "evidence": {
+      "ai_role": "The transformer learned a sequence-to-contact-network response and its interpretation was compared with virtual perturbations, identifying a response pattern beyond reporting prediction accuracy alone.",
+      "evidence_urls": [
+        "https://doi.org/10.1021/acs.jpcb.6c07351"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "retrospective or benchmark",
+      "tested": "Paired coarse-grained molecular dynamics covered 28,557 short peptides. The learned predictor estimated a contact-network change metric; virtual perturbation and attribution analyses converged on a composition-dependent response pattern.",
+      "unknown": "The model learns simulation-derived descriptors rather than experimentally measured assembly. Attribution agreement does not establish a causal physical mechanism, and no experimental confirmation is reported in the abstract. Results may depend on the simulation model and chosen descriptor."
+    },
+    "field": "biology",
+    "id": "2026-12-transformer-peptide-assembly-response-patterns",
+    "organization": "University of California, Irvine; San Jose State University",
+    "paper_url": "",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Original complete abstract: learned operation, simulation-supported biophysical finding and interpretation limits."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.1021/acs.jpcb.6c07351",
+    "summary": "A transformer trained on molecular simulations linked peptide composition to changes in self-assembly under a chemical stimulus. Model interpretation and virtual perturbations supported a composition-dependent response pattern across short peptides. The inferred pattern concerns simulated assemblies and has not been established in laboratory experiments.",
+    "title": "Transformer interpretation links simulated peptide composition to assembly response",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Five language-model agents, including Opus 5.5 and Fable 5.2",
+    "evidence": {
+      "ai_role": "Language-model agents inspected supplied neural-network weights under controlled changes to the available references and labels. Their predictions measured how semantic reference information affects model interpretation without ordinary model inference.",
+      "evidence_urls": [
+        "https://arxiv.org/pdf/2612.39780v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "Five agents were tested on DNA and protein-model interpretation tasks with function-preserving weight scrambling and different reference information. Group-identification accuracy increased from 6–50% using transformer blocks alone to 92–100% when labelled group references were supplied.",
+      "unknown": "These results concern selected model-interpretation tasks and supplied information conditions, not unrestricted biological inference. Reference-label gains do not prove that weights alone encode an independently recoverable semantic explanation. The abstract does not report uncertainty intervals, and generalization to other agents, architectures or datasets remains unestablished."
+    },
+    "field": "computer science",
+    "id": "2026-12-labelled-references-model-weight-interpretation",
+    "organization": "Affiliation not reported",
+    "paper_url": "https://arxiv.org/pdf/2612.39780v1",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Original version 1 abstract: controlled reference-information comparisons, model-interpretation outcomes and interpretation limits."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.39780v1",
+    "summary": "Controlled tests of language-model agents interpreting biological-model weights found that labelled references strongly improved identification of training-data groups. Across five agents, reported accuracy rose from 6–50% with transformer blocks alone to 92–100% with one labelled reference per group. The result separates the influence of reference information from what can be inferred from weights alone; it does not establish biological understanding.",
+    "title": "Labelled references reshape agents’ interpretation of model weights",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "LASSO-Cox feature selection; CIBERSORTx immune-cell deconvolution",
+    "evidence": {
+      "ai_role": "LASSO-Cox selected a multigene survival signature, while CIBERSORTx inferred immune-cell composition from expression data. Combining learned risk grouping and deconvolution linked the signature to tumor immune-profile differences beyond reporting classification accuracy alone.",
+      "evidence_urls": [
+        "https://doi.org/10.24976/discov.med.202638215.298"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "retrospective or benchmark",
+      "tested": "The signature was evaluated in TCGA and three independent GEO cohorts. A validation meta-analysis reported hazard ratio 1.61 (95% CI 1.18–2.19; P = 0.0024). Higher-risk tumors had inferred regulatory-T-cell enrichment and lower inferred CD8 T-cell infiltration.",
+      "unknown": "The analysis is retrospective and correlative. Inferred cell fractions are not direct cell counts, and cohort validation of prognosis does not independently validate the immune-profile association. Cohort sizes, complete adjustment details and experimental mechanism validation are not provided in the abstract. Clinical utility remains untested."
+    },
+    "field": "medicine",
+    "id": "2026-12-circadian-signature-head-neck-immune-associations",
+    "organization": "First Affiliated Hospital of Anhui Medical University",
+    "paper_url": "",
+    "publication_date": "2026-12-24",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Original complete abstract: learned signature selection, expression-derived immune profiles, independent-cohort prognosis association and correlative interpretation."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.24976/discov.med.202638215.298",
+    "summary": "A learned six-gene circadian signature was associated with survival differences in head and neck cancer across retrospective cohorts. Higher-risk tumors also showed an inferred immune profile with more regulatory T cells and fewer CD8-positive T cells. These associations do not establish that circadian disruption causes immune changes or validate a treatment decision.",
+    "title": "Circadian-gene signature links cancer prognosis to inferred immune profiles",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Language-model search agent with dynamic process simulation",
+    "evidence": {
+      "ai_role": "The language-model agent constructed candidate process configurations through a formal engineering language and evaluated them with a dynamic simulator, enabling architecture changes beyond a fixed-cycle search.",
+      "evidence_urls": [
+        "https://doi.org/10.26434/chemrxiv.15014785/v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "direct test",
+      "tested": "Fixed-cycle and architecture-changing searches each used 500 evaluations on zeolite 13X. Step-resolved simulations related performance to different process regimes; maximum observed productivity increased 2.7-fold, at higher energy consumption.",
+      "unknown": "One simulated adsorbent/process study does not establish operational plant performance. The tradeoff depends on productivity and energy consumption. The abstract does not report model identity, search-run uncertainty or external simulator calibration."
+    },
+    "field": "chemistry",
+    "id": "2026-12-language-agent-carbon-capture-cycle",
+    "organization": "EPFL; Heriot-Watt University",
+    "paper_url": "",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Original complete abstract: learned operation, distinct domain result, reported validation and interpretation limits."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.26434/chemrxiv.15014785/v1",
+    "summary": "A language-model agent searched both process architecture and operating conditions for carbon capture on an established adsorbent. A discovered eight-step cycle reduced simulated specific energy by 9–32% over the evaluated reference range and extended maximum productivity at higher energy consumption. The result concerns a simulation comparison, without experimental plant validation.",
+    "title": "Language-agent search finds lower-energy simulated carbon-capture cycles",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "AviBERT multilabel report classification; association-rule and network analysis",
+    "evidence": {
+      "ai_role": "AviBERT extracted predefined factor labels from report text. Association-rule and network analyses used these learned classifications to map observed factor relationships and prominent nodes.",
+      "evidence_urls": [
+        "https://doi.org/10.1093/tse/tdag086"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "retrospective or benchmark",
+      "tested": "Reports covered 2015–2024 and 31 categories. Five-fold micro-F1 was 0.6362; the resulting network retained 277 nonzero category relationships.",
+      "unknown": "Classification errors can propagate into association estimates. The study covers a small report corpus and predefined categories. Co-occurrence and network prominence do not establish causal propagation, general population risk or effectiveness of a safety intervention."
+    },
+    "field": "other",
+    "id": "2026-12-avibert-separation-report-factor-network",
+    "organization": "Civil Aviation Flight University of China; China Academy of Civil Aviation Science and Technology",
+    "paper_url": "",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Original complete abstract: learned operation, distinct domain result, reported validation and interpretation limits."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.1093/tse/tdag086",
+    "summary": "AviBERT classified factors in 153 aircraft loss-of-separation reports, enabling an association network that highlighted management implementation, controller training and risk-assessment issues. The network describes patterns in the reports, rather than demonstrating causal pathways or predicting incident prevention.",
+    "title": "Language-model analysis maps factor associations in aviation incident reports",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Physics-informed attention LSTM with a water-balance constraint",
+    "evidence": {
+      "ai_role": "The learned hydrological model combined precipitation and temperature inputs with a water-balance constraint, then translated bias-corrected climate-model scenarios into basin streamflow projections.",
+      "evidence_urls": [
+        "https://doi.org/10.2166/wcc.2026.229"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "retrospective or benchmark",
+      "tested": "Historical data spanned 1993–2020 with a reported 70/30 split. Test R² was 0.86 and RMSE 54.12 m³/s. Future projections used ten CMIP6 climate models under SSP245 and SSP585.",
+      "unknown": "The abstract does not establish chronological separation, training-repeat uncertainty or future predictive calibration. Historical test performance does not validate future scenario outcomes. Climate-model and hydrological assumptions limit basin-specific projections and their transfer to other regions."
+    },
+    "field": "climate",
+    "id": "2026-12-physics-informed-swat-streamflow-projections",
+    "organization": "University of Engineering and Technology Peshawar; King Saud University; University of Silesia; Mansoura University; United Arab Emirates University; Suez University",
+    "paper_url": "",
+    "publication_date": "2026-12-24",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Original complete abstract: learned operation, distinct domain result, reported validation and interpretation limits."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.2166/wcc.2026.229",
+    "summary": "A physics-informed attention LSTM trained on historical Swat River Basin observations projected increased future streamflow using ten climate models. Peaks were stronger under SSP585 than SSP245. These are scenario-dependent model projections, not observed future changes or validated operational forecasts.",
+    "title": "Learned hydrological model projects stronger streamflow peaks in the Swat basin",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Restricted nonlinear flow model combined with reinforcement learning",
+    "evidence": {
+      "ai_role": "A reinforcement-learning policy learned a streak-targeting strategy in a restricted nonlinear flow model. The observed policy behavior motivated an explicit, physically interpretable control law subsequently tested in channel simulations.",
+      "evidence_urls": [
+        "https://doi.org/10.1017/jfm.2026.12384"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "direct test",
+      "tested": "Simulated channel tests at friction Reynolds numbers 180, 550 and 950 reported drag reductions of 24%, 22% and 21%. Comparisons with opposition control examined actuation intensity and sensing-height sensitivity.",
+      "unknown": "The results concern numerical flow tests, not operational hardware. The abstract does not report training-seed variability or detailed uncertainty intervals. Performance depends on flow representation and control settings; the reported reductions do not establish universal scaling or net energy savings."
+    },
+    "field": "physics",
+    "id": "2026-12-rl-streak-turbulent-drag-control",
+    "organization": "Tsinghua University",
+    "paper_url": "",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Original complete abstract: trained-model operation, measured domain finding, reported validation and study limits."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.1017/jfm.2026.12384",
+    "summary": "Reinforcement learning in a reduced flow model revealed a strategy targeting near-wall streaks. The authors translated this behavior into an explicit control law and tested it in simulated turbulent channels, reporting drag reductions of 24%, 22% and 21% at three Reynolds numbers. These numerical results do not establish deployment in physical flow systems.",
+    "title": "Reinforcement learning reveals an interpretable turbulent-flow control strategy",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Trained machine-learning histology analysis software",
+    "evidence": {
+      "ai_role": "Machine-learning software was trained to detect histological irregularities and supplied cellular and matrix injury measurements linked to the study’s biochemical and transcriptional observations.",
+      "evidence_urls": [
+        "https://doi.org/10.1016/j.imbio.2026.153298"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "direct test",
+      "tested": "Rat grafts were compared across experimental injury conditions. Learned histology measurements identified cellular abnormalities and matrix degeneration; extracellular enzyme activity correlated with injury and inflammatory measurements.",
+      "unknown": "The study is preclinical and does not establish human graft viability or transplant benefit. The abstract does not report the software architecture, sample counts or independent image-scoring accuracy. Related biochemical observations do not by themselves validate the learned classifier or a clinical scoring system."
+    },
+    "field": "medicine",
+    "id": "2026-12-learned-histology-uterine-graft-injury",
+    "organization": "University Hospital Zürich; University of Fribourg; University of Auckland; Private Clinic Bethanien",
+    "paper_url": "",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Original complete abstract: trained-model operation, measured domain finding, reported validation and study limits."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.1016/j.imbio.2026.153298",
+    "summary": "Trained histology software identified increasing cellular and matrix abnormalities in a rat uterine-graft study. The image-derived injury patterns were associated with extracellular metalloproteinase activity and inflammatory signatures. These preclinical findings suggest candidate graft-quality measures, without validating transplant decisions or patient benefit.",
+    "title": "Learned histology measurements reveal injury patterns in uterine grafts",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Fine-tuned MMELON molecular foundation model",
+    "evidence": {
+      "ai_role": "MMELON was fine-tuned to predict potency and metabolic stability, then used to prioritize compounds for experimental evaluation. The learned ranking therefore selected the subsequently measured screening hits.",
+      "evidence_urls": [
+        "https://doi.org/10.1021/acsinfecdis.6c00655"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "direct test",
+      "tested": "The reported model AUROCs were 0.90 for potency and 0.87 for metabolic stability. Experimental evaluation of 59 selected compounds found 29 with high potency and 14 with low metabolic clearance; overlap between those subsets is not specified.",
+      "unknown": "The reported evidence concerns selected experimental screening hits, not clinical outcomes. The abstract does not establish prospective human efficacy, safety or the performance of an unselected-compound comparison. Numerical assay thresholds and full training-split details are not reported in the abstract."
+    },
+    "field": "medicine",
+    "id": "2026-12-mmelon-leishmaniasis-screening-hits",
+    "organization": "IBM Research; Drugs for Neglected Diseases Initiative",
+    "paper_url": "",
+    "publication_date": "2026-12-24",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Original abstract: named model fine-tuning, model-selected experimental screening, measured potency and clearance counts, and preclinical interpretation."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.1021/acsinfecdis.6c00655",
+    "summary": "A fine-tuned molecular foundation model prioritized compounds for experimental activity and metabolic-stability screening in leishmaniasis research. Of 59 selected compounds, 29 showed high potency and 14 showed low metabolic clearance. These measured screening hits provide starting points for further research, without establishing clinical efficacy or a treatment.",
+    "title": "Molecular model prioritizes experimentally active leishmaniasis screening hits",
+    "verification_status": "verified"
   }
 ]
