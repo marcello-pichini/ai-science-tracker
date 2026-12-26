@@ -1,0 +1,33 @@
+{
+  "added_date": "2026-12-25",
+  "ai_technology": "Dual-stream deep active subspace neural surrogate with gated feature fusion",
+  "evidence": {
+    "ai_role": "Separate neural projections represented geometry/operation and individual-magnet deviations, with a learned gate conditioning magnetic-error sensitivity on geometry. The resulting surrogate made repeated uncertainty-aware design evaluation feasible, and a separate finite-element calculation tested the selected design’s actual modeled trade-off.",
+    "evidence_urls": [
+      "https://arxiv.org/abs/2612.38140v1"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "retrospective or benchmark",
+    "tested": "The surrogate learned from 1,000 finite-element cases with 170 inputs. Separate tests used 1,000 new manufacturing scenarios at each of three designs. A selected optimized/reference design pair was then evaluated on 96 shared finite-element scenarios: torque standard deviation fell 4.87%, while loss standard deviation rose 2.60% and mean loss rose 0.425%. A physical prototype supported the electromagnetic model at tested operating points, with 1.55% mean absolute relative torque difference.",
+    "unknown": "The optimized design was not physically tested. The paired simulation failed the prescribed mean-equivalence bands and the goal of reducing both torque and loss variation. Manufacturing deviations were modeled independently; magnet remanence and angle bounds were not measured in the prototype. The two-dimensional simulations omitted mechanical loss and three-dimensional end-winding eddy-current loss, and the 96-scenario uncertainty covers sampling rather than physical-model error."
+  },
+  "field": "materials",
+  "id": "2026-12-neural-surrogate-halbach-torque-variation-tradeoff",
+  "organization": "Hong Kong University of Science and Technology (Guangzhou)",
+  "paper_url": "",
+  "publication_date": "2026-12-23",
+  "relevance": {
+    "impact": 2,
+    "novelty": 2,
+    "validation": 2
+  },
+  "source_review": {
+    "date": "2026-12-25",
+    "scope": "Primary MethodsIII–IV, independent scenario and paired design validationV, prototypeVI and stated failure of joint matched-mean objective; v1 date and affiliations."
+  },
+  "source_type": "paper",
+  "source_url": "https://arxiv.org/abs/2612.38140v1",
+  "summary": "A neural surrogate guided a Halbach motor design search under manufacturing uncertainty. Independent paired finite-element simulations found 4.87% lower torque variability for one selected design, alongside higher mean torque, mean loss and loss variability. The intended joint reduction of torque and loss variation at matched means was not achieved.",
+  "title": "Neural motor design reduces simulated torque variation",
+  "verification_status": "verified"
+}

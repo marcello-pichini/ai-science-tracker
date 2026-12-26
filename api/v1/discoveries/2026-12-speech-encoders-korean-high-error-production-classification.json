@@ -1,0 +1,33 @@
+{
+  "added_date": "2026-12-25",
+  "ai_technology": "Frozen Whisper and wav2vec 2.0 speech encoders with trained classifiers; matched speech-recognition and self-supervised checkpoint comparisons",
+  "evidence": {
+    "ai_role": "Pretrained speech encoders supplied learned phonetic representations to a classifier trained on clinician-derived production labels. Controlled matched-checkpoint and target/speaker analyses measured how speech-recognition training affected this specific articulation-error assessment task.",
+    "evidence_urls": [
+      "https://arxiv.org/abs/2612.40546v1"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "retrospective or benchmark",
+    "tested": "Human production transcripts supplied item-level Percent Consonants Correct labels, with PCC≤50 defining high-error productions. Participant-grouped cross-validation and participant-bootstrap comparisons tested the encoders. Best-layer matched checkpoint gains from Korean speech-recognition training were 0.05–0.07 AUC. On unseen targets, speech-recognition encoders achieved AUC 0.747–0.787. A separate comparison with a prior transcription system used nine participants unseen by both systems.",
+    "unknown": "The label describes a production rather than a patient’s overall disorder and cannot score phonetic distortions absent from the transcripts. Speakers and hospitals differed strongly in severity and item counts; pooled AUC was higher than within-speaker performance. Cross-hospital Whisper transfer was only about 0.63 in the harder direction. Matched training also added Korean audio, so the objective alone was not isolated. Initial cross-validation informed recipe selection before the 11-participant split; this remains internal retrospective validation without demonstrated clinical utility. Each production label came from a single transcriber, without inter-rater reliability data."
+  },
+  "field": "medicine",
+  "id": "2026-12-speech-encoders-korean-high-error-production-classification",
+  "organization": "Braindeck Inc.",
+  "paper_url": "",
+  "publication_date": "2026-12-24",
+  "relevance": {
+    "impact": 2,
+    "novelty": 2,
+    "validation": 2
+  },
+  "source_review": {
+    "date": "2026-12-25",
+    "scope": "Primary Methods3.1–3.6, Results4.1–4.8 and limitations; human-label construction, participant and target controls, matched Korean-training confound and poor cross-hospital transfer."
+  },
+  "source_type": "paper",
+  "source_url": "https://arxiv.org/abs/2612.40546v1",
+  "summary": "A retrospective study tested item-level articulation-error classifiers on 16,214 recordings from 52 Korean speakers. Speech-recognition encoders separated high-error from other productions at within-speaker AUC 0.79–0.85. Performance fell on target words withheld from training, and transfer between hospitals was poor, limiting claims of general clinical use.",
+  "title": "Speech encoders classify high-error Korean productions",
+  "verification_status": "verified"
+}

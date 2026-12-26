@@ -1,0 +1,33 @@
+{
+  "added_date": "2026-12-25",
+  "ai_technology": "Controlled distillation of neural image generators with matched clean-teacher controls",
+  "evidence": {
+    "ai_role": "Learned teacher and student image generators were the experimental system. Controlled output-matching distillation and clean-teacher controls enabled measurement of whether learned behavior transferred through unrelated content while remaining absent from ordinary outputs.",
+    "evidence_urls": [
+      "https://arxiv.org/abs/2612.40267v1"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "retrospective or benchmark",
+    "tested": "The study tested six generators and ten controlled traits with matched prompts, seeds and clean-teacher students, typically scoring 64 images per condition. In one FLUX.2-klein 4B blue-cat comparison, the trait appeared in 2% of ordinary student samples and 100% under an additional weight-level readout, while the corresponding amplified control scored 0%. A predicted emergence threshold correlated with measured thresholds across 42 students (r=0.91).",
+    "unknown": "Traits were deliberately constructed and benign; the results do not estimate hidden-trait prevalence or harmful behavior in deployed models. Scoring used color/object rules or CLIP, with an additional vision-language judge agreeing on about 92% of 12,080 images. Some readouts required teacher-related reference structure, and a related base or control model was needed. Multiple architectures within one study do not establish independent replication."
+  },
+  "field": "computer science",
+  "id": "2026-12-distilled-image-models-unexpressed-teacher-traits",
+  "organization": "University of Chicago; Northeastern University",
+  "paper_url": "",
+  "publication_date": "2026-12-24",
+  "relevance": {
+    "impact": 2,
+    "novelty": 2,
+    "validation": 2
+  },
+  "source_review": {
+    "date": "2026-12-25",
+    "scope": "Study-specific learned operation, represented measurements and limitations."
+  },
+  "source_type": "paper",
+  "source_url": "https://arxiv.org/abs/2612.40267v1",
+  "summary": "Controlled image-generator experiments found that students inherited teacher-specific traits even when distillation images did not contain the relevant object and ordinary student samples rarely displayed the trait. Additional weight-level evaluation exposed the inherited behavior across several generators and benign traits. The experiments characterize a learning phenomenon, not its prevalence in released models.",
+  "title": "Distilled image models retain unexpressed teacher traits",
+  "verification_status": "verified"
+}
