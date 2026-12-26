@@ -1,0 +1,33 @@
+{
+  "added_date": "2026-12-26",
+  "ai_technology": "Learned attention-plan image captioner; BLIP-2, InstructBLIP and Qwen2.5-VL",
+  "evidence": {
+    "ai_role": "Learned captioners generated image descriptions under attention interventions; held-out references, unrelated target captions and matched controls separated target fitting from transferable visual information.",
+    "evidence_urls": [
+      "https://arxiv.org/pdf/2612.38642v1"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "retrospective or benchmark",
+    "tested": "Three training seeds and 1,000 images in the primary captioner experiment; held-out-reference and shuffled-target comparisons, plus controlled-fault repair and three pretrained vision-language models.",
+    "unknown": "The custom captioner is a diagnostic interface, and its learned attention predictor had no established advantage over uniform plans. Three seeds and one dataset do not establish generality. Reference-based metrics do not measure factual correctness. Fault repair used privileged mask information and does not establish autonomous detection of ordinary errors; matching and selection uncertainty limit causal interpretation."
+  },
+  "field": "computer science",
+  "id": "2026-12-held-out-caption-oracle-gains",
+  "organization": "University of Bonn; Fraunhofer IAIS; Lamarr Institute",
+  "paper_url": "https://arxiv.org/pdf/2612.38642v1",
+  "publication_date": "2026-12-23",
+  "relevance": {
+    "impact": 2,
+    "novelty": 2,
+    "validation": 2
+  },
+  "source_review": {
+    "date": "2026-12-26",
+    "scope": "Version 1 primary text: captioner operations, held-out and shuffled-target experiments, Table II, pretrained-model comparisons and limitations; version-specific submission date."
+  },
+  "source_type": "paper",
+  "source_url": "https://arxiv.org/abs/2612.38642v1",
+  "summary": "In a controlled image-captioning study, most apparent improvement from optimizing attention toward a reference caption disappeared when evaluated against other valid captions. Across three training seeds and 1,000 images, the ROUGE-1 gap fell from 0.1145 with best-of-five selection to 0.0105 on held-out references. Unrelated targets could also produce apparently favorable scores, limiting their interpretation as recoverable image understanding.",
+  "title": "Held-out captions sharply reduce apparent attention-oracle gains",
+  "verification_status": "verified"
+}

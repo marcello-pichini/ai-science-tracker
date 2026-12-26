@@ -1,0 +1,33 @@
+{
+  "added_date": "2026-12-26",
+  "ai_technology": "LoRA-adapted OLMo-2-7B and Qwen2.5-7B answer verifiers",
+  "evidence": {
+    "ai_role": "LoRA-trained language models judged answer correctness across generator families. Layer-restricted adaptation and matched native-model controls tested whether the apparent middle-layer advantage reflected a stable localization of verification ability.",
+    "evidence_urls": [
+      "https://zenodo.org/api/records/25595422/files/main.pdf/content"
+    ],
+    "publication_status": "Preprint",
+    "test_type": "direct test",
+    "tested": "PopQA-trained verifiers were compared with untrained prompts, likelihood baselines and balanced TriviaQA retraining, including a blind Llama-3.1-8B answer-selection test. Simple yes/no prompts matched or edged the PopQA ensemble. Matched native Qwen controls won or tied seven of eight main adapted out-of-domain comparisons, and no best-of-eight selection gains survived the reported multiple-comparison corrections.",
+    "unknown": "Each training condition used one training seed. Dataset domain, correctness balance and other distribution changes covaried, so retraining gains do not isolate a causal base-rate effect. The tests concern selected question-answer datasets and models; they do not establish a universal failure of trained verification or a general layer-localization mechanism."
+  },
+  "field": "computer science",
+  "id": "2026-12-cross-family-verifier-matched-depth-controls",
+  "organization": "Independent Researcher",
+  "paper_url": "https://zenodo.org/api/records/25595422/files/main.pdf/content",
+  "publication_date": "2026-12-24",
+  "relevance": {
+    "impact": 2,
+    "novelty": 2,
+    "validation": 3
+  },
+  "source_review": {
+    "date": "2026-12-26",
+    "scope": "Answer-correctness experiments, training and prompt baselines, layer-localization controls, coupled distribution shifts and multiplicity limits."
+  },
+  "source_type": "paper",
+  "source_url": "https://doi.org/10.5281/zenodo.25595422",
+  "summary": "Experiments with OLMo-2, Qwen2.5 and Llama-3.1 found that a trained cross-family answer verifier did not reliably outperform simple untrained yes/no prompts. An apparent advantage from concentrating adaptation in middle layers also failed to survive matched native-model training controls. Changing the training dataset reduced some failures, but simultaneous changes in domain and answer balance prevent attributing the improvement to one cause.",
+  "title": "Matched controls remove a verifier’s apparent mid-depth advantage",
+  "verification_status": "verified"
+}

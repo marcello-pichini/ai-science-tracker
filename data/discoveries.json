@@ -202925,5 +202925,666 @@
     "summary": "A MACE interatomic potential enabled simulations in which polarization rotated under an electric field or interlayer sliding while the indium lattice remained ordered in defect-free β″-In₂Se₃. Central selenium motion preceded the larger structural response. The crystalline simulations did not reproduce the amorphization observed in nanowires and do not establish its experimental cause.",
     "title": "Simulations predict ordered-lattice polarization rotation in β″-In₂Se₃",
     "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Neuradicon hybrid learned and rule-based clinical-language pipeline; time-series forecasting models",
+    "evidence": {
+      "ai_role": "Neuradicon extracted clinical entities and negation from free-text reports and assigned pathology domains, making a nineteen-year domain-level workload analysis possible. Its previously published hybrid system includes learned text classification and tagging alongside rules.",
+      "evidence_urls": [
+        "https://www.medrxiv.org/content/10.64898/2026.12.22.26371277v1.full.pdf",
+        "https://doi.org/10.1016/j.cmpb.2025.108638"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "212,806 MRI head studies from 121,380 patients, sixteen domains and eight forecasting models; final 24 months withheld and five forecast origins. Domain growth was 10.6–20.0% annually; a median 77.8% came from total-volume growth. The pathology-aware composite had mean RMSE 17.37 versus 18.12 for the best separate-domain model, difference −0.75 (95% CI −2.39 to 0.70). Prior Neuradicon validation reported F1 0.94 on held-out and 0.96 on later prospective reports.",
+      "unknown": "Single-centre pre-pandemic completed-study counts measure workload, not disease incidence or referrals. Domains overlap; changing reporting style and repeated patient imaging can affect trends. No demographics were available. Prior NLP validation does not eliminate extraction errors in this cohort. Forecasts were assessed only up to 24 months, and prospective operational benefit remains untested."
+    },
+    "field": "medicine",
+    "id": "2026-12-neuroradiology-pathology-demand-growth",
+    "organization": "University College London; University College London Hospitals; Fujitsu Research of Europe",
+    "paper_url": "https://www.medrxiv.org/content/10.64898/2026.12.22.26371277v1.full.pdf",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Version 1 primary PDF: posted date, domain extraction, cohort, growth decomposition, held-out forecasting and limitations; original pipeline primary abstract for learned operations."
+    },
+    "source_type": "paper",
+    "source_url": "https://www.medrxiv.org/content/10.64898/2026.12.22.26371277v1",
+    "summary": "Learned clinical-language processing grouped 212,806 head MRI reports into sixteen pathology domains at one London neuroscience centre. All domains grew between 2002 and 2018, mostly because imaging volume increased rather than because the case mix changed. Forecasting total activity and dividing it by recent pathology shares performed as well on average as separate domain forecasts, while ignoring case mix was substantially worse.",
+    "title": "Report-derived pathology counts reveal neuroradiology workload growth",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Gradient-boosted SINR regression; cross-fitted counterfactual outcome models",
+    "evidence": {
+      "ai_role": "A gradient-boosted regressor learned SINR from radio measurements under trace-grouped cross-validation, supplying counterfactual neighbor-cell estimates for the policy-screening audit.",
+      "evidence_urls": [
+        "https://mdpi-res.com/d_attachment/network/network-07-00001/article_deploy/network-07-00001.pdf"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "retrospective or benchmark",
+      "tested": "After quality filtering, the corpora retained 92,126 measurements from 132 4G traces and 144,333 from 83 5G traces. SINR regression R-squared was 0.759 and 0.448. Each corpus was audited at 60 operating points with 500 sampled logs each. Conditional correction raised worst-case bound coverage from zero to 0.926 and 0.936.",
+      "unknown": "The reward combines model-estimated SINR, a standardized spectral-efficiency mapping and calibrated switching costs. It is not application throughput or a live deployment outcome. Only one neighbor and a one-dimensional policy class were audited. Deployment-regime shift remained unresolved, and continuous-monitoring validity could severely reduce acceptance power."
+    },
+    "field": "computer science",
+    "id": "2026-12-radio-counterfactual-certificate-coverage-failure",
+    "organization": "Mustansiriyah University",
+    "paper_url": "https://www.mdpi.com/2673-8732/7/1/1",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Primary PDF: explicit December 23 date, learned SINR mapping, trace-quality filters, counterfactual statistical comparisons, bound coverage and deployment/monitoring limitations."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.3390/network0004683582",
+    "summary": "A gradient-boosted radio model enabled trace-driven counterfactual audits of handover-policy screening on public 4G and 5G measurements. Standard doubly robust bounds fell below nominal coverage at 25 of 60 operating points on 4G and 21 on 5G. A conditional bias correction raised worst-case coverage, but the result concerns a modeled spectral-efficiency reward rather than measured gains for deployed users.",
+    "title": "Radio-network audit finds counterfactual screening can lose stated coverage",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Logistic regression; minimum-redundancy maximum-relevance feature selection; SHAP",
+    "evidence": {
+      "ai_role": "Learned classifiers predicted binary puzzle outcomes from EEG features. Feature selection and SHAP attribution linked predictive signals to task-versus-rest changes and helped formulate a tentative two-stage cognitive interpretation.",
+      "evidence_urls": [
+        "https://arxiv.org/pdf/2612.39227v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "Twenty-one participants attempted the same 23 puzzles. Participant-separated evaluation compared six classifier families; logistic regression achieved the highest all-feature accuracy. Full-data feature and time-window selection leaked outcome information. Repeating feature selection within training folds reduced puzzle-agnostic accuracy to 58.4%, against a 53.0% majority-class baseline.",
+      "unknown": "The corrected analysis does not remove every possible tuning bias, and no independent cohort validated the cognitive interpretation. The small, predominantly male sample and loss of 13% of collected data limit generalization. Attribution is not a causal neural mechanism, and checkmate puzzles do not represent all multi-step cognition."
+    },
+    "field": "biology",
+    "id": "2026-12-pre-move-eeg-chess-prediction-leakage-limit",
+    "organization": "University of Bath",
+    "paper_url": "https://arxiv.org/pdf/2612.39227v1",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Primary version 1 PDF: dated footer, participants, classifiers, participant-separated evaluation, feature interpretation and explicit data-leakage correction in limitations."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.39227v1",
+    "summary": "A study of 21 people attempting 23 chess puzzles used learned classifiers to relate pre-move EEG features to puzzle success. The authors identified leakage from selecting features and timing windows before cross-validation: reported puzzle-agnostic accuracy fell from 70.7% to 58.4% when feature selection was repeated within training folds. EEG patterns motivate a tentative cognitive account, without establishing robust prediction in new people or other tasks.",
+    "title": "Pre-move EEG study finds limited chess-outcome prediction after leakage correction",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "GPT, Gemini and Grok language models; GPT-4.1 synthetic scenario generation",
+    "evidence": {
+      "ai_role": "Language models selected which natural-language scenario preserved a reference relational structure. GPT-4.1 verbalized predefined relations; programmatic answer keys and sentence checks constrained the synthetic stimuli. Controlled domain congruency isolated sensitivity to surface cues.",
+      "evidence_urls": [
+        "https://arxiv.org/pdf/2612.40670v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "Thirteen models, five structure families and nine domains, with three repeated runs; congruent versus incongruent answer-domain controls and entity-count, embedding-similarity, wording and degree-sequence controls. Human sentence validation reported 99.23% mean accuracy on 260 sentences.",
+      "unknown": "Synthetic language scenarios and a limited set of structure families do not establish human-like representations or real-world transfer. GPT-4.1 generated the wording. Sentence validation does not validate every inference task or eliminate all lexical cues. Effects vary by model family and task; stronger small variants show that model size alone does not explain the pattern."
+    },
+    "field": "computer science",
+    "id": "2026-12-llm-structural-transfer-domain-cues",
+    "organization": "KAIST",
+    "paper_url": "https://arxiv.org/pdf/2612.40670v1",
+    "publication_date": "2026-12-24",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Version 1 primary PDF: dated footer, synthetic scenario construction, model experiments, Table 2, control analyses and stated comparison limits."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.40670v1",
+    "summary": "Controlled synthetic scenarios showed that matching a question’s subject domain could strongly distract some language models from the underlying relational structure. GPT-4.1-nano accuracy fell from 0.91 when the correct answer shared the reference domain to 0.02 when an incorrect answer shared it; GPT-5.4 remained at 0.99 in both conditions. The finding concerns the tested language tasks, rather than a direct comparison with human cognition.",
+    "title": "Domain cues expose uneven structural transfer in language models",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Gaussian-process regression with fitted covariance parameters",
+    "evidence": {
+      "ai_role": "Gaussian-process regression learned the amplitude, timescale and mean of outburst light curves by marginal likelihood to supply a common luminosity proxy. Gaussian-process timing noise was fitted jointly with orbital and spin parameters.",
+      "evidence_urls": [
+        "https://arxiv.org/pdf/2612.39665v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "The analysis combined outbursts in 2008, 2015, 2021 and 2024. The 2008 phase-coherent fit used 285 pulse arrival times. Independent timing fits agreed within 0.15 standard deviations, and synthetic-data tests and separate instrument measurements supported the solution. The combined orbital period was 31.36636 ± 0.00011 days.",
+      "unknown": "The results depend on adopted spin and covariance models and a calibrated luminosity proxy. Distance and bolometric corrections affect luminosity normalization; differences between outbursts can affect interpretation. Predicted future periastron times were not validated by future observations."
+    },
+    "field": "astronomy",
+    "id": "2026-12-gaussian-process-pulsar-long-orbit",
+    "organization": "Midnapore City College",
+    "paper_url": "https://arxiv.org/pdf/2612.39665v1",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Primary version 1 PDF: dated title page, learned Gaussian-process light-curve regression, timing model, orbit/torque results, cross-checks and systematic limitations."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.39665v1",
+    "summary": "Gaussian-process regression and timing-noise modeling supported a joint analysis of four outbursts of the X-ray pulsar 2S 1553−542. The analysis produced a sixteen-year orbital ephemeris and a spin-up–luminosity exponent of 1.30 ± 0.07, steeper than the standard slow-rotator prediction. Luminosity calibration and timing-model assumptions remain sources of uncertainty.",
+    "title": "Gaussian-process timing sharpens a pulsar’s sixteen-year orbital ephemeris",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "ChatGPT, Claude, Gemini and search-page AI answers; language-model entity extraction",
+    "evidence": {
+      "ai_role": "Generative services supplied named recommendations to Korean questions, and language-model parsing resolved recommendations into entities for longitudinal comparison of answer sets and category rankings.",
+      "evidence_urls": [
+        "https://assets-eu.researchsquare.com/files/rs-12115519/v1/0f1ba6c2-aee3-495e-b2ca-f25fabb14300.pdf"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "Nine published editions spanned October 18–December 13, 2026; eight weekly runs supplied 1,091,126 question/service/entity rows. Weekly answer-set Jaccard similarity ranged from 0.30 to 0.43. Rebuilt one-run rankings retained about 6.9 of ten entities the next week, compared with 7.8–8.3 after pooling four runs.",
+      "unknown": "The study concerns one vendor-operated Korean index with a short series and changing panel, parsing and entity-resolution rules. Each question/service pair was sampled once weekly. Overlapping ranking windows inflate apparent stability, and the intervals do not estimate between-occasion variation. The author operates the index and related paid services."
+    },
+    "field": "humanities",
+    "id": "2026-12-korean-ai-recommendation-weekly-turnover",
+    "organization": "Across Inc.",
+    "paper_url": "https://doi.org/10.21203/rs.3.rs-12115519/v1",
+    "publication_date": "2026-12-24",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Primary version 1 PDF: posted date, national-question corpus, weekly sampling, panel changes, ranking overlap, answer-set comparisons, limitations and competing interests."
+    },
+    "source_type": "paper",
+    "source_url": "https://www.researchsquare.com/article/rs-12115519/v1",
+    "summary": "Across nine weekly editions of a Korean recommendation index, individual AI answers repeated less than half their named entities a week later. Consecutive rankings retained 90.2% of their top ten when windows were full, but those editions shared three of four underlying runs; disjoint four-week windows retained 78.6%. One response per service and week cannot separate answer randomness from real change.",
+    "title": "Korean AI-answer index shows substantial week-to-week recommendation turnover",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Learned attention-plan image captioner; BLIP-2, InstructBLIP and Qwen2.5-VL",
+    "evidence": {
+      "ai_role": "Learned captioners generated image descriptions under attention interventions; held-out references, unrelated target captions and matched controls separated target fitting from transferable visual information.",
+      "evidence_urls": [
+        "https://arxiv.org/pdf/2612.38642v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "Three training seeds and 1,000 images in the primary captioner experiment; held-out-reference and shuffled-target comparisons, plus controlled-fault repair and three pretrained vision-language models.",
+      "unknown": "The custom captioner is a diagnostic interface, and its learned attention predictor had no established advantage over uniform plans. Three seeds and one dataset do not establish generality. Reference-based metrics do not measure factual correctness. Fault repair used privileged mask information and does not establish autonomous detection of ordinary errors; matching and selection uncertainty limit causal interpretation."
+    },
+    "field": "computer science",
+    "id": "2026-12-held-out-caption-oracle-gains",
+    "organization": "University of Bonn; Fraunhofer IAIS; Lamarr Institute",
+    "paper_url": "https://arxiv.org/pdf/2612.38642v1",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Version 1 primary text: captioner operations, held-out and shuffled-target experiments, Table II, pretrained-model comparisons and limitations; version-specific submission date."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.38642v1",
+    "summary": "In a controlled image-captioning study, most apparent improvement from optimizing attention toward a reference caption disappeared when evaluated against other valid captions. Across three training seeds and 1,000 images, the ROUGE-1 gap fell from 0.1145 with best-of-five selection to 0.0105 on held-out references. Unrelated targets could also produce apparently favorable scores, limiting their interpretation as recoverable image understanding.",
+    "title": "Held-out captions sharply reduce apparent attention-oracle gains",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "AlphaFold 3 structural prediction; Cellpose nuclei segmentation",
+    "evidence": {
+      "ai_role": "AlphaFold supplied initial component structures fitted to experimental complex maps. A pretrained Cellpose nuclei model supported cell-number normalization in surface-expression imaging.",
+      "evidence_urls": [
+        "https://assets-eu.researchsquare.com/files/rs-12096231/v1_covered_d678d1ca-8bee-4dba-869d-64ce0715f387.pdf"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "direct test",
+      "tested": "Two transporter–G-protein states were resolved at 2.93 and 3.17 angstrom resolution. Cellular imaging and binding measurements supported direct association; co-expression increased transporter surface expression.",
+      "unknown": "Predicted starting models do not independently establish a binding interface. Cellular evidence came from heterologous expression; physiological importance across native tissues and clinical effects were not demonstrated."
+    },
+    "field": "biology",
+    "id": "2026-12-alphafold-dopamine-transporter-gprotein-complex",
+    "organization": "University of Copenhagen",
+    "paper_url": "https://doi.org/10.21203/rs.3.rs-12096231/v1",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 3,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Primary version 1 PDF: posted date, AlphaFold starting models, Cellpose normalization, structural maps, binding/imaging results and limitations."
+    },
+    "source_type": "paper",
+    "source_url": "https://www.researchsquare.com/article/rs-12096231/v1",
+    "summary": "AlphaFold starting models fitted to experimental cryo-electron microscopy maps helped resolve the human dopamine transporter bound to G-protein βγ in two inward-facing states. Imaging and binding measurements supported direct association. Predicted structures supplied starting coordinates rather than independent proof of the interface.",
+    "title": "AI-assisted structural analysis resolves dopamine-transporter interaction with G proteins",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Two-stage XGBoost gradient-boosted decision trees",
+    "evidence": {
+      "ai_role": "Cascaded XGBoost classifiers learned lighting classes from satellite spectral and texture features and geographic context, enabling regional mapping and comparison with population grids.",
+      "evidence_urls": [
+        "https://mdpi-res.com/d_attachment/remotesensing/remotesensing-19-00018/article_deploy/remotesensing-19-00018.pdf"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "retrospective or benchmark",
+      "tested": "Training and testing used 577 spectrometer-labeled sites in three Shenzhen districts, split 80%/20%, with eight-fold training cross-validation. Held-out overall accuracy was 0.90 and Kappa 0.83. Mapping of 2021–2025 satellite imagery showed medium-temperature dominance and higher population density in high-temperature lighting areas.",
+      "unknown": "Ground samples were geographically limited and favored relatively uniform lighting. Spatial dependence in random splits, mixed light sources at 40 m resolution and mismatched observation dates limit generalization. Population allocation assumes uniform density inside grid cells; no personal exposure or health outcome was measured."
+    },
+    "field": "climate",
+    "id": "2026-12-xgboost-greater-bay-night-light-temperature",
+    "organization": "Sun Yat-Sen University; Changsha University of Science and Technology",
+    "paper_url": "https://www.mdpi.com/2072-4292/19/1/18",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Primary PDF: explicit December 23 publication date, two-stage XGBoost, 577 ground samples, held-out accuracy, regional mapping, population allocation and limitations."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.3390/rs0004704386",
+    "summary": "A two-stage XGBoost classifier mapped low-, medium- and high-color-temperature nighttime lighting across the Guangdong–Hong Kong–Macao Greater Bay Area. Medium-temperature lighting occupied 69.49% of illuminated area; high-temperature lighting covered less area but coincided with the highest population density. These spatial associations estimate potential exposure, not individual light dose or health effects.",
+    "title": "Satellite mapping links high-color-temperature lighting to denser population",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Gemma 4 31B IT; Jev binary screening",
+    "evidence": {
+      "ai_role": "Gemma extracted named tools, aspect-specific sentiment and reported choices; Jev screened candidate comments. Linking labels to authors enabled comparison of comment-weighted and author-weighted community estimates.",
+      "evidence_urls": [
+        "https://arxiv.org/pdf/2612.38758v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "The corpus covered February 2025–June 2026. Separate 400-comment validation samples assessed opinion and choice extraction against adjudicated references; complete opinion-tuple F1 was 0.641 and directed-choice F1 0.643. Across 21 tools, sentiment and directional choice balance correlated at Spearman rho 0.78, with a 95% interval of 0.45–0.94.",
+      "unknown": "One subreddit is not representative of all programmers. Labels were used without error correction, and model-assisted reference adjudication and shared extraction errors limit validation. Frequency-prioritized name resolution was less complete in the long tail. Reported recommendations and moves do not verify behavior or market share."
+    },
+    "field": "humanities",
+    "id": "2026-12-gemma-reddit-coding-tool-author-concentration",
+    "organization": "University of Regensburg",
+    "paper_url": "https://arxiv.org/pdf/2612.38758v1",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Primary version 1 PDF: dated footer, extraction and screening models, adjudicated validation, author-weighted results, choice association and limitations."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.38758v1",
+    "summary": "Gemma 4 extracted tool-specific evaluations and reported choices from 399,346 Reddit comments. For most tools, prolific evaluators were more positive than other contributors, making evaluation-weighted summaries more favorable than author-weighted summaries. Among 21 tools, net sentiment correlated with reported destination-versus-origin balance. These are patterns in one community’s expressed opinions, not objective tool quality or verified adoption.",
+    "title": "AI analysis finds prolific commenters skew coding-tool community sentiment",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "HARBOR hierarchical Bayesian autoregressive network inference",
+    "evidence": {
+      "ai_role": "A fitted hierarchical Bayesian autoregressive model inferred individual time-varying molecular networks while conditioning on clinical covariates, enabling comparisons of estimated relationships across patient groups.",
+      "evidence_urls": [
+        "https://www.researchsquare.com/article/rs-12215292/v1.pdf"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "Network recovery was evaluated in synthetic data and the DREAM4 benchmark. Retrospective applications included 30 trauma patients with respiratory distress and 13 without, plus 216 COVID-19 survivors and 28 non-survivors. The model estimated context-dependent differences in molecular associations.",
+      "unknown": "The associations are hypothesis-generating and lack independent biological validation. Linear dynamics, time discretization, small groups, indirect circulating-molecule measurements and unmeasured treatments can affect inferred networks. Plasma-to-plasma edges must not be interpreted as biochemical reactions."
+    },
+    "field": "biology",
+    "id": "2026-12-harbor-critical-illness-molecular-network-associations",
+    "organization": "Emory University; Duke University",
+    "paper_url": "https://doi.org/10.21203/rs.3.rs-12215292/v1",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Primary version 1 PDF: posted date, learned Bayesian networks, simulation validation, trauma/COVID-19 cohort sizes, model-estimated associations and limitations."
+    },
+    "source_type": "paper",
+    "source_url": "https://www.researchsquare.com/article/rs-12215292/v1",
+    "summary": "HARBOR learned time-varying molecular networks from longitudinal trauma and COVID-19 data. It estimated differences involving tryptophan and lysophosphatidylcholines associated with respiratory distress or mortality. These model-derived associations generate biological hypotheses; they do not establish biochemical reactions, causal treatment effects or validated therapeutic targets.",
+    "title": "Bayesian model estimates altered molecular associations in critical illness",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "PITT-based grid-token neural operator with learned attention",
+    "evidence": {
+      "ai_role": "The trained neural operator was the experimental system. Targeted attention masking and matched-control interventions tested whether learned attention used physically relevant locations rather than merely displaying correlated attention maps.",
+      "evidence_urls": [
+        "https://arxiv.org/pdf/2612.39322v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "direct test",
+      "tested": "Three training seeds were evaluated across multi-jump Burgers, single-interface and variable-coefficient advection scenarios. Two of three seeds met all four specified criteria in the multi-jump case. Single-interface tracking was contracted, while short-gap advection correlations reversed sign across seeds. A parameter-matched convolution comparison did not support a general accuracy advantage.",
+      "unknown": "Masking ratios were unstable when control damage was nearly zero. Some diagnostic criteria were revised, and additional interventions failed their positive control, leaving the cause of partial tracking unresolved. Results concern this architecture and these simulated scenarios; they do not establish universal attention behavior, a validated physical mechanism or a broadly superior numerical method."
+    },
+    "field": "computer science",
+    "id": "2026-12-attention-transport-path-tracking-boundaries",
+    "organization": "Affiliation not reported",
+    "paper_url": "https://arxiv.org/pdf/2612.39322v1",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Empirical trained-model response, masking controls, seed-specific consistency, scenario and time-gap boundaries, diagnostic limitations and unreported author affiliation."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.39322v1",
+    "summary": "Interventions on a trained PITT-based neural operator found attention aligned with expected transport paths in one multi-jump flow setting, but the behavior was partial in single-interface cases. In a second transport setting, alignment reversed at short time gaps, failing the study’s consistency criterion. These model-response findings do not establish universal physical reasoning or a general accuracy advantage over convolution.",
+    "title": "Attention follows transport paths only in some tested regimes",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "DINOv2 ViT-L/14 feature extraction with HDBSCAN clustering",
+    "evidence": {
+      "ai_role": "Pretrained DINOv2 embeddings represented visual structure across thousands of scanned drawings. Reduced embeddings and density-based clustering enabled a large-scale comparison of recurring geometric motifs, followed by human thematic interpretation.",
+      "evidence_urls": [
+        "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0343853"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "retrospective or benchmark",
+      "tested": "The retrospective archive analysis retained 9,700 drawings after filtering. Its selected clustering assigned 59.1% to 15 groups; 12 groups predominantly contained geometries, including six outside the classic Klüver categories. Cluster validity, visual separability and interpretability informed selection rather than a single objective optimum.",
+      "unknown": "Drawings could not be linked to stroboscopic versus non-stroboscopic sessions or unique individuals. Prior drawings were visible in a shared reflection space, and recollection, interpretation and drawing ability could affect content. Two-author consensus labels lacked independent reliability testing; 40.9% of drawings remained unclustered. The analysis does not validate subjective experience or establish a neural mechanism."
+    },
+    "field": "biology",
+    "id": "2026-12-dinov2-dreamachine-drawing-geometries",
+    "organization": "University of Sussex; Canadian Institute for Advanced Research; University of Glasgow; Collective Act",
+    "paper_url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0343853",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Public-drawing archive, learned visual embeddings, selected clustering, geometric categories, session-label omissions and interpretation limits."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.1371/journal.pone.0343853",
+    "summary": "DINOv2 image features helped group 9,700 drawings made after Dreamachine public sessions, revealing recurring shapes beyond the classic geometric categories used in hallucination research. The selected solution assigned 5,736 drawings to 15 clusters. Missing session labels, possible copying and subjective cluster interpretation prevent treating these drawings as verified hallucinations or isolating an effect of stroboscopic light.",
+    "title": "AI maps recurring geometries in 9,700 experiential drawings",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "LoRA-adapted OLMo-2-7B and Qwen2.5-7B answer verifiers",
+    "evidence": {
+      "ai_role": "LoRA-trained language models judged answer correctness across generator families. Layer-restricted adaptation and matched native-model controls tested whether the apparent middle-layer advantage reflected a stable localization of verification ability.",
+      "evidence_urls": [
+        "https://zenodo.org/api/records/25595422/files/main.pdf/content"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "direct test",
+      "tested": "PopQA-trained verifiers were compared with untrained prompts, likelihood baselines and balanced TriviaQA retraining, including a blind Llama-3.1-8B answer-selection test. Simple yes/no prompts matched or edged the PopQA ensemble. Matched native Qwen controls won or tied seven of eight main adapted out-of-domain comparisons, and no best-of-eight selection gains survived the reported multiple-comparison corrections.",
+      "unknown": "Each training condition used one training seed. Dataset domain, correctness balance and other distribution changes covaried, so retraining gains do not isolate a causal base-rate effect. The tests concern selected question-answer datasets and models; they do not establish a universal failure of trained verification or a general layer-localization mechanism."
+    },
+    "field": "computer science",
+    "id": "2026-12-cross-family-verifier-matched-depth-controls",
+    "organization": "Independent Researcher",
+    "paper_url": "https://zenodo.org/api/records/25595422/files/main.pdf/content",
+    "publication_date": "2026-12-24",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Answer-correctness experiments, training and prompt baselines, layer-localization controls, coupled distribution shifts and multiplicity limits."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.5281/zenodo.25595422",
+    "summary": "Experiments with OLMo-2, Qwen2.5 and Llama-3.1 found that a trained cross-family answer verifier did not reliably outperform simple untrained yes/no prompts. An apparent advantage from concentrating adaptation in middle layers also failed to survive matched native-model training controls. Changing the training dataset reduced some failures, but simultaneous changes in domain and answer balance prevent attributing the improvement to one cause.",
+    "title": "Matched controls remove a verifier’s apparent mid-depth advantage",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "GPT-5.6 language model and GPT-audio-1.5 speech model",
+    "evidence": {
+      "ai_role": "GPT-5.6 generated and evaluated routine suggestions and messages; GPT-audio-1.5 transcribed and summarized speech within the child–parent planning and reflection workflow.",
+      "evidence_urls": [
+        "https://arxiv.org/pdf/2612.40436v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "direct test",
+      "tested": "Sixteen South Korean dyads used the system at home for three weeks. Interaction logs, repeated parent reports, child self-efficacy ratings and family interviews supported the reported interactional roles. Parents reported greater routine independence and commitment over time.",
+      "unknown": "There was no randomized comparison or component ablation. Structured tracking, rewards, parental involvement and AI mediation cannot be separated. The small, culturally specific sample and adapted child survey measures limit generalization; trust and reliance risks were not established as quantified clinical outcomes."
+    },
+    "field": "other",
+    "id": "2026-12-domo-child-parent-routine-agent-roles",
+    "organization": "University of Michigan; Virginia Tech; NAVER AI Lab; Dodakim Child Development Center",
+    "paper_url": "https://arxiv.org/pdf/2612.40436v1",
+    "publication_date": "2026-12-24",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Deployed model identities, participant selection, home-use protocol, survey and thematic analyses, interactional roles and study limitations."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.40436v1",
+    "summary": "In a three-week home deployment with 16 child–parent dyads involving children with ADHD, Domo supported joint routine planning, tracking and reflection. Family interviews suggested two roles: moderating discussion when parents were involved and prompting children on parents’ behalf when they took a more hands-off approach. The uncontrolled, multicomponent study cannot isolate AI effects or establish ADHD treatment benefit.",
+    "title": "Home study finds different roles for an AI routine companion",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "HippUnfold v2 deep-learning tissue segmentation",
+    "evidence": {
+      "ai_role": "HippUnfold v2 segmented tissue and reconstructed unfolded hippocampal surfaces, providing corresponding vertices across individuals for lifespan and cross-disorder morphology comparisons.",
+      "evidence_urls": [
+        "https://www.biorxiv.org/content/10.64898/2026.12.22.773976v1.full.pdf"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "The healthy reference comprised 37,963 MRI scans from 34,973 people aged 4–90 across 156 sites. Disease maps used 7,421 scans from 7,203 patients. The volume lifespan and disease axes correlated spatially at r = 0.63; spatial-permutation and matched-control null analyses supported the association.",
+      "unknown": "The largely cross-sectional analysis cannot establish causal vulnerability or track an individual disease course. Shared axis scores omit more localized differences, and adult reference-map correlations do not prove cellular mechanisms. Infancy, ages above 90 and disorders outside the sample were not characterized."
+    },
+    "field": "medicine",
+    "id": "2026-12-hippunfold-hippocampal-lifespan-disease-axis",
+    "organization": "Anhui Medical University; McGill University; Capital Medical University; Beijing Normal University",
+    "paper_url": "https://www.biorxiv.org/content/10.64898/2026.12.22.773976v1.full.pdf",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 3,
+      "novelty": 3,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Deep-learning segmentation and anatomical quality control, reference trajectories, disorder maps, shared spatial axes, null tests and cross-sectional limitations."
+    },
+    "source_type": "paper",
+    "source_url": "https://www.biorxiv.org/content/10.64898/2026.12.22.773976v1",
+    "summary": "HippUnfold deep-learning segmentation enabled fine-scale hippocampal comparisons across 34,973 healthy individuals and 7,203 patients in 14 diagnostic groups. Locations with larger fitted changes across the healthy lifespan tended to show greater shared disease-related volume loss. The spatial association does not establish that normal growth causes disease vulnerability or provide an individual diagnosis.",
+    "title": "AI-assisted maps link hippocampal lifespan change to shared disease patterns",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "LASSO, ridge and elastic-net regression with nested donor-level validation",
+    "evidence": {
+      "ai_role": "Nested regularized regression selected baseline platelet predictors and supplied donor-specific scores to a growth-factor trajectory model, allowing a held-out-donor test of whether the learned multistage prediction added useful information.",
+      "evidence_urls": [
+        "https://www.frontiersin.org/journals/bioengineering-and-biotechnology/articles/10.3389/fbioe.2026.2046559/full"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "retrospective or benchmark",
+      "tested": "Leave-one-donor-out evaluation covered 660 measurements across 11 donors, three growth factors, two storage conditions and ten time points. Preprocessing, PCA and tuning were repeated within training donors. LASSO was selected in all outer folds; the resulting multistage predictor did not outperform the simpler platelet-only model.",
+      "unknown": "Only 11 donors were available and all performance estimates were internal. Resampling fixed out-of-fold predictions did not capture full model-fitting uncertainty, and some curve parameters were weakly identified. Concentrations were not functional potency measurements; external and biological-activity validation remain necessary."
+    },
+    "field": "medicine",
+    "id": "2026-12-platelet-plasma-growth-factor-predictive-limits",
+    "organization": "Linkou Chang Gung Memorial Hospital; Chang Gung University; National Tsing Hua University",
+    "paper_url": "https://www.frontiersin.org/journals/bioengineering-and-biotechnology/articles/10.3389/fbioe.2026.2046559/full",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Donor-level data, nested predictor selection, trajectory and baseline comparisons, factor-specific results, calibration and concentration-versus-potency limitations."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.3389/fbioe.2026.2046559",
+    "summary": "In platelet-rich plasma from 11 donors, nested prediction models found that baseline platelet count carried different amounts of information for different post-thaw growth factors. Baseline EGF measurements improved EGF prediction substantially, while the multistage model did not improve on a simpler platelet-count model. These internally validated concentration estimates do not establish biological activity or justify replacing biochemical assays.",
+    "title": "Platelet-based models show growth-factor-specific limits in stored plasma",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Regularized linear discriminant analysis and a Hebbian neural-circuit model",
+    "evidence": {
+      "ai_role": "A learned neural-circuit model predicted alignment during sleep. Regularized LDA classifiers trained on REM cue responses and tested on waking EEG measured the added temporal prediction in an existing human dataset.",
+      "evidence_urls": [
+        "https://www.biorxiv.org/content/10.64898/2026.05.27.728344v2.full.pdf"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "retrospective or benchmark",
+      "tested": "The version-two analysis used 14 participants with adaptation and experimental nights. Mean decoding AUC increased by 0.132 from the first to second half of the experimental night, with a one-sided participant-level exact sign-flip test significant after correction across two night tests. No corresponding positive change was supported on the adaptation night.",
+      "unknown": "Time regions were selected from full-night differences in the same participants used for the within-night analysis, and waking trials were reused across temporal windows. The reanalysis is not independent replication, a demonstrated between-night difference in the temporal change, or proof of the simulated replay mechanism. The earlier theoretical results were already public in June."
+    },
+    "field": "biology",
+    "id": "2026-12-rem-eeg-within-night-task-representation-alignment",
+    "organization": "RIKEN Center for Brain Science; University of Tokyo; University of Toyama",
+    "paper_url": "https://www.biorxiv.org/content/10.64898/2026.05.27.728344v2.full.pdf",
+    "publication_date": "2026-12-24",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 2
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Version-two human EEG extension versus June version one, regularized LDA cross-decoding, temporal windows, same-participant region selection and participant-level tests."
+    },
+    "source_type": "paper",
+    "source_url": "https://www.biorxiv.org/content/10.64898/2026.05.27.728344v2",
+    "summary": "A December revision added human EEG evidence to an earlier neural-circuit model of schema learning. In 14 participants, linear discriminant classifiers found increasing transfer of left/right task information from REM-sleep cue responses to waking motor-imagery activity across the experimental night. The association is consistent with representational alignment, but does not establish causal replay or the proposed circuit mechanism.",
+    "title": "Sleep EEG reanalysis finds increasing alignment with waking task information",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "ResNet, VGG, GoogLeNet, MobileViT, BERT and RoBERTa classifiers",
+    "evidence": {
+      "ai_role": "Trained image and text classifiers supplied the experimental system. Controlled feature-frequency and label interventions measured whether a feature was retained only on training examples or generalized to new examples.",
+      "evidence_urls": [
+        "https://arxiv.org/pdf/2612.38506v1"
+      ],
+      "publication_status": "Preprint",
+      "test_type": "direct test",
+      "tested": "Experiments across six image/text datasets and multiple model families used five seeds. Models fit training labels closely, but fixed and randomly assigned incorrect labels produced different feature-level responses. Fixed incorrect labels supported transfer toward the new label; random incorrect labels suppressed feature memorization and feature generalization.",
+      "unknown": "Each experiment manipulated one artificial feature at a time, using operational thresholds to classify feature-level behavior. The result does not establish universal behavior for natural or interacting features, and a fixed incorrect label must not be conflated with randomly varying label noise."
+    },
+    "field": "computer science",
+    "id": "2026-12-fixed-random-label-noise-feature-associations",
+    "organization": "North Carolina State University",
+    "paper_url": "https://arxiv.org/pdf/2612.38506v1",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 3,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Empirical feature and label interventions, fixed-versus-random noise comparisons, datasets, repeated seeds and single-feature limitations."
+    },
+    "source_type": "paper",
+    "source_url": "https://arxiv.org/abs/2612.38506v1",
+    "summary": "Controlled image and text experiments separated learning a feature in training examples from applying it to unseen examples. Random incorrect labels suppressed both behaviors, while assigning the same incorrect label redirected the feature association toward that label and reduced retention of the original association. The result concerns isolated artificial features and does not establish the same behavior for interacting natural features.",
+    "title": "Fixed and random label noise alter learned features differently",
+    "verification_status": "verified"
+  },
+  {
+    "added_date": "2026-12-26",
+    "ai_technology": "Random forest classifier and LASSO gene prioritization",
+    "evidence": {
+      "ai_role": "A random forest assigned gene importance, jointly with protein-interaction network analysis, to select representative interferon-response and cell-death genes for separate-cohort expression measurements. The learned selection supported targeted biological validation; the broader transcriptomic scores also used conventional differential-expression and gene-set analyses.",
+      "evidence_urls": [
+        "https://doi.org/10.1002/mco2.71282"
+      ],
+      "publication_status": "Peer-reviewed paper",
+      "test_type": "direct test",
+      "tested": "The discovery cohort comprised 19 patients with lupus, 20 with rheumatoid arthritis and 16 healthy controls. Independent RNA sequencing in 14 lupus patients and 14 controls supported coordinated interferon and cell-death transcriptional patterns. In another separately recruited validation cohort, the selected gene panels were elevated in lupus and their average expression correlated at r=0.6539, p<0.0001. The study also included protein and cell measurements.",
+      "unknown": "The study is retrospective and correlative. Rheumatoid-arthritis controls were approximately 20 years older, medication exposure was heterogeneous and complete standardized treatment records were unavailable. Separate validation cohorts were recruited, but assay-specific participant counts are not unambiguously mapped in the main report. Transcriptomic and protein markers do not by themselves establish bona fide PANoptosis or a causal role for the selected genes. Incremental diagnostic value beyond established clinical biomarkers remains unvalidated."
+    },
+    "field": "medicine",
+    "id": "2026-12-random-forest-lupus-neutrophil-marker-validation",
+    "organization": "First Affiliated Hospital of Hebei North University; Beijing Hospital; Chinese Academy of Medical Sciences; Peking Union Medical College Hospital; Peking Union Medical College",
+    "paper_url": "",
+    "publication_date": "2026-12-23",
+    "relevance": {
+      "impact": 2,
+      "novelty": 2,
+      "validation": 3
+    },
+    "source_review": {
+      "date": "2026-12-26",
+      "scope": "Learned gene prioritization, separate-cohort measurements, correlative interpretation and clinical confounding."
+    },
+    "source_type": "paper",
+    "source_url": "https://doi.org/10.1002/mco2.71282",
+    "summary": "Random forest and protein-network analysis helped prioritize interferon-response and cell-death genes for measurement in a separate patient cohort. The selected panels were elevated in lupus, and their average expression was positively correlated across the validation cohort. This validates a measured gene-expression pattern; it does not establish a causal cell-death mechanism or prove coordinated PANoptosis.",
+    "title": "Gene selection helps validate cell-death signatures in lupus",
+    "verification_status": "verified"
   }
 ]

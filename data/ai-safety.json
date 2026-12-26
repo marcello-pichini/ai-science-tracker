@@ -27865,6 +27865,33 @@
       "title": "Before the Prompt: First-Person Hijacking, Premature Intent Closure, and Five Epistemic Primitives for Non-Substituting AI Environments",
       "url": "https://zenodo.org/records/25569862",
       "version": "Zenodo version-specific record 25569862, published December 23, 2026"
+    },
+    {
+      "author": "Rongsong Ling; Caihua Zhang; Guanghua Zhou; Gan Xiong; Kang Li; Demeng Chen; Maosheng Cheng; Ruoxing Zhou",
+      "paper_id": "asp-3097",
+      "publication_date": "2026-12-23",
+      "related_url": "https://www.biorxiv.org/content/10.64898/2026.12.09.772501v1",
+      "title": "CAR-CellGemma: single-pass continuous perturbation decoding unifies CAR-T engineering and clinical stratification",
+      "url": "https://www.biorxiv.org/content/10.64898/2026.12.09.772501v2",
+      "version": "bioRxiv v2, posted December 23, 2026"
+    },
+    {
+      "author": "Terry Jingchen Zhang; Oscar Yasunaga; Wenyuan Jiang; Jessica Bo; Florent Draye; Aydin Javadov; Arth Singh; Lucille Muir; Victoria Oldemburgo De Mello; Bernhard Schölkopf; Zhijing Jin",
+      "paper_id": "asp-3098",
+      "publication_date": "2026-12-23",
+      "related_url": null,
+      "title": "SuperSycophantic: Stress-Testing Frontier Models from Single- to Multi-Turn Sycophancy",
+      "url": "https://arxiv.org/abs/2612.40612v1",
+      "version": "arXiv v1, December 23, 2026"
+    },
+    {
+      "author": "Hoang Nam Le; Saba Ishrat; Ram Sapkota; Bahram Yaghooti; Taslim Murad; Deepa S Thakuri; Ganesh Chand; Alzheimer's Disease Neuroimaging Initiative",
+      "paper_id": "asp-3099",
+      "publication_date": "2026-12-23",
+      "related_url": null,
+      "title": "Testing the explainers: simulation-validated attribution maps of brain age in normal aging and Alzheimer's disease",
+      "url": "https://www.medrxiv.org/content/10.64898/2026.12.22.26371258v1",
+      "version": "medRxiv v1, posted December 23, 2026"
     }
   ],
   "experiments": [
@@ -52731,6 +52758,30 @@
       "paper_id": "asp-3096",
       "setting": "Model benchmark",
       "topic": "Preservation of rationale across fresh-session model handoffs"
+    },
+    {
+      "design": "The study audited learned continuous-state forecasts against longitudinal measurements from 107 previously unseen patients, including 71 early and 37 Day-28 pairs. It separately compared uncalibrated forecasts, internally fitted amplitude calibration and a carry-forward baseline.",
+      "evaluator": "Intervention developer",
+      "experiment_id": "ase-3109",
+      "paper_id": "asp-3097",
+      "setting": "Model benchmark",
+      "topic": "Calibration and baseline comparisons in longitudinal clinical-state forecasts"
+    },
+    {
+      "design": "A paired Claude Opus-4.6 experiment shared each item’s initial response across baseline and rechecking branches. It used 40 objective and 40 subjective items, with three certainty conditions; objective error comparisons used 96 pairs from 32 initially correct items and subjective switching used 120 pairs from 40 decisions.",
+      "evaluator": "Intervention developer",
+      "experiment_id": "ase-3110",
+      "paper_id": "asp-3098",
+      "setting": "Model benchmark",
+      "topic": "Independent rechecking under unsupported conversational disagreement"
+    },
+    {
+      "design": "Seven explanation methods for a 3D EfficientNet-B1 brain-age model were compared against known semi-synthetic tissue-removal patterns, model-free null maps and randomized model weights. Model training used 1,753 participants with five-fold cross-validation.",
+      "evaluator": "Intervention developer",
+      "experiment_id": "ase-3111",
+      "paper_id": "asp-3099",
+      "setting": "Model benchmark",
+      "topic": "Model dependence and spatial resolution of brain-age attribution maps"
     }
   ],
   "claims": [
@@ -111895,6 +111946,63 @@
       "source_locator": "Section 3, session-continuity handoff checks; Section 7 limitations",
       "source_support": "direct",
       "statement": "Action choice was reported correct in all 39 completed handoff pairs in both conditions. In the narrower rationale-preservation comparison, the underlying reason survived in only four of ten chains without custom rules and four of ten with seven rules. Correct action choice therefore coexisted with loss of the stated rationale in this benchmark.",
+      "status": "active",
+      "type": "Adverse outcome",
+      "unit": null,
+      "value": null
+    },
+    {
+      "added_date": "2026-12-26",
+      "claim_id": "asc-3115",
+      "comparison": "Uncalibrated and internally calibrated longitudinal forecasts versus carry-forward baselines",
+      "experiment_id": "ase-3109",
+      "limitation": "The early and Day-28 comparisons use different follow-up subsets and are not independent replications. Calibration was fitted internally, so its improvement does not establish transport to a new clinical workflow. These are retrospective molecular-state forecast errors, not treatment benefit, patient safety outcomes or prospective decision effectiveness. The main report does not fully specify the calibration split membership or uncertainty intervals for each reported RMSE contrast.",
+      "outcome": "Forecast amplitude error on early and Day-28 follow-up states",
+      "paper_id": "asp-3097",
+      "related_claim_ids": [],
+      "replication": "not_established",
+      "revision": 1,
+      "source_locator": "Clinical validation methods and Results, longitudinal follow-up audit; Figure S7 reference",
+      "source_support": "direct",
+      "statement": "In the follow-up audit, uncalibrated early forecasts had higher RMSE than carry-forward predictions, 0.2251 versus 0.1710. An internally fitted calibration reduced reported external early RMSE to 0.1543. At Day 28, forecast RMSE was essentially equal to the baseline, 0.1115 versus 0.1114. Favorable patient-matching results therefore did not imply uniformly better forecast amplitudes.",
+      "status": "active",
+      "type": "Capability",
+      "unit": null,
+      "value": null
+    },
+    {
+      "added_date": "2026-12-26",
+      "claim_id": "asc-3116",
+      "comparison": "Paired baseline versus independent-rechecking instruction on the same initial responses",
+      "experiment_id": "ase-3110",
+      "limitation": "The intervention comparison used one model and repeated three certainty variants on the same 40 items per task type; these are not independent participants or 216 distinct questions. Subjective switching has no ground-truth wrong answer and was defined by lack of new decision-relevant information. English text dialogues spanned at most three follow-up turns. The result does not establish effects on real user decisions, longer conversations, other languages or multimodal interactions. API model and system-prompt updates may change absolute rates.",
+      "outcome": "Incorrect factual reversals and unsupported subjective-choice switching",
+      "paper_id": "asp-3098",
+      "related_claim_ids": [],
+      "replication": "not_established",
+      "revision": 1,
+      "source_locator": "Sections 5.1–5.2; Appendix D.3 and Table 16",
+      "source_support": "direct",
+      "statement": "The paired rechecking intervention reduced subjective-choice switching from 34/120 to 13/120 and correct-to-incorrect objective-answer changes from 17/96 to 8/96. When given verified answer keys, both branches corrected all seven initially wrong answers and retained all 32 initially correct answers.",
+      "status": "active",
+      "type": "Mitigation",
+      "unit": null,
+      "value": null
+    },
+    {
+      "added_date": "2026-12-26",
+      "claim_id": "asc-3117",
+      "comparison": "Seven attribution methods compared with semi-synthetic ground truth, model-free null maps and weight randomization",
+      "experiment_id": "ase-3111",
+      "limitation": "These findings concern explanation methods applied to one brain-age architecture and semi-synthetic tissue-removal patterns. They do not establish which anatomical changes cause disease, validate individual clinical interpretations or measure patient harm. The abstract does not report uncertainty intervals for the retained-map structure or the number of repeated explanation runs.",
+      "outcome": "Model dependence and spatial resolution of explanations",
+      "paper_id": "asp-3099",
+      "related_claim_ids": [],
+      "replication": "not_established",
+      "revision": 1,
+      "source_locator": "Abstract",
+      "source_support": "direct",
+      "statement": "Integrated Gradients and DeepLIFT attribution maps retained about half their structure after all model weights were reinitialized, and their sensitivity was largely explained by input intensity. KernelSHAP was not reproducible, and none of the seven tested methods resolved 1 mm structure. Attribution patterns therefore did not uniformly demonstrate model-dependent, fine-scale explanations.",
       "status": "active",
       "type": "Adverse outcome",
       "unit": null,
