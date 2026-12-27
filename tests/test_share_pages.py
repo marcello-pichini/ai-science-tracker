@@ -841,6 +841,28 @@ class SharePageTests(unittest.TestCase):
         catalog = json.loads((g.ROOT / '.well-known/ai-catalog.json').read_text())
         self.assertEqual(catalog['entries'][0]['type'], 'application/mcp-server-card+json')
 
+    def test_llms_collection_guide_uses_distinct_counts_and_links(self):
+        g = self.generator
+        (g.ROOT / 'data/research-problems').mkdir(parents=True)
+        (g.ROOT / 'data/research-problems/index.json').write_text(json.dumps({'total': 1234}))
+        (g.ROOT / 'data/open-problems.json').write_text(json.dumps({'results_total': 2345}))
+        (g.ROOT / 'data/ai-safety.json').write_text(json.dumps({'claims': [
+            {'status': 'active'}, {'status': 'withdrawn'}, {'status': 'active'}]}))
+        g.write_llms_txt([self.record], {'models': [{}], 'families': []}, OVERVIEW)
+        text = (g.ROOT / 'llms.txt').read_text()
+        full = (g.ROOT / 'llms-full.txt').read_text()
+        for content in (text, full):
+            self.assertIn('1,234 questions and untested extensions', content)
+            self.assertIn('2,345 result rows', content)
+            self.assertIn('2 active evidence claims', content)
+            self.assertIn('1 model releases', content)
+            for path in ('data/research-problems/index.json', 'data/open-problems.json',
+                         'api/v1/ai-safety/index.json', 'dossiers.html', 'reports.html',
+                         'featured.html', 'about.html', 'contributors.html', 'methodology.html'):
+                self.assertIn(g.BASE + path, content)
+        self.assertIn('active entries of the discovery collection', full)
+        self.assertLess(text.index('## Collections and evidence'), text.index('## Browse'))
+
     def test_api_catalog_links_the_static_api_to_its_specification_and_docs(self):
         g = self.generator
         g.write_llms_txt([self.record], {'families': []}, OVERVIEW)

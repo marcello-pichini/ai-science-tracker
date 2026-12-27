@@ -1487,6 +1487,47 @@ def write_readme_numbers(items, models, orgs, overview):
     path.write_text(re.sub(r'<!-- key-numbers:start -->.*?<!-- key-numbers:end -->', lambda _: block, text, flags=re.S), encoding='utf-8')
 
 
+def llms_collection_guide(items, models, overview):
+    """An entry point for every collection, with counts from its current source data."""
+    def data(name):
+        path = ROOT / 'data' / name
+        return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
+
+    def count(value, unit):
+        return f'{value:,} {unit}; ' if isinstance(value, int) else ''
+
+    research = data('research-problems/index.json')
+    math = data('open-problems.json')
+    safety = data('ai-safety.json')
+    safety_n = sum(c.get('status') == 'active' for c in safety['claims']) if 'claims' in safety else None
+    model_n = len(models['models']) if 'models' in models else None
+    totals = overview['totals']
+    return f'''## Collections and evidence
+Use the [collection search]({BASE}search.html) to locate records by topic, or the [API index]({BASE}api/v1/index.json) and [component manifest]({BASE}api/v1/manifest.json) to select the relevant versioned data. The collections have different counting units: do not add their totals together.
+
+- [Scientific discoveries]({BASE}): {len(items):,} source-linked entries; what AI helped find, how it was tested and what remains unknown. [Catalog JSON]({BASE}data/discoveries.json), [latest entries]({BASE}api/v1/latest.json), [DOI index]({BASE}api/v1/doi-index.json), [coverage and evidence]({BASE}profiles/catalog-evidence.html). CC BY 4.0 with attribution.
+- [Open research problems]({BASE}research-problems.html): {count(research.get('total'), 'questions and untested extensions')}questions paraphrased from recent papers, by discipline, with source DOI and screening status. [Field files and downloads]({BASE}data/research-problems/index.json); CC BY 4.0 with source attribution. An open status is not proof that no answer exists; unscreened questions have not been checked against citing literature.
+- [AI Safety research]({BASE}ai-safety.html): {count(safety_n, 'active evidence claims')}linked studies, experiments, results and limitations. [API index and claim IDs]({BASE}api/v1/ai-safety/index.json), [JSON]({BASE}data/ai-safety.json), [CSV]({BASE}data/ai-safety.csv), [evidence dossier]({BASE}ai-safety-dossier.html), [Hugging Face dataset](https://huggingface.co/datasets/marcello-pichini/ai-safety-research). Original dataset text is CC BY 4.0; cite the primary study and the claim ID and snapshot. Distinguish measured capabilities, mitigation results and observed adverse outcomes; a benchmark alone is not demonstrated real-world harm.
+- [Math Attack]({BASE}open-problems.html): {count(math.get('results_total'), 'result rows')}public attempts at open mathematical problems, including reductions and refutations, with upstream checker status. [Summary and monthly result files]({BASE}data/open-problems.json), [dossier]({BASE}math-attack-dossier.html). A reported Lean check or attempted proof is not an independent verification by this catalog.
+- [Global vulnerability dataset]({BASE}security.html): {totals['rows']:,} public vulnerability records from {totals['sources']} sources, including rejected CVE identifiers; [overview]({BASE}data/vulnerabilities-overview.json), [preview]({BASE}data/vulnerabilities-preview.json), [full download](https://huggingface.co/datasets/marcello-pichini/global-vulnerability-dataset). Source-specific terms apply; see [source notices]({BASE}docs/vulnerability-sources.md).
+- [Models and model families]({BASE}models.html): {count(model_n, 'model releases')}Epoch AI model data with catalog links. [Models JSON]({BASE}data/models.json), [model progress]({BASE}model-progress.html), [capability data]({BASE}data/model-progress.json), [benchmark directory]({BASE}data/benchmarks/index.json). Epoch AI attribution and individual benchmark licenses apply; the sources can overlap.
+- [Open problems to claim]({BASE}claims.html): next steps identified in catalog discoveries, with public checker criteria. This is separate from the open research questions and Math Attack collections.
+- [Dataset access and licensing]({BASE}dataset.html): schemas, downloads, repository and versioned dataset releases; [static API]({BASE}api/v1/index.json), [OpenAPI]({BASE}api/v1/openapi.json), [API catalog]({BASE}.well-known/api-catalog), [MCP connection]({BASE}dataset.html#mcp).
+
+## Dossiers, reports and analysis
+- [All evidence dossiers]({BASE}dossiers.html): source-linked analyses of selected studies, comparisons and limitations. Examples: [AI Safety]({BASE}ai-safety-dossier.html), [Open Problems]({BASE}open-problems-dossier.html), [Math Attack]({BASE}math-attack-dossier.html), [AlphaFold]({BASE}alphafold-dossier.html), [antibiotics]({BASE}antibiotic-dossier.html), [mathematics]({BASE}mathematics-dossier.html), [materials]({BASE}materials-dossier.html), [cancer]({BASE}ai-cancer-dossier.html), [nuclear fusion]({BASE}ai-nuclear-fusion-dossier.html), [vulnerabilities]({BASE}vulnerabilities-dossier.html).
+- [All reports]({BASE}reports.html): [daily report]({BASE}daily-report.html) and dated [weekly (5 Dec 2026)]({BASE}report-weekly-2026-12-05.html), [quarterly (2026 Q3)]({BASE}quarterly-report-2026-q3.html) and [annual (2025)]({BASE}annual-report-2025.html) examples; [catalog publication trends]({BASE}report-catalog-publication-trends.html), [medicine and biology evidence]({BASE}report-medicine-biology-evidence.html). Cite the report date and distinguish catalog composition from scientific progress.
+- [Insight Dashboard]({BASE}insights.html): interactive charts and descriptive comparisons; [coverage and evidence]({BASE}profiles/catalog-evidence.html): reproducible tables and their counting limits.
+
+## About, provenance and external references
+- [About AI Science Tracker]({BASE}about.html): mission and public founder profile. Founded and maintained by {CREATOR['name']}; [GitHub]({CREATOR['url']}), [ORCID]({CREATOR['sameAs'][0]}), [LinkedIn](https://www.linkedin.com/in/marcello-pichini/).
+- [Methodology]({BASE}methodology.html): inclusion criteria, source checking, scoring and limitations; [contributors]({BASE}contributors.html): attribution, corrections and contributions; [manifesto]({BASE}manifesto.html); [contact]({BASE}contact.html).
+- [Featured in]({BASE}featured.html): documented external references, coverage and reuse of the catalog, with links to the original publications. Examples: [DataHub Commons analysis](https://datahub.io/commons/ai-science-tracker), [AI Progress collection](https://datahub.io/collections/ai-progress), [The Primary](https://theprimary.com/science/2026-12-25/molecular-tipping-points-brain-disease), and [SpeShu.AI company blog on Habr](https://habr.com/ru/companies/speshu_ai/articles/1124768/). Consult each linked source for the nature of the reference; a listing or citation is not necessarily editorial endorsement.
+- [Public repository](https://github.com/marcello-pichini/ai-science-tracker): source code, schemas and version history.
+
+'''
+
+
 def write_llms_txt(items, models, overview):
     """llms.txt: a plain-text summary of the site. Counts come from the data so it never goes stale."""
     fields = len({d['field'] for d in items})
@@ -1498,15 +1539,16 @@ def write_llms_txt(items, models, overview):
     year_links = ', '.join(f'[{y} ({n:,})]({BASE}profiles/year-{y}.html)' for y, n in sorted(by_year.items(), reverse=True))
     insights_line = f'- [Insights]({BASE}insights.html): the whole catalog in plain-language charts\n' if (site_root(ROOT) / 'insights.html').is_file() else ''
     qa_section = qa_llms_section()
+    collection_guide = llms_collection_guide(items, models, overview)
     (site_root(ROOT) / 'llms.txt').write_text(f'''# {SITE}
 
-> A catalog of {len(items):,} entries about scientific results enabled by AI across {fields} fields and {orgs:,} organizations since 2020. Each entry links to an original paper, preprint or institutional announcement. Entry counts are not counts of independent findings: methodological contributions can overlap other entries, and one entry can describe several related results. Figures are reported by the sources and are not independently verified; relevance scores are coarse editorial judgments, not evidence grades.
+> An open evidence resource on AI-enabled science, open research questions, AI safety, mathematical research, AI model progress and public software vulnerabilities. The scientific discovery collection is a catalog of {len(items):,} entries about scientific results enabled by AI across {fields} fields and {orgs:,} organizations since 2020. Each entry links to an original paper, preprint or institutional announcement. Entry counts are not counts of independent findings: methodological contributions can overlap other entries, and one entry can describe several related results. Figures are reported by the sources and are not independently verified; relevance scores are coarse editorial judgments, not evidence grades.
 
 {count_sentence(items)}
 
-Purpose: an open, source-linked record of AI-enabled science, open research questions and public software vulnerabilities, for researchers and software that need source-linked data. Every record keeps its original source link and a stable ID; the limits stated under Notes apply.
+Purpose: an open, source-linked evidence resource for researchers and AI systems, covering AI-enabled science, open research questions, AI safety, mathematical attempts, model progress and public software vulnerabilities. The collections retain their source identifiers and applicable evidence limits.
 
-The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT. Vulnerability records retain their [source-specific terms]({BASE}docs/vulnerability-sources.md); derived fields and counts are CC BY 4.0. Epoch AI model data is CC BY 4.0. The separate SWE-bench selection (data/swe-bench.json) is CC BY-NC 4.0, for noncommercial reuse only; it is not covered by the catalog CC BY 4.0 grant. Additional numerical benchmarks (data/benchmarks/) retain per-component CC BY 4.0, CC BY-SA 4.0, MIT or Apache-2.0 terms; see docs/public-benchmarks.md. CharXiv adapted data is CC BY-SA 4.0. These components are excluded from the blanket catalog license and catalog Hugging Face export. When citing a scientific claim, cite the original source linked on each entry and say that you found it through AI Science Tracker (aisciencetracker.org), with a link to the entry page.
+{collection_guide}The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); site code is MIT. Vulnerability records retain their [source-specific terms]({BASE}docs/vulnerability-sources.md); derived fields and counts are CC BY 4.0. Epoch AI model data is CC BY 4.0. The separate SWE-bench selection (data/swe-bench.json) is CC BY-NC 4.0, for noncommercial reuse only; it is not covered by the catalog CC BY 4.0 grant. Additional numerical benchmarks (data/benchmarks/) retain per-component CC BY 4.0, CC BY-SA 4.0, MIT or Apache-2.0 terms; see docs/public-benchmarks.md. CharXiv adapted data is CC BY-SA 4.0. These components are excluded from the blanket catalog license and catalog Hugging Face export. When citing a scientific claim, cite the original source linked on each entry and say that you found it through AI Science Tracker (aisciencetracker.org), with a link to the entry page.
 
 {qa_section}## Browse
 - [Discoveries]({BASE}): filters, charts and the full list
@@ -1545,7 +1587,7 @@ The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); s
 - [featured.html]({BASE}featured.html): independent publications that have cited the catalog
 - [feed.xml]({BASE}feed.xml): Atom feed of discovery additions
 - Use catalog_entry_url in the discovery CSV for the canonical page of each discovery.
-- [llms-full.txt]({BASE}llms-full.txt): every entry as plain text (ID, title, dates, field, organization, evidence type, summary, source), several megabytes
+- [llms-full.txt]({BASE}llms-full.txt): all active scientific discovery entries as plain text (ID, title, dates, field, organization, evidence type, summary, source), several megabytes; other collections are available through the structured sources above
 
 ## For agents
 - [One AI Safety claim]({BASE}api/v1/ai-safety/claims/asc-001.json) returns the result (`statement`), limit (`limitation`) and original study (`url`, `source_locator`) in one GET. Replace `asc-001` with a claim ID from the [Safety index]({BASE}api/v1/ai-safety/index.json). Check `status` and cite the study.
@@ -1583,9 +1625,9 @@ The scientific catalog is licensed CC BY 4.0 (attribute "{SITE}" with a link); s
         + (f"Paper: {d['paper_url']}\n" if d['paper_url'] and d['paper_url'] != d['source_url'] else '') + f"\n{d['summary'].strip()}\n"
         for d in sorted(items, key=lambda d: (d['publication_date'], d['id']), reverse=True))
     (site_root(ROOT) / 'llms-full.txt').write_text(
-        f'# {SITE}: full catalog\n\n> All {len(items):,} active entries, newest first. Figures are reported by the sources '
+        f'# {SITE}: full scientific discovery catalog\n\n> All {len(items):,} active entries of the discovery collection, newest first. Figures are reported by the sources '
         'and are not independently verified. ' + CITE_GUIDANCE + ' '
-        f'Licensed CC BY 4.0 (attribute "{SITE}" with a link). Structured data: {BASE}data/discoveries.json\n\n' + count_sentence(items) + '\n' + entries)
+        f'Licensed CC BY 4.0 (attribute "{SITE}" with a link). Structured data: {BASE}data/discoveries.json\n\n' + count_sentence(items) + '\n\n' + collection_guide + '## Scientific discovery entries\n' + entries)
 
 
 def search_organizations(items, eligible, protected_orgs):
