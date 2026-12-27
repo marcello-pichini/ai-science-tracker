@@ -856,6 +856,13 @@ class SharePageTests(unittest.TestCase):
             self.assertIn('2,345 result rows', content)
             self.assertIn('2 active evidence claims', content)
             self.assertIn('1 model releases', content)
+            self.assertIn('## Start here', content)
+            self.assertIn('AI Safety is accessed via its static API', content)
+            self.assertIn('covers discoveries, the vulnerability preview and model records', content)
+            self.assertIn('their source terms apply', content)
+            self.assertIn('claim ID, revision and snapshot', content)
+            self.assertIn('https://doi.org/10.5281/zenodo.24217686', content)
+            self.assertIn('https://mcp.aisciencetracker.org/mcp/server-card', content)
             for path in ('data/research-problems/index.json', 'data/open-problems.json',
                          'api/v1/ai-safety/index.json', 'dossiers.html', 'reports.html',
                          'featured.html', 'about.html', 'contributors.html', 'methodology.html'):

@@ -81,13 +81,20 @@ def safety_navigation(text, prefix=''):
       <p>Read <a href="api/v1/ai-safety/claims/asc-001.json">one claim in JSON</a> for the result, its limitation and the original study. Replace <code>asc-001</code> with any claim ID from the API.</p>
       """
         text = text.replace(marker, section + marker, 1)
+        # AI Safety is added at packaging time and has a separate snapshot index.
+        text = text.replace('Current counts require the component manifest; the downloads',
+                            'Current component counts require the manifest; AI Safety has its own index. The downloads', 1)
+        text = text.replace('every current collection JSON and CSV. Each archived component',
+                            'the files it lists. The <a href="api/v1/ai-safety/index.json">AI Safety index</a> identifies its separate snapshot and files. Each archived component', 1)
+        text = text.replace('The separate component manifest covers all collection files with exact-byte hashes.',
+                            'The separate component manifest covers the collection files it lists with exact-byte hashes; AI Safety uses its own index.', 1)
         table = '<table aria-labelledby="published-datasets">'
         row = """
             <tr id="safety-archives">
               <th scope="row"><a href="#safety-dataset">AI Safety</a></th>
               <td><a href="https://huggingface.co/datasets/marcello-pichini/ai-safety-research">Hugging Face</a></td>
               <td><a href="https://www.kaggle.com/datasets/marcellopichini/ai-safety-research">Kaggle</a><br><a href="https://www.kaggle.com/datasets/marcellopichini/ai-safety-research/versions/2">v2 · 19 Dec 2026</a></td>
-              <td><a href="https://doi.org/10.5281/zenodo.25428396">DOI · 19 Dec 2026</a><br><a href="https://doi.org/10.5281/zenodo.25410933">Pilot DOI · 18 Dec 2026</a></td>
+              <td><a href="https://doi.org/10.5281/zenodo.25410932">Concept DOI</a><br><a href="https://doi.org/10.5281/zenodo.25428396">DOI · 19 Dec 2026</a><br><a href="https://doi.org/10.5281/zenodo.25410933">Pilot DOI · 18 Dec 2026</a></td>
             </tr>"""
         before, start, after = text.partition(table)
         if start:

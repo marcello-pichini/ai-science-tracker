@@ -132,11 +132,14 @@ class SafetyTests(unittest.TestCase):
         self.assertIn(example, (ROOT / 'site/llms.txt').read_text())
         html = safety_navigation((ROOT / 'site/dataset.html').read_text())
         self.assertEqual(html, safety_navigation(html))
+        self.assertIn('The <a href="api/v1/ai-safety/index.json">AI Safety index</a> identifies its separate snapshot and files.', html)
+        self.assertNotIn('every current collection JSON and CSV', html)
+        self.assertNotIn('covers all collection files with exact-byte hashes', html)
         section = html.split('id="safety-dataset"', 1)[1].split('id="scientific-dataset"', 1)[0]
         section += html.split('id="safety-archives"', 1)[1].split('</tr>', 1)[0]
         for url in ('data/ai-safety.csv', 'data/ai-safety.json', safety.API + 'index.json',
                     safety.API + 'claims/asc-001.json', 'https://doi.org/10.5281/zenodo.25410933',
-                    'https://doi.org/10.5281/zenodo.25428396',
+                    'https://doi.org/10.5281/zenodo.25428396', 'https://doi.org/10.5281/zenodo.25410932',
                     'https://huggingface.co/datasets/marcello-pichini/ai-safety-research',
                     'https://www.kaggle.com/datasets/marcellopichini/ai-safety-research',
                     'https://www.kaggle.com/datasets/marcellopichini/ai-safety-research/versions/2'):
