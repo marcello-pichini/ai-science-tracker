@@ -1,7 +1,7 @@
 {
   "id": "2024-03-previsione-alluvioni",
   "title": "Reliable flood forecasts even where gauges are missing",
-  "summary": "A model trained on 5,680 gauges improved average global forecast reliability from zero to five days: forecasts at days 4–5 were similar to or better than day-zero forecasts from GloFAS v4. Flood Hub covers more than 80 countries. F1 comparison across 2,092 basins for two-year return-period events; flash and urban floods remain to be covered.",
+  "summary": "A model trained on 5,680 gauges improved average global forecast reliability from zero to five days: forecasts at days 4–5 were similar to or better than day-zero forecasts from GloFAS v4. Flood Hub covers more than 80 countries. F1 comparison with GloFAS v4 for two-year return-period events on 2014–2021 reforecasts; flash and urban floods remain to be covered.",
   "field": "climate",
   "ai_technology": "Hydrological forecasting model",
   "organization": "Google Research",
@@ -18,12 +18,17 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "F1 scores were compared with GloFAS v4 for 2-year return-period events across 2,092 watersheds (2014-2023); reliability at 4-5 day lead times was similar to or better than GloFAS at day zero.",
-    "unknown": "Coverage must expand to more locations, flash and urban floods are not yet covered, and the gain is average-level rather than uniform.",
+    "tested": "Ten-fold cross-validation over gauges plus a time split, scored on 4,089 evaluation gauges with 2014–2021 reforecasts. For two-year return-period events, reliability at 4–5 day lead times was similar to or better than GloFAS v4 at day zero (F1 scores).",
+    "unknown": "Coverage must expand to more locations, flash and urban floods are not yet covered, and the gain is average-level rather than uniform. The GloFAS benchmark is not fully out-of-sample, which favours GloFAS. No accuracy after deployment is reported.",
     "ai_role": "Two sequential LSTMs with a mixture density output produce probabilistic streamflow forecasts, trained on 5,680 gauges.",
     "evidence_urls": [
-      "https://research.google/blog/using-ai-to-expand-global-access-to-reliable-flood-forecasts/"
+      "https://research.google/blog/using-ai-to-expand-global-access-to-reliable-flood-forecasts/",
+      "https://doi.org/10.1038/s41586-024-07145-1"
     ],
     "test_type": "retrospective or benchmark"
+  },
+  "source_review": {
+    "date": "2026-12-28",
+    "scope": "Nature paper (Nearing et al. 2024): Methods (cross-validation, gauges, reforecast period) and Fig. 3; Google Research blog post."
   }
 }
