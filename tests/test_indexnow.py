@@ -152,6 +152,51 @@ class IndexNowTest(unittest.TestCase):
         urls = [ORIGIN + path for path in pages] + [ORIGIN, ORIGIN + 'retired']
         self.assertEqual(indexnow.eligible_urls(urls, fetch), [ORIGIN])
 
+    def test_default_fetch_identifies_client_without_following_redirects(self):
+        from email.message import Message
+        from io import BytesIO
+        from urllib.error import HTTPError
+        from urllib.request import HTTPSHandler, build_opener
+        from urllib.response import addinfourl
+
+        requests = []
+        blocked = {}
+
+        class Responses(HTTPSHandler):
+            def https_open(self, request):
+                url = request.full_url
+                requests.append((url, request.get_header('User-agent')))
+                status = blocked.get(url, 200)
+                headers = Message()
+                if status in (301, 302, 307, 308):
+                    headers['Location'] = ORIGIN + 'redirect-target'
+                body = sitemap('', 'entry') if url.endswith('sitemap.xml') else page('entry')
+                response = addinfourl(BytesIO(body.encode()), headers, url, status)
+                response.msg = 'OK'
+                return response
+
+        def opener(*handlers):
+            return build_opener(*handlers, Responses())
+
+        with patch.object(indexnow.urllib.request, 'build_opener', side_effect=opener), \
+                patch('socket.create_connection', side_effect=AssertionError('Unexpected network request')):
+            self.assertEqual(indexnow.eligible_urls([ORIGIN + 'entry']), [ORIGIN + 'entry'])
+            self.assertEqual(requests, [
+                (ORIGIN + 'sitemap.xml', 'AI-Science-Tracker-IndexNow/1.0'),
+                (ORIGIN + 'entry', 'AI-Science-Tracker-IndexNow/1.0'),
+            ])
+            for url in (ORIGIN + 'sitemap.xml', ORIGIN + 'entry'):
+                for status in (301, 302, 307, 308, 403):
+                    with self.subTest(url=url, status=status):
+                        requests.clear()
+                        blocked.clear()
+                        blocked[url] = status
+                        with self.assertRaises(HTTPError) as raised:
+                            indexnow.eligible_urls([ORIGIN + 'entry'])
+                        self.assertEqual(raised.exception.code, status)
+                        self.assertEqual(requests[-1][0], url)
+                        self.assertNotIn(ORIGIN + 'redirect-target', [r[0] for r in requests])
+
     def test_every_batch_is_submitted_and_failures_propagate(self):
         urls = [ORIGIN + str(i) for i in range(10001)]
         with patch.object(indexnow, 'release_urls', return_value=urls), patch('urllib.request.urlopen') as send:

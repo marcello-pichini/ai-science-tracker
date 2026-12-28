@@ -15,6 +15,9 @@ publication automatically.
 
 - Core pages, the profile directory and one discovery share page must be reachable
   and contain a title and main heading.
+- Localized home redirects must match the generated English redirect. The
+  monitor also accepts the exact Cloudflare Search for Agents metadata block
+  inserted after the title. The rest of the redirect must match byte for byte.
 - Referenced same-origin scripts and styles must match the deployed source bytes.
 - Live scientific, vulnerability and model JSON plus the API index must match the
   deployed source contents. Optional benchmark collections are checked when present.

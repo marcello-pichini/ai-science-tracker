@@ -171,6 +171,61 @@ class DatasetSyncTests(unittest.TestCase):
                 sync.verify_kaggle(client, 'fixture/catalog', 15, folder)
             self.assertEqual(calls, ['fixture/catalog/15', 'fixture/catalog/15'])
 
+    def test_kaggle_exhausted_propagation_wait_keeps_version_unverified(self):
+        client = Mock()
+        error = RuntimeError('Version download is not ready')
+        error.response = types.SimpleNamespace(status_code=404)
+        client.dataset_download_files.side_effect = error
+        with patch.object(sync.time, 'sleep') as sleep:
+            with self.assertRaisesRegex(TimeoutError, r'v21 download is unverified \(HTTP 404\)'):
+                sync.verify_kaggle(client, 'fixture/catalog', 21, Path('.'))
+        self.assertEqual(client.dataset_download_files.call_count, 8)
+        self.assertTrue(all(call.args == ('fixture/catalog/21',)
+                            for call in client.dataset_download_files.call_args_list))
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [10, 20, 40, 60, 60, 60, 60])
+
+    def test_kaggle_missing_or_invalid_current_manifest_never_starts_upload(self):
+        client = Mock()
+        client.dataset_status.return_value = '{"status":"ready","current_version_number":21}'
+        kaggle = types.SimpleNamespace(KaggleApi=lambda: client)
+        for code, marker in ((1, None), (0, None), (0, b'not a checksum\n')):
+            def download(args, **kwargs):
+                self.assertEqual(args[1:5], ['datasets', 'download', '-d', 'marcellopichini/math-attack/21'])
+                if marker is not None:
+                    (Path(args[args.index('-p') + 1]) / 'content.sha256').write_bytes(marker)
+                return types.SimpleNamespace(returncode=code)
+
+            with self.subTest(code=code, marker=marker), \
+                    patch.dict(sys.modules, {'kaggle.api.kaggle_api_extended': kaggle}), \
+                    patch.object(sync.subprocess, 'run', side_effect=download) as command:
+                with self.assertRaisesRegex(RuntimeError, 'v21 checksum is unavailable or invalid; upload deferred'):
+                    sync.sync_kaggle('math-attack', Path('.'), 'fixture')
+                self.assertEqual(command.call_count, 1)
+                client.dataset_download_files.assert_not_called()
+
+    def test_kaggle_current_checksum_still_requires_matching_download_bytes(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            (folder / 'records.json').write_text('[]\n')
+            sync.seal(folder)
+            client = Mock()
+            client.dataset_status.return_value = '{"status":"ready","current_version_number":21}'
+            kaggle = types.SimpleNamespace(KaggleApi=lambda: client)
+
+            def download(identifier, path, unzip):
+                self.assertEqual(identifier, 'marcellopichini/math-attack/21')
+                with zipfile.ZipFile(Path(path) / 'math-attack.zip', 'w') as archive:
+                    archive.writestr('records.json', 'different\n')
+                    archive.write(folder / 'content.sha256', 'content.sha256')
+
+            client.dataset_download_files.side_effect = download
+            with patch.dict(sys.modules, {'kaggle.api.kaggle_api_extended': kaggle}), \
+                    patch.object(sync, 'read_kaggle_manifest', return_value=(folder / 'content.sha256').read_bytes()), \
+                    patch.object(sync.subprocess, 'run') as command:
+                with self.assertRaisesRegex(ValueError, 'Kaggle version bytes differ: records.json'):
+                    sync.sync_kaggle('math-attack', folder, 'fixture')
+                command.assert_not_called()
+
     def test_kaggle_gzip_expansion_is_checked_losslessly(self):
         with tempfile.TemporaryDirectory() as name:
             folder = Path(name)

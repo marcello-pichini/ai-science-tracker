@@ -313,15 +313,19 @@ def verify_kaggle(client, identifier, number, folder):
     expanded = []
     with tempfile.TemporaryDirectory() as temporary:
         # A new version can report ready before its exact download becomes available.
-        for attempt in range(8):
+        for delay in (10, 20, 40, 60, 60, 60, 60, None):
             try:
                 client.dataset_download_files(identifier + '/' + str(number), path=temporary, unzip=False)
                 break
             except Exception as error:
                 code = getattr(getattr(error, 'response', None), 'status_code', None)
-                if attempt == 7 or code not in (404, 429, 502, 503, 504):
+                if code not in (404, 429, 502, 503, 504):
                     raise
-                time.sleep(10)
+                if delay is None:
+                    raise TimeoutError(
+                        f'Kaggle {identifier} v{number} download is unverified (HTTP {code})'
+                    ) from error
+                time.sleep(delay)
         download = Path(temporary) / (identifier.split('/')[1] + '.zip')
         if not download.is_file():
             raise ValueError('Kaggle version download is missing')
@@ -349,6 +353,19 @@ def verify_kaggle(client, identifier, number, folder):
     return {'lossless_gzip_expansions': expanded}
 
 
+def read_kaggle_manifest(identifier, number):
+    """Require a readable checksum file from the current version before uploading."""
+    with tempfile.TemporaryDirectory() as temporary:
+        result = subprocess.run(['kaggle', 'datasets', 'download', '-d', identifier + '/' + str(number),
+                                 '-f', 'content.sha256', '-p', temporary, '--unzip'], capture_output=True, text=True)
+        path = Path(temporary) / 'content.sha256'
+        if result.returncode == 0 and path.is_file():
+            content = path.read_bytes()
+            if re.fullmatch(rb'(?:[0-9a-f]{64}  [^/\\\r\n]+\n)+', content):
+                return content
+    raise RuntimeError(f'Kaggle {identifier} v{number} checksum is unavailable or invalid; upload deferred')
+
+
 def sync_kaggle(kind, folder, version):
     slug = COLLECTIONS[kind][1]
     identifier = 'marcellopichini/' + slug
@@ -361,14 +378,10 @@ def sync_kaggle(kind, folder, version):
     if state['status'] != 'ready':
         raise ValueError('Existing Kaggle version is still processing; refusing a duplicate upload')
     previous_version = int(state['current_version_number'])
-    with tempfile.TemporaryDirectory() as temporary:
-        result = subprocess.run(['kaggle', 'datasets', 'download', '-d', identifier + '/' + str(previous_version),
-                                 '-f', 'content.sha256', '-p', temporary, '--unzip'], capture_output=True, text=True)
-        state = Path(temporary) / 'content.sha256'
-        if result.returncode == 0 and state.is_file() and state.read_bytes() == (folder / 'content.sha256').read_bytes():
-            verification = verify_kaggle(client, identifier, previous_version, folder)
-            return {'status': 'unchanged', 'dataset': identifier, 'version_number': previous_version,
-                    'verification': verification}
+    if read_kaggle_manifest(identifier, previous_version) == (folder / 'content.sha256').read_bytes():
+        verification = verify_kaggle(client, identifier, previous_version, folder)
+        return {'status': 'unchanged', 'dataset': identifier, 'version_number': previous_version,
+                'verification': verification}
     metadata = zenodo_metadata(kind, version)['metadata']
     license_name = 'CC-BY-4.0' if kind not in ('vulnerabilities', 'math-attack') else 'other'
     (folder / 'dataset-metadata.json').write_text(json.dumps({
