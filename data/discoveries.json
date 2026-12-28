@@ -20084,7 +20084,7 @@
   {
     "id": "2024-03-previsione-alluvioni",
     "title": "Reliable flood forecasts even where gauges are missing",
-    "summary": "A model trained on 5,680 gauges improved average global forecast reliability from zero to five days: forecasts at days 4–5 were similar to or better than day-zero forecasts from GloFAS v4. Flood Hub covers more than 80 countries. F1 comparison across 2,092 basins for two-year return-period events; flash and urban floods remain to be covered.",
+    "summary": "A model trained on 5,680 gauges improved average global forecast reliability from zero to five days: forecasts at days 4–5 were similar to or better than day-zero forecasts from GloFAS v4. Flood Hub covers more than 80 countries. F1 comparison with GloFAS v4 for two-year return-period events on 2014–2021 reforecasts; flash and urban floods remain to be covered.",
     "field": "climate",
     "ai_technology": "Hydrological forecasting model",
     "organization": "Google Research",
@@ -20101,13 +20101,18 @@
     },
     "evidence": {
       "publication_status": "Peer-reviewed paper",
-      "tested": "F1 scores were compared with GloFAS v4 for 2-year return-period events across 2,092 watersheds (2014-2023); reliability at 4-5 day lead times was similar to or better than GloFAS at day zero.",
-      "unknown": "Coverage must expand to more locations, flash and urban floods are not yet covered, and the gain is average-level rather than uniform.",
+      "tested": "Ten-fold cross-validation over gauges plus a time split, scored on 4,089 evaluation gauges with 2014–2021 reforecasts. For two-year return-period events, reliability at 4–5 day lead times was similar to or better than GloFAS v4 at day zero (F1 scores).",
+      "unknown": "Coverage must expand to more locations, flash and urban floods are not yet covered, and the gain is average-level rather than uniform. The GloFAS benchmark is not fully out-of-sample, which favours GloFAS. No accuracy after deployment is reported.",
       "ai_role": "Two sequential LSTMs with a mixture density output produce probabilistic streamflow forecasts, trained on 5,680 gauges.",
       "evidence_urls": [
-        "https://research.google/blog/using-ai-to-expand-global-access-to-reliable-flood-forecasts/"
+        "https://research.google/blog/using-ai-to-expand-global-access-to-reliable-flood-forecasts/",
+        "https://doi.org/10.1038/s41586-024-07145-1"
       ],
       "test_type": "retrospective or benchmark"
+    },
+    "source_review": {
+      "date": "2026-12-28",
+      "scope": "Nature paper (Nearing et al. 2024): Methods (cross-validation, gauges, reforecast period) and Fig. 3; Google Research blog post."
     }
   },
   {
@@ -81985,7 +81990,7 @@
     },
     "evidence": {
       "publication_status": "Peer-reviewed paper",
-      "tested": "Cross-validation gave R² 0.71. Predicted annual average PM2.5 was 37 μg/m³ in Iraq and 41 μg/m³ in Kuwait, with the highest concentrations in 2008.",
+      "tested": "The visibility model had station-level 10-fold cross-validation R² 0.71. The visibility-to-PM2.5 step had R² 0.70 for 2017–2018 monitors and 0.74 against held-out 2004–2005 Kuwait monitors. Predicted annual average PM2.5 was 37 μg/m³ in Iraq and 41 μg/m³ in Kuwait, with the highest concentrations in 2008.",
       "unknown": "Cross-validation withheld visibility stations; PM2.5 fit used sparse monitors in 2017–18 with 2004–05 validation. Three sites/two periods constrain calibration; modeled concentrations remain estimates.",
       "ai_role": "Random forest predicts visibility from satellite/reanalysis/dust/land-use predictors; a visibility-to-PM2.5 stage and spatial models generate the exposure surface.",
       "evidence_urls": [
@@ -81994,8 +81999,8 @@
       "test_type": "retrospective or benchmark"
     },
     "source_review": {
-      "date": "2026-11-22",
-      "scope": "Original source read for the stated method, result and evaluation, with publication version details."
+      "date": "2026-12-28",
+      "scope": "Full text (PMC8023768): Section 3 results and Supplementary Table S5 checked for which model each R² describes."
     }
   },
   {
@@ -134187,8 +134192,8 @@
     },
     "evidence": {
       "publication_status": "Peer-reviewed paper",
-      "tested": "A machine-learning fusion system downscaled GRACE water-storage observations and combined groundwater, precipitation, runoff and evapotranspiration data to estimate groundwater-level anomalies in China’s North China Plain.",
-      "unknown": "Against six in-situ datasets, the prediction module improved average correlation from 0.43 to 0.71; transfer beyond the study area was not shown.",
+      "tested": "The prediction module was checked on 6 held-out wells (12 used for training): mean correlation with in-situ groundwater-level anomalies rose from 0.43 to 0.71 (Table 3). The fusion module used a random 70/30 split (correlation 0.97, RMSE 1.10 m).",
+      "unknown": "Only correlation is reported for the prediction module, and the authors say its numerical prediction may not be sufficient (Sections 4.4 and 5.2). Transfer beyond the North China Plain was not shown.",
       "ai_role": "A machine-learning fusion/downscaling model estimates groundwater-level anomalies and compares them with observed water levels.",
       "evidence_urls": [
         "https://pmc.ncbi.nlm.nih.gov/articles/PMC7796139/",
@@ -134197,8 +134202,8 @@
       "test_type": "retrospective or benchmark"
     },
     "source_review": {
-      "date": "2026-11-22",
-      "scope": "Original source read for the stated method, result and evaluation, with publication version details."
+      "date": "2026-12-28",
+      "scope": "Full text (PMC7796139): Methods, Table 3, Sections 4.4 and 5.2."
     }
   },
   {
@@ -146687,8 +146692,8 @@
     },
     "evidence": {
       "publication_status": "Peer-reviewed paper",
-      "tested": "The study reports held-out PM2.5 forecasts and comparison with machine-learning baselines; the claim is limited to test-set predictive performance.",
-      "unknown": "Held-out prediction does not establish real-world forecasting benefit under changing emissions and weather conditions.",
+      "tested": "One station (RK Puram), daily data 2015–2018, with a 75/25 train/test split. The ELM-SO hybrid reached test R² 0.928, NSE 0.706 and RMSE 30.3 against machine-learning baselines (Table 3).",
+      "unknown": "Not stated in the reviewed material whether the split was random or chronological. There was no test at another station or in a later period, and the reported 731 observations do not match four years of daily data. Held-out prediction does not establish real-world forecasting benefit.",
       "ai_role": "Uses ELM-SO to forecast PM2.5 concentrations and compares held-out predictions with machine-learning baselines.",
       "evidence_urls": [
         "https://europepmc.org/article/MED/38030733",
@@ -146697,8 +146702,8 @@
       "test_type": "retrospective or benchmark"
     },
     "source_review": {
-      "date": "2026-11-22",
-      "scope": "Original source read for the stated method, result and evaluation, with publication version details."
+      "date": "2026-12-28",
+      "scope": "Full text via Europe PMC (MED/38030733): Methods (data and split) and Table 3 results."
     }
   },
   {
@@ -152414,8 +152419,8 @@
     "verification_status": "verified",
     "paper_url": "",
     "source_review": {
-      "date": "2026-11-22",
-      "scope": "Full text of the primary source, including Methods and Results; the publication date and earliest version reporting the result were checked."
+      "date": "2026-12-28",
+      "scope": "Full text (PMC13120560): Methods, Section 3.3 results and the authors' stated limitations."
     },
     "relevance": {
       "impact": 2,
@@ -152424,8 +152429,8 @@
     },
     "evidence": {
       "publication_status": "Peer-reviewed paper",
-      "tested": "The study evaluated predictions on a held-out portion of 103 paired residential samples and used SHAP to rank predictors.",
-      "unknown": "Small local pilot; model associations do not establish causal effects and may not generalize beyond sampled residences.",
+      "tested": "103 paired residential samples with a random 80/20 split by sample and 5×3 repeated cross-validation. Gradient boosting had test R² 0.65 and RMSE 4.39 (Section 3.3); SHAP ranked the predictors.",
+      "unknown": "The authors note the test set has about 20 observations with high variance, weekly sampling and questionnaire-based inputs. The split is by sample and is not stated to be by home. SHAP rankings are associations, not causal effects, and may not generalize beyond the sampled residences.",
       "ai_role": "Gradient-boosted regression predicted indoor PM1 from paired environmental and dwelling variables; SHAP attributed model influence.",
       "evidence_urls": [
         "https://europepmc.org/articles/PMC13120560"

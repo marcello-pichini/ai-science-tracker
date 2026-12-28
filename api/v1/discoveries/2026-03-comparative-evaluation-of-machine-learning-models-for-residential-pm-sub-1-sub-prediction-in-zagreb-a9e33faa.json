@@ -12,8 +12,8 @@
   "verification_status": "verified",
   "paper_url": "",
   "source_review": {
-    "date": "2026-11-22",
-    "scope": "Full text of the primary source, including Methods and Results; the publication date and earliest version reporting the result were checked."
+    "date": "2026-12-28",
+    "scope": "Full text (PMC13120560): Methods, Section 3.3 results and the authors' stated limitations."
   },
   "relevance": {
     "impact": 2,
@@ -22,8 +22,8 @@
   },
   "evidence": {
     "publication_status": "Peer-reviewed paper",
-    "tested": "The study evaluated predictions on a held-out portion of 103 paired residential samples and used SHAP to rank predictors.",
-    "unknown": "Small local pilot; model associations do not establish causal effects and may not generalize beyond sampled residences.",
+    "tested": "103 paired residential samples with a random 80/20 split by sample and 5×3 repeated cross-validation. Gradient boosting had test R² 0.65 and RMSE 4.39 (Section 3.3); SHAP ranked the predictors.",
+    "unknown": "The authors note the test set has about 20 observations with high variance, weekly sampling and questionnaire-based inputs. The split is by sample and is not stated to be by home. SHAP rankings are associations, not causal effects, and may not generalize beyond the sampled residences.",
     "ai_role": "Gradient-boosted regression predicted indoor PM1 from paired environmental and dwelling variables; SHAP attributed model influence.",
     "evidence_urls": [
       "https://europepmc.org/articles/PMC13120560"
