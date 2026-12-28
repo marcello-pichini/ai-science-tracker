@@ -79,6 +79,26 @@ class PublicationMonitorTest(unittest.TestCase):
         self.assertFalse(monitor.same_data(b'[{"id":"a"}]', b'[{"id":"b"}]', 'records.json'))
         self.assertTrue(monitor.same_data(b'{"a":1,"b":2}', b'{"b":2,"a":1}', 'records.json'))
 
+    def test_localized_redirect_only_accepts_the_edge_search_metadata(self):
+        source = monitor.redirect_page('')
+        original = source.encode('utf-8')
+        with_metadata = original.replace(b'</title>', b'</title>' + monitor.AGENT_SEARCH_METADATA)
+        for body in (original, with_metadata):
+            self.assertTrue(monitor.matches_localized_redirect(body, source))
+        for body in (
+            with_metadata.replace(b'noindex, follow', b'index, follow'),
+            with_metadata.replace(b'<meta name="robots" content="noindex, follow">', b''),
+            with_metadata.replace(b'<link rel="canonical"', b'<link rel="alternate"'),
+            with_metadata.replace(b'0; url=https://aisciencetracker.org/', b'0; url=https://aisciencetracker.org/it/'),
+            with_metadata.replace(b'+location.hash', b''),
+            with_metadata.replace(b'</head>', b'<script>unexpected()</script></head>'),
+            with_metadata.replace(b'name="agent:method" content="GET"', b'name="agent:method" content="POST"'),
+            with_metadata.replace(monitor.AGENT_SEARCH_METADATA, monitor.AGENT_SEARCH_METADATA * 2),
+            original.replace(b'<body>', b'<body>' + monitor.AGENT_SEARCH_METADATA),
+        ):
+            with self.subTest(body=body):
+                self.assertFalse(monitor.matches_localized_redirect(body, source))
+
     def test_live_parity_covers_assets_site_and_hf_separately(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -100,9 +120,16 @@ class PublicationMonitorTest(unittest.TestCase):
             registry_path.write_text(json.dumps(registry))
 
             write_sample_pages(root / 'site')
+            locale = root / 'site/it/index.html'
+            locale.parent.mkdir()
+            locale.write_bytes(sample_page('it/index.html'))
+            localized = monitor.redirect_page('').encode('utf-8').replace(
+                b'</title>', b'</title>' + monitor.AGENT_SEARCH_METADATA)
 
             def fetch(url):
                 path = urlsplit(url).path.lstrip('/')
+                if path == 'it/index.html':
+                    return localized
                 if path.endswith('.html'):
                     return sample_page(path)
                 if urlsplit(url).netloc == 'hf.test':
@@ -114,6 +141,8 @@ class PublicationMonitorTest(unittest.TestCase):
             self.assertEqual([r['check'] for r in good if r['status'] != 'pass'], ['zenodo/archive-integrity'])
 
             def stale_fetch(url):
+                if urlsplit(url).path == '/it/index.html':
+                    return localized.replace(b'+location.search', b'')
                 if '/data/benchmarks/sample.json' in url:
                     return b'{"score": 2}'
                 if '/assets/app.js' in url:
@@ -123,7 +152,8 @@ class PublicationMonitorTest(unittest.TestCase):
                 return fetch(url)
             bad = monitor.check(root, 'https://site.test/', 'https://hf.test/', fetcher=stale_fetch)
             failed = {r['check'] for r in bad if r['status'] == 'fail'}
-            self.assertEqual(failed, {'asset/assets/app.js', 'hugging-face/discoveries.json', 'site/data/benchmarks/sample.json', 'zenodo/archive-integrity'})
+            self.assertEqual(failed, {'asset/assets/app.js', 'hugging-face/discoveries.json',
+                                      'site/data/benchmarks/sample.json', 'site/it/index.html', 'zenodo/archive-integrity'})
             registry['sources'][0]['path'] = '../private.json'
             registry_path.write_text(json.dumps(registry))
             with self.assertRaisesRegex(ValueError, 'Unsafe component path'):

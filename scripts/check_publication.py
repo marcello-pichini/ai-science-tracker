@@ -32,6 +32,20 @@ MAX_ARCHIVE_BYTES = 2 * 1024 * 1024 * 1024
 CHUNK_BYTES = 1024 * 1024
 ZENODO_CONCEPT = '10.5281/zenodo.24217686'
 ZENODO_LATEST = 'https://zenodo.org/api/records/24217686/versions/latest'
+AGENT_SEARCH_METADATA = (
+    b'<meta name="agent:instructions" content="Use this search API to find relevant content across this site '
+    b'with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.">'
+    b'<meta name="agent:endpoint" content="https://aisciencetracker.org/.well-known/search?q={query}">'
+    b'<meta name="agent:method" content="GET">'
+    b'<meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/">'
+)
+
+
+def matches_localized_redirect(body, source):
+    """Compare the entire stub, allowing the observed edge insertion after the title."""
+    original = source.encode('utf-8')
+    with_edge_metadata = original.replace(b'</title>', b'</title>' + AGENT_SEARCH_METADATA, 1)
+    return body == original or body == with_edge_metadata
 
 
 def fetch(url, attempts=3, inspect=False, max_bytes=MAX_BYTES, *, destination=None):
@@ -360,7 +374,7 @@ def check(root, site, hf, release=None, fetcher=fetch, deployment=None, now=None
                 body, status, final_url, headers = fetch(url, inspect=True)
             else:
                 body, status, final_url, headers = fetcher(url), 200, url, []
-            if localized_home and body != source.encode('utf-8'):
+            if localized_home and not matches_localized_redirect(body, source):
                 return 'fail', 'Localized home does not match the English redirect'
             page.feed(body.decode('utf-8'))
             result = check_page(expected, page, url, final_url, status, headers)

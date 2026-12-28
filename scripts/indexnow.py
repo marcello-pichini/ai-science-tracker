@@ -192,7 +192,9 @@ def eligible_urls(urls, fetch=None):
     if not urls:
         return []
     if fetch is None:
-        fetch = urllib.request.build_opener(DirectOnly()).open
+        opener = urllib.request.build_opener(DirectOnly())
+        opener.addheaders = [('User-Agent', 'AI-Science-Tracker-IndexNow/1.0')]
+        fetch = opener.open
     with fetch(ORIGIN + 'sitemap.xml', timeout=20) as response:
         sitemap = ET.fromstring(response.read())
     listed = {row.findtext('{*}loc') for row in sitemap.findall('{*}url')}
