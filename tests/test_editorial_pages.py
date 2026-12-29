@@ -10,8 +10,10 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'site'
 BASE = 'https://aisciencetracker.org/'
-STORIES = (
-    'forecast-verification.html', 'article-reading-ai-science-evidence.html',
+ARTICLES = (
+    'forecast-verification.html', 'article-reading-ai-science-evidence.html', 'cve-disclosure-2026.html',
+)
+REPORTS = (
     'quarterly-report-2026-q3.html', 'report-medicine-biology-evidence.html',
     'report-catalog-publication-trends.html', 'annual-report-2025.html',
     'report-weekly-2026-12-05.html', 'daily-report.html',
@@ -49,7 +51,7 @@ class EditorialTest(unittest.TestCase):
         sitemap = ElementTree.parse(SITE / 'sitemap.xml')
         listed = {entry.text for entry in sitemap.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
         descriptions, titles = set(), set()
-        for route in (*HUBS, *STORIES, *FEATURE_DOSSIERS):
+        for route in (*HUBS, *ARTICLES, *REPORTS, *FEATURE_DOSSIERS):
             with self.subTest(route=route):
                 site = (SITE / route).read_text()
                 head = Head(site)
@@ -85,9 +87,9 @@ class EditorialTest(unittest.TestCase):
     def test_article_archive_links_expose_every_story_without_javascript(self):
         articles = (SITE / 'articles.html').read_text()
         reports = (SITE / 'reports.html').read_text()
-        for route in STORIES[:2]:
+        for route in ARTICLES:
             self.assertIn(f'href="{route}"', re.sub(r'<main\b[^>]*>', '<main>', articles, count=1).split('<main>', 1)[1])
-        for route in STORIES[2:]:
+        for route in REPORTS:
             self.assertIn(f'href="{route}"', re.sub(r'<main\b[^>]*>', '<main>', reports, count=1).split('<main>', 1)[1])
         dossiers = re.sub(r'<main\b[^>]*>', '<main>', (SITE / 'dossiers.html').read_text(), count=1).split('<main>', 1)[1]
         for route in FEATURE_DOSSIERS:

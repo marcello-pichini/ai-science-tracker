@@ -76,7 +76,8 @@ NEW_DOSSIER_PAGES = (
     *ANSWER_PAGES,
 )
 # Standalone pages carry their own language route, so adding one does not rewrite every page's chrome.
-STANDALONE_PAGES = ('featured.html', 'manifesto.html')
+CVE_DISCLOSURE_ARTICLE = 'cve-disclosure-2026.html'
+STANDALONE_PAGES = ('featured.html', 'manifesto.html', CVE_DISCLOSURE_ARTICLE)
 OWN_ROUTE_PAGES = NEW_DOSSIER_PAGES + STANDALONE_PAGES
 PAGES = SHARED_PAGES + OWN_ROUTE_PAGES
 # The public English package redirects these retired localized dossier editions.
@@ -1078,6 +1079,22 @@ def retarget_head(page_html: str, page: str, lang: str, table: dict | None = Non
                     value['name'] = html.unescape(heading[1])
                 if description:
                     value['description'] = html.unescape(description[1])
+            elif page == CVE_DISCLOSURE_ARTICLE and kind is None and isinstance(value, dict):
+                for node in value.get('@graph', []):
+                    if node.get('@type') == 'Article' and node.get('url') == english:
+                        node.update({'@id': local + '#article', 'url': local, 'inLanguage': meta['html'],
+                                     'mainEntityOfPage': {'@type': 'WebPage', '@id': local}})
+                        if heading:
+                            node['headline'] = html.unescape(heading[1])
+                        if description:
+                            node['description'] = html.unescape(description[1])
+                    elif node.get('@type') == 'BreadcrumbList' and heading:
+                        trail = node['itemListElement']
+                        trail[0]['item'] = BASE + lang + '/'
+                        trail[1]['name'] = table.get('Articles', 'Articles')
+                        trail[-1].update({'name': html.unescape(heading[1]), 'item': local})
+                payload = json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+                return '<script type="application/ld+json">' + payload + '</script>'
             elif kind == 'WebPage' and value.get('url') == english:
                 title = table.get(value.get('name', '') + TITLE_SUFFIX) or table.get(value.get('name', ''))
                 if isinstance(title, str):
@@ -1296,7 +1313,7 @@ def write_locale_pages(root: Path | None = None, strict: bool = True) -> None:
                 continue
             has_dossier_copy = 'dossier' in page or page == QA_PAGE or page in (
                 'guide.html', 'models.html', 'model-progress.html', 'security.html', 'methodology.html',
-                'contributors.html', 'featured.html',
+                'contributors.html', 'featured.html', CVE_DISCLOSURE_ARTICLE,
             )
             text, missing = translate_document(text, dossier_table if has_dossier_copy else merged, kept, lang)
             text = localize_static_values(text, lang, merged)
@@ -1341,7 +1358,7 @@ def english_only_enabled() -> bool:
 
 
 def english_redirect_map() -> dict[str, str]:
-    """The 155 published alternate URLs have exact English equivalents."""
+    """Map localized routes to their exact English equivalents."""
     return {public_url(page, lang): public_url(page)
             for lang in LOCALES for page in SITEMAP_PAGES if page != 'profile.html'}
 

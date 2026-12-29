@@ -22,7 +22,7 @@ class LanguageMigrationTests(unittest.TestCase):
             self.assertNotIn('/it/', sitemap_entries())
 
     def test_exact_published_equivalents_and_error_routes(self):
-        self.assertEqual(len(english_redirect_map()), 155)
+        self.assertEqual(len(english_redirect_map()), 160)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             site = root / 'site'
@@ -36,10 +36,10 @@ class LanguageMigrationTests(unittest.TestCase):
                 '<link rel="alternate" hreflang="it" href="/it/">')
             apply_english_only(root)
             self.assertNotIn('lang-switch', (site / 'index.html').read_text())
-            self.assertEqual(len(list(site.glob('*/*.html'))), 165)
+            self.assertEqual(len(list(site.glob('*/*.html'))), 170)
             for lang in LOCALES:
                 self.assertEqual((site / lang / '404.html').read_text(), error)
-                for page in ('models.html', 'profile.html'):
+                for page in ('models.html', 'profile.html', 'cve-disclosure-2026.html'):
                     text = (site / lang / page).read_text()
                     self.assertIn('location.search+location.hash', text)
                     self.assertIn('https://aisciencetracker.org/' + page, text)
