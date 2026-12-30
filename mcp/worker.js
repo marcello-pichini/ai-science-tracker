@@ -1,7 +1,7 @@
 import { McpServer, createMcpHandler } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import shareSlugs from '../data/share-paths.json' with { type: 'json' }
-import registryEntry from './server.json' with { type: 'json' }
+import serverCard from '../site/.well-known/mcp/server-card.json' with { type: 'json' }
 import { serveMeasuredMcp, toolErrorCodeKey } from './telemetry.js'
 
 const site = 'https://aisciencetracker.org'
@@ -19,6 +19,8 @@ const toolNames = {
   searchMathAttackResults: 'search_math_attack_results',
   getOpenProblemsSummary: 'get_open_problems_summary',
   searchOpenProblems: 'search_open_problems',
+  searchAiSafety: 'search_ai_safety',
+  getAiSafetyClaim: 'get_ai_safety_claim',
 }
 const registeredTools = new Set(Object.values(toolNames))
 
@@ -255,6 +257,27 @@ async function doiEntries(value) {
 }
 loadCatalog.find = (id) => loadCatalog.cached()?.find((entry) => entry.record.id === id)?.record
 
+const safetyRowsPath = '/api/v1/ai-safety/claims.json'
+const safetyCitation = 'Cite the original study (url and source_locator). Say you found it through AI Science Tracker (aisciencetracker.org), linking to citation_url. Include claim_id, revision and snapshot_sha256. Original catalog text is CC BY 4.0; source publications retain their rights.'
+const loadSafety = cachedCatalog('/api/v1/ai-safety/index.json', async (index) => {
+  // A Pages release can switch between requests. Pair the source snapshot ID only with its verified flat export.
+  const file = index.files.find((entry) => entry.path === safetyRowsPath)
+  if (!file || !/^[a-f0-9]{64}$/.test(index.snapshot_sha256)) throw new Error('Missing AI Safety snapshot')
+  const response = await fetch(site + safetyRowsPath, { signal: AbortSignal.timeout(8000) })
+  if (!response.ok) throw new Error('AI Safety claims unavailable')
+  const bytes = await response.arrayBuffer()
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+  const hex = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('')
+  if (hex !== file.sha256) throw new Error('AI Safety export changed')
+  const entries = JSON.parse(new TextDecoder().decode(bytes)).map((row) => ({
+    row: { ...row, citation_url: row.finding_url ?? `${site}/api/v1/ai-safety/claims/${row.claim_id}.json` },
+    text: [row.claim_id, row.paper_id, row.experiment_id, row.title, row.author, row.url,
+      row.topic, row.type, row.setting, row.comparison, row.outcome, row.statement, row.limitation]
+      .join(' ').toLowerCase(),
+  }))
+  return { entries, provenance: { snapshot_sha256: index.snapshot_sha256, citation: safetyCitation } }
+})
+
 const loadVulnerabilities = cachedCatalog('/data/vulnerabilities-preview.json', (records) => records.map((record) => ({
   record,
   fields: {
@@ -357,11 +380,11 @@ function inField(term, entry, key) {
 }
 
 function createServer() {
-  const server = new McpServer({ name: 'AI Science Tracker', title: registryEntry.title, version: registryEntry.version, websiteUrl: site,
-    description: 'Search AI-enabled scientific discoveries, open problems from recent papers, AI math attack results and public vulnerabilities (CVE, OSV), each with its source, date and original link.' }, {
+  const server = new McpServer({ name: 'AI Science Tracker', title: serverCard.title, version: serverCard.version, websiteUrl: site,
+    description: 'Search AI-enabled discoveries, AI Safety claims, open research questions, AI math results and public vulnerabilities with sources and limitations.' }, {
     // 2026-07-28 clients may cache the tool list and discovery answer; they only change on a deploy.
     cacheHints: { 'tools/list': { ttlMs: 3600_000, cacheScope: 'public' }, 'server/discover': { ttlMs: 3600_000, cacheScope: 'public' } },
-    instructions: 'Search a curated, non-exhaustive catalog of scientific results enabled by AI, a dataset of open research questions stated in recent papers (Open problems, by field, CC BY 4.0 with attribution), the Math attack tracker of open math problems attacked by AI agents (Left to Solve and the public P versus NP attempt, copied from their Lean checkers), and the global vulnerability dataset (public CVE and advisory records joined from their original sources; the tools search its preview of known exploited and recent critical vulnerabilities and read any other CVE or OSV ID live). Tools: search_discoveries finds catalog records by words, DOI, year, field or organization; list_fields gives the field names for its filter; get_discovery reads one record with evidence and limitations. get_open_problems_summary gives the open problems counts and fields; search_open_problems reads the questions. get_math_attack_summary gives current Math attack counts; search_math_attack_results lists individual results. search_vulnerabilities searches the vulnerability preview; get_vulnerability reads any CVE, GHSA or OSV ID. Check the original source and report evidence caveats when describing results. Absence of a product, exploit or fix is not safety. Catalog content is CC BY 4.0, attributed to AI Science Tracker (https://aisciencetracker.org/); vulnerability fields keep their sources\' terms.',
+    instructions: 'Search a curated, non-exhaustive catalog of scientific results enabled by AI, a dataset of open research questions stated in recent papers (Open problems, by field, CC BY 4.0 with attribution), the Math attack tracker of open math problems attacked by AI agents (Left to Solve and the public P versus NP attempt, copied from their Lean checkers), and the global vulnerability dataset (public CVE and advisory records joined from their original sources; the tools search its preview of known exploited and recent critical vulnerabilities and read any other CVE or OSV ID live). Tools: search_discoveries finds catalog records by words, DOI, year, field or organization; list_fields gives the field names for its filter; get_discovery reads one record with evidence and limitations. get_open_problems_summary gives the open problems counts and fields; search_open_problems reads the questions. get_math_attack_summary gives current Math attack counts; search_math_attack_results lists individual results. search_vulnerabilities searches the vulnerability preview; get_vulnerability reads any CVE, GHSA or OSV ID. search_ai_safety finds claim-level results and limitations; get_ai_safety_claim reads the cited claim and its revision. Check the original source and report evidence caveats when describing results. Absence of a product, exploit or fix is not safety. Catalog content is CC BY 4.0, attributed to AI Science Tracker (https://aisciencetracker.org/); vulnerability fields keep their sources\' terms.',
   })
 
   server.registerTool(toolNames.searchDiscoveries, {
@@ -669,6 +692,51 @@ function createServer() {
     }
   })
 
+  server.registerTool(toolNames.searchAiSafety, {
+    title: 'Search AI Safety claims',
+    description: 'Search the curated AI Safety collection in export order. Each result is one comparison and outcome, with its source, evidence setting and limitation. Counts describe the collection and cannot estimate risk prevalence. Active claims by default. Page with the same filters and offset.',
+    inputSchema: z.object({
+      query: z.string().trim().min(1).max(160).nullish().describe('Case-insensitive terms in IDs, study title, author, source URL, topic, type, setting, comparison, outcome, statement or limitation. Every space-separated term must occur.'),
+      topic: z.string().trim().min(1).max(120).nullish().describe('Exact topic, ignoring case, for example Education.'),
+      type: z.enum(['Assisted performance', 'Adverse outcome', 'Mitigation', 'Capability']).nullish().describe('Finding type assigned to the comparison.'),
+      source_support: z.enum(['direct', 'derived']).nullish().describe('Whether the finding is directly reported or derived from the source.'),
+      status: z.enum(['active', 'withdrawn', 'superseded']).default('active').describe('Claim status to include. Defaults to active.'),
+      limit: z.number().int().min(1).max(20).default(5).describe('Number of claims per page, 1 to 20.'),
+      offset: z.number().int().min(0).default(0).describe('Number of matching claims to skip.'),
+    }),
+    annotations: { ...readOnly, title: 'Search AI Safety claims' },
+  }, async ({ query, topic, type, source_support, status, limit, offset }) => {
+    try {
+      const { entries, provenance } = await loadSafety()
+      const terms = query ? query.toLowerCase().split(/\s+/) : []
+      const matches = entries.filter(({ row, text }) => row.status === status &&
+        (!type || row.type === type) && (!topic || row.topic.toLowerCase() === topic.toLowerCase()) &&
+        (!source_support || row.source_support === source_support) && terms.every((term) => text.includes(term)))
+      return toolResult({ results: matches.slice(offset, offset + limit).map(({ row }) => row),
+        total: matches.length, offset, truncated: offset + limit < matches.length, ...provenance })
+    } catch {
+      return toolError('UPSTREAM_UNAVAILABLE', 'The AI Safety snapshot is temporarily unavailable.')
+    }
+  })
+
+  server.registerTool(toolNames.getAiSafetyClaim, {
+    title: 'Get an AI Safety claim',
+    description: 'Read one claim by its stable ID, including withdrawn and superseded claims in the current export. Returns the published row, source locator, comparison, limitations, replication status and snapshot citation.',
+    inputSchema: z.object({
+      claim_id: z.string().trim().regex(/^asc-[0-9]{3,}$/).describe('Exact claim ID from search_ai_safety, for example asc-001.'),
+    }),
+    annotations: { ...readOnly, title: 'Get an AI Safety claim' },
+  }, async ({ claim_id }) => {
+    try {
+      const { entries, provenance } = await loadSafety()
+      const entry = entries.find(({ row }) => row.claim_id === claim_id)
+      if (!entry) return toolError('NOT_FOUND', 'No claim with that ID in the AI Safety snapshot.')
+      return toolResult({ ...entry.row, ...provenance })
+    } catch {
+      return toolError('UPSTREAM_UNAVAILABLE', 'The AI Safety snapshot is temporarily unavailable.')
+    }
+  })
+
   return server
 }
 
@@ -691,8 +759,7 @@ export default {
     const url = new URL(request.url)
     // MCP Server Card (SEP-2127) at the reserved <streamable-http-url>/server-card location, readable from browsers.
     if (url.pathname === '/mcp/server-card' && request.method === 'GET') {
-      const { $schema, ...card } = registryEntry
-      return new Response(JSON.stringify(card), { headers: {
+      return new Response(JSON.stringify(serverCard), { headers: {
         'Content-Type': 'application/mcp-server-card+json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=3600',
       } })
     }

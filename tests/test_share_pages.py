@@ -821,8 +821,9 @@ class SharePageTests(unittest.TestCase):
         path = g.ROOT / '.well-known/mcp/server-card.json'
         card = json.loads(path.read_text())
         self.assertEqual(card['$schema'], 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json')
-        self.assertEqual(set(card), {'$schema', 'name', 'title', 'description', 'version', 'remotes'})
-        for key in ('name', 'title', 'description', 'version', 'remotes'):
+        fields = {'name', 'title', 'description', 'version', 'remotes', 'websiteUrl', 'repository', 'icons'}
+        self.assertEqual(set(card), fields | {'$schema'})
+        for key in fields:
             self.assertEqual(card[key], registry[key])
         first = path.read_bytes()
         g.write_mcp_server_card()
@@ -857,7 +858,7 @@ class SharePageTests(unittest.TestCase):
             self.assertIn('2 active evidence claims', content)
             self.assertIn('1 model releases', content)
             self.assertIn('## Start here', content)
-            self.assertIn('AI Safety is accessed via its static API', content)
+            self.assertIn('`search_ai_safety` and `get_ai_safety_claim`', content)
             self.assertIn('covers discoveries, the vulnerability preview and model records', content)
             self.assertIn('their source terms apply', content)
             self.assertIn('claim ID, revision and snapshot', content)
@@ -880,7 +881,9 @@ class SharePageTests(unittest.TestCase):
         self.assertEqual(api['anchor'], g.BASE + 'api/v1/index.json')
         self.assertEqual(api['service-desc'], [{'href': g.BASE + 'api/v1/openapi.json', 'type': 'application/json'}])
         self.assertEqual(api['service-doc'], [{'href': g.BASE + 'dataset.html', 'type': 'text/html'}])
-        self.assertIn('/api/v1/index.json', json.loads((ROOT / 'api/v1/openapi.json').read_text())['paths'])
+        paths = json.loads((ROOT / 'api/v1/openapi.json').read_text())['paths']
+        self.assertIn('/api/v1/index.json', paths)
+        self.assertIn('get', paths['/api/v1/ai-safety/claims.json'])
 
     def test_generated_metadata_uses_canonical_dataset_and_breadcrumb_urls(self):
         g = self.generator

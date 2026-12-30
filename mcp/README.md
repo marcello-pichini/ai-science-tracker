@@ -12,7 +12,9 @@ amp mcp add ai-science-tracker https://mcp.aisciencetracker.org/mcp
 opencode mcp add ai-science-tracker --url https://mcp.aisciencetracker.org/mcp
 ```
 
-Tools: `search_discoveries`, `get_discovery`, `list_fields`, `search_vulnerabilities`, `get_vulnerability`, `get_math_attack_summary`, `search_math_attack_results`, `get_open_problems_summary` and `search_open_problems`.
+Tools: `search_discoveries`, `get_discovery`, `list_fields`, `search_vulnerabilities`, `get_vulnerability`, `get_math_attack_summary`, `search_math_attack_results`, `get_open_problems_summary`, `search_open_problems`, `search_ai_safety` and `get_ai_safety_claim`.
+
+Search AI Safety by terms, exact topic, finding type, source support or status. Active claims are the default. Every hit includes the published comparison, evidence, source locator and limitation. Fetch a hit by `claim_id`, cite the study and link to `citation_url` with ID, revision and `snapshot_sha256`. The two tools use the flat export checked against its index digest. See the [client examples](examples/README.md) and [release checklist](release.md).
 
 The two Math attack tools read `data/open-problems.json` and the monthly result files it lists in `data/open-problems/` (the page `open-problems.html`): the summary gives Left to Solve and P versus NP counts, programs, papers and results per day; the search filters Left to Solve results by words in the title, problem id or GitHub handle, outcome, model family and date.
 

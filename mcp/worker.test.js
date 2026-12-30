@@ -118,12 +118,21 @@ test('MCP clients can search and retrieve public discoveries with provenance', a
   assert.equal(client.getServerVersion().version, registryVersion)
   assert.ok(client.getServerVersion().description?.length <= 200)
   assert.equal(JSON.parse(readFileSync(new URL('../gemini-extension.json', import.meta.url))).version, registryVersion)
-  assert.equal(JSON.parse(readFileSync(new URL('../plugins/chatgpt-ai-science-tracker/plugin.json', import.meta.url))).version, registryVersion)
+  const plugin = JSON.parse(readFileSync(new URL('../plugins/chatgpt-ai-science-tracker/plugin.json', import.meta.url)))
+  assert.equal(plugin.version, registryVersion)
 
   const { tools } = await client.listTools()
-  assert.deepEqual(tools.map((tool) => tool.name).sort(), ['get_discovery', 'get_math_attack_summary', 'get_open_problems_summary', 'get_vulnerability', 'list_fields',
-    'search_discoveries', 'search_math_attack_results', 'search_open_problems', 'search_vulnerabilities'])
+  assert.deepEqual(tools.map((tool) => tool.name).sort(), ['get_ai_safety_claim', 'get_discovery', 'get_math_attack_summary', 'get_open_problems_summary', 'get_vulnerability', 'list_fields',
+    'search_ai_safety', 'search_discoveries', 'search_math_attack_results', 'search_open_problems', 'search_vulnerabilities'])
   assert.ok(tools.every((tool) => tool.annotations.readOnlyHint))
+  const listing = plugin.extensions['com.openai']
+  assert.ok(listing.interface.shortDescription.length <= 30)
+  const { positive, negative } = listing.review.test_cases
+  assert.equal(positive.length, 5)
+  assert.equal(negative.length, 3)
+  for (const name of positive.flatMap(example => example.tools_triggered.split(', '))) {
+    assert.ok(tools.some(tool => tool.name === name), name)
+  }
   assert.ok(tools.every((tool) => tool.title && Object.values(tool.inputSchema.properties ?? {}).every((p) => p.description)))
 
   const search = await client.callTool({
@@ -237,7 +246,8 @@ test('foreign browser origins and unrelated paths cannot call the Worker', async
   assert.equal(card.headers.get('Content-Type'), 'application/mcp-server-card+json')
   const cardBody = await card.json()
   assert.equal(cardBody.remotes[0].url, endpoint.href)
-  assert.equal(cardBody.$schema, undefined)
+  assert.deepEqual(cardBody, JSON.parse(readFileSync(new URL('../site/.well-known/mcp/server-card.json', import.meta.url))))
+  assert.equal(cardBody.$schema, 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json')
   for (const method of ['GET', 'DELETE']) {
     const response = await worker.fetch(new Request(endpoint, { method }))
     assert.equal(response.status, 405)
@@ -409,7 +419,7 @@ test('2026-07-28 clients use the stateless revision with cacheable tool lists', 
   await client.connect(new ModernTransport(endpoint, { fetch: (url, options) => worker.fetch(new Request(url, options)) }))
   assert.equal(client.getProtocolEra(), 'modern')
   const listed = await client.listTools()
-  assert.equal(listed.tools.length, 9)
+  assert.equal(listed.tools.length, 11)
   assert.equal(listed.ttlMs, 3600_000)
   assert.equal(listed.tools.find((tool) => tool.name === 'get_vulnerability').annotations.openWorldHint, true)
   const result = await client.callTool({ name: 'search_open_problems', arguments: { query: 'tumor' } })
@@ -561,4 +571,68 @@ test('a continuation reaches later files when each file holds more hits than the
   }
   assert.ok(reached)
   assert.equal(seen, 4020)
+})
+
+test('AI Safety search and lookup preserve status, evidence, limits and snapshot provenance', async (t) => {
+  const active = {
+    claim_id: 'asc-001', revision: 1, title: 'Example tutoring study', paper_id: 'asp-001',
+    experiment_id: 'ase-001', topic: 'Education', type: 'Adverse outcome', status: 'active',
+    url: 'https://example.org/study', source_locator: 'Table 1', source_support: 'direct',
+    statement: 'No measured difference in the test.', limitation: 'One class was tested.',
+    setting: 'Controlled human study', comparison: 'Tutoring versus control', outcome: 'Score',
+    value: 0, unit_code: 'percentage_point_difference', value_kind: 'estimate',
+    finding_url: origin + '/ai-safety.html#asc-001', replication: 'not_established',
+  }
+  const narrative = { ...active, claim_id: 'asc-002', source_support: 'derived', value: null,
+    value_kind: 'narrative', unit_code: null, finding_url: origin + '/ai-safety.html#asc-002' }
+  const withdrawn = { ...active, claim_id: 'asc-003', status: 'withdrawn', revision: 2,
+    related_claim_ids: [narrative.claim_id], finding_url: null }
+  const body = JSON.stringify([active, narrative, withdrawn])
+  const file = '/api/v1/ai-safety/claims.json'
+  const { createHash } = await import('node:crypto')
+  const checksum = createHash('sha256').update(body).digest('hex')
+  const snapshot = 'a'.repeat(64)
+  let valid = false
+  let downloads = 0
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (url === origin + '/api/v1/ai-safety/index.json') {
+      return Response.json({ snapshot_sha256: snapshot, files: [{ path: file, sha256: checksum }] })
+    }
+    assert.equal(url, origin + file)
+    downloads++
+    return new Response(valid ? body : '[]')
+  })
+  const client = new Client({ name: 'safety-test', version: '1' })
+  t.after(() => client.close())
+  await client.connect(new StreamableHTTPClientTransport(endpoint, {
+    fetch: (url, options) => worker.fetch(new Request(url, options)),
+  }))
+  const call = (name, args) => client.callTool({ name, arguments: args })
+  const search = (args) => call('search_ai_safety', args)
+  const get = (claim_id) => call('get_ai_safety_claim', { claim_id })
+  const mismatch = await search({})
+  assert.equal(mismatch.isError, true)
+  assert.equal(mismatch._meta['org.aisciencetracker/errorCode'], 'UPSTREAM_UNAVAILABLE')
+  valid = true
+  const page = await search({ query: 'TUTORING score', topic: 'education', type: active.type, limit: 1 })
+  assert.deepEqual(JSON.parse(page.content[0].text), page.structuredContent)
+  const { results, total, truncated, snapshot_sha256, citation } = page.structuredContent
+  assert.deepEqual(results, [{ ...active, citation_url: active.finding_url }])
+  assert.equal(total, 2)
+  assert.equal(truncated, true)
+  assert.equal(snapshot_sha256, snapshot)
+  assert.match(citation, /original study.*AI Science Tracker/)
+  assert.equal((await search({ offset: 1 })).structuredContent.results[0].claim_id, narrative.claim_id)
+  assert.deepEqual((await search({ query: 'nomatch' })).structuredContent.results, [])
+  assert.equal((await search({ source_support: 'derived' })).structuredContent.total, 1)
+  assert.equal((await get(narrative.claim_id)).structuredContent.value, null)
+  const historical = (await get(withdrawn.claim_id)).structuredContent
+  assert.deepEqual(historical, { ...withdrawn, citation_url: origin + '/api/v1/ai-safety/claims/asc-003.json',
+    snapshot_sha256: snapshot, citation })
+  assert.equal((await search({ status: 'withdrawn' })).structuredContent.total, 1)
+  assert.equal((await get('asc-999'))._meta['org.aisciencetracker/errorCode'], 'NOT_FOUND')
+  for (const result of [await get('../asc-001'), await search({ limit: 21 }), await search({ offset: -1 })]) {
+    assert.equal(result.isError, true)
+  }
+  assert.equal(downloads, 2)
 })

@@ -107,7 +107,7 @@ A GitHub Actions workflow (`.github/workflows/check.yml`) runs the checks, assem
 
 ## Use it from an AI assistant
 
-**MCP server (any MCP client, no install, no token):** `https://mcp.aisciencetracker.org/mcp` (Streamable HTTP, read-only). Tools: `search_discoveries`, `get_discovery`, `list_fields`, `search_vulnerabilities`, `get_vulnerability`, `get_math_attack_summary`, `search_math_attack_results`, `get_open_problems_summary`, `search_open_problems`. Listed in the official [MCP Registry](https://registry.modelcontextprotocol.io/) as `io.github.marcello-pichini/ai-science-tracker` and on [Glama](https://glama.ai/mcp/connectors/io.github.marcello-pichini/ai-science-tracker); Server Card at `https://mcp.aisciencetracker.org/mcp/server-card`. Source and search rules: [`mcp/`](mcp/README.md).
+**MCP server (any MCP client, no install, no token):** `https://mcp.aisciencetracker.org/mcp` (Streamable HTTP, read-only). Tools: `search_discoveries`, `get_discovery`, `list_fields`, `search_vulnerabilities`, `get_vulnerability`, `get_math_attack_summary`, `search_math_attack_results`, `get_open_problems_summary`, `search_open_problems`, `search_ai_safety`, `get_ai_safety_claim`. [Python client examples and SciLink configuration](mcp/examples/README.md). Listed in the official [MCP Registry](https://registry.modelcontextprotocol.io/) as `io.github.marcello-pichini/ai-science-tracker` and on [Glama](https://glama.ai/mcp/connectors/io.github.marcello-pichini/ai-science-tracker); Server Card at `https://mcp.aisciencetracker.org/mcp/server-card`. Source and search rules: [`mcp/`](mcp/README.md).
 
 ```sh
 claude mcp add --transport http ai-science-tracker https://mcp.aisciencetracker.org/mcp

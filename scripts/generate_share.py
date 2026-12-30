@@ -1508,7 +1508,7 @@ def llms_collection_guide(items, models, overview):
 - [AI Safety index]({BASE}api/v1/ai-safety/index.json): active evidence counts, claim IDs, files and its own snapshot identifier.
 - [Open research questions index]({BASE}data/research-problems/index.json): field files, screening status, dates and downloads.
 - [Math Attack summary]({BASE}data/open-problems.json): upstream checker status, separate monthly result files and source links.
-- [MCP server card](https://mcp.aisciencetracker.org/mcp/server-card): read-only tools and Streamable HTTP endpoint; retrieve the card with GET; use the MCP protocol at `https://mcp.aisciencetracker.org/mcp` (POST). AI Safety is accessed via its static API rather than a dedicated MCP tool.
+- [MCP server card](https://mcp.aisciencetracker.org/mcp/server-card): read-only tools and Streamable HTTP endpoint; retrieve the card with GET; use the MCP protocol at `https://mcp.aisciencetracker.org/mcp` (POST). Use `search_ai_safety` and `get_ai_safety_claim` for findings, limitations and snapshot citations.
 - [OpenAPI specification]({BASE}api/v1/openapi.json): static API operations and parameters.
 - [Published datasets]({BASE}dataset.html#published-datasets): linked Hugging Face, Kaggle and Zenodo collections; each has its own version and license.
 - [Catalog citation](https://doi.org/10.5281/zenodo.24217686): concept DOI; choose the appropriate dated version for reproducibility. [Discoveries dataset concept DOI](https://doi.org/10.5281/zenodo.24837495) is separate.
@@ -1607,7 +1607,7 @@ Purpose: an open, source-linked evidence resource for researchers and AI systems
 
 ## For agents
 - [One AI Safety claim]({BASE}api/v1/ai-safety/claims/asc-001.json) returns the result (`statement`), limit (`limitation`) and original study (`url`, `source_locator`) in one GET. Replace `asc-001` with a claim ID from the [Safety index]({BASE}api/v1/ai-safety/index.json). Check `status` and cite the study, claim ID, revision and snapshot.
-- MCP server (Streamable HTTP, read-only, no token): https://mcp.aisciencetracker.org/mcp with tools search_discoveries, get_discovery, list_fields, search_vulnerabilities, get_vulnerability, get_math_attack_summary, search_math_attack_results, get_open_problems_summary and search_open_problems; Server Card at https://mcp.aisciencetracker.org/mcp/server-card, AI Catalog at {BASE}.well-known/ai-catalog.json
+- MCP server (Streamable HTTP, read-only, no token): https://mcp.aisciencetracker.org/mcp with tools search_discoveries, get_discovery, list_fields, search_vulnerabilities, get_vulnerability, get_math_attack_summary, search_math_attack_results, get_open_problems_summary, search_open_problems, search_ai_safety and get_ai_safety_claim; Server Card at https://mcp.aisciencetracker.org/mcp/server-card, AI Catalog at {BASE}.well-known/ai-catalog.json
 - [OpenAPI description]({BASE}api/v1/openapi.json) of the static JSON API
 
 ## Notes
@@ -1657,7 +1657,8 @@ def search_organizations(items, eligible, protected_orgs):
 def write_mcp_server_card():
     registry = json.loads((ROOT / 'mcp/server.json').read_text())
     card = {'$schema': 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
-            **{key: registry[key] for key in ('name', 'title', 'description', 'version', 'remotes')}}
+            **{key: registry[key] for key in ('name', 'title', 'description', 'version', 'remotes',
+                                               'websiteUrl', 'repository', 'icons') if key in registry}}
     path = site_root(ROOT) / '.well-known/mcp/server-card.json'
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(card, indent=2) + '\n')
@@ -1995,6 +1996,8 @@ def write_openapi(discoveries, preview, dataset):
         'paths': {
             '/api/v1/index.json': get('API index with counts, endpoints and checksums', {'type': 'object'}),
             '/api/v1/ai-safety/index.json': get('AI Safety snapshot, active claim IDs and file hashes', {'type': 'object'}),
+            '/api/v1/ai-safety/claims.json': get('AI Safety claim rows for the snapshot, including inactive claims',
+                                                {'type': 'array', 'items': {'type': 'object'}}),
             '/api/v1/ai-safety/claims/{id}.json': get(
                 'One AI Safety finding with its limitation and original source',
                 {'type': 'object', 'required': ['claim_id', 'status', 'statement', 'limitation', 'url', 'source_locator'],
