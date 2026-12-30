@@ -8,6 +8,8 @@ The [dashboard](../ai-safety.html) summarizes a curated selection. The sample do
 
 The static API index lists root-relative paths, byte counts, SHA-256 digests and active totals. The snapshot identifier hashes the exact source JSON bytes. The CSV repeats parent fields, leaves null values blank and encodes related IDs as a JSON array. Include the snapshot identifier, claim ID and revision when citing a row. Cite the primary study for scientific results and credit AI Science Tracker with a link to the dashboard for the selection and classifications. CC BY 4.0 covers original catalog text. Source publications retain their own rights.
 
+MCP clients can use `search_ai_safety` and pass a returned `claim_id` to `get_ai_safety_claim`. The tool response includes the source snapshot ID and a citation link for that revision in the current export. [Connection and examples](https://github.com/marcello-pichini/ai-science-tracker/blob/main/mcp/README.md).
+
 ## Reading the flat exports
 
 Export version 1.1.0 adds three columns to the CSV and API claim rows. The nested source JSON keeps schema 1.0.0. For exact reproduction, save the file digest from the API index alongside the source snapshot ID.

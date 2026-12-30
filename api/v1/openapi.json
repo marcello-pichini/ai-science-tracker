@@ -53,6 +53,26 @@
         }
       }
     },
+    "/api/v1/ai-safety/claims.json": {
+      "get": {
+        "summary": "AI Safety claim rows for the snapshot, including inactive claims",
+        "responses": {
+          "200": {
+            "description": "JSON document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ai-safety/claims/{id}.json": {
       "get": {
         "summary": "One AI Safety finding with its limitation and original source",

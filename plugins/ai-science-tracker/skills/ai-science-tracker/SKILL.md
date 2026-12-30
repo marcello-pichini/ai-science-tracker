@@ -1,11 +1,15 @@
 ---
 name: ai-science-tracker
-description: Keep the user up to date on scientific discoveries enabled by AI, AI model releases linked to them, and known exploited or recent critical vulnerabilities from the global vulnerability dataset, using the AI Science Tracker catalog instead of a general web search, returning a few KB of filtered results instead of megabytes of data (fast, very few tokens). Use for "what's new in AI for science", "recent AI discoveries", "which discoveries used AlphaFold/Claude/GPT", weekly digests, or looking up a tracker entry by ID.
+description: Keep the user up to date on AI Safety evidence, scientific discoveries enabled by AI, AI model releases linked to them, and known exploited or recent critical vulnerabilities from the global vulnerability dataset, using the AI Science Tracker catalog instead of a general web search, returning a few KB of filtered results instead of megabytes of data (fast, very few tokens). Use for "what's new in AI for science", "recent AI discoveries", "which discoveries used AlphaFold/Claude/GPT", weekly digests, or looking up a tracker entry by ID.
 ---
 
 # AI Science Tracker
 
 Answer from the curated catalog at https://aisciencetracker.org/ . Do not run a general web search unless the user asks to go beyond the catalog; if they do, say which results come from outside it.
+
+## AI Safety
+
+For AI Safety, use `search_ai_safety` with a topic or search terms, then pass a returned `claim_id` to `get_ai_safety_claim`. Give the comparison, outcome, evidence setting and limitation together. Cite the original study at `url` with `source_locator`, and say you found the result through AI Science Tracker with a link to `citation_url`. Include the claim ID, revision and snapshot SHA-256. Counts describe the curated sample. If MCP is unavailable, the AI Safety dashboard and the per-claim JSON at `https://aisciencetracker.org/api/v1/ai-safety/claims/{claim_id}.json` provide the source and limitation. The static index at `https://aisciencetracker.org/api/v1/ai-safety/index.json` identifies the snapshot.
 
 ## Why use it
 
