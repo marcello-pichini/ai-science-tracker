@@ -1,5 +1,6 @@
 """Publication contracts for unchanged snapshots and existing archive identities."""
 import hashlib
+from contextlib import chdir, redirect_stdout
 import gzip
 import io
 import json
@@ -128,6 +129,64 @@ class DatasetSyncTests(unittest.TestCase):
         with patch.object(sync.zenodo, 'call', side_effect=call), patch.object(sync.time, 'sleep'):
             sync.zenodo_call('PUT', 'https://zenodo.org/api/files/fixture', data=payload)
         self.assertEqual(received, [b'fixture data', b'fixture data'])
+
+    def test_cli_recovers_a_transient_zenodo_listing_500_without_new_version(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            (root / 'data').mkdir()
+            for filename in ('models.json', 'model-progress.json'):
+                (root / 'data' / filename).write_bytes(b'[]\n')
+            folder = root / 'export'
+            requests = []
+
+            def open_request(request, **kwargs):
+                requests.append(request)
+                self.assertEqual(request.get_method(), 'GET')
+                query = sync.urllib.parse.parse_qs(sync.urllib.parse.urlsplit(request.full_url).query)
+                self.assertEqual(query['q'], ['title:"AI Science Tracker Models"'])
+                self.assertEqual(query['all_versions'], ['true'])
+                if len(requests) == 1:
+                    raise urllib.error.HTTPError(request.full_url, 500, 'server error', {'Retry-After': '1'}, None)
+                record = {'id': 42, 'conceptrecid': 21, 'submitted': True,
+                          'metadata': {'title': 'AI Science Tracker Models', 'version': 'previous'},
+                          'files': [{'filename': path.name, 'filesize': path.stat().st_size,
+                                     'checksum': hashlib.md5(path.read_bytes()).hexdigest()}
+                                    for path in folder.iterdir()]}
+                return io.BytesIO(json.dumps([record]).encode())
+
+            output = io.StringIO()
+            with chdir(root), redirect_stdout(output), \
+                    patch.object(sync.component, 'ROOT', root), \
+                    patch.object(sync, 'ZENODO_CONCEPTS', {'ai-models': '21'}), \
+                    patch.dict(sync.os.environ, {'ZENODO_TOKEN': 'synthetic-fixture-token'}), \
+                    patch.object(sys, 'argv', ['sync_datasets.py', 'ai-models', 'zenodo', str(folder)]), \
+                    patch.object(sync.zenodo.urllib.request, 'build_opener', return_value=types.SimpleNamespace(open=open_request)), \
+                    patch.object(sync.time, 'sleep'):
+                sync.main()
+            receipt = json.loads((root / 'work/dataset-sync-receipt.json').read_text())
+            self.assertEqual(receipt['result'], {'status': 'unchanged', 'record': 42, 'concept': '21'})
+            self.assertEqual(json.loads(output.getvalue()), receipt)
+            self.assertEqual(len(requests), 2)
+            self.assertEqual(requests[0].full_url, requests[1].full_url)
+
+    def test_persistent_zenodo_get_500_exhausts_bounded_retries(self):
+        error = urllib.error.HTTPError('https://zenodo.org/api/deposit/depositions', 500, 'server error', {}, None)
+        with patch.object(sync.zenodo, 'call', side_effect=error) as call, \
+                patch.object(sync.time, 'sleep'), self.assertRaises(urllib.error.HTTPError):
+            sync.zenodo_call('GET', error.url)
+        self.assertEqual(call.call_count, 4)
+
+    def test_zenodo_500_does_not_blindly_repeat_mutations(self):
+        for method, suffix, kwargs in (
+                ('POST', '/actions/newversion', {}), ('POST', '/actions/publish', {}),
+                ('DELETE', '/files/fixture', {}), ('PUT', '/files/fixture', {'data': io.BytesIO(b'fixture')})):
+            with self.subTest(method=method, suffix=suffix):
+                url = 'https://zenodo.org/api/deposit/depositions/42' + suffix
+                error = urllib.error.HTTPError(url, 500, 'server error', {}, None)
+                with patch.object(sync.zenodo, 'call', side_effect=error) as call, \
+                        patch.object(sync.time, 'sleep'), self.assertRaises(urllib.error.HTTPError):
+                    sync.zenodo_call(method, url, **kwargs)
+                self.assertEqual(call.call_count, 1)
 
     def test_kaggle_verifies_explicit_version_and_payload_bytes(self):
         with tempfile.TemporaryDirectory() as name:
