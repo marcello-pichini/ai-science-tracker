@@ -34,15 +34,27 @@ class SafetyTests(unittest.TestCase):
     def test_static_finding_links_include_evidence_before_filtering(self):
         from html import escape
         page = (ROOT / 'site' / safety.PATH).read_text()
+        companion = (ROOT / 'site' / safety.EVIDENCE).read_text()
+        for content in (page, companion):
+            self.assertLessEqual(len(content.encode()), 2 * 1024 * 1024)
+        references = {block.split('"', 1)[0]: block.split('</article>', 1)[0]
+                      for block in companion.split('<article id="')[1:]}
         cards = {block.split('"', 1)[0]: block.split('</article>', 1)[0]
                  for block in page.split('<article id="')[1:]}
         for row in self.rows:
             if row['status'] != 'active':
                 continue
             card = cards[row['claim_id']]
-            self.assertIn(f'href="#{row["claim_id"]}"', card)
+            key = row['claim_id']
+            if key in references:
+                self.assertIn(f'href="{safety.EVIDENCE}#{key}"', card)
+                card = references.pop(key)
+                self.assertIn(f'href="{safety.PATH}#{key}"', card)
+            else:
+                self.assertIn(f'href="#{key}"', card)
             for field in ('outcome', 'statement', 'limitation', 'url'):
                 self.assertIn(escape(row[field]), card)
+        self.assertFalse(references)
 
     def test_core_dossiers_cite_active_findings(self):
         hub = safety_navigation((ROOT / 'site/dossiers.html').read_text())
@@ -177,22 +189,28 @@ class SafetyTests(unittest.TestCase):
             safety.flatten(self.data)
 
     def test_calendar_cutoffs_and_same_day_releases(self):
-        day = self.data['snapshot_date']
-        annual = safety.period_report(self.rows, '2026', day)
+        # Exercise both sides of the calendar boundary regardless of release date.
+        day = '2026-12-30'
+        for period in ('2026', '2026-Q4', '2026-12'):
+            closed = safety.period_report(self.rows, period, '2026-12-31')
+            self.assertTrue(closed['complete_period'])
+            self.assertEqual(closed['through'], '2026-12-31')
+        rows = [r for r in self.rows if r['publication_date'] <= day]
+        annual = safety.period_report(rows, '2026', day)
         self.assertEqual(annual['through'], day)
         self.assertFalse(annual['complete_period'])
-        year_only = {r['paper_id'] for r in self.rows if r['publication_date'] == '2026'}
+        year_only = {r['paper_id'] for r in rows if r['publication_date'] == '2026'}
         self.assertEqual(annual['year_only_papers'], len(year_only))
         for period, start, end in [('2026-12', '2026-12-01', day), ('2026-Q4', '2026-10-01', day),
                                    ('2026-Q3', '2026-07-01', '2026-09-30'),
                                    ('2024-02', '2024-02-01', '2024-02-29')]:
-            result = safety.period_report(self.rows, period, day)
+            result = safety.period_report(rows, period, day)
             self.assertEqual((result['start'], result['through']), (start, end))
             self.assertEqual(result['complete_period'], end != day)
-            self.assertEqual(result['claim_ids'], [r['claim_id'] for r in self.rows
+            self.assertEqual(result['claim_ids'], [r['claim_id'] for r in rows
                              if r['status'] == 'active' and start <= r['publication_date'] <= end])
         with self.assertRaises(ValueError):
-            safety.period_report(self.rows, '2027-Q1', day)
+            safety.period_report(rows, '2027-Q1', day)
         self.assertEqual(safety.changes([dict(claim_id='asc-093', revision=2),
                                          dict(claim_id='asc-098', revision=2),
                                          dict(claim_id='asc-463', revision=2)]), (1, 1))

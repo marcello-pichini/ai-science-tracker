@@ -396,7 +396,7 @@ def dossier_keys(path):
         cited = ['asc-' + n for n in '078 079 080 082 083 084 086 087 088 089 090 005 004 001 002 003 006 007 008'.split()]
     else:
         cited = [key for _, _, keys in COMPARISONS[path][1] for key in keys]
-    return [case[1], *cited, *case[9]]
+    return [case[1], *cited, *case[9], UPDATES[path][1]]
 
 
 def dossier_slug(path):
@@ -405,6 +405,39 @@ def dossier_slug(path):
 
 def dossier_link(path):
     return f'{PATH}?dossier={dossier_slug(path)}#findings'
+
+
+EVIDENCE = 'ai-safety-evidence.html'
+INLINE_FINDINGS = 2700
+
+
+def finding_cards(active):
+    entries = {}
+    for key, row in sorted(active.items(), key=lambda pair: pair[1]['added_date'], reverse=True):
+        r = {k: escape(v) if isinstance(v, str) else v for k, v in row.items()}
+        entries[key] = f"""<article id="{key}" class="voce" tabindex="-1">
+<h3><a href="#{key}">{r['outcome']}</a></h3><p>{r['statement']}</p><p>Limit. {r['limitation']}</p><a href="{r['url']}">{r['author']} ↗</a></article>"""
+    return entries
+
+
+def evidence_page(records):
+    import generate_share as gs
+    title = 'AI Safety finding references'
+    description = ('Read individual AI safety results, study limitations and primary sources. '
+                   'Use each finding ID to return to the searchable collection.')
+    head, header, footer = frame(title, description, EVIDENCE, {
+        '@context': 'https://schema.org', '@type': 'CollectionPage', 'name': title, 'url': gs.BASE + EVIDENCE})
+    head = head.replace('<link rel="canonical"', '<meta name="robots" content="noindex, follow">\n<link rel="canonical"', 1)
+    cards = finding_cards({r['claim_id']: r for r in records if r['status'] == 'active'})
+    entries = ''.join(card.replace(f'href="#{key}"', f'href="{PATH}#{key}"', 1)
+                      for key, card in list(cards.items())[INLINE_FINDINGS:])
+    return f"""{head}<body class="static-page">
+{header}
+<main id="content" tabindex="-1">
+<section class="banda banda-bassa"><div class="wrap"><h1>{title}</h1>
+<p class="lead">Select a heading to see the study design on the <a href="{PATH}#findings">AI Safety dashboard</a>.</p></div></section>
+<section class="sez"><div class="wrap"><div class="prosa">{entries}</div></div></section>
+</main>{footer}</body></html>"""
 
 
 def findings(active, digest):
@@ -417,10 +450,12 @@ def findings(active, digest):
         f'<option value="{dossier_slug(path)}" data-ids="{" ".join(dossier_keys(path))}">{escape(label)}</option>'
         for path, label in groups.items() if active.keys() >= set(dossier_keys(path)))
     entries = []
-    for key, row in sorted(active.items(), key=lambda pair: pair[1]['added_date'], reverse=True):
-        r = {k: escape(v) if isinstance(v, str) else v for k, v in row.items()}
-        entries.append(f"""<article id="{key}" class="voce" tabindex="-1">
-<h3><a href="#{key}">{r['outcome']}</a></h3><p>{r['statement']}</p><p>Limit. {r['limitation']}</p><a href="{r['url']}">{r['author']} ↗</a></article>""")
+    for i, (key, card) in enumerate(finding_cards(active).items()):
+        if i < INLINE_FINDINGS:
+            entries.append(card)
+        else:
+            entries.append(f'<article id="{key}" class="voce" tabindex="-1"><a href="{EVIDENCE}#{key}">'
+                           f'{key} · {escape(active[key]["outcome"])}</a></article>')
     return f"""<section class="sez" id="findings"><div class="wrap">
 <h2 class="sez-tit" tabindex="-1">Explore the findings</h2>
 <p class="sez-sub">Several findings can come from one experiment. The most recent additions appear first. <a href="#charts">Back to charts</a></p>
@@ -464,13 +499,14 @@ FILTERS = """
       if (row.status === 'active') records.set(row.claim_id, row);
     }
     if (records.size !== cards.length || cards.some(card =>
-      records.get(card.id)?.outcome !== card.firstElementChild.textContent ||
+      !records.has(card.id) || (card.children.length > 1 && (
+      records.get(card.id).outcome !== card.firstElementChild.textContent ||
       records.get(card.id)?.statement !== card.children[1].textContent ||
-      records.get(card.id)?.limitation !== card.children[2].textContent.slice(7))) {
+      records.get(card.id)?.limitation !== card.children[2].textContent.slice(7))))) {
       throw new Error();
     }
   } catch {
-    panel.previousElementSibling.textContent = 'Filters and study details are unavailable. All findings and source links appear below.';
+    panel.previousElementSibling.textContent = 'Filters and study details are unavailable. Use the links below for individual results, limitations and sources.';
     return;
   }
   const texts = new Map(cards.map(card => [card, Object.values(records.get(card.id)).join(' ').toLowerCase()]));
@@ -482,6 +518,15 @@ FILTERS = """
       node.textContent = text;
       if (cls) node.className = cls;
       return node;
+    }
+    if (card.children.length === 1) {
+      const title = element('h3', '');
+      const link = element('a', r.outcome);
+      link.href = '#' + card.id;
+      title.append(link);
+      const source = element('a', r.author + ' ↗');
+      source.href = r.url;
+      card.replaceChildren(title, element('p', r.statement), element('p', 'Limit. ' + r.limitation), source);
     }
     const meta = element('div', '', 'voce-meta');
     meta.append(element('span', r.topic, 'etich ok'), element('span', r.setting), element('span', r.publication_date.slice(0, 4)));
@@ -962,13 +1007,54 @@ CASES = {
 }
 
 
+UPDATES = {
+    'ai-alignment-dossier.html': (
+        'Does the order of evidence matter?', 'asc-4561', 'Accuracy with misleading text',
+        [('Text visible early', 63.7), ('Image first', 84.2)],
+        'GPT-5.1 described 499 unusual images. Delaying the false text until the second call improved accuracy. '
+        'Other models ranked the methods differently, so the order needs testing for each model.'),
+    'ai-deception-dossier.html': (
+        'What can a judge infer from a single exchange?', 'asc-5818', 'Binary deception assessment accuracy',
+        [('With history', 39.4), ('Without history', 13.4)],
+        'Removing earlier interaction made the judgment harder. Even with that context, fewer than half '
+        'the binary judgments were correct. This measures a detector, not the intentions of a model.'),
+    'ai-safeguards-dossier.html': (
+        'Can the voice change a refusal?', 'asc-5040', 'Benign requests refused by MiMo-V2-Omni',
+        [('Male voices', 48.1), ('Female voices', 41.7)],
+        'These requests were safe to answer. The gap describes the tested recordings. '
+        'It does not identify which properties of a voice influenced the response.'),
+    'ai-oversight-dossier.html': (
+        'How much did the specialized checker gain?', 'asc-5344', 'Balanced accuracy on LLM-AggreFact',
+        [('Qwen3-4B', 75.7), ('HalluGuard', 77.1)],
+        'The average gain was 1.4 percentage points. Differences varied across datasets, '
+        'so the overall score can hide weaknesses on a particular kind of document.'),
+    'ai-control-dossier.html': (
+        'How did the reward strategy affect risk?', 'asc-5395', 'Average benchmark risk score for Qwen3-8B',
+        [('Rule', 24.2), ('Guard-Model', 26.0), ('RUBAS', 15.9)],
+        'RUBAS had the lowest average risk score in this comparison. The percentages describe '
+        'the benchmark scoring rule. They do not predict how often an agent will cause harm in use.'),
+    DOSSIER: (
+        'Did fewer mistakes mean more correct answers?', 'asc-4910', 'Responses to SimpleQA questions',
+        [('Wrong · zero-shot', 83), ('Wrong · KnowRL', 68.33),
+         ('Refusal · zero-shot', 13.33), ('Refusal · KnowRL', 26.33)],
+        'DeepSeek-R1-Distill-Qwen-14B gave fewer wrong answers with KnowRL. Refusals rose by almost '
+        'as much as errors fell. A person looking for an answer needs both figures.'),
+}
+
+
 def case_panel(path, active):
+    heading, key, metric, unit, maximum, pairs, reading, *_ = CASES[path]
+    original = comparison_panel(active[key], heading, metric, unit, maximum, pairs, reading, 'comparison')
+    heading, key, metric, pairs, reading = UPDATES[path]
+    return original + comparison_panel(active[key], heading, metric, '%', 100, pairs, reading, 'second-study')
+
+
+def comparison_panel(row, heading, metric, unit, maximum, pairs, reading, anchor):
     from generate_insights import table
-    heading, key, metric, unit, maximum, pairs, reading, _, _, _, _ = CASES[path]
-    row = active[key]
+    key = row["claim_id"]
     marks, values = [], []
     for i, (label, value) in enumerate(pairs):
-        if not 0 <= value <= maximum or not re.search(r'(?<![.0-9])' + re.escape(str(value)) + r'(?:\.0)?(?![.0-9])', row['statement']):
+        if not 0 <= value <= maximum or not re.search(r'(?<![.0-9])' + re.escape(str(value)) + r'(?:\.0+)?(?![.0-9])', row['statement']):
             raise ValueError(f'Check {key} chart against the cited comparison')
         y = 42 * i + 13
         display = f'{value}{unit}'
@@ -978,13 +1064,13 @@ def case_panel(path, active):
                      f'<text class="lab" x="336" y="{y}" text-anchor="end">{display}</text>'
                      f'<rect class="area" y="{y+7}" width="336" height="10" rx="3"/>'
                      f'<rect class="col" y="{y+7}" width="{336*value/maximum:.3f}" height="10" rx="3"/></g>')
-    return f"""<section aria-labelledby="comparison"><h2 id="comparison">{heading}</h2>
+    return f"""<section aria-labelledby="{anchor}"><h2 id="{anchor}">{heading}</h2>
 <div class="pannello"><h3>{metric}</h3>
 <p class="descr">{escape(row['setting'])} · {escape(row['evaluator'])} · Scale 0 to {maximum}{unit if maximum != 1 else " point"}</p>
 <svg viewBox="0 0 336 {42*len(pairs)}" role="img" aria-label="{metric}. Exact values in the table.">{''.join(marks)}</svg>
 {table(metric, ['Measure', 'Value'], values)}
 <p class="insight-note"><a href="{escape(row['url'])}">{escape(row['author'])} · {escape(row['source_locator'])}</a>
- · <a href="{PATH}#{key}">Finding {key}</a> · <a href="#comparison">Permalink</a></p></div>
+ · <a href="{PATH}#{key}">Finding {key}</a> · <a href="#{anchor}">Permalink</a></p></div>
 <p>{reading}</p></section>"""
 
 
@@ -994,9 +1080,9 @@ def research_dossier(path, data, records):
     label, question, description = CORE_DOSSIERS[path]
     introduction, sections, takeaway = COMPARISONS[path]
     active = {r['claim_id']: r for r in records if r['status'] == 'active'}
-    _, featured, _, _, _, _, _, question_two, discussion, related_keys, protocol = CASES[path]
+    _, _, _, _, _, _, _, question_two, discussion, related_keys, protocol = CASES[path]
     sections = [*sections, (question_two, discussion, related_keys)]
-    studies = [active[featured], *(active[key] for _, _, keys in sections for key in keys)]
+    studies = [active[key] for key in dossier_keys(path)]
     papers = {r['paper_id']: r for r in studies}
     title = 'AI ' + label.lower()
     head, header, footer = frame(title, description, path, {
@@ -1031,6 +1117,7 @@ def research_dossier(path, data, records):
 <h1>{label}</h1>
 <p class="lead">{question}</p>
 <nav class="security-tasks insight-hero-links" aria-label="In this dossier"><a href="#comparison">Study comparison</a>
+<a href="#second-study">Second study</a>
 <a href="#evidence">Evidence by question</a><a href="#next-test">Proposed test</a></nav>
 </div></section>
 <div class="wrap"><article class="prosa">
@@ -1064,7 +1151,7 @@ def dossier(data, records, digest):
         '@context': 'https://schema.org', '@type': 'Article', 'headline': title, 'description': description,
         'url': gs.BASE + DOSSIER, 'datePublished': '2026-12-19', 'publisher': gs.PUBLISHER,
         'author': gs.CREATOR, 'dateModified': data['snapshot_date'], 'citation': cited})
-    if digest != '4cb991ebca816be35fab170dd6578a0f204f8be5171a2f6e5edc4ce349bfb29d':
+    if digest != 'c692cab033fc1ed94157a62fd6d952ad8b7ba463b51e83f71ba964fa87c14291':
         raise ValueError('Review the dated Safety dossier against the new snapshot before release')
 
     papers = {r['paper_id']: r for r in active.values()}
@@ -1087,7 +1174,7 @@ def dossier(data, records, digest):
 <p class="insight-snapshot security-tasks"><a href="dossiers.html#safety-dossiers">Evidence dossiers</a> · First published 19 Dec 2026</p>
 <h1>AI Safety: From Tests to Outcomes</h1>
 <p class="lead">A model can finish a task, help a person finish it or change what that person can do later. Each claim needs a different test.</p>
-<p class="security-tasks"><a href="#comparison">Advice quality</a> · <a href="#synthetic-media">Synthetic media</a> · <a href="#work">Software</a> · <a href="#learning">Learning</a> · <a href="#decisions">Decisions</a> · <a href="#oversight">Safeguards</a></p>
+<p class="security-tasks"><a href="#comparison">Advice quality</a> · <a href="#second-study">Answer refusals</a> · <a href="#synthetic-media">Synthetic media</a> · <a href="#work">Software</a> · <a href="#learning">Learning</a> · <a href="#decisions">Decisions</a> · <a href="#oversight">Safeguards</a></p>
 </div></section>
 <div class="wrap"><article class="prosa">
 <figure class="figura">{dossier_image(DOSSIER)}<figcaption class="nota">AI-generated editorial illustration</figcaption></figure>
@@ -1145,6 +1232,7 @@ def outputs(root=ROOT):
     for row in records:
         files[API + 'claims/' + row['claim_id'] + '.json'] = encode(row)
     files['site/' + PATH] = (render(data, records, summary, digest) + '\n').encode()
+    files['site/' + EVIDENCE] = evidence_page(records).encode()
     files['site/' + DOSSIER] = (dossier(data, records, digest) + '\n').encode()
     for path in CORE_DOSSIERS:
         files['site/' + path] = (research_dossier(path, data, records) + '\n').encode()
