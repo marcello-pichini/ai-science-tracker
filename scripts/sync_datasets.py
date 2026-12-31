@@ -51,7 +51,7 @@ def zenodo_call(method, url, **kwargs):
             return zenodo.call(method, url, **kwargs)
         except urllib.error.HTTPError as error:
             idempotent = method == 'GET' or (method == 'PUT' and kwargs.get('body') is not None)
-            if attempt == 3 or not (error.code == 429 or (idempotent and error.code in (502, 503, 504))):
+            if attempt == 3 or not (error.code == 429 or (idempotent and error.code in (500, 502, 503, 504))):
                 raise
             delay = error.headers.get('Retry-After', '15')
             time.sleep(min(60, max(1, int(delay) if delay.isdigit() else 15)))
