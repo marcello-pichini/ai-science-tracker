@@ -1309,6 +1309,8 @@ def write_locale_pages(root: Path | None = None, strict: bool = True) -> None:
             if not source.exists():
                 continue
             text = source.read_text(encoding='utf-8')
+            # Markdown companions reproduce only the English article.
+            text = re.sub(r'<link rel="alternate" type="text/markdown" href="[^"]+">\n', '', text)
             if 'id="lang-switch"' not in text:
                 continue
             has_dossier_copy = 'dossier' in page or page == QA_PAGE or page in (
