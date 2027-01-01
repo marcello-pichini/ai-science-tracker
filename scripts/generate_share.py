@@ -1503,6 +1503,7 @@ def llms_collection_guide(items, models, overview):
     model_n = len(models['models']) if 'models' in models else None
     totals = overview['totals']
     return f'''## Start here
+- [Markdown evidence by category]({BASE}evidence.md): selected entries and dossiers with sources and limitations.
 - [Static API index]({BASE}api/v1/index.json): read-only collection endpoints; start with this small JSON file. No JavaScript or authentication required.
 - [Component manifest]({BASE}api/v1/manifest.json): version identifiers, byte counts and file hashes for components listed in the manifest; AI Safety uses a separate index.
 - [AI Safety index]({BASE}api/v1/ai-safety/index.json): active evidence counts, claim IDs, files and its own snapshot identifier.
@@ -2609,6 +2610,8 @@ def main():
     write_api(items, preview, overview, models, archived, manifest=manifest)
     stamp_pages(ROOT, manifest['snapshot_sha256'])
     write_locale_pages(ROOT)
+    from evidence_markdown import generate as write_markdown
+    write_markdown(site_root(ROOT), items, eligible, BASE, record_modified, has_retraction)
     write_sitemap(items, models, archived, vuln_pages, eligible=eligible, protected_orgs=protected_orgs)
     print(f'{len(items)} share pages, profile pages, sitemap.xml, feed.xml and robots.txt written')
 

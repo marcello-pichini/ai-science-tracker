@@ -13,6 +13,8 @@ SHARED_PATHS = frozenset(('api', 'data', 'docs', 'schema', 'CHANGELOG.md',
 
 
 class SiteHandler(SimpleHTTPRequestHandler):
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, '.md': 'text/markdown; charset=utf-8'}
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT / 'site', **kwargs)
 
